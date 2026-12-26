@@ -1,6 +1,30 @@
 @import 'tailwindcss';
 @import './tokens.css';
 
+/* Set on <html> before the first paint, so a hidden sidebar never flashes. */
+@custom-variant sidebar-closed (html[data-sidebar='closed'] &);
+/* Set before the first paint when there are saved panel sizes, until those sizes apply. */
+@custom-variant restoring (html[data-restoring] &);
+
+/* Button states: the real ones, and data attributes set by React Aria or a state specimen. */
+@custom-variant hovered {
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      @slot;
+    }
+  }
+  &[data-hovered] {
+    @slot;
+  }
+}
+@custom-variant pressed {
+  &:active:not(:disabled),
+  &[data-pressed] {
+    @slot;
+  }
+}
+@custom-variant unavailable (&:is(:disabled, [data-disabled]));
+
 /* Remove Tailwind's defaults so only design-system values exist. */
 @theme {
   --color-*: initial;
@@ -75,5 +99,25 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* The panel library writes inline styles, so stacking on narrow screens has to override them. */
+@media (width < 48rem) {
+  .stackable {
+    flex-direction: column !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .stackable > [data-panel] {
+    flex: none !important;
+    max-height: none !important;
+  }
+  .stackable > [data-panel] > div {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .stackable > [data-separator] {
+    display: none;
   }
 }

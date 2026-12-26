@@ -1,0 +1,292 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+
+const LESSON = '/learn/flexbox/justify-content'
+const screens = ['/', '/welcome', '/lab', '/studios', '/practice', LESSON, '/settings', '/help']
+
+let errors: string[] = []
+test.beforeEach(async ({ page }) => {
+  errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
+})
+test.afterEach(() => expect(errors).toEqual([]))
+
+const save = (page: Page, state: object) =>
+  page.addInitScript(
+    (value) => localStorage.setItem('stylelab:preferences', value),
+    JSON.stringify({ version: 1, state }),
+  )
+const nav = (page: Page) => page.getByRole('navigation', { name: 'Main' })
+const ready = (page: Page) => page.waitForLoadState('networkidle')
+
+test('a new visitor can choose a mode and reach the lesson, then continue later', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Get started' }).click()
+  await page.getByRole('radio', { name: 'Engineer' }).check()
+  await page.getByRole('link', { name: 'Open the sample lesson' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'justify-content' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Specification facts' })).toBeVisible()
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Continue lesson' }).click()
+  await expect(page).toHaveURL(LESSON)
+})
+
+test('the main navigation marks where you are', async ({ page }) => {
+  await page.goto('/')
+  for (const [name, path] of [
+    ['Lab', '/lab'],
+    ['Studios', '/studios'],
+    ['Practice', '/practice'],
+    ['Learn', '/'],
+  ] as const) {
+    await nav(page).getByRole('link', { name }).click()
+    await expect(page).toHaveURL(path)
+    await expect(nav(page).locator('[aria-current]')).toHaveText(name)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  }
+  await page.goto(LESSON)
+  await expect(nav(page).locator('[aria-current]')).toHaveText('Learn')
+})
+
+test('every link on every screen leads somewhere', async ({ page, request }) => {
+  const paths = new Set<string>()
+  for (const screen of screens) {
+    await page.goto(screen)
+    for (const link of await page.locator('a[href]').all())
+      paths.add(new URL((await link.getAttribute('href'))!, page.url()).pathname)
+  }
+  expect(paths.size).toBeGreaterThan(6)
+  for (const path of paths) expect((await request.get(path)).status(), path).toBe(200)
+})
+
+test('mode changes what the lesson shows, and is remembered', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(LESSON)
+  const evenly = page.getByText('space-evenly', { exact: true })
+  const facts = page.getByRole('heading', { name: 'Specification facts' })
+  const css = page.getByRole('tab', { name: 'CSS' })
+  await expect(page.getByText('space-between', { exact: true })).toBeVisible()
+  await expect(evenly).toHaveCount(0)
+  await expect(css).toBeHidden()
+  await page.getByRole('radio', { name: 'Experimenter' }).check()
+  await expect(evenly).toBeVisible()
+  await expect(css).toBeVisible()
+  await expect(facts).toHaveCount(0)
+  await page.getByRole('radio', { name: 'Engineer' }).check()
+  await expect(facts).toBeAttached()
+  await page.reload()
+  await expect(page.getByRole('radio', { name: 'Engineer' })).toBeChecked()
+  await expect(facts).toBeAttached()
+})
+
+test('panels and the curriculum keep their state after a reload', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(LESSON)
+  const inspector = page.getByRole('region', { name: 'Inspector' })
+  const width = async () => Math.round((await inspector.boundingBox())!.width)
+  await ready(page)
+  const start = await width()
+  await page.getByRole('button', { name: 'Make inspector wider' }).click()
+  await expect.poll(width).toBeGreaterThan(start + 50)
+  const wider = await width()
+  await page.getByRole('button', { name: 'Show code' }).click()
+  await page.getByRole('button', { name: 'Hide curriculum' }).click()
+  const beforeReload = await width()
+  expect(beforeReload).toBeGreaterThan(wider)
+
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Show curriculum' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'CSS' })).toBeVisible()
+  await expect.poll(async () => Math.abs((await width()) - beforeReload)).toBeLessThanOrEqual(2)
+
+  await page.goto('/settings')
+  await page.getByRole('button', { name: 'Reset layout' }).click()
+  await expect(page.getByRole('status')).toHaveText('Layout reset.')
+  await page.goto(LESSON)
+  await expect.poll(async () => Math.abs((await width()) - start)).toBeLessThanOrEqual(2)
+})
+
+test('dragging a panel edge is remembered too', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(LESSON)
+  await ready(page)
+  const edge = page.getByRole('separator', { name: 'Resize inspector' })
+  const box = (await edge.boundingBox())!
+  await page.mouse.move(box.x + 1, 400)
+  await page.mouse.down()
+  await page.mouse.move(box.x - 150, 400, { steps: 5 })
+  await page.mouse.up()
+  const moved = (await edge.boundingBox())!.x
+  expect(moved).toBeLessThan(box.x - 100)
+  await page.reload()
+  await expect.poll(async () => Math.abs((await edge.boundingBox())!.x - moved)).toBeLessThan(12)
+})
+
+test('damaged saved data does not break the lesson', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('stylelab:preferences', '{broken'))
+  await page.goto(LESSON)
+  await expect(page.getByRole('heading', { level: 1, name: 'justify-content' })).toBeVisible()
+  await expect(page.getByText('space-between', { exact: true })).toBeVisible()
+})
+
+test('search works by keyboard alone and returns focus', async ({ page }) => {
+  await page.goto('/lab')
+  await ready(page)
+  const button = page.getByRole('button', { name: 'Search' })
+  await button.focus()
+  await page.keyboard.press('Control+k')
+  const box = page.getByRole('searchbox').or(page.getByRole('combobox'))
+  await expect(box).toBeFocused()
+  await page.keyboard.type('zzz')
+  await expect(page.getByText('Nothing matches “zzz”')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(button).toBeFocused()
+
+  await page.keyboard.press('Control+k')
+  await expect(box).toBeFocused()
+  await page.keyboard.type('justify')
+  await expect(page.getByRole('option')).toHaveCount(1)
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(LESSON)
+
+  await page.keyboard.press('Control+k')
+  await expect(box).toBeFocused()
+  await page.keyboard.type('css grid')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL('/#grid')
+  await expect(page.locator('#grid')).toBeInViewport()
+})
+
+test('deleting data returns everything to the start', async ({ page }) => {
+  await page.goto('/settings')
+  await ready(page)
+  const main = page.getByRole('main')
+  await main.getByRole('radio', { name: 'Dark' }).check()
+  await main.getByRole('radio', { name: 'Engineer' }).check()
+  const trigger = page.getByRole('button', { name: 'Delete my data' })
+  await trigger.click()
+  const dialog = page.getByRole('dialog', { name: 'Delete your data?' })
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(trigger).toBeFocused()
+  await trigger.click()
+  await dialog.getByRole('button', { name: 'Delete my data' }).click()
+  await expect(page.getByRole('status')).toHaveText('Your data was deleted.')
+  await expect(main.getByRole('radio', { name: 'Explorer' })).toBeChecked()
+  await expect(main.getByRole('radio', { name: 'System' })).toBeChecked()
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([])
+})
+
+test('an unknown address explains itself and leads home', async ({ page }) => {
+  expect((await page.goto('/learn/flexbox/nothing'))!.status()).toBe(404)
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+  await page.getByRole('link', { name: 'Go to the home page' }).click()
+  await expect(page).toHaveURL('/')
+  errors = errors.filter((error) => !error.includes('404'))
+})
+
+test('on a phone the curriculum opens over the page and closes on arrival', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await ready(page)
+  const open = page.getByRole('button', { name: 'Open curriculum' })
+  await open.click()
+  const drawer = page.getByRole('dialog', { name: 'Curriculum' })
+  await expect(drawer).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(drawer).toBeHidden()
+  await expect(open).toBeFocused()
+  await open.click()
+  await drawer.getByRole('link', { name: 'justify-content' }).click()
+  await expect(page).toHaveURL(LESSON)
+  await expect(drawer).toBeHidden()
+  const bar = (await nav(page).boundingBox())!
+  expect(Math.round(bar.y + bar.height)).toBe(844)
+})
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  for (const screen of [...screens, 'search']) {
+    test(`no automated accessibility violations: ${screen}, ${colorScheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+      await save(page, { mode: 'engineer', code: { open: true, size: 35 } })
+      await page.goto(screen === 'search' ? '/lab' : screen)
+      await ready(page)
+      const axe = new AxeBuilder({ page }).withTags([
+        'wcag2a',
+        'wcag2aa',
+        'wcag21aa',
+        'wcag22aa',
+        'best-practice',
+      ])
+      if (screen === LESSON)
+        await expect(page.getByRole('separator', { name: 'Resize inspector' })).toHaveAttribute(
+          'aria-valuenow',
+        )
+      if (screen === 'search') {
+        await page.keyboard.press('Control+k')
+        const options = page.getByRole('option')
+        await expect(options.first()).toBeVisible()
+        const later = options.nth(19)
+        await expect(later).not.toBeInViewport()
+        // Arrow keys in the search field scroll the list, so it needs no tab stop of its own.
+        for (let i = 0; i < 20; i++) await page.keyboard.press('ArrowDown')
+        await expect(later).toBeInViewport()
+        axe.disableRules('scrollable-region-focusable')
+      }
+      const { violations } = await axe.analyze()
+      expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0]!.html}`)).toEqual([])
+    })
+  }
+}
+
+for (const width of [320, 375, 768, 1024, 1440]) {
+  test(`nothing overflows sideways at ${width}px, and the lesson stays usable`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await save(page, { mode: 'engineer', code: { open: true, size: 35 } })
+    for (const screen of screens) {
+      await page.goto(screen)
+      const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+      expect(extra, screen).toBeLessThanOrEqual(0)
+    }
+    await page.goto(LESSON)
+    await page.getByRole('tab', { name: 'HTML' }).click()
+    await expect(page.getByRole('tabpanel')).toContainText('<nav')
+    await page.getByRole('heading', { name: 'Specification facts' }).scrollIntoViewIfNeeded()
+    await expect(page.getByRole('heading', { name: 'Specification facts' })).toBeInViewport()
+  })
+}
+
+test('saved sizes do not make the page jump while loading', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium reports layout shift')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await save(page, {
+    mode: 'engineer',
+    welcomeSeen: true,
+    sidebarOpen: false,
+    inspector: { open: true, size: 55 },
+    code: { open: true, size: 50 },
+    lastLesson: LESSON,
+  })
+  await page.addInitScript(() => {
+    const store = window as unknown as { shift: number }
+    store.shift = 0
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries())
+        store.shift += (entry as unknown as { value: number }).value
+    }).observe({ type: 'layout-shift', buffered: true })
+  })
+  for (const screen of ['/', '/settings', LESSON]) {
+    await page.goto(screen)
+    await ready(page)
+    const shift = await page.evaluate(() => (window as unknown as { shift: number }).shift)
+    console.log(`layout shift ${screen}: ${shift.toFixed(3)}`)
+    expect.soft(shift, screen).toBeLessThan(0.1)
+  }
+})

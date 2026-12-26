@@ -148,7 +148,10 @@ export function DesignSystem() {
         Skip to content
       </a>
       <header className="sticky top-0 z-10 flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-line bg-bg px-4 py-2 sm:px-6">
-        <Wordmark />
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- the router link would push this page over its budget */}
+        <a href="/" className="rounded-control">
+          <Wordmark />
+        </a>
         <ThemeSwitch />
       </header>
       <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[11rem_minmax(0,1fr)]">

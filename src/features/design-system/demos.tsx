@@ -3,7 +3,9 @@
 import { Copy, Redo2, RotateCcw, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import { Accordion } from '@/components/ui/accordion'
-import { Button, IconButton, buttonClass, type ButtonVariant } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
+import { IconButton } from '@/components/ui/icon-button'
+import { buttonClass, type ButtonVariant } from '@/components/ui/button-class'
 import { Dialog } from '@/components/ui/dialog'
 import { NumberField, TextField, inputClass } from '@/components/ui/field'
 import { SegmentedControl } from '@/components/ui/segmented-control'
@@ -229,7 +231,7 @@ export function DialogDemo() {
   return (
     <div className="flex items-center gap-4">
       <Dialog
-        trigger={<Button>Reset experiment</Button>}
+        trigger="Reset experiment"
         title="Reset experiment?"
         actions={(close) => (
           <>
@@ -277,13 +279,20 @@ export function AccordionDemo() {
 }
 
 export function PanelsDemo() {
+  const [open, setOpen] = useState(true)
+  const [size, setSize] = useState(35)
   return (
-    <div className="h-56">
+    <div className="border border-line md:h-56">
       <SplitPanels
-        sideName="inspector"
-        main={<p className="p-3 text-fg-2">The preview goes here.</p>}
+        title="Inspector"
+        position="right"
+        open={open}
+        onOpenChange={setOpen}
+        size={size}
+        onSizeChange={setSize}
+        main={<p className="p-4 text-fg-2">The preview goes here.</p>}
         side={
-          <div className="p-3">
+          <div className="px-4">
             <Switch defaultSelected>Snap to grid</Switch>
           </div>
         }

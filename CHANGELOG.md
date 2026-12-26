@@ -2,5 +2,6 @@
 
 ## Unreleased
 
+- Phase 2: page frame with navigation, search (Ctrl K), learning modes, collapsible and resizable panels that are remembered, home, welcome, settings and help screens, overviews of planned areas, and one sample lesson without its live preview.
 - Phase 1: project setup, design tokens, light, dark and system themes, thirteen shared controls, a design-system page, tests, a JavaScript budget check and a CI workflow.
 - Phase 0: product, architecture, design, curriculum and testing documents, plus a design mockup.

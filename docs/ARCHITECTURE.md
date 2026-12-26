@@ -183,9 +183,21 @@ An overlay is a function from measurements to shapes, and each shape is tagged `
 - Imported files are size-limited, validated, and rejected as a whole with a reason if invalid.
 - If storage is full or unavailable (private browsing), the app still works and says that nothing will be saved.
 
+### Saved preferences
+
+`src/stores/preferences.ts` keeps the mode, panel sizes, sidebar state and last lesson in one `localStorage` entry. Every value is checked when it is read, so old or damaged data falls back to the default for that value only.
+
+The server cannot know these values. A small script in `<head>` (`src/stores/keys.ts`) sets the theme and a closed sidebar before the first paint, and hides the lesson panels until React has applied their saved sizes.
+
 ## Search
 
 One index built from registry facts, lessons, components, recipes and a hand-written list of problem phrases ("center a div", "why is sticky not working"). MiniSearch, loaded when the palette first opens.
+
+Until Phase 3 it scans about 40 entries in `src/features/search/entries.ts`. The dialog's code loads when it is first opened.
+
+## Page frame
+
+`src/features/shell` holds the header, navigation and curriculum. The `(learn)` routes include the curriculum; the `(pages)` routes do not. Welcome and the design-system page stand alone. Next bundles `error.tsx` and `not-found.tsx` with every page, so they use only plain elements.
 
 ## Folder structure
 

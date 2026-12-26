@@ -157,6 +157,7 @@ The home page shows no statistics. Its first element is whatever the learner was
 
 ## Accessibility rules for every component
 
+- An area that scrolls and may hold only text can be focused, so the keyboard can scroll it.
 - Works by keyboard, with a 2px visible focus outline that sticky areas never cover.
 - Every drag has a non-drag alternative: number fields for sliders, arrow keys and buttons for panel edges and grid tracks.
 - Overlays have a text equivalent, announced politely and at most once per completed change.

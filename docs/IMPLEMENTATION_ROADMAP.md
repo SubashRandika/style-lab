@@ -31,7 +31,7 @@ Phase 4 carries the most technical risk. If the preview engine cannot meet its i
 
 # PHASE 1: IMPLEMENTATION PLAN
 
-Delivered 2026-12-26, awaiting review. Kept as the record of what was agreed.
+Delivered and pushed 2026-12-26. Kept as the record of what was agreed.
 
 **Phase objective:** A working project with the design system in place, so every later screen is assembled from finished, accessible parts.
 
@@ -64,3 +64,49 @@ Delivered 2026-12-26, awaiting review. Kept as the record of what was agreed.
 **Expected final outcome:** `npm run dev` opens a showcase that looks like the mockup and works by keyboard in both themes.
 
 **UI review instructions:** Run `npm install` and `npm run dev`, then open `http://localhost:3000`. Switch themes and reload. Put the mouse aside and use every control with Tab, arrow keys, Enter and Escape. Narrow the window to phone width.
+
+---
+
+# PHASE 2: IMPLEMENTATION PLAN
+
+Approved and delivered 2026-12-26. Differences from the plan:
+
+- The welcome screen asks for a learning mode only. Choosing a starting topic needs more than one lesson, so it waits for Phase 6.
+- Search is a plain scan of about 40 entries. MiniSearch is not needed until the registry joins in Phase 3.
+- The segmented control, button and dialog now use native elements instead of React Aria (D-19).
+
+**Phase objective:** A shell that every later screen lives in, usable on desktop, tablet and phone.
+
+**Current application state:** One screen, `/design-system`, with 13 shared controls and themes. No navigation, no lessons.
+
+**Planned functionality:**
+
+- Top bar with Learn, Lab, Studios and Practice, plus search, learning mode, theme and settings. A bottom bar on phones.
+- `/welcome`: choose a mode and a starting topic, or skip. Shown once and reachable again from Settings.
+- `/`: continue the last visited lesson, then topics to explore. New visitors are pointed to the welcome screen.
+- Curriculum sidebar with all 24 modules. It collapses on desktop and becomes a drawer on smaller screens.
+- `/lab`, `/studios` and `/practice`: one overview each, saying what is coming. Items that do not exist yet are text labelled "Planned", never links.
+- `/learn/flexbox/justify-content`: the workspace layout with real lesson text. Where the live preview will be, it says that the preview arrives in Phase 4.
+- Search (Ctrl or Cmd K) over screens, modules and the sample lesson. CSS properties join in Phase 3.
+- `/settings` for theme, mode, resetting the layout and deleting local data. `/help` for keyboard shortcuts.
+- Not found, error and no-results states.
+
+**Planned UI/UX changes:** The start page becomes the learning home. The design-system page stays, linked from Settings. The workspace follows the approved mockup.
+
+**Technical approach:** Next.js layouts; the shell is rendered on the server and only interactive parts ship JavaScript. One Zustand store holds mode, panel sizes, last lesson and whether welcome was seen, saved in `localStorage` with a version number. Theme keeps its existing storage. Learning mode decides which panels show; switching never discards state. The module list is one typed file that the Phase 3 registry will extend. Search is a plain filter for now; MiniSearch comes with the registry.
+
+**Existing components reused:** All shared controls; `SplitPanels` gains a second side and a bottom panel, and remembers its sizes.
+
+**Expected files:** Routes in `src/app`, shell in `src/components/layout`, `src/features/{welcome,home,curriculum,workspace,search,settings}`, `src/stores/preferences.ts`, `src/content/modules.ts`.
+
+**Dependencies:** Zustand 5.1.1. Nothing else.
+
+**Risks:** Saved preferences are unknown while the page is rendered on the server, so panels could jump on load. The JavaScript budget is tight (K-05); search and dialogs will load on demand. A shell without lessons can feel empty, so labels must say plainly what works.
+
+**Testing plan:** Unit tests for the store, including damaged and outdated saved data, and for search matching. Browser tests for navigation, collapsing, reload, mode switching, search by keyboard, 320 to 1440 px, and a check that every link leads to a real page. axe on every screen in both themes.
+
+**Acceptance criteria:** P2-AC01 to P2-AC06, plus P2-AC07: search opens, filters and navigates by keyboard alone.
+
+**Expected final outcome:** You can move through the whole app shell on any screen size and always tell what works today.
+
+**UI review instructions:** Run `npm run dev` and open `http://localhost:3000`. Go through the welcome screen, open the sample lesson, switch modes, collapse and resize panels, then reload. Press Ctrl K and search for "flex". Repeat at phone width.

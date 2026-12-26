@@ -18,25 +18,26 @@ Status is one of Passed, Failed, Partial or Not Tested. Nothing is marked Passed
 
 ## Phase 1: Project foundation and design system
 
-| ID      | Acceptance criterion                                | Status | Verification evidence                                                                                         |
-| ------- | --------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------- |
-| P1-AC01 | Application starts successfully.                    | Passed | `npm run dev` and the production build both serve the page with no console errors                             |
-| P1-AC02 | Dark and light themes work.                         | Passed | Browser tests in Chromium and Firefox: choice survives reload, applied before first paint, follows the system |
-| P1-AC03 | Core UI controls are reusable.                      | Passed | Thirteen controls in `src/components/ui`; the theme switch and dialog already reuse others                    |
-| P1-AC04 | Keyboard navigation works for implemented controls. | Passed | Keyboard unit tests for the controls; browser tests for panels and visible focus                              |
-| P1-AC05 | Build, lint and type checks pass.                   | Passed | `format:check`, `lint`, `typecheck`, `build` and `budget` pass                                                |
-| P1-AC06 | Initial component tests pass.                       | Passed | 63 unit and component tests pass                                                                              |
+| ID      | Acceptance criterion                                | Status | Verification evidence                                                                                                 |
+| ------- | --------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------- |
+| P1-AC01 | Application starts successfully.                    | Passed | `npm run dev` and the production build both serve the page with no console errors                                     |
+| P1-AC02 | Dark and light themes work.                         | Passed | Browser tests in Chromium, Firefox and WebKit: choice survives reload, applied before first paint, follows the system |
+| P1-AC03 | Core UI controls are reusable.                      | Passed | Thirteen controls in `src/components/ui`; the theme switch and dialog already reuse others                            |
+| P1-AC04 | Keyboard navigation works for implemented controls. | Passed | Keyboard unit tests for the controls; browser tests for panels and visible focus                                      |
+| P1-AC05 | Build, lint and type checks pass.                   | Passed | `format:check`, `lint`, `typecheck`, `build` and `budget` pass                                                        |
+| P1-AC06 | Initial component tests pass.                       | Passed | 63 unit and component tests pass                                                                                      |
 
 ## Phase 2: Application shell and navigation
 
-| ID      | Acceptance criterion                           | Status     | Verification evidence |
-| ------- | ---------------------------------------------- | ---------- | --------------------- |
-| P2-AC01 | Users can navigate implemented screens.        | Not Tested |                       |
-| P2-AC02 | Sidebar and panels can be collapsed.           | Not Tested |                       |
-| P2-AC03 | Theme preferences persist.                     | Not Tested |                       |
-| P2-AC04 | Learning mode switching works.                 | Not Tested |                       |
-| P2-AC05 | Mobile and tablet layouts remain usable.       | Not Tested |                       |
-| P2-AC06 | Unimplemented features are clearly identified. | Not Tested |                       |
+| ID      | Acceptance criterion                                           | Status | Verification evidence                                                                                                               |
+| ------- | -------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| P2-AC01 | Users can navigate implemented screens.                        | Passed | Browser tests follow the main navigation, open every link on every screen (all return 200) and check the page for unknown addresses |
+| P2-AC02 | Sidebar and panels can be collapsed.                           | Passed | Browser tests hide and show the curriculum, inspector and code, resize by drag and button, reload, and reset the layout             |
+| P2-AC03 | Theme preferences persist.                                     | Passed | Browser test: the chosen theme survives a reload and applies before the first paint                                                 |
+| P2-AC04 | Learning mode switching works.                                 | Passed | Browser tests: each mode shows its own content and is remembered; unit tests cover mode changes and damaged saved data              |
+| P2-AC05 | Mobile and tablet layouts remain usable.                       | Passed | Browser tests at 320, 375, 768, 1024 and 1440 px on every screen: no sideways scrolling, lesson panels reachable                    |
+| P2-AC06 | Unimplemented features are clearly identified.                 | Passed | Planned modules and tools are plain text labelled "Planned"; the lesson says that its live preview is not built yet                 |
+| P2-AC07 | Search opens, filters and navigates by keyboard alone. (added) | Passed | Browser test: opens with Ctrl K, filters, shows no results, opens a result, closes with Escape and returns focus                    |
 
 ## Phase 3: CSS Registry and Curriculum Engine
 

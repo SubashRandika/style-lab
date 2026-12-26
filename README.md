@@ -4,7 +4,7 @@ See it. Style it. Master it.
 
 An interactive environment for learning CSS by changing real styles and seeing what the browser does.
 
-**Status:** early development. The design system is built; lessons are not.
+**Status:** early development. You can move around the app, search it, switch learning mode and read one sample lesson. The live preview and the other lessons are not built yet.
 
 ## Run it
 

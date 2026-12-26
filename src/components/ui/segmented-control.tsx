@@ -1,7 +1,4 @@
-'use client'
-
-import type { ReactNode } from 'react'
-import { ToggleButton, ToggleButtonGroup } from 'react-aria-components'
+import { useId, type ReactNode } from 'react'
 
 type Props<T extends string> = {
   label: string
@@ -11,7 +8,10 @@ type Props<T extends string> = {
   isDisabled?: boolean
 }
 
-/** Two to four short options where exactly one is chosen. Use Select for more. */
+/**
+ * Two to four short options where exactly one is chosen. Use Select for more.
+ * Native radio buttons, because this sits in the header of every page and must stay small.
+ */
 export function SegmentedControl<T extends string>({
   label,
   options,
@@ -19,25 +19,30 @@ export function SegmentedControl<T extends string>({
   onChange,
   isDisabled,
 }: Props<T>) {
+  const name = useId()
   return (
-    <ToggleButtonGroup
+    <div
+      role="radiogroup"
       aria-label={label}
-      selectionMode="single"
-      disallowEmptySelection
-      selectedKeys={[value]}
-      onSelectionChange={(keys) => onChange([...keys][0] as T)}
-      isDisabled={isDisabled}
-      className="inline-flex rounded-control border border-control data-disabled:opacity-50"
+      className={`inline-flex rounded-control border border-control ${isDisabled ? 'opacity-50' : ''}`}
     >
       {options.map((option) => (
-        <ToggleButton
+        <label
           key={option.value}
-          id={option.value}
-          className="min-h-8 cursor-pointer px-3 text-fg-2 transition-colors first:rounded-l-[5px] last:rounded-r-[5px] data-hovered:text-fg data-selected:bg-accent data-selected:font-medium data-selected:text-on-accent data-disabled:cursor-not-allowed pointer-coarse:min-h-11"
+          className="relative inline-flex min-h-8 cursor-pointer items-center px-3 text-fg-2 transition-colors first:rounded-l-[5px] last:rounded-r-[5px] hover:text-fg has-checked:bg-accent has-checked:font-medium has-checked:text-on-accent has-disabled:cursor-not-allowed has-focus-visible:z-1 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent pointer-coarse:min-h-11"
         >
+          <input
+            type="radio"
+            name={name}
+            value={option.value}
+            checked={option.value === value}
+            onChange={() => onChange(option.value)}
+            disabled={isDisabled}
+            className="absolute inset-0 cursor-[inherit] opacity-0"
+          />
           {option.label}
-        </ToggleButton>
+        </label>
       ))}
-    </ToggleButtonGroup>
+    </div>
   )
 }

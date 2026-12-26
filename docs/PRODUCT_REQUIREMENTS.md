@@ -77,7 +77,7 @@ Global     Search (Ctrl K), learning mode, theme, settings, help
 | Saved, bookmarks, progress | `/library`                        | One screen, three tabs                          | saved 4, rest 17 |
 | Settings, help             | `/settings`, `/help`              | Preferences, data deletion, shortcuts           | 2                |
 
-Links to unreleased screens are not shown in the main menu. The curriculum shows planned lessons with a "Planned" label.
+The four destinations are always in the main menu. Until its tools exist, a destination shows an overview that lists them as "Planned", without links (D-18). The curriculum lists planned modules the same way.
 
 ## Learning modes
 

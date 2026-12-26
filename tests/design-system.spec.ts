@@ -16,12 +16,6 @@ test.beforeEach(async ({ page }) => {
 })
 test.afterEach(() => expect(errors).toEqual([]))
 
-test('the start page leads to the design system', async ({ page }) => {
-  await page.goto('/')
-  await expect(page).toHaveURL('/design-system')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Design system')
-})
-
 test('a chosen theme survives a reload and is applied before the first paint', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/design-system')
@@ -99,11 +93,10 @@ test('panels resize by keyboard and by button, and can be hidden', async ({ page
   await expect.poll(left).toBeGreaterThan(afterKey)
 
   await page.getByRole('button', { name: 'Hide inspector' }).click()
-  // inert content cannot be focused or read, even though it stays in the page.
-  await expect(inspector.locator('xpath=ancestor::*[@inert]')).toHaveCount(1)
+  await expect(inspector).toBeHidden()
   await expect(page.getByRole('button', { name: 'Hide inspector' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Show inspector' }).click()
-  await expect(inspector.locator('xpath=ancestor::*[@inert]')).toHaveCount(0)
+  await expect(inspector).toBeVisible()
 })
 
 test('the slider can be dragged and its exact value agrees', async ({ page }) => {

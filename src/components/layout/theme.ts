@@ -1,7 +1,7 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { THEME_KEY } from './theme-script'
+import { THEME_KEY } from '@/stores/keys'
 
 export type Theme = 'system' | 'light' | 'dark'
 
@@ -33,4 +33,13 @@ export function useTheme(): Theme {
     read,
     () => 'system',
   )
+}
+
+/** Switches between light and dark, starting from whichever is showing now. */
+export function toggleTheme() {
+  const current = read()
+  const dark =
+    current === 'dark' ||
+    (current === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+  setTheme(dark ? 'light' : 'dark')
 }

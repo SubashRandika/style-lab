@@ -5,7 +5,7 @@ import { gzipSync } from 'node:zlib'
 
 const READING = 170
 const WORKSPACE = 260
-const workspaceRoutes = ['/design-system']
+const isWorkspace = (route) => route === '/design-system' || route.startsWith('/learn/')
 
 const root = '.next/server/app'
 const pages = readdirSync(root, { recursive: true, withFileTypes: true })
@@ -30,7 +30,7 @@ for (const page of pages) {
     0,
   )
   const size = bytes / 1024
-  const budget = workspaceRoutes.includes(route) ? WORKSPACE : READING
+  const budget = isWorkspace(route) ? WORKSPACE : READING
   if (size > budget) failed = true
   console.log(
     `${size > budget ? 'OVER' : 'ok  '} ${route}: ${size.toFixed(1)} KB of ${budget} KB gzip`,

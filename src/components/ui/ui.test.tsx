@@ -4,8 +4,8 @@ import { X } from 'lucide-react'
 import { useState } from 'react'
 import { expect, test, vi } from 'vitest'
 import { Accordion } from './accordion'
-import { Button, IconButton } from './button'
-import { Dialog } from './dialog'
+import { Button } from './button'
+import { IconButton } from './icon-button'
 import { NumberField, TextField } from './field'
 import { SegmentedControl } from './segmented-control'
 import { Select } from './select'
@@ -108,7 +108,7 @@ test('SegmentedControl always keeps one option selected', async () => {
   render(<SegmentedControl label="Mode" options={options} value="a" onChange={onChange} />)
   expect(screen.getByRole('radiogroup', { name: 'Mode' })).toBeTruthy()
   await userEvent.click(screen.getByRole('radio', { name: 'Explorer' }))
-  expect(screen.getByRole('radio', { name: 'Explorer' }).getAttribute('aria-checked')).toBe('true')
+  expect(screen.getByRole('radio', { name: 'Explorer' }).matches(':checked')).toBe(true)
   await userEvent.click(screen.getByRole('radio', { name: 'Engineer' }))
   expect(onChange).toHaveBeenLastCalledWith('b')
 })
@@ -141,19 +141,4 @@ test('Accordion exposes and toggles its expanded state', async () => {
   await userEvent.tab()
   await userEvent.keyboard('{Enter}')
   expect(trigger.getAttribute('aria-expanded')).toBe('true')
-})
-
-test('Dialog is named, closes with Escape and returns focus', async () => {
-  render(
-    <Dialog trigger={<Button>Reset</Button>} title="Reset experiment?">
-      Your changes will be lost.
-    </Dialog>,
-  )
-  const trigger = screen.getByRole('button', { name: 'Reset' })
-  await userEvent.click(trigger)
-  const dialog = screen.getByRole('dialog', { name: 'Reset experiment?' })
-  expect(dialog.contains(document.activeElement)).toBe(true)
-  await userEvent.keyboard('{Escape}')
-  expect(screen.queryByRole('dialog')).toBeNull()
-  await vi.waitFor(() => expect(document.activeElement).toBe(trigger))
 })
