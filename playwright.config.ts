@@ -1,0 +1,19 @@
+import { defineConfig, devices } from '@playwright/test'
+
+const port = 3217
+
+export default defineConfig({
+  testDir: 'tests',
+  testMatch: '*.spec.ts',
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  reporter: 'list',
+  use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
+  webServer: { command: `npm run start -- -p ${port}`, port, reuseExistingServer: false },
+  projects: [
+    { name: 'chromium', use: devices['Desktop Chrome'] },
+    { name: 'firefox', use: devices['Desktop Firefox'] },
+    // Windows Smart App Control blocks the WebKit build on the main development machine (K-01).
+    ...(process.env.CI ? [{ name: 'webkit', use: devices['Desktop Safari'] }] : []),
+  ],
+})

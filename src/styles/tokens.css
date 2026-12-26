@@ -1,0 +1,48 @@
+/*
+  The only place raw colours may appear. Each token holds its light and dark value,
+  so following the system theme needs no JavaScript. data-theme overrides it.
+  tests in tokens.test.ts recalculate the contrast of every pair.
+*/
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#eef1f6, #0c111b);
+  --surface-1: light-dark(#ffffff, #171e2b);
+  --surface-2: light-dark(#e3e8f0, #1e293b);
+  --bench: light-dark(#e3e8f0, #171e2b);
+
+  --fg: light-dark(#131a26, #f1f5f9);
+  --fg-2: light-dark(#4a5669, #94a3b8);
+
+  /* You can change this */
+  --accent: light-dark(#4f46e5, #818cf8);
+  --accent-hover: light-dark(#4338ca, #a5b4fc);
+  --accent-pressed: light-dark(#3730a3, #c7d2fe);
+  --on-accent: light-dark(#ffffff, #0c111b);
+
+  /* The browser measured this. Never use it for decoration, buttons or links. */
+  --measure: light-dark(#0e6f86, #22d3ee);
+
+  --success: light-dark(#036b4b, #34d399);
+  --warning: light-dark(#92520a, #fbbf24);
+  --error: light-dark(#b42318, #f87171);
+
+  /* control: borders that identify a control. line: decorative dividers only. */
+  --control: light-dark(#75829a, #6b7a93);
+  --line: light-dark(#cbd3df, #2b374b);
+
+  --box-margin: light-dark(#9a450a, #f0a46b);
+  --box-border: light-dark(#6e5600, #e8cf6b);
+  --box-padding: light-dark(#2c6620, #8ccb7e);
+  --box-content: light-dark(#1d5fa8, #7db4f0);
+
+  --scrim: rgb(6 9 15 / 0.6);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}

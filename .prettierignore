@@ -1,0 +1,8 @@
+.next
+coverage
+package-lock.json
+next-env.d.ts
+docs/MASTER_BRIEF.md
+docs/wireframes
+test-results
+playwright-report

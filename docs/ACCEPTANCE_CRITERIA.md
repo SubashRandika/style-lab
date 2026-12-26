@@ -1,0 +1,232 @@
+# Acceptance criteria
+
+Criteria are copied from section 19 of `MASTER_BRIEF.md`. Ones marked "added" are new in Phase 0. Phase 13 had no IDs in the brief, so they were assigned here.
+
+Status is one of Passed, Failed, Partial or Not Tested. Nothing is marked Passed without evidence.
+
+## Phase 0: Product discovery and architecture
+
+| ID      | Acceptance criterion                                       | Status | Verification evidence                                                                                  |
+| ------- | ---------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------ |
+| P0-AC01 | Product scope is clearly documented.                       | Passed | Scope, journeys and ten resolved contradictions in `PRODUCT_REQUIREMENTS.md`                           |
+| P0-AC02 | Architecture supports data-driven CSS lessons.             | Passed | Lesson and fact contracts in `ARCHITECTURE.md`; design only, no code yet                               |
+| P0-AC03 | All major screens have defined responsibilities.           | Passed | Every screen in section 10.5 has a route, responsibility and phase in `PRODUCT_REQUIREMENTS.md`        |
+| P0-AC04 | Preview isolation strategy is documented.                  | Passed | Documented in `ARCHITECTURE.md` and attacked in a prototype in Chromium and Firefox; WebKit not tested |
+| P0-AC05 | Curriculum coverage strategy is defined.                   | Passed | Tiers in `CSS_CURRICULUM.md`, counted registry size in `CSS_COVERAGE_TRACKER.md`                       |
+| P0-AC06 | Implementation phases have measurable acceptance criteria. | Passed | This file                                                                                              |
+| P0-AC07 | User approval is obtained before coding.                   | Passed | Approved by the owner on 2026-12-26                                                                    |
+
+## Phase 1: Project foundation and design system
+
+| ID      | Acceptance criterion                                | Status | Verification evidence                                                                                         |
+| ------- | --------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------- |
+| P1-AC01 | Application starts successfully.                    | Passed | `npm run dev` and the production build both serve the page with no console errors                             |
+| P1-AC02 | Dark and light themes work.                         | Passed | Browser tests in Chromium and Firefox: choice survives reload, applied before first paint, follows the system |
+| P1-AC03 | Core UI controls are reusable.                      | Passed | Thirteen controls in `src/components/ui`; the theme switch and dialog already reuse others                    |
+| P1-AC04 | Keyboard navigation works for implemented controls. | Passed | Keyboard unit tests for the controls; browser tests for panels and visible focus                              |
+| P1-AC05 | Build, lint and type checks pass.                   | Passed | `format:check`, `lint`, `typecheck`, `build` and `budget` pass                                                |
+| P1-AC06 | Initial component tests pass.                       | Passed | 63 unit and component tests pass                                                                              |
+
+## Phase 2: Application shell and navigation
+
+| ID      | Acceptance criterion                           | Status     | Verification evidence |
+| ------- | ---------------------------------------------- | ---------- | --------------------- |
+| P2-AC01 | Users can navigate implemented screens.        | Not Tested |                       |
+| P2-AC02 | Sidebar and panels can be collapsed.           | Not Tested |                       |
+| P2-AC03 | Theme preferences persist.                     | Not Tested |                       |
+| P2-AC04 | Learning mode switching works.                 | Not Tested |                       |
+| P2-AC05 | Mobile and tablet layouts remain usable.       | Not Tested |                       |
+| P2-AC06 | Unimplemented features are clearly identified. | Not Tested |                       |
+
+## Phase 3: CSS Registry and Curriculum Engine
+
+| ID      | Acceptance criterion                                              | Status     | Verification evidence |
+| ------- | ----------------------------------------------------------------- | ---------- | --------------------- |
+| P3-AC01 | Registry entries are schema validated.                            | Not Tested |                       |
+| P3-AC02 | Lessons are generated from structured metadata.                   | Not Tested |                       |
+| P3-AC03 | Curriculum navigation works.                                      | Not Tested |                       |
+| P3-AC04 | Search returns relevant implemented content.                      | Not Tested |                       |
+| P3-AC05 | Coverage tracker distinguishes completed and incomplete features. | Not Tested |                       |
+
+## Phase 4: CSS Experiment and Preview Engine
+
+| ID      | Acceptance criterion                                                                      | Status     | Verification evidence |
+| ------- | ----------------------------------------------------------------------------------------- | ---------- | --------------------- |
+| P4-AC01 | Property controls update actual browser rendering.                                        | Not Tested |                       |
+| P4-AC02 | Preview CSS cannot modify the application shell.                                          | Not Tested |                       |
+| P4-AC03 | Generated CSS reflects the current experiment.                                            | Not Tested |                       |
+| P4-AC04 | Invalid values are handled gracefully.                                                    | Not Tested |                       |
+| P4-AC05 | Reset restores initial state.                                                             | Not Tested |                       |
+| P4-AC06 | Undo and redo work correctly.                                                             | Not Tested |                       |
+| P4-AC07 | Preview isolation tests pass.                                                             | Not Tested |                       |
+| P4-AC08 | An experiment can be saved and is restored after a refresh. (added)                       | Not Tested |                       |
+| P4-AC09 | The isolation tests pass in Chromium, Firefox and WebKit, using real user clicks. (added) | Not Tested |                       |
+| P4-AC10 | When justify-content has no visible effect, the app says why. (added)                     | Not Tested |                       |
+
+## Phase 5: Box Model Learning Module
+
+| ID      | Acceptance criterion                                                                 | Status     | Verification evidence |
+| ------- | ------------------------------------------------------------------------------------ | ---------- | --------------------- |
+| P5-AC01 | All planned box model lessons are interactive.                                       | Not Tested |                       |
+| P5-AC02 | X-Ray dimensions match measured DOM dimensions.                                      | Not Tested |                       |
+| P5-AC03 | Content-box and border-box differences are accurately explained.                     | Not Tested |                       |
+| P5-AC04 | Real-world examples are available.                                                   | Not Tested |                       |
+| P5-AC05 | Related properties are navigable.                                                    | Not Tested |                       |
+| P5-AC06 | Representative edge cases are tested.                                                | Not Tested |                       |
+| P5-AC07 | Explanations of visible behaviour agree with values measured in the browser. (added) | Not Tested |                       |
+
+## Phase 6: Flexbox Learning Module
+
+| ID      | Acceptance criterion                                       | Status     | Verification evidence |
+| ------- | ---------------------------------------------------------- | ---------- | --------------------- |
+| P6-AC01 | All registered stable Flexbox properties have lessons.     | Not Tested |                       |
+| P6-AC02 | Main and cross axes update correctly.                      | Not Tested |                       |
+| P6-AC03 | Flex direction changes affect explanations and overlays.   | Not Tested |                       |
+| P6-AC04 | Growth and shrinkage examples use native browser behavior. | Not Tested |                       |
+| P6-AC05 | Wrapping and alignment examples work.                      | Not Tested |                       |
+| P6-AC06 | Real-world Flexbox examples are functional.                | Not Tested |                       |
+
+## Phase 7: CSS Grid Learning Module
+
+| ID      | Acceptance criterion                                            | Status     | Verification evidence |
+| ------- | --------------------------------------------------------------- | ---------- | --------------------- |
+| P7-AC01 | Registered stable Grid properties have interactive lessons.     | Not Tested |                       |
+| P7-AC02 | Grid overlays reflect actual browser geometry.                  | Not Tested |                       |
+| P7-AC03 | Track sizing changes update previews.                           | Not Tested |                       |
+| P7-AC04 | Named areas are editable.                                       | Not Tested |                       |
+| P7-AC05 | Auto-fit and auto-fill differences are demonstrated accurately. | Not Tested |                       |
+| P7-AC06 | Real-world Grid examples work responsively.                     | Not Tested |                       |
+
+## Phase 8: Real-World Studio
+
+| ID      | Acceptance criterion                                | Status     | Verification evidence |
+| ------- | --------------------------------------------------- | ---------- | --------------------- |
+| P8-AC01 | Components are functional and visually polished.    | Not Tested |                       |
+| P8-AC02 | Learners can select elements.                       | Not Tested |                       |
+| P8-AC03 | Selected elements expose relevant CSS properties.   | Not Tested |                       |
+| P8-AC04 | Property changes update components.                 | Not Tested |                       |
+| P8-AC05 | Property Lab navigation preserves relevant context. | Not Tested |                       |
+
+## Phase 9: Comparison Arena
+
+| ID      | Acceptance criterion                          | Status     | Verification evidence |
+| ------- | --------------------------------------------- | ---------- | --------------------- |
+| P9-AC01 | Preview configurations remain isolated.       | Not Tested |                       |
+| P9-AC02 | Synchronized controls behave predictably.     | Not Tested |                       |
+| P9-AC03 | Comparisons use equivalent conditions.        | Not Tested |                       |
+| P9-AC04 | Generated code matches each preview.          | Not Tested |                       |
+| P9-AC05 | Explanations identify meaningful differences. | Not Tested |                       |
+
+## Phase 10: CSS X-Ray Advanced
+
+| ID       | Acceptance criterion                                            | Status     | Verification evidence |
+| -------- | --------------------------------------------------------------- | ---------- | --------------------- |
+| P10-AC01 | Overlays remain aligned during resize and scroll.               | Not Tested |                       |
+| P10-AC02 | Stacking context explanations are technically accurate.         | Not Tested |                       |
+| P10-AC03 | Cascade explanations identify supported winning rules.          | Not Tested |                       |
+| P10-AC04 | Derived information is distinguished from measured information. | Not Tested |                       |
+| P10-AC05 | Visualizations have accessible alternatives.                    | Not Tested |                       |
+
+## Phase 11: Responsive Universe
+
+| ID       | Acceptance criterion                                      | Status     | Verification evidence |
+| -------- | --------------------------------------------------------- | ---------- | --------------------- |
+| P11-AC01 | Native media queries respond to preview viewport changes. | Not Tested |                       |
+| P11-AC02 | Container queries respond to container changes.           | Not Tested |                       |
+| P11-AC03 | Active query indicators are accurate.                     | Not Tested |                       |
+| P11-AC04 | Long content and dynamic content can be simulated.        | Not Tested |                       |
+| P11-AC05 | Responsive experiments remain isolated.                   | Not Tested |                       |
+
+## Phase 12: Motion Studio
+
+| ID       | Acceptance criterion                                  | Status     | Verification evidence |
+| -------- | ----------------------------------------------------- | ---------- | --------------------- |
+| P12-AC01 | Timeline controls manipulate supported animations.    | Not Tested |                       |
+| P12-AC02 | Keyframe editing updates generated CSS.               | Not Tested |                       |
+| P12-AC03 | Easing controls produce valid CSS.                    | Not Tested |                       |
+| P12-AC04 | Transform controls produce accurate native rendering. | Not Tested |                       |
+| P12-AC05 | Reduced-motion preferences are respected.             | Not Tested |                       |
+
+## Phase 13: Foundational Curriculum Expansion
+
+| ID       | Acceptance criterion                                                  | Status     | Verification evidence |
+| -------- | --------------------------------------------------------------------- | ---------- | --------------------- |
+| P13-AC01 | Registered features have accurate educational content. (every module) | Not Tested |                       |
+| P13-AC02 | Appropriate interactive controls are available. (every module)        | Not Tested |                       |
+| P13-AC03 | Real-world examples are included. (every module)                      | Not Tested |                       |
+| P13-AC04 | Common mistakes are explained. (every module)                         | Not Tested |                       |
+| P13-AC05 | Relevant visualizations are available. (every module)                 | Not Tested |                       |
+| P13-AC06 | Compatibility information is provided. (every module)                 | Not Tested |                       |
+| P13-AC07 | Tests pass. (every module)                                            | Not Tested |                       |
+| P13-AC08 | Coverage tracker is updated. (every module)                           | Not Tested |                       |
+
+## Phase 14: Intermediate and Advanced Curriculum Expansion
+
+| ID       | Acceptance criterion                                              | Status     | Verification evidence |
+| -------- | ----------------------------------------------------------------- | ---------- | --------------------- |
+| P14-AC01 | Every planned module is implemented or has documented exclusions. | Not Tested |                       |
+| P14-AC02 | Experimental features are identified.                             | Not Tested |                       |
+| P14-AC03 | Unsupported features have appropriate explanations.               | Not Tested |                       |
+| P14-AC04 | Coverage tracker accurately reflects actual implementation.       | Not Tested |                       |
+| P14-AC05 | Curriculum gaps are documented.                                   | Not Tested |                       |
+
+## Phase 15: Diagnostics and CSS Detective
+
+| ID       | Acceptance criterion                                       | Status     | Verification evidence |
+| -------- | ---------------------------------------------------------- | ---------- | --------------------- |
+| P15-AC01 | Supported diagnostic rules identify known scenarios.       | Not Tested |                       |
+| P15-AC02 | Diagnostic messages explain underlying causes.             | Not Tested |                       |
+| P15-AC03 | Challenges can be completed through valid solutions.       | Not Tested |                       |
+| P15-AC04 | Alternative valid solutions are accepted where applicable. | Not Tested |                       |
+| P15-AC05 | False-positive risks and limitations are documented.       | Not Tested |                       |
+
+## Phase 16: Build Studio and Recipe Library
+
+| ID       | Acceptance criterion                          | Status     | Verification evidence |
+| -------- | --------------------------------------------- | ---------- | --------------------- |
+| P16-AC01 | Learners can complete practical projects.     | Not Tested |                       |
+| P16-AC02 | Projects combine multiple CSS concepts.       | Not Tested |                       |
+| P16-AC03 | Exported code reflects the project.           | Not Tested |                       |
+| P16-AC04 | Recipes include explanations and limitations. | Not Tested |                       |
+| P16-AC05 | Saved projects can be restored.               | Not Tested |                       |
+
+## Phase 17: Learning Intelligence and Personalization
+
+| ID       | Acceptance criterion                             | Status     | Verification evidence |
+| -------- | ------------------------------------------------ | ---------- | --------------------- |
+| P17-AC01 | Progress persists after refresh.                 | Not Tested |                       |
+| P17-AC02 | Saved experiments can be restored.               | Not Tested |                       |
+| P17-AC03 | Relationship nodes navigate to relevant lessons. | Not Tested |                       |
+| P17-AC04 | History replay reflects recorded changes.        | Not Tested |                       |
+| P17-AC05 | Local data export and import are validated.      | Not Tested |                       |
+
+## Phase 18: Accessibility, Performance and Quality Hardening
+
+| ID       | Acceptance criterion                                        | Status     | Verification evidence |
+| -------- | ----------------------------------------------------------- | ---------- | --------------------- |
+| P18-AC01 | Agreed performance targets are measured.                    | Not Tested |                       |
+| P18-AC02 | Critical accessibility issues are resolved.                 | Not Tested |                       |
+| P18-AC03 | Supported browser tests pass or limitations are documented. | Not Tested |                       |
+| P18-AC04 | Security isolation tests pass.                              | Not Tested |                       |
+| P18-AC05 | Critical user journeys pass end-to-end tests.               | Not Tested |                       |
+
+## Phase 19: Complete CSS Coverage Audit
+
+| ID       | Acceptance criterion                                             | Status     | Verification evidence |
+| -------- | ---------------------------------------------------------------- | ---------- | --------------------- |
+| P19-AC01 | Every feature in the defined registry has a recorded status.     | Not Tested |                       |
+| P19-AC02 | All in-scope stable features have verified learning experiences. | Not Tested |                       |
+| P19-AC03 | Experimental and deprecated features are clearly categorized.    | Not Tested |                       |
+| P19-AC04 | Exclusions are explicitly documented.                            | Not Tested |                       |
+| P19-AC05 | Coverage claims are supported by registry evidence.              | Not Tested |                       |
+
+## Phase 20: Production Release
+
+| ID       | Acceptance criterion                         | Status     | Verification evidence |
+| -------- | -------------------------------------------- | ---------- | --------------------- |
+| P20-AC01 | Production build succeeds.                   | Not Tested |                       |
+| P20-AC02 | Critical learning journeys are verified.     | Not Tested |                       |
+| P20-AC03 | No unresolved critical defects remain.       | Not Tested |                       |
+| P20-AC04 | Deployment instructions are complete.        | Not Tested |                       |
+| P20-AC05 | Documentation matches actual implementation. | Not Tested |                       |
+| P20-AC06 | Final user approval is obtained.             | Not Tested |                       |
