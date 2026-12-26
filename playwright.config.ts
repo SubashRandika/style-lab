@@ -9,7 +9,8 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   // Some tests visit every screen, which is slow on a busy machine. No test measures speed by this.
   timeout: 60_000,
-  reporter: 'list',
+  // In CI, failures also appear as notes on the run, which can be read without signing in.
+  reporter: process.env.CI ? [['list'], ['github']] : 'list',
   use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
   webServer: { command: `npm run start -- -p ${port}`, port, reuseExistingServer: false },
   projects: [
