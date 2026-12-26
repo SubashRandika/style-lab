@@ -62,6 +62,7 @@ Global     Search (Ctrl K), learning mode, theme, settings, help
 | Learning home              | `/`                               | Continue where you left off, then explore       | 2                |
 | Curriculum explorer        | `/learn`                          | Browse modules with honest status               | 3                |
 | Module                     | `/learn/[module]`                 | Ordered lessons in one module                   | 3                |
+| Facts                      | `/reference/[kind]/[name]`        | Facts and support for one CSS feature           | 3                |
 | Lesson                     | `/learn/[module]/[lesson]`        | Guided lesson around the workspace              | 3 shell, 4 live  |
 | Property Lab index         | `/lab`                            | Find a property or saved experiment             | 4                |
 | Property Lab               | `/lab/[property]`                 | Same workspace without the lesson; free editing | 4                |
@@ -77,7 +78,7 @@ Global     Search (Ctrl K), learning mode, theme, settings, help
 | Saved, bookmarks, progress | `/library`                        | One screen, three tabs                          | saved 4, rest 17 |
 | Settings, help             | `/settings`, `/help`              | Preferences, data deletion, shortcuts           | 2                |
 
-The four destinations are always in the main menu. Until its tools exist, a destination shows an overview that lists them as "Planned", without links (D-18). The curriculum lists planned modules the same way.
+The four destinations are always in the main menu. Until its tools exist, a destination shows an overview that lists them as "Planned", without links (D-18). Every module and every CSS feature has a page from Phase 3 on; where there is no lesson, the page says so.
 
 ## Learning modes
 

@@ -5,7 +5,7 @@ import { gzipSync } from 'node:zlib'
 
 const READING = 170
 const WORKSPACE = 260
-const isWorkspace = (route) => route === '/design-system' || route.startsWith('/learn/')
+const isWorkspace = (route) => route === '/design-system' || /^\/learn\/[^/]+\/[^/]+$/.test(route)
 
 const root = '.next/server/app'
 const pages = readdirSync(root, { recursive: true, withFileTypes: true })
@@ -14,6 +14,13 @@ const pages = readdirSync(root, { recursive: true, withFileTypes: true })
 if (pages.length === 0) throw new Error('No built pages found. Run "npm run build" first.')
 
 let failed = false
+const sizes = new Map() // chunk sizes, because hundreds of pages share the same files
+const sizeOf = (src) => {
+  if (!sizes.has(src))
+    sizes.set(src, gzipSync(readFileSync(join('.next', src.replace('/_next/', '')))).length)
+  return sizes.get(src)
+}
+const lines = new Map()
 for (const page of pages) {
   const route =
     '/' +
@@ -25,15 +32,16 @@ for (const page of pages) {
   const files = new Set([...tags].filter(([tag]) => !/nomodule/i.test(tag)).map(([, src]) => src))
   if (files.size === 0)
     throw new Error(`${route}: no scripts found. The check no longer matches Next's output.`)
-  const bytes = [...files].reduce(
-    (sum, src) => sum + gzipSync(readFileSync(join('.next', src.replace('/_next/', '')))).length,
-    0,
-  )
+  const bytes = [...files].reduce((sum, src) => sum + sizeOf(src), 0)
   const size = bytes / 1024
   const budget = isWorkspace(route) ? WORKSPACE : READING
   if (size > budget) failed = true
-  console.log(
-    `${size > budget ? 'OVER' : 'ok  '} ${route}: ${size.toFixed(1)} KB of ${budget} KB gzip`,
-  )
+  // Facts and module pages come in hundreds: report each distinct result once.
+  const group = route
+    .replace(/^\/reference\/.*/, '/reference/*')
+    .replace(/^\/learn\/[^/]+$/, '/learn/*')
+  const line = `${size > budget ? 'OVER' : 'ok  '} ${group}: ${size.toFixed(1)} KB of ${budget} KB gzip`
+  lines.set(line, (lines.get(line) ?? 0) + 1)
 }
+for (const [line, count] of lines) console.log(count > 1 ? `${line} (${count} pages)` : line)
 process.exit(failed ? 1 : 0)

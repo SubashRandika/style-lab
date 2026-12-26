@@ -7,6 +7,8 @@ export default defineConfig({
   testMatch: '*.spec.ts',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
+  // Some tests visit every screen, which is slow on a busy machine. No test measures speed by this.
+  timeout: 60_000,
   reporter: 'list',
   use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
   webServer: { command: `npm run start -- -p ${port}`, port, reuseExistingServer: false },

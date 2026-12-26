@@ -1,0 +1,137 @@
+import { expect, test, type Page } from '@playwright/test'
+
+let errors: string[] = []
+test.beforeEach(async ({ page }) => {
+  errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
+})
+test.afterEach(() => expect(errors).toEqual([]))
+
+const total = (page: Page) => page.getByRole('main').getByRole('status')
+
+test('the curriculum can be filtered, shared and cleared', async ({ page }) => {
+  await page.goto('/learn')
+  await expect(total(page)).toHaveText('936 features')
+  await expect(page.getByRole('link', { name: 'flex-wrap', exact: true })).toBeHidden()
+
+  await page.getByLabel('Module').selectOption('Flexbox')
+  await page.getByLabel('Name contains').fill('wrap')
+  await expect(total(page)).toHaveText('1 feature')
+  await expect(page).toHaveURL('/learn?module=flexbox&q=wrap')
+  const result = page.getByRole('listitem').filter({ hasText: 'flex-wrap' })
+  await expect(result).toContainText('All major browsers')
+  await expect(result).toContainText('No lesson yet')
+
+  await page.reload()
+  await expect(total(page)).toHaveText('1 feature')
+  await expect(page.getByLabel('Name contains')).toHaveValue('wrap')
+
+  await page.getByRole('link', { name: 'flex-wrap', exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('flex-wrap')
+  await page.goBack()
+  await expect(total(page)).toHaveText('1 feature')
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await expect(total(page)).toHaveText('936 features')
+  await expect(page).toHaveURL('/learn')
+  await expect(page.getByLabel('Name contains')).toBeFocused()
+  await expect(page.getByLabel('Name contains')).toHaveValue('')
+})
+
+test('fast typing in the filter loses nothing, and other links reset it', async ({ page }) => {
+  await page.goto('/learn')
+  await page.waitForLoadState('networkidle')
+  const field = page.getByLabel('Name contains')
+  await field.focus()
+  await page.keyboard.type('margin-block')
+  await page.keyboard.press('Home')
+  await page.keyboard.type('scroll-')
+  await expect(field).toHaveValue('scroll-margin-block')
+  await expect(page).toHaveURL('/learn?q=scroll-margin-block')
+  await expect(total(page)).toHaveText('3 features')
+  await page.getByRole('link', { name: 'All CSS features' }).click()
+  await expect(total(page)).toHaveText('936 features')
+  await expect(field).toHaveValue('')
+})
+
+test('exactly one feature has a lesson, and impossible filters explain themselves', async ({
+  page,
+}) => {
+  await page.goto('/learn?lesson=yes')
+  await expect(total(page)).toHaveText('1 feature')
+  await expect(page.getByRole('main').getByText('Lesson started')).toBeVisible()
+  await page.getByLabel('Kind').selectOption('Selectors')
+  await expect(page.getByText('Nothing matches all of these filters')).toBeVisible()
+})
+
+test('a module opens by keyboard and leads to its neighbours', async ({ page }) => {
+  await page.goto('/learn')
+  await page.waitForLoadState('networkidle')
+  const grid = page.locator('details').filter({ hasText: 'CSS Grid' })
+  await grid.locator('summary').focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('link', { name: 'grid-area', exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Open the CSS Grid module' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('CSS Grid')
+  await expect(page.getByText('No lessons yet.')).toBeVisible()
+  await page
+    .getByRole('navigation', { name: 'Modules' })
+    .getByRole('link', { name: 'Flexbox' })
+    .click()
+  await expect(page.getByRole('main').getByRole('link', { name: 'justify-content' })).toHaveCount(2)
+})
+
+test('facts pages show facts, gaps and warnings', async ({ page }) => {
+  await page.goto('/reference/property/flex-wrap')
+  const main = page.getByRole('main')
+  await expect(main).toContainText('No lesson yet.')
+  await expect(main).toContainText('nowrap')
+  await expect(main.getByRole('row')).toHaveCount(8)
+
+  await page.goto('/reference/type/length')
+  await expect(main).toContainText('Not listed in our sources')
+
+  await page.goto('/reference/property/clip')
+  await expect(main).toContainText('Deprecated. Avoid it in new work')
+
+  await page.goto('/reference/property/margin')
+  await main.getByRole('link', { name: 'margin-top', exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('margin-top')
+  await expect(main.getByRole('heading', { name: 'Also set by' })).toBeVisible()
+
+  await page.goto('/reference/property/justify-content')
+  await main.getByRole('link', { name: 'Open the lesson' }).click()
+  await expect(page.getByRole('heading', { name: 'What it needs' })).toBeVisible()
+})
+
+test('the browser accepts every value the lesson teaches', async ({ page }) => {
+  await page.goto('/learn/flexbox/justify-content')
+  await page.getByRole('radio', { name: 'Engineer' }).check()
+  const values = await page
+    .getByRole('region', { name: 'Inspector' })
+    .locator('li code')
+    .allTextContents()
+  expect(values).toHaveLength(6)
+  const refused = await page.evaluate(
+    (list) => list.filter((value) => !CSS.supports('justify-content', value)),
+    values,
+  )
+  expect(refused).toEqual([])
+})
+
+test('search tolerates typing mistakes and explains a failure to load', async ({ page }) => {
+  await page.goto('/help')
+  await page.waitForLoadState('networkidle')
+  await page.route('**/search-index.json', (route) => route.abort())
+  await page.keyboard.press('Control+k')
+  await expect(page.getByText('Search could not load')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.unroute('**/search-index.json')
+
+  await page.keyboard.press('Control+k')
+  await expect(page.getByRole('option').first()).toBeVisible()
+  await page.keyboard.type('justfy')
+  await expect(page.getByRole('option').first()).toContainText('justify-content')
+  await expect(page.getByRole('option').nth(1)).toContainText('no lesson yet')
+  errors = errors.filter((error) => !/search-index|ERR_FAILED/.test(error))
+})

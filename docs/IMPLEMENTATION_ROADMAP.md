@@ -110,3 +110,62 @@ Approved and delivered 2026-12-26. Differences from the plan:
 **Expected final outcome:** You can move through the whole app shell on any screen size and always tell what works today.
 
 **UI review instructions:** Run `npm run dev` and open `http://localhost:3000`. Go through the welcome screen, open the sample lesson, switch modes, collapse and resize panels, then reload. Press Ctrl K and search for "flex". Repeat at phone width.
+
+---
+
+# PHASE 3: IMPLEMENTATION PLAN
+
+Approved and delivered 2026-12-26, with facts pages for all 936 features. Differences from the plan:
+
+- **Not done:** comparing ten properties with their published specifications by hand. A test compares them with values written from memory instead (K-10).
+- The count of stable features stays at 608, not the 612 measured while planning: deprecated and vendor-specific features are left out (D-22).
+- The generator writes one file, one feature per line, instead of one file per kind.
+- 31 stable features have no syntax in the sources, not 39.
+- Filters use the browser's own select, to keep `/learn` within its JavaScript budget (D-25).
+
+**Objective:** Give StyleLab accurate CSS facts, and a curriculum anyone can search that shows honestly what exists and what does not.
+
+**Current state:** 24 modules are listed by title. One sample lesson exists, with hand-typed facts. Search covers about 40 entries. The coverage tracker is written by hand.
+
+**Measured before planning** (scratch build with the pinned packages):
+
+- The registry has 936 features: 675 properties, 159 selectors, 25 at-rules, 77 types and functions. 612 are stable in all major browsers; the tracker says 608, so the counting rule must be settled.
+- Syntax is known for 439 of the 440 stable properties, and the initial value for 435. Among stable selectors, at-rules and types, 39 have no syntax in the source.
+- All facts together are 36 KB compressed. Names for search are about 7 KB.
+
+**Planned functionality:**
+
+- A generator script that merges the three data packages into one checked file per kind. The result is committed, so a package update shows up as a reviewable change.
+- Schemas (Zod) for facts, lessons, example components and prerequisite rules. A wrong or missing reference fails the build.
+- Every feature assigned to exactly one module, by rules for each specification plus a short list of exceptions.
+- A curriculum explorer at `/learn`, with filters for module, kind, progress and browser support.
+- A page for each module, and a facts page for each feature: syntax, initial value, inheritance, browser support, link to the specification, and "No lesson yet" where that is true.
+- The `justify-content` lesson rebuilt from the registry, with its prerequisites ("needs a flex, grid or multi-column container") and links to related features.
+- Search over all features, modules and screens, tolerant of small typing mistakes, plus problem phrases such as "center a div".
+- `CSS_COVERAGE_TRACKER.md` generated from the registry and lessons.
+
+**UI/UX changes:** `/learn` becomes the explorer; home keeps "continue" and the module list, whose modules now open. Filters are kept in the address, so a view can be shared. Progress and browser support are separate labels, always with text.
+
+**Technical approach:** The data packages are development dependencies and never reach the browser. Pages are built ahead of time from the generated files. The explorer sends only names, modules and statuses. The search index loads when search first opens.
+
+**Dependencies to add:** `@webref/css` 8.8.4, `@mdn/browser-compat-data` 8.1.14, `web-features` 3.51.0 and `zod` 4.6.7 (development only), `minisearch` 7.3.0. Licences: MIT, CC0, Apache-2.0.
+
+**Risks:**
+
+| Risk                                            | Response                                                                                      |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Rules put a feature in the wrong module         | Review the list of assignments per module; an unassigned feature fails the build              |
+| The sources disagree or lack a fact             | Show "Not listed in our sources"; never fill a gap by hand. Report the gaps in the tracker    |
+| 936 plain pages make the app look more finished | Every page without a lesson says so at the top; coverage counts lessons, not pages            |
+| About 960 more pages slow the build             | Measure it. If the build passes two minutes, build facts pages for stable features only first |
+| Long lists are slow or hard to use on a phone   | Group by module, show one module at a time on small screens, measure with all 936             |
+
+**Not in this phase:** live preview, controls that change CSS, checking prerequisites against a real page (Phase 4), and new lessons.
+
+**Testing plan:** Unit tests for the merge, the schemas (including deliberately broken records), module assignment and search ranking. A CI check that regenerating changes nothing. Facts for ten well-known properties compared with their specifications by hand. In Chromium, Firefox and WebKit: filters, keyboard use, shared addresses, a sample of facts pages, accessibility in both themes, and five widths.
+
+**Acceptance criteria:** P3-AC01 to P3-AC05, plus three additions: P3-AC06 every feature belongs to exactly one module; P3-AC07 regenerating the registry from the pinned packages changes nothing; P3-AC08 a feature without a lesson says so on its page, in the explorer and in search.
+
+**Expected outcome:** Search for any CSS property and see correct facts, where it belongs in the curriculum, and whether a lesson exists yet.
+
+**UI review instructions:** Open `/learn`; filter to Flexbox; open `flex-wrap` and read its facts; search "justfy" and "center a div"; filter to features with a lesson and see exactly one.

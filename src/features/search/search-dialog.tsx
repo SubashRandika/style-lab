@@ -1,16 +1,25 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Autocomplete, Input, ListBox, ListBoxItem, SearchField, Text } from 'react-aria-components'
-import { search } from './entries'
+import type { Entry } from './entries'
+import { loadSearch } from './search'
 
 /** Loaded when first opened, by SearchButton. */
 export default function SearchDialog({ onClose }: { onClose: () => void }) {
   const router = useRouter()
   const dialog = useRef<HTMLDialogElement>(null)
   const [query, setQuery] = useState('')
-  const results = search(query)
+  const [search, setSearch] = useState<((query: string) => Entry[]) | 'failed'>()
+  const results = typeof search === 'function' ? search(query) : []
+
+  useEffect(() => {
+    loadSearch().then(
+      (ready) => setSearch(() => ready),
+      () => setSearch('failed'),
+    )
+  }, [])
 
   useLayoutEffect(() => {
     const element = dialog.current!
@@ -32,11 +41,11 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
       <div className="flex max-h-[70dvh] flex-col">
         <Autocomplete inputValue={query} onInputChange={setQuery}>
           <SearchField
-            aria-label="Search lessons, modules and pages"
+            aria-label="Search CSS features, modules and pages"
             className="border-b border-line p-2"
           >
             <Input
-              placeholder="Search lessons, modules and pages"
+              placeholder="Search CSS features, modules and pages"
               className="min-h-10 w-full rounded-control bg-transparent px-2 text-lesson -outline-offset-2 placeholder:text-fg-2 [&::-webkit-search-cancel-button]:hidden"
               // Escape closes search at once, instead of clearing the text first.
               onKeyDown={(event) => event.key === 'Escape' && onClose()}
@@ -44,9 +53,9 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
           </SearchField>
           <ListBox
             aria-label="Results"
-            items={results.map((entry) => ({ ...entry, id: `${entry.kind}:${entry.title}` }))}
+            items={results}
             onAction={(id) => {
-              const entry = results.find(({ kind, title }) => `${kind}:${title}` === id)
+              const entry = results.find((result) => result.id === id)
               if (!entry) return
               onClose()
               router.push(entry.path)
@@ -54,7 +63,11 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
             className="min-h-0 overflow-auto p-1 outline-none"
             renderEmptyState={() => (
               <p className="p-3 text-fg-2">
-                Nothing matches “{query}”. Try a shorter word, or a topic such as “flexbox”.
+                {!search
+                  ? 'Loading…'
+                  : search === 'failed'
+                    ? 'Search could not load. Check your connection, then close and open it again.'
+                    : `Nothing matches “${query}”. Try a shorter word, or a topic such as “flexbox”.`}
               </p>
             )}
           >
@@ -63,11 +76,18 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
                 textValue={entry.title}
                 className="flex min-h-9 cursor-pointer items-center justify-between gap-4 rounded-control px-3 -outline-offset-2 data-focused:bg-surface-2 pointer-coarse:min-h-11"
               >
-                <Text slot="label" className={entry.kind === 'Lesson' ? 'font-mono' : ''}>
+                <Text
+                  slot="label"
+                  className={
+                    /^(Page|Module|Planned tool)$/.test(entry.detail) || entry.title.includes(' ')
+                      ? ''
+                      : 'font-mono'
+                  }
+                >
                   {entry.title}
                 </Text>
                 <Text slot="description" className="shrink-0 text-fg-2">
-                  {entry.kind}
+                  {entry.detail}
                 </Text>
               </ListBoxItem>
             )}

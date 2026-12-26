@@ -1,63 +1,75 @@
 import { areas, navigation } from '@/content/areas'
-import { lessonPath, lessons } from '@/content/lessons'
+import { features, lessonByFact } from '@/content/curriculum'
 import { modules } from '@/content/modules'
+import { phrases } from '@/content/phrases'
+import { factById } from '@/registry'
+import { kindLabels } from '@/registry/labels'
 
-export type Entry = { path: string; title: string; kind: string; keywords: string }
+/** Built on the server into /search-index.json. Browser code imports only the type. */
+export type Entry = {
+  id: string
+  path: string
+  title: string
+  /** Shown beside the title. It says so when a feature has no lesson. */
+  detail: string
+  /** Other words to find it by. */
+  words: string
+  /** Above 1 comes first among equal matches; below 1 comes last. */
+  weight: number
+}
 
-const page = (path: string, title: string, keywords = ''): Entry => ({
+const page = (path: string, title: string, words = ''): Entry => ({
+  id: `page:${path}`,
   path,
   title,
-  kind: 'Page',
-  keywords,
+  detail: 'Page',
+  words,
+  weight: 1.5,
 })
 
+const phrasesFor = (id: string) =>
+  phrases.filter(([, ids]) => ids.includes(id)).map(([phrase]) => phrase)
+
 export const entries: Entry[] = [
-  ...lessons.map((lesson) => ({
-    path: lessonPath(lesson),
-    title: lesson.title,
-    kind: 'Lesson',
-    keywords: `${lesson.module} ${lesson.keywords.join(' ')} ${lesson.values.map(({ value }) => value).join(' ')}`,
+  ...features.map((feature): Entry => {
+    const fact = factById.get(feature.id)!
+    const lesson = lessonByFact.get(feature.id)
+    const old = feature.availability === 'deprecated' || feature.availability === 'vendor'
+    return {
+      id: feature.id,
+      path: feature.path,
+      title: feature.name,
+      detail: lesson ? 'Lesson' : `${kindLabels[feature.kind].one}, no lesson yet`,
+      words: [
+        ...phrasesFor(feature.id),
+        ...(fact.includes ?? []),
+        ...(lesson ? [...lesson.keywords, ...lesson.values.map(({ value }) => value)] : []),
+      ].join(' '),
+      weight: lesson ? 3 : old ? 0.3 : 1,
+    }
+  }),
+  ...modules.map((module): Entry => ({
+    id: `module:${module.slug}`,
+    path: `/learn/${module.slug}`,
+    title: module.title,
+    detail: 'Module',
+    words: module.summary,
+    weight: 1.5,
   })),
-  ...navigation.map(({ path, title }) =>
-    page(path, title, path === '/' ? 'home start curriculum' : ''),
-  ),
+  ...navigation.map(({ path, title }) => page(path, title, path === '/' ? 'home start' : '')),
+  page('/learn', 'Curriculum', 'all features modules explore'),
   page('/settings', 'Settings', 'theme dark light mode reset delete data'),
   page('/help', 'Help', 'keyboard shortcuts'),
   page('/welcome', 'Welcome', 'start mode beginner'),
   page('/design-system', 'Design system', 'colours controls components'),
-  ...modules
-    .filter((module) => !lessons.some((lesson) => lesson.module === module.slug))
-    .map((module) => ({
-      path: `/#${module.slug}`,
-      title: module.title,
-      kind: 'Planned module',
-      keywords: module.summary,
-    })),
   ...Object.values(areas).flatMap((area) =>
-    area.tools.map((tool) => ({
+    area.tools.map((tool): Entry => ({
+      id: `tool:${tool.title}`,
       path: area.path,
       title: tool.title,
-      kind: 'Planned tool',
-      keywords: tool.summary,
+      detail: 'Planned tool',
+      words: tool.summary,
+      weight: 0.8,
     })),
   ),
 ]
-
-/**
- * Every word must match somewhere; matches in the title come first.
- * shortcut: a plain scan of about 40 entries. Phase 3 replaces it when the CSS registry joins.
- */
-export function search(query: string): Entry[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-  const score = (entry: Entry) => {
-    const title = entry.title.toLowerCase()
-    const all = `${title} ${entry.keywords.toLowerCase()} ${entry.kind.toLowerCase()}`
-    if (!words.every((word) => all.includes(word))) return 0
-    return words.every((word) => title.includes(word)) ? 2 : 1
-  }
-  return entries
-    .map((entry) => ({ entry, score: score(entry) }))
-    .filter((result) => result.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .map((result) => result.entry)
-}

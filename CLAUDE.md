@@ -40,6 +40,7 @@ npm run dev            # http://localhost:3000
 npm run format:check
 npm run lint
 npm run typecheck
+npm run registry:check # generated facts match the pinned packages
 npm run test           # unit and component
 npm run test:coverage
 npm run build
@@ -48,6 +49,8 @@ npm run test:e2e       # after a build; WebKit runs in CI only (K-01)
 ```
 
 Run all of these before finishing a phase.
+
+After updating a data package or a lesson: `npm run registry` rebuilds the facts, `npm run coverage:update` rebuilds the coverage tracker. Never edit either by hand.
 
 ## Documents to keep in step
 

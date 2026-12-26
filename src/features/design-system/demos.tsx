@@ -9,6 +9,7 @@ import { buttonClass, type ButtonVariant } from '@/components/ui/button-class'
 import { Dialog } from '@/components/ui/dialog'
 import { NumberField, TextField, inputClass } from '@/components/ui/field'
 import { SegmentedControl } from '@/components/ui/segmented-control'
+import { NativeSelect } from '@/components/ui/native-select'
 import { Select } from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
 import { SplitPanels } from '@/components/ui/split-panels'
@@ -139,6 +140,12 @@ export function SelectDemo() {
         value="stretch"
         onChange={() => {}}
         isDisabled
+      />
+      <NativeSelect
+        label="On reading pages"
+        options={options}
+        value={value}
+        onChange={(next) => setValue(next as typeof value)}
       />
     </div>
   )

@@ -17,10 +17,14 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "budget": "node scripts/check-budget.mjs"
+    "budget": "node scripts/check-budget.mjs",
+    "registry": "node scripts/registry/generate.mjs",
+    "registry:check": "node scripts/registry/generate.mjs --check",
+    "coverage:update": "vitest run src/content/coverage.test.ts -u"
   },
   "dependencies": {
     "lucide-react": "1.96.0",
+    "minisearch": "7.3.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-aria-components": "1.23.0",
@@ -30,6 +34,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@mdn/browser-compat-data": "8.1.14",
     "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "4.3.5",
     "@testing-library/dom": "10.4.2",
@@ -39,6 +44,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitest/coverage-v8": "5.1.2",
+    "@webref/css": "8.8.4",
     "eslint": "10.17.0",
     "eslint-config-next": "16.5.3",
     "jsdom": "31.3.0",
@@ -46,7 +52,9 @@
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "vite": "8.4.6",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "web-features": "3.51.0",
+    "zod": "4.6.7"
   },
   "overrides": {
     "eslint-plugin-react": {

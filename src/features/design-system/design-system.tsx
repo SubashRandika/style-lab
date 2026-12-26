@@ -73,7 +73,7 @@ const controls: { title: string; use: string; demo: ReactNode }[] = [
   },
   {
     title: 'Select',
-    use: 'For five or more options. Type to jump to one.',
+    use: 'For five or more options. Type to jump to one. Reading pages use the browser’s own list, which loads faster.',
     demo: <Demo.SelectDemo />,
   },
   {

@@ -15,7 +15,7 @@ export function MainNav() {
       <ul className="flex h-full">
         {navigation.map(({ path, title }) => {
           const here = pathname === path
-          const inside = path === '/' && pathname.startsWith('/learn')
+          const inside = path === '/' && /^\/(learn|reference)/.test(pathname)
           return (
             <li key={path} className="max-md:flex-1">
               <Link

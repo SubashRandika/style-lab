@@ -1,7 +1,11 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { features } from '@/content/curriculum'
 import { lessons } from '@/content/lessons'
+import { scenes } from '@/content/scenes'
+import { factRows } from '@/features/reference/fact-text'
 import { Workspace } from '@/features/workspace/workspace'
+import { factById } from '@/registry'
 
 type Props = { params: Promise<{ module: string; lesson: string }> }
 
@@ -21,5 +25,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function LessonPage({ params }: Props) {
-  return <Workspace lesson={await find(params)} />
+  const lesson = await find(params)
+  // curriculum.ts has checked that every one of these exists.
+  const related = lesson.related.map(({ id, note }) => {
+    const { name, path } = features.find((feature) => feature.id === id)!
+    return { name, path, note }
+  })
+  return (
+    <Workspace
+      lesson={lesson}
+      scene={scenes.find((scene) => scene.id === lesson.scene)!}
+      related={related}
+      facts={factRows(factById.get(lesson.facts[0]!)!)}
+    />
+  )
 }

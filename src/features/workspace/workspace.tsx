@@ -1,13 +1,23 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, type ReactNode } from 'react'
 import { SplitPanels } from '@/components/ui/split-panels'
 import { Tabs } from '@/components/ui/tabs'
 import { lessonPath, type Lesson } from '@/content/lessons'
+import type { Scene } from '@/content/lessons/schema'
+import { FactList, type FactRow } from '@/features/reference/fact-list'
 import { ModeSelect } from '@/features/shell/mode-select'
 import { setPanel, usePreferences } from '@/stores/preferences'
 
-export function Workspace({ lesson }: { lesson: Lesson }) {
+export type LessonData = {
+  lesson: Lesson
+  scene: Scene
+  related: { name: string; path: string; note: string }[]
+  facts: FactRow[]
+}
+
+export function Workspace({ lesson, scene, related, facts }: LessonData) {
   const inspector = usePreferences((state) => state.inspector)
   const code = usePreferences((state) => state.code)
 
@@ -37,10 +47,10 @@ export function Workspace({ lesson }: { lesson: Lesson }) {
             onOpenChange={(open) => setPanel('code', { open })}
             onSizeChange={(size) => setPanel('code', { size })}
             main={<Stage lesson={lesson} />}
-            side={<Code lesson={lesson} />}
+            side={<Code scene={scene} />}
           />
         }
-        side={<Inspector lesson={lesson} />}
+        side={<Inspector lesson={lesson} related={related} facts={facts} />}
       />
     </div>
   )
@@ -101,7 +111,7 @@ function Glyph({ value }: { value: string }) {
   )
 }
 
-function Inspector({ lesson }: { lesson: Lesson }) {
+function Inspector({ lesson, related, facts }: Omit<LessonData, 'scene'>) {
   const mode = usePreferences((state) => state.mode)
   const explorer = mode === 'explorer'
   const values = explorer ? lesson.values.filter(({ recommended }) => recommended) : lesson.values
@@ -123,9 +133,27 @@ function Inspector({ lesson }: { lesson: Lesson }) {
       <Section title="Why it works this way">
         <p className="text-fg-2">{lesson.why}</p>
       </Section>
+      {lesson.requires.length > 0 && (
+        <Section title="What it needs">
+          <ul className="flex flex-col gap-2 text-fg-2">
+            {lesson.requires.map((rule) => (
+              <li key={rule.id}>{rule.explain}</li>
+            ))}
+          </ul>
+        </Section>
+      )}
       {!explorer && (
         <Section title="Works together with">
-          <Terms items={lesson.worksWith.map(({ name, note }) => [name, note])} code />
+          <ul className="flex flex-col gap-2">
+            {related.map(({ name, path, note }) => (
+              <li key={path}>
+                <Link href={path} className="font-mono text-accent underline underline-offset-4">
+                  {name}
+                </Link>
+                <p className="text-fg-2">{note}</p>
+              </li>
+            ))}
+          </ul>
         </Section>
       )}
       <Section title="Common mistake">
@@ -133,34 +161,21 @@ function Inspector({ lesson }: { lesson: Lesson }) {
       </Section>
       {mode === 'engineer' && (
         <Section title="Specification facts">
-          <Terms items={lesson.facts.map(({ name, value }) => [name, value])} />
+          <FactList rows={facts} />
         </Section>
       )}
     </>
   )
 }
 
-function Terms({ items, code }: { items: [string, string][]; code?: boolean }) {
-  return (
-    <dl className="flex flex-col gap-2">
-      {items.map(([name, text]) => (
-        <div key={name}>
-          <dt className={code ? 'font-mono' : ''}>{name}</dt>
-          <dd className="wrap-anywhere text-fg-2">{text}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
-function Code({ lesson }: { lesson: Lesson }) {
+function Code({ scene }: { scene: Scene }) {
   const block = (source: string) => <pre className="overflow-auto font-mono">{source}</pre>
   return (
     <Tabs
       label="Code"
       tabs={[
-        { id: 'css', title: 'CSS', content: block(lesson.css) },
-        { id: 'html', title: 'HTML', content: block(lesson.html) },
+        { id: 'css', title: 'CSS', content: block(scene.css) },
+        { id: 'html', title: 'HTML', content: block(scene.html) },
       ]}
     />
   )

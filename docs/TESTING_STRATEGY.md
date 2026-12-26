@@ -17,16 +17,16 @@ jsdom has no layout engine, so nothing about sizes, overlays or `CSS.supports` i
 
 - **Isolation.** Every attack from the Phase 0 prototype becomes a permanent test in three engines, with real clicks.
 - **Truthfulness.** For each claim about visible behaviour, a test sets the value, measures the result and compares it with the explanation.
-- **Content.** Every lesson validates, its links resolve, and every feature has exactly one responsible lesson.
+- **Content.** Every lesson validates, its links resolve, and no feature has two lessons. The generated facts must match the pinned packages (`npm run registry:check`).
 - **Migrations.** Stored data from each old version still opens.
 
 ## When each runs
 
-| Moment            | Checks                                                                                            |
-| ----------------- | ------------------------------------------------------------------------------------------------- |
-| While working     | Tests for the files being changed                                                                 |
-| End of each phase | Format, lint, types, unit, build, budgets, Chromium and Firefox. Results are reported as they are |
-| CI on every push  | All of the above, plus WebKit                                                                     |
+| Moment            | Checks                                                                                                      |
+| ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| While working     | Tests for the files being changed                                                                           |
+| End of each phase | Format, lint, types, registry, unit, build, budgets, Chromium and Firefox. Results are reported as they are |
+| CI on every push  | All of the above, plus WebKit                                                                               |
 
 Independent checks run in parallel to keep feedback quick.
 

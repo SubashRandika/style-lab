@@ -41,13 +41,16 @@ Status is one of Passed, Failed, Partial or Not Tested. Nothing is marked Passed
 
 ## Phase 3: CSS Registry and Curriculum Engine
 
-| ID      | Acceptance criterion                                              | Status     | Verification evidence |
-| ------- | ----------------------------------------------------------------- | ---------- | --------------------- |
-| P3-AC01 | Registry entries are schema validated.                            | Not Tested |                       |
-| P3-AC02 | Lessons are generated from structured metadata.                   | Not Tested |                       |
-| P3-AC03 | Curriculum navigation works.                                      | Not Tested |                       |
-| P3-AC04 | Search returns relevant implemented content.                      | Not Tested |                       |
-| P3-AC05 | Coverage tracker distinguishes completed and incomplete features. | Not Tested |                       |
+| ID      | Acceptance criterion                                                                   | Status | Verification evidence                                                                                                                                          |
+| ------- | -------------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P3-AC01 | Registry entries are schema validated.                                                 | Passed | All 936 facts pass a strict schema while the pages are built; a unit test shows that broken facts are refused                                                  |
+| P3-AC02 | Lessons are generated from structured metadata.                                        | Passed | `justify-content` is rendered from its lesson file and the registry. Broken lessons, scenes and references are refused in `curriculum.test.ts`                 |
+| P3-AC03 | Curriculum navigation works.                                                           | Passed | Browser tests in Chromium and Firefox: filters, shared address, reload, back, keyboard, module to module, and every link on 14 screens. WebKit not checked yet |
+| P3-AC04 | Search returns relevant implemented content.                                           | Passed | Unit tests for ranking, typing mistakes and problem phrases; browser tests for keyboard use and a failed load                                                  |
+| P3-AC05 | Coverage tracker distinguishes completed and incomplete features.                      | Passed | Tracker is generated: 0 of 608 stable features complete, 1 started. A test fails if the file is out of date                                                    |
+| P3-AC06 | Every feature belongs to exactly one module. (added)                                   | Passed | The generator stops on a feature without a module, and each fact holds one module                                                                              |
+| P3-AC07 | Regenerating the registry from the pinned packages changes nothing. (added)            | Passed | `npm run registry:check` passes, and failed when a value was changed on purpose. Added to CI, which has not run yet                                            |
+| P3-AC08 | A feature without a lesson says so on its page, in the explorer and in search. (added) | Passed | Browser tests check the label on the facts page, in the explorer and in search                                                                                 |
 
 ## Phase 4: CSS Experiment and Preview Engine
 

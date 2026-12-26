@@ -1,10 +1,12 @@
-import type { Lesson } from '.'
+import type { Lesson } from './schema'
 
 export const justifyContent: Lesson = {
   module: 'flexbox',
   slug: 'justify-content',
   title: 'justify-content',
   code: true,
+  tier: 'full',
+  facts: ['property:justify-content'],
   summary:
     'Decides where the leftover space goes along the main axis. If nothing is left over, it has nothing to do.',
   why: 'The browser first gives every item its size and sets aside the gaps. Whatever remains is free space, and justify-content decides how to share it out.',
@@ -31,34 +33,52 @@ export const justifyContent: Lesson = {
     },
     { value: 'space-evenly', note: 'Equal shares everywhere, including the outer edges.' },
   ],
-  worksWith: [
+  requires: [
     {
-      name: 'gap',
+      id: 'needs-container',
+      kind: 'context',
+      when: {
+        type: 'computed',
+        property: 'display',
+        is: 'none-of',
+        values: ['flex', 'inline-flex', 'grid', 'inline-grid'],
+      },
+      explain: 'It only affects a flex, grid or multi-column container, not an ordinary block.',
+      fix: { property: 'display', value: 'flex' },
+      limits: 'Multi-column containers also count, but this check does not look for them.',
+    },
+    {
+      id: 'needs-free-space',
+      kind: 'context',
+      when: { type: 'measured', what: 'free-space', atMost: 0 },
+      explain: 'There must be free space left. If the items fill the container, nothing moves.',
+    },
+  ],
+  related: [
+    {
+      id: 'property:gap',
       note: 'Is set aside first. It is added to whatever justify-content puts between items.',
     },
     {
-      name: 'flex-direction',
+      id: 'property:flex-direction',
       note: 'Turns the main axis. With column, justify-content works from top to bottom.',
     },
     {
-      name: 'flex-grow',
+      id: 'property:flex-grow',
       note: 'Lets items take the free space, which can leave none to share out.',
     },
-    { name: 'margin', note: 'An auto margin takes the free space before justify-content sees it.' },
-  ],
-  facts: [
-    { name: 'Initial value', value: 'normal' },
-    { name: 'Applies to', value: 'Flex, grid and multi-column containers' },
-    { name: 'Inherited', value: 'No' },
     {
-      name: 'Syntax',
-      value:
-        'normal | <content-distribution> | <overflow-position>? [ <content-position> | left | right ]',
+      id: 'property:margin',
+      note: 'An auto margin takes the free space before justify-content sees it.',
+    },
+    {
+      id: 'property:align-items',
+      note: 'Works across the other axis: up and down in a row.',
     },
   ],
   mistake:
     'Using it to centre something vertically in a row. In a row the main axis runs sideways, so align-items is the property you need.',
-  css: '.site-nav {\n  display: flex;\n  gap: 8px;\n  justify-content: space-between;\n}',
-  html: '<nav class="site-nav">\n  <a href="/">Northwind</a>\n  <a href="/jackets">Jackets</a>\n  <a href="/repairs">Repairs</a>\n  <a href="/bag">Bag</a>\n</nav>',
-  keywords: ['flex', 'align', 'centre', 'center a div', 'spacing', 'main axis', 'not working'],
+  scene: 'site-nav',
+  keywords: ['flex', 'align', 'centre', 'spacing', 'main axis'],
+  done: ['lesson'],
 }

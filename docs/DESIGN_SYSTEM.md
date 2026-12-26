@@ -159,6 +159,7 @@ The home page shows no statistics. Its first element is whatever the learner was
 
 - An area that scrolls and may hold only text can be focused, so the keyboard can scroll it.
 - Works by keyboard, with a 2px visible focus outline that sticky areas never cover.
+- Lists of options on reading pages use the browser's own select; the workspace uses the styled one (D-25).
 - Every drag has a non-drag alternative: number fields for sliders, arrow keys and buttons for panel edges and grid tracks.
 - Overlays have a text equivalent, announced politely and at most once per completed change.
 - Meaning never relies on colour alone.

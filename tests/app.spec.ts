@@ -2,7 +2,22 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
 const LESSON = '/learn/flexbox/justify-content'
-const screens = ['/', '/welcome', '/lab', '/studios', '/practice', LESSON, '/settings', '/help']
+const screens = [
+  '/',
+  '/welcome',
+  '/learn',
+  '/learn?module=flexbox',
+  '/learn/animations',
+  LESSON,
+  '/reference/property/justify-content',
+  '/reference/property/margin',
+  '/reference/selector/-webkit-slider-runnable-track',
+  '/lab',
+  '/studios',
+  '/practice',
+  '/settings',
+  '/help',
+]
 
 let errors: string[] = []
 test.beforeEach(async ({ page }) => {
@@ -51,16 +66,29 @@ test('the main navigation marks where you are', async ({ page }) => {
   await expect(nav(page).locator('[aria-current]')).toHaveText('Learn')
 })
 
-test('every link on every screen leads somewhere', async ({ page, request }) => {
-  const paths = new Set<string>()
-  for (const screen of screens) {
+for (const screen of screens) {
+  test(`every link leads somewhere: ${screen}`, async ({ page, baseURL }) => {
     await page.goto(screen)
-    for (const link of await page.locator('a[href]').all())
-      paths.add(new URL((await link.getAttribute('href'))!, page.url()).pathname)
-  }
-  expect(paths.size).toBeGreaterThan(6)
-  for (const path of paths) expect((await request.get(path)).status(), path).toBe(200)
-})
+    const links = await page
+      .locator('a[href]')
+      .evaluateAll((all) => all.map((link) => (link as HTMLAnchorElement).href))
+    // Links to specifications and MDN come from the data packages and are not requested here.
+    const own = links.map((link) => new URL(link)).filter(({ origin }) => origin === baseURL)
+    const paths = [...new Set(own.map(({ pathname }) => pathname))]
+    // The curriculum links to every feature: 935 facts pages, one lesson and 24 modules.
+    expect(paths.length).toBeGreaterThan(screen === '/learn' ? 960 : 0)
+    // Plain fetch: Playwright's own requests are recorded in the trace, which takes far longer.
+    const broken: string[] = []
+    while (paths.length > 0)
+      await Promise.all(
+        paths.splice(0, 25).map(async (path) => {
+          const { status } = await fetch(baseURL + path, { method: 'HEAD' })
+          if (status !== 200) broken.push(`${status} ${path}`)
+        }),
+      )
+    expect(broken).toEqual([])
+  })
+}
 
 test('mode changes what the lesson shows, and is remembered', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -149,7 +177,7 @@ test('search works by keyboard alone and returns focus', async ({ page }) => {
   await page.keyboard.press('Control+k')
   await expect(box).toBeFocused()
   await page.keyboard.type('justify')
-  await expect(page.getByRole('option')).toHaveCount(1)
+  await expect(page.getByRole('option').first()).toHaveAccessibleName('justify-content')
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(LESSON)
 
@@ -157,8 +185,7 @@ test('search works by keyboard alone and returns focus', async ({ page }) => {
   await expect(box).toBeFocused()
   await page.keyboard.type('css grid')
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL('/#grid')
-  await expect(page.locator('#grid')).toBeInViewport()
+  await expect(page).toHaveURL('/learn/grid')
 })
 
 test('deleting data returns everything to the start', async ({ page }) => {
@@ -231,11 +258,16 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await page.keyboard.press('Control+k')
         const options = page.getByRole('option')
         await expect(options.first()).toBeVisible()
-        const later = options.nth(19)
-        await expect(later).not.toBeInViewport()
+        const highlighted = page.locator('[role=option][data-focused]')
+        // On a busy machine the list ignores keys for a moment after it appears (K-09).
+        await expect(async () => {
+          await page.keyboard.press('ArrowDown')
+          await expect(highlighted).toBeVisible({ timeout: 200 })
+        }).toPass()
         // Arrow keys in the search field scroll the list, so it needs no tab stop of its own.
         for (let i = 0; i < 20; i++) await page.keyboard.press('ArrowDown')
-        await expect(later).toBeInViewport()
+        await expect(options.first()).not.toBeInViewport()
+        await expect(highlighted).toBeInViewport()
         axe.disableRules('scrollable-region-focusable')
       }
       const { violations } = await axe.analyze()

@@ -1,8 +1,10 @@
-import { Planned } from '@/components/ui/planned'
-import { lessonPath, lessons } from '@/content/lessons'
-import { modules } from '@/content/modules'
 import Link from 'next/link'
+import { features } from '@/content/curriculum'
+import { lessons } from '@/content/lessons'
+import { modules } from '@/content/modules'
 import { HomeLead } from './home-lead'
+
+const link = 'text-accent underline underline-offset-4'
 
 export function Home() {
   return (
@@ -13,31 +15,34 @@ export function Home() {
           All modules
         </h2>
         <p className="mb-5 max-w-[70ch] text-fg-2">
-          One sample lesson is open so far. The rest are planned and will be added module by module.
+          One sample lesson is open so far. Every module already lists its CSS features and their
+          facts, or you can{' '}
+          <Link href="/learn" className={link}>
+            search and filter all {features.length} features
+          </Link>
+          .
         </p>
         <ul className="grid gap-x-8 sm:grid-cols-2">
           {modules.map((module) => {
-            const ready = lessons.filter((lesson) => lesson.module === module.slug)
+            const count = lessons.filter((lesson) => lesson.module === module.slug).length
             return (
-              <li
-                key={module.slug}
-                id={module.slug}
-                className="flex scroll-mt-20 items-start justify-between gap-4 border-t border-line py-3 target:bg-surface-2"
-              >
-                <div>
-                  <h3 className="font-medium">{module.title}</h3>
-                  <p className="text-fg-2">{module.summary}</p>
-                  {ready.map((lesson) => (
-                    <Link
-                      key={lesson.slug}
-                      href={lessonPath(lesson)}
-                      className="mt-1 inline-flex min-h-8 items-center font-mono text-accent underline underline-offset-4 pointer-coarse:min-h-11"
-                    >
-                      {lesson.title}
-                    </Link>
-                  ))}
-                </div>
-                {ready.length === 0 && <Planned />}
+              <li key={module.slug} className="border-t border-line py-3">
+                <h3 className="font-medium">
+                  <Link
+                    href={`/learn/${module.slug}`}
+                    className={`${link} inline-flex min-h-8 items-center pointer-coarse:min-h-11`}
+                  >
+                    {module.title}
+                  </Link>
+                </h3>
+                <p className="text-fg-2">
+                  {module.summary}{' '}
+                  {count === 0
+                    ? 'No lessons yet.'
+                    : count === 1
+                      ? '1 lesson.'
+                      : `${count} lessons.`}
+                </p>
               </li>
             )
           })}

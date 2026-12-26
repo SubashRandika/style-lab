@@ -1,6 +1,6 @@
 # Architecture
 
-Status: approved 2026-12-26. Phase 1 (project setup, tokens and shared controls) is built; the engines described here are not. Statements marked **tested** were checked with a throwaway prototype on 2026-12-26; the results are at the end of the preview section.
+Status: approved 2026-12-26. The app shell, the registry and the curriculum are built (Phases 1 to 3); the engines described here are not. Statements marked **tested** were checked with a throwaway prototype on 2026-12-26; the results are at the end of the preview section.
 
 ## Overview
 
@@ -28,41 +28,25 @@ Facts and teaching are stored separately because they change for different reaso
 - **Facts** (syntax, initial value, inheritance, browser support, Baseline status) are generated from `@webref/css`, `@mdn/browser-compat-data` and `web-features`. Nobody edits them by hand, so updating the packages updates the app.
 - **Lessons** (explanations, controls, examples, mistakes) are original writing in typed files that refer to a fact by ID. A missing or misspelled ID fails the build.
 
+### How the pieces fit
+
+| Step                                                       | Where                          | What stops a mistake                                               |
+| ---------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------ |
+| Merge the data packages, assign each feature to one module | `scripts/registry`             | A feature without a module stops the generator                     |
+| Keep the result                                            | `src/registry/data`, committed | CI regenerates it and fails on any difference                      |
+| Check every fact                                           | `src/registry/schema.ts`       | The build fails                                                    |
+| Join facts, lessons, scenes and phrases                    | `src/content/curriculum.ts`    | A wrong reference, or two lessons for one feature, fails the build |
+| Count coverage                                             | `src/content/coverage.ts`      | A test fails if `CSS_COVERAGE_TRACKER.md` is out of date           |
+
+The registry is 648 KB, so only server code and tests load it. Browser code may import its types and `src/registry/labels.ts`. The explorer receives names, modules and statuses only.
+
+After updating a data package, run `npm run registry` and `npm run coverage:update`, then review the difference.
+
+A fact holds what the sources say and nothing else: syntax, initial value, inheritance, what it applies to, first supporting version per browser, Baseline status, and links. A missing value stays missing and is shown as "Not listed in our sources". The exact shape is `factSchema`.
+
+A lesson holds the teaching: its tier, the features it is responsible for, explanation, values, prerequisite rules, related features, common mistake and scene. It also lists which of five steps are done, and only a lesson with all five counts as complete. The exact shape is `lessonSchema`. Controls, overlays and the ten lesson sections are added by the phases that build them. Controls will be typed like this:
+
 ```typescript
-// generated
-interface CssFact {
-  id: string // "property:justify-content"
-  kind: 'property' | 'selector' | 'function' | 'at-rule' | 'type'
-  name: string
-  syntax: string
-  initial?: string
-  inherited?: boolean
-  appliesTo?: string
-  animationType?: string
-  longhands?: string[]
-  support: {
-    baseline: 'widely' | 'newly' | 'limited' | 'unknown'
-    browsers: Record<string, string | null>
-  }
-  flags: { experimental: boolean; deprecated: boolean; vendor: boolean }
-  spec: string
-}
-
-// hand-written, validated with Zod in a test and at build
-interface Lesson {
-  id: string
-  module: ModuleId
-  tier: 'full' | 'compact' | 'reference'
-  facts: string[] // one lesson may teach several facts, or none (for example margin collapsing)
-  summary: string
-  controls: Control[]
-  requires: Rule[] // shown as "why nothing happened"
-  scenes: string[] // example components
-  overlays: OverlayId[]
-  sections: LessonSections // the ten sections from the brief; empty ones are omitted
-  related: { id: string; relation: string }[]
-}
-
 type Control =
   | {
       type: 'choice'
@@ -191,9 +175,9 @@ The server cannot know these values. A small script in `<head>` (`src/stores/key
 
 ## Search
 
-One index built from registry facts, lessons, components, recipes and a hand-written list of problem phrases ("center a div", "why is sticky not working"). MiniSearch, loaded when the palette first opens.
+`src/features/search/entries.ts` lists every feature, module, page and planned tool, plus hand-written problem phrases such as "center a div" (`src/content/phrases.ts`). The build writes the list to `/search-index.json` (15 KB gzip). The dialog, MiniSearch and the list load when search first opens. Components and recipes join when they exist.
 
-Until Phase 3 it scans about 40 entries in `src/features/search/entries.ts`. The dialog's code loads when it is first opened.
+An exact name comes first, then lessons; deprecated and vendor-specific features come last. Small typing mistakes are tolerated.
 
 ## Page frame
 
@@ -233,10 +217,10 @@ The version set below is pinned exactly in Phase 1. See `DECISION_LOG.md` for re
 | Accessible controls | React Aria Components 1.23                        | Covers sliders, number fields, colour controls, trees and keyboard drag and drop |
 | Panels              | react-resizable-panels 4.28                       |                                                                                  |
 | State               | Zustand 5.1                                       |                                                                                  |
-| Validation          | Zod 4.6                                           |                                                                                  |
+| Validation          | Zod 4.6                                           | Runs while building and in tests; not sent to the browser yet                    |
 | Icons               | lucide-react 1.96                                 |                                                                                  |
 | Storage             | idb 8                                             | Phase 4                                                                          |
-| Search              | MiniSearch 7                                      | Phase 3                                                                          |
+| Search              | MiniSearch 7                                      | Loaded when search opens                                                         |
 | Code editor         | Monaco 0.58, HTML and CSS only                    | Phase 4, loaded on demand; see D-08                                              |
 | Lint and format     | ESLint 10.17, Prettier 3.10                       | Needs three `overrides` entries; see D-10                                        |
 | Tests               | Vitest 5.1, Testing Library, Playwright 1.66, axe |                                                                                  |

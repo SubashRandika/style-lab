@@ -12,7 +12,7 @@ The current web data lists 675 CSS properties alone. Giving `justify-content` an
 | Compact   | Supported but narrower features                | Explanation, live controls, one realistic example, one common mistake, related topics |
 | Reference | Vendor-only, deprecated, or not in any browser | Facts, support, why to avoid it or what to use instead                                |
 
-A lesson can cover several features. For example, one lesson on border sides teaches all four sides and their logical versions. Every feature in the registry points to exactly one lesson that is responsible for it.
+A lesson can cover several features. For example, one lesson on border sides teaches all four sides and their logical versions. Each feature belongs to one module and has at most one lesson responsible for it. By Phase 19 every stable feature has one.
 
 ## Which tier a feature gets
 
