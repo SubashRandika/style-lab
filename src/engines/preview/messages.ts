@@ -1,0 +1,94 @@
+/** Everything the preview should show. The frame works out what changed. */
+export type Show = {
+  /** The page's own styles, which the learner does not edit. */
+  base: string
+  html: string
+  css: string
+  /** Selector of the element the experiment changes. */
+  target: string
+  /** Address of the selected element, or null for the target. */
+  selected: string | null
+  /** Computed values to read. */
+  properties: string[]
+  /** The learner's declarations on the target, checked for being overridden. */
+  declarations: { name: string; value: string }[]
+  /** Colour of the selection outline, as six hex digits. */
+  outline: string
+}
+
+export type Sides = [top: number, right: number, bottom: number, left: number]
+export type Rect = { x: number; y: number; width: number; height: number }
+export type Measured = {
+  path: string
+  rect: Rect
+  margin: Sides
+  border: Sides
+  padding: Sides
+  computed: Record<string, string>
+  /** Children that take part in the layout. */
+  items: (Rect & { margin: Sides })[]
+}
+export type FrameElement = { path: string; tag: string; className: string; text: string }
+export type Measurement = {
+  type: 'measured'
+  id: number
+  width: number
+  height: number
+  /** Names of elements and attributes that were taken out for safety. */
+  removed: string[]
+  elements: FrameElement[]
+  target: Measured | null
+  parent: Rect | null
+  selected: Measured | null
+  overridden: { name: string; by: string }[]
+}
+export type FrameMessage = Measurement | { type: 'picked'; path: string }
+
+// The frame holds untrusted content, so its messages are checked like any other input.
+type Check = (value: unknown) => boolean
+const text: Check = (value) => typeof value === 'string' && value.length <= 10_000
+const number: Check = (value) => typeof value === 'number' && Number.isFinite(value)
+const path: Check = (value) => typeof value === 'string' && /^(\d+(\.\d+)*)?$/.test(value)
+const list =
+  (check: Check, max = 200): Check =>
+  (value) =>
+    Array.isArray(value) && value.length <= max && value.every(check)
+const orNull =
+  (check: Check): Check =>
+  (value) =>
+    value === null || check(value)
+const object =
+  (shape: Record<string, Check>): Check =>
+  (value) =>
+    typeof value === 'object' &&
+    value !== null &&
+    Object.entries(shape).every(([key, check]) => check((value as Record<string, unknown>)[key]))
+
+const sides: Check = (value) => list(number, 4)(value) && (value as unknown[]).length === 4
+const rect = { x: number, y: number, width: number, height: number }
+const measured = object({
+  path,
+  rect: object(rect),
+  margin: sides,
+  border: sides,
+  padding: sides,
+  computed: (value) => object({})(value) && list(text)(Object.values(value as object)),
+  items: list(object({ ...rect, margin: sides })),
+})
+const isMeasurement = object({
+  id: number,
+  width: number,
+  height: number,
+  removed: list(text),
+  elements: list(object({ path, tag: text, className: text, text })),
+  target: orNull(measured),
+  parent: orNull(object(rect)),
+  selected: orNull(measured),
+  overridden: list(object({ name: text, by: text })),
+})
+
+export function readFrameMessage(value: unknown): FrameMessage | undefined {
+  const type = object({})(value) && (value as { type?: unknown }).type
+  if (type === 'measured' && isMeasurement(value)) return value as Measurement
+  if (type === 'picked' && object({ path })(value)) return value as FrameMessage
+}

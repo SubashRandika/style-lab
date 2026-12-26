@@ -169,3 +169,59 @@ Approved and delivered 2026-12-26, with facts pages for all 936 features. Differ
 **Expected outcome:** Search for any CSS property and see correct facts, where it belongs in the curriculum, and whether a lesson exists yet.
 
 **UI review instructions:** Open `/learn`; filter to Flexbox; open `flex-wrap` and read its facts; search "justfy" and "center a div"; filter to features with a lesson and see exactly one.
+
+---
+
+# PHASE 4: IMPLEMENTATION PLAN
+
+Approved 2026-12-27.
+
+**Objective:** The first working Property Lab: change a real style, watch the browser respond, and find out why.
+
+**Current state:** The workspace shows lesson text, facts and read-only code. Where the preview belongs, it says that it is not built yet. The isolation method was prototyped in Phase 0 in Chromium and Firefox, never in WebKit.
+
+**Planned functionality:**
+
+- A live preview of real HTML and CSS, isolated from the app.
+- Eight experiments: background colour, width, height, padding, margin, border radius, display and justify content. The `justify-content` lesson becomes live.
+- Controls suited to each value: choices, slider with exact number and unit, colour, and four sides. Every property also takes a typed value.
+- "What happened": a sentence about the change, using numbers measured in the preview.
+- "Why nothing happened": invalid value, not supported in this browser, missing container, no free space, or overridden by another rule. A fix is offered, never applied by itself.
+- Undo, redo, reset, and copying the code.
+- Code editing in CSS and HTML, plus a Computed tab for the selected element. Elements can be selected by clicking or from a list.
+- Work is kept automatically on this device. A named copy can be saved, reopened, renamed and deleted.
+
+**UI/UX changes:** The preview takes the centre of the workspace, controls sit in the inspector, and code sits below. On a phone the preview stays in view while the controls scroll. `/lab` lists the eight experiments and saved work; everything else there stays labelled "Planned". `/lab/[property]` opens an experiment without the lesson text.
+
+**Technical approach, in this order:**
+
+1. **Isolation first.** Build the frame, its security headers, the sanitiser and the click guard, then run every attack from Phase 0 as a permanent test in Chromium, Firefox and WebKit. If one cannot be stopped, work ends there and the owner decides.
+2. **Experiment engine.** The CSS text is the only record of the styles. A control changes one declaration inside it and leaves the rest untouched, so controls and code cannot disagree. No React in the engine.
+3. **Workspace.** Controls, measured explanations, code and saving, built on the Phase 3 lesson files and rules.
+4. **Code editor.** Monaco with its HTML and CSS parts only, loaded when the learner chooses to edit. A plain text area on phones (D-08).
+
+**Existing parts reused:** Workspace panels, tabs, slider, number field, select, dialog, lesson and rule formats, facts, preferences.
+
+**Expected files:** `public/preview`, `src/engines/{css,preview,history}`, `src/stores/experiment.ts`, `src/features/{workspace,property-lab}`, `src/app/(pages)/lab/[property]`, scenes for the new experiments, headers in `next.config.ts`.
+
+**Dependencies to add:** `monaco-editor` 0.58.0 (MIT) and `idb` 8.0.4 (ISC).
+
+**Risks:**
+
+| Risk                                                        | Response                                                                                           |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| WebKit behaves differently, and it runs only in CI          | Test it in step 1, before anything depends on it. This needs pushes during the phase               |
+| The lesson page uses 223 KB of its 260 KB JavaScript budget | Measure removing React Aria's unused languages first (K-05). The editor and saving load separately |
+| Changing one declaration damages code the learner wrote     | Unit tests with comments, nested rules, repeated properties and broken CSS; undo always works      |
+| An explanation disagrees with what is on screen             | Sentences are built from the measurement, and browser tests compare the two                        |
+| Monaco needs exceptions in the app's security rules         | The preview has its own, stricter rules. Any exception is written down                             |
+
+**Not in this phase:** X-Ray overlays and comparison (Phase 5), complete Flexbox lessons (Phase 6), device sizes (Phase 11), a visible history list, export and import (Phase 17), and the other properties.
+
+**Testing plan:** Unit tests for declaration editing, validation, undo and saved-data checks. Browser tests in all three engines for isolation with real clicks, each control, each "why nothing happened" case, keyboard use, saving across a reload, phone layout and accessibility. Measure the time from a control change to the updated preview against the 100 ms target. Trigger the error screen (K-08). Compare ten properties with their published specifications (K-10).
+
+**Acceptance criteria:** P4-AC01 to P4-AC10, plus one addition: P4-AC11, controls, code and preview always agree, whichever one was changed.
+
+**Expected outcome:** Open `justify-content`, change it by control or by code, see the real result with measured numbers, break it, and be told why. Come back tomorrow and it is still there.
+
+**UI review instructions:** Open the `justify-content` lesson. Change the value, then edit the CSS by hand. Set `display` to `block` and read the explanation. Type a wrong value. Undo, reload, save a copy and reopen it from `/lab`. Repeat at phone width.

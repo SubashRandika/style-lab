@@ -23,8 +23,10 @@
     "coverage:update": "vitest run src/content/coverage.test.ts -u"
   },
   "dependencies": {
+    "idb": "8.0.4",
     "lucide-react": "1.96.0",
     "minisearch": "7.3.0",
+    "monaco-editor": "0.58.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-aria-components": "1.23.0",
@@ -65,6 +67,9 @@
     },
     "eslint-plugin-jsx-a11y": {
       "eslint": "$eslint"
+    },
+    "monaco-editor": {
+      "dompurify": "3.5.2"
     }
   }
 }
