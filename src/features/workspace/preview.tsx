@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { IconButton } from '@/components/ui/icon-button'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Select } from '@/components/ui/select'
+import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { declarationsFor } from '@/engines/css/source'
 import { connectPreview, SANDBOX } from '@/engines/preview/client'
@@ -59,6 +60,7 @@ export const COMPUTED = [
   'column-gap',
   'row-gap',
   'grid-template-columns',
+  'grid-template-rows',
   'overflow',
   'object-fit',
   'direction',
@@ -68,9 +70,13 @@ export const COMPUTED = [
 export const elementName = ({ tag, className }: FrameElement) =>
   [tag, ...className.split(/\s+/).filter(Boolean)].join('.')
 
+/** A narrower page than there is room for, and how wide it could be. */
+type Narrow = { width: number; most: number }
+
 /** One preview, or two of the same size while comparing. */
 export function Preview() {
   const bench = useBench()
+  const [narrow, setNarrow] = useState<Narrow>()
   const { stores, side } = bench
   const { a, b } = stores
   return (
@@ -86,15 +92,25 @@ export function Preview() {
         }
       >
         <BenchContext value={{ ...bench, store: a }}>
-          <Frame name={b && 'A'} isActive={side === 'a'} onPick={() => bench.setSide('a')} />
+          <Frame
+            name={b && 'A'}
+            width={narrow?.width}
+            isActive={side === 'a'}
+            onPick={() => bench.setSide('a')}
+          />
         </BenchContext>
         {b && (
           <BenchContext value={{ ...bench, store: b }}>
-            <Frame name="B" isActive={side === 'b'} onPick={() => bench.setSide('b')} />
+            <Frame
+              name="B"
+              width={narrow?.width}
+              isActive={side === 'b'}
+              onPick={() => bench.setSide('b')}
+            />
           </BenchContext>
         )}
       </div>
-      <Bar />
+      <Bar narrow={narrow} setNarrow={setNarrow} />
     </section>
   )
 }
@@ -102,10 +118,12 @@ export function Preview() {
 /** On a phone there is room for one, so the other waits behind it, with the same width. */
 function Frame({
   name,
+  width,
   isActive,
   onPick,
 }: {
   name?: string
+  width?: number
   isActive: boolean
   onPick: () => void
 }) {
@@ -149,7 +167,7 @@ function Frame({
       target: scene.target,
       selected,
       xray: xray ? view : null,
-      around: SHARED.includes(experiment.property),
+      around: SHARED.includes(experiment.property) || experiment.property.startsWith('grid'),
       properties: [...new Set([...COMPUTED, experiment.property])],
       declarations: declarationsFor(css, scene.target).map(({ property, value }) => ({
         name: property,
@@ -174,7 +192,10 @@ function Frame({
       <div className="grid min-h-0 flex-1 grid-cols-[2.5rem_minmax(0,1fr)] grid-rows-[1.5rem_minmax(0,1fr)] p-4 pl-0 pt-1 max-md:block max-md:p-2">
         <Ruler axis="x" />
         <Ruler axis="y" />
-        <div className="relative col-start-2 row-start-2 max-h-[34rem] min-h-0 max-md:h-full">
+        <div
+          style={{ maxWidth: width }}
+          className="relative col-start-2 row-start-2 max-h-[34rem] min-h-0 max-md:h-full"
+        >
           {/* connectPreview loads it: content must never arrive before the page is listening. */}
           <iframe
             ref={frame}
@@ -312,8 +333,31 @@ function Views() {
   )
 }
 
-function Bar() {
-  const { stores, side, setSide, compare } = useBench()
+const LEAST = 240
+
+function Width({ narrow, setNarrow }: { narrow: Narrow; setNarrow: (next: Narrow) => void }) {
+  return (
+    <div className="w-full max-w-md">
+      <Slider
+        label="Preview width"
+        unit="px"
+        value={narrow.width}
+        min={LEAST}
+        max={narrow.most}
+        onChange={(width) => setNarrow({ ...narrow, width })}
+      />
+    </div>
+  )
+}
+
+function Bar({
+  narrow,
+  setNarrow,
+}: {
+  narrow: Narrow | undefined
+  setNarrow: (next: Narrow | undefined) => void
+}) {
+  const { store, stores, side, setSide, compare } = useBench()
   const xray = usePreferences((state) => state.xray)
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line bg-bg px-4 py-2 max-md:border-b max-md:px-2">
@@ -333,6 +377,17 @@ function Bar() {
         >
           Compare
         </Switch>
+        <Switch
+          isSelected={narrow !== undefined}
+          onChange={(on) => {
+            // shortcut: how wide it can be is read here once. Turn it off and on after making the
+            // panels smaller, or measure the space all the time if that turns out to confuse.
+            const most = Math.max(LEAST, store.getState().measurement?.width ?? 0)
+            setNarrow(on ? { width: Math.max(LEAST, Math.round(most / 2)), most } : undefined)
+          }}
+        >
+          Set width
+        </Switch>
         {stores.b && (
           <SegmentedControl<Side>
             label="Change"
@@ -345,6 +400,7 @@ function Bar() {
           />
         )}
       </div>
+      {narrow && <Width narrow={narrow} setNarrow={setNarrow} />}
     </div>
   )
 }

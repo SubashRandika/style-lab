@@ -219,7 +219,13 @@ function Inspector({
       <Suspense>{predict && question && task === 0 && <Predict {...question} />}</Suspense>
       <Suspense>{stores.b && <Differences key={lessonPair} arrive={lessonPair > 0} />}</Suspense>
       <Section
-        title={explorer && main.control.type === 'choice' ? 'Values to learn first' : 'Value'}
+        title={
+          explorer && main.control.type === 'choice'
+            ? 'Values to learn first'
+            : main.control.type === 'tracks'
+              ? 'Layouts to try'
+              : 'Value'
+        }
       >
         <ControlGroup>
           <PropertyControl info={main} main />

@@ -1,6 +1,7 @@
 import type { Measurement } from '@/engines/preview/messages'
 import { changeIn, findItem, leftOver, sizeOf } from './flex'
 import { measureAcross, measureFlow } from './flow'
+import { freeSpace } from './grid'
 
 /** What a task or a prediction can be about: its name, and how to read it from a measurement. */
 const MEASURES = {
@@ -101,6 +102,28 @@ const MEASURES = {
     'Distance from the top of its container',
     ({ target, around }) => (around ? [target.rect.y - around.content.y] : []),
   ],
+  // A track that auto-fit took away is still there, without a size.
+  columns: [
+    'Columns',
+    ({ targetGrid }) =>
+      targetGrid ? [targetGrid.columns.tracks.filter(({ size }) => size > 0).length] : [],
+  ],
+  rows: [
+    'Rows',
+    ({ targetGrid }) =>
+      targetGrid ? [targetGrid.rows.tracks.filter(({ size }) => size > 0).length] : [],
+  ],
+  'first-column': [
+    'Width of the first column',
+    ({ targetGrid }) => targetGrid?.columns.tracks.slice(0, 1).map(({ size }) => size) ?? [],
+  ],
+  'beside-columns': [
+    'Width that no column uses',
+    ({ targetGrid }) => {
+      const free = targetGrid && freeSpace(targetGrid, targetGrid.columns)
+      return typeof free === 'number' ? [free] : []
+    },
+  ],
   share: [
     'Share of the parent’s width',
     ({ target, available }) => [(target.rect.width / available) * 100],
@@ -112,7 +135,13 @@ export type Measure = keyof typeof MEASURES
 export const measures = Object.keys(MEASURES) as Measure[]
 export const measureName = (what: Measure) => MEASURES[what][0]
 
-const UNITS: Partial<Record<Measure, string>> = { share: '%', grown: '%', lines: '' }
+const UNITS: Partial<Record<Measure, string>> = {
+  share: '%',
+  grown: '%',
+  lines: '',
+  columns: '',
+  rows: '',
+}
 export const withUnit = (what: Measure, size: number) =>
   `${Math.round(size * 10) / 10}${UNITS[what] ?? 'px'}`
 

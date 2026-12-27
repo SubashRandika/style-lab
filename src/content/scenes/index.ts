@@ -964,4 +964,97 @@ h2 {
   }
 }`,
   },
+  {
+    id: 'products',
+    title: 'List of products',
+    target: '.products',
+    html: `<ul class="products">
+  <li>Field</li>
+  <li>Ridge</li>
+  <li>Moor</li>
+  <li>Coast</li>
+  <li>Dale</li>
+  <li>Wren</li>
+</ul>`,
+    base: `${page}
+
+.products {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: #e6e9ee;
+}
+
+li {
+  padding: 12px 8px;
+  background: #b9cbe0;
+}`,
+  },
+  {
+    id: 'delivery-form',
+    title: 'Delivery form',
+    target: '.delivery',
+    html: `<form class="delivery">
+  <label for="name">Name</label>
+  <input id="name" autocomplete="name">
+  <label for="postcode">Postcode</label>
+  <input id="postcode" autocomplete="postal-code">
+  <label for="town">Town</label>
+  <input id="town" autocomplete="address-level2">
+</form>`,
+    base: `${page}
+
+.delivery {
+  align-items: center;
+  max-width: 440px;
+  padding: 16px;
+  background: #e6e9ee;
+}
+
+input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #55606f;
+  font: inherit;
+  color: inherit;
+  background: #ffffff;
+}`,
+  },
+  {
+    id: 'product-pictures',
+    title: 'Products with pictures',
+    target: '.shelf',
+    html: `<ul class="shelf">
+  <li><img src="${hill}" alt=""><h2>Field</h2><p>€240</p></li>
+  <li><img src="${hill}" alt=""><h2>Ridge</h2><p>€310</p></li>
+  <li><img src="${hill}" alt=""><h2>Moor</h2><p>€280</p></li>
+  <li><img src="${hill}" alt=""><h2>Coast</h2><p>€195</p></li>
+</ul>`,
+    base: `${page}
+
+.shelf {
+  max-width: 440px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+img {
+  display: block;
+  width: 100%;
+}
+
+h2,
+p {
+  margin: 0;
+  font-size: 16px;
+}
+
+h2 {
+  margin-top: 8px;
+}`,
+  },
 ]

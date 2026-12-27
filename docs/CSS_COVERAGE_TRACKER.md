@@ -2,7 +2,7 @@
 
 Generated from the registry and the lessons by `npm run coverage:update`. Do not edit it by hand: a test fails if it is out of date.
 
-**52 of 608 stable features have a complete lesson (8.6%).** 0 more have a lesson in progress. Having a facts page or a short note does not count as coverage.
+**54 of 608 stable features have a complete lesson (8.9%).** 0 more have a lesson in progress. Having a facts page or a short note does not count as coverage.
 
 "Stable" means it works in every major browser and is neither deprecated nor vendor-specific. P19-AC02 is measured against that number.
 
@@ -22,7 +22,7 @@ Generated from the registry and the lessons by `npm run coverage:update`. Do not
 | Display and document flow              | 5        | 4      | 0               | 0              | 0          | 5             |
 | Positioning and stacking               | 26       | 25     | 0               | 0              | 0          | 26            |
 | Flexbox                                | 25       | 16     | 17              | 0              | 8          | 0             |
-| CSS Grid                               | 21       | 20     | 0               | 0              | 0          | 21            |
+| CSS Grid                               | 21       | 20     | 2               | 0              | 0          | 19            |
 | Multi-column and fragmentation         | 63       | 12     | 0               | 0              | 0          | 63            |
 | Responsive design                      | 6        | 5      | 0               | 0              | 0          | 6             |
 | Images and replaced elements           | 9        | 5      | 0               | 0              | 0          | 9             |
@@ -49,63 +49,65 @@ Generated from the registry and the lessons by `npm run coverage:update`. Do not
 
 A lesson is complete when all five steps are done.
 
-| Feature                | Lesson | Controls | Example | Visualisation | Tests |
-| ---------------------- | ------ | -------- | ------- | ------------- | ----- |
-| `align-content`        | Done   | Done     | Done    | Done          | Done  |
-| `align-items`          | Done   | Done     | Done    | Done          | Done  |
-| `align-self`           | Done   | Done     | Done    | Done          | Done  |
-| `aspect-ratio`         | Done   | Done     | Done    | Done          | Done  |
-| `block-size`           | Done   | Done     | Done    | Done          | Done  |
-| `box-sizing`           | Done   | Done     | Done    | Done          | Done  |
-| `column-gap`           | Done   | Done     | Done    | Done          | Done  |
-| `flex`                 | Done   | Done     | Done    | Done          | Done  |
-| `flex-basis`           | Done   | Done     | Done    | Done          | Done  |
-| `flex-direction`       | Done   | Done     | Done    | Done          | Done  |
-| `flex-flow`            | Done   | Done     | Done    | Done          | Done  |
-| `flex-grow`            | Done   | Done     | Done    | Done          | Done  |
-| `flex-line-count`      | Done   | Done     | Done    | Done          | Done  |
-| `flex-shrink`          | Done   | Done     | Done    | Done          | Done  |
-| `flex-wrap`            | Done   | Done     | Done    | Done          | Done  |
-| `gap`                  | Done   | Done     | Done    | Done          | Done  |
-| `height`               | Done   | Done     | Done    | Done          | Done  |
-| `inline-size`          | Done   | Done     | Done    | Done          | Done  |
-| `interpolate-size`     | Done   | Done     | Done    | Done          | Done  |
-| `justify-content`      | Done   | Done     | Done    | Done          | Done  |
-| `margin`               | Done   | Done     | Done    | Done          | Done  |
-| `margin-block`         | Done   | Done     | Done    | Done          | Done  |
-| `margin-block-end`     | Done   | Done     | Done    | Done          | Done  |
-| `margin-block-start`   | Done   | Done     | Done    | Done          | Done  |
-| `margin-bottom`        | Done   | Done     | Done    | Done          | Done  |
-| `margin-inline`        | Done   | Done     | Done    | Done          | Done  |
-| `margin-inline-end`    | Done   | Done     | Done    | Done          | Done  |
-| `margin-inline-start`  | Done   | Done     | Done    | Done          | Done  |
-| `margin-left`          | Done   | Done     | Done    | Done          | Done  |
-| `margin-right`         | Done   | Done     | Done    | Done          | Done  |
-| `margin-top`           | Done   | Done     | Done    | Done          | Done  |
-| `margin-trim`          | Done   | Done     | Done    | Done          | Done  |
-| `max-block-size`       | Done   | Done     | Done    | Done          | Done  |
-| `max-height`           | Done   | Done     | Done    | Done          | Done  |
-| `max-inline-size`      | Done   | Done     | Done    | Done          | Done  |
-| `max-width`            | Done   | Done     | Done    | Done          | Done  |
-| `min-block-size`       | Done   | Done     | Done    | Done          | Done  |
-| `min-height`           | Done   | Done     | Done    | Done          | Done  |
-| `min-inline-size`      | Done   | Done     | Done    | Done          | Done  |
-| `min-width`            | Done   | Done     | Done    | Done          | Done  |
-| `order`                | Done   | Done     | Done    | Done          | Done  |
-| `padding`              | Done   | Done     | Done    | Done          | Done  |
-| `padding-block`        | Done   | Done     | Done    | Done          | Done  |
-| `padding-block-end`    | Done   | Done     | Done    | Done          | Done  |
-| `padding-block-start`  | Done   | Done     | Done    | Done          | Done  |
-| `padding-bottom`       | Done   | Done     | Done    | Done          | Done  |
-| `padding-inline`       | Done   | Done     | Done    | Done          | Done  |
-| `padding-inline-end`   | Done   | Done     | Done    | Done          | Done  |
-| `padding-inline-start` | Done   | Done     | Done    | Done          | Done  |
-| `padding-left`         | Done   | Done     | Done    | Done          | Done  |
-| `padding-right`        | Done   | Done     | Done    | Done          | Done  |
-| `padding-top`          | Done   | Done     | Done    | Done          | Done  |
-| `place-content`        | Done   | Done     | Done    | Done          | Done  |
-| `row-gap`              | Done   | Done     | Done    | Done          | Done  |
-| `width`                | Done   | Done     | Done    | Done          | Done  |
+| Feature                 | Lesson | Controls | Example | Visualisation | Tests |
+| ----------------------- | ------ | -------- | ------- | ------------- | ----- |
+| `align-content`         | Done   | Done     | Done    | Done          | Done  |
+| `align-items`           | Done   | Done     | Done    | Done          | Done  |
+| `align-self`            | Done   | Done     | Done    | Done          | Done  |
+| `aspect-ratio`          | Done   | Done     | Done    | Done          | Done  |
+| `block-size`            | Done   | Done     | Done    | Done          | Done  |
+| `box-sizing`            | Done   | Done     | Done    | Done          | Done  |
+| `column-gap`            | Done   | Done     | Done    | Done          | Done  |
+| `flex`                  | Done   | Done     | Done    | Done          | Done  |
+| `flex-basis`            | Done   | Done     | Done    | Done          | Done  |
+| `flex-direction`        | Done   | Done     | Done    | Done          | Done  |
+| `flex-flow`             | Done   | Done     | Done    | Done          | Done  |
+| `flex-grow`             | Done   | Done     | Done    | Done          | Done  |
+| `flex-line-count`       | Done   | Done     | Done    | Done          | Done  |
+| `flex-shrink`           | Done   | Done     | Done    | Done          | Done  |
+| `flex-wrap`             | Done   | Done     | Done    | Done          | Done  |
+| `gap`                   | Done   | Done     | Done    | Done          | Done  |
+| `grid-template-columns` | Done   | Done     | Done    | Done          | Done  |
+| `grid-template-rows`    | Done   | Done     | Done    | Done          | Done  |
+| `height`                | Done   | Done     | Done    | Done          | Done  |
+| `inline-size`           | Done   | Done     | Done    | Done          | Done  |
+| `interpolate-size`      | Done   | Done     | Done    | Done          | Done  |
+| `justify-content`       | Done   | Done     | Done    | Done          | Done  |
+| `margin`                | Done   | Done     | Done    | Done          | Done  |
+| `margin-block`          | Done   | Done     | Done    | Done          | Done  |
+| `margin-block-end`      | Done   | Done     | Done    | Done          | Done  |
+| `margin-block-start`    | Done   | Done     | Done    | Done          | Done  |
+| `margin-bottom`         | Done   | Done     | Done    | Done          | Done  |
+| `margin-inline`         | Done   | Done     | Done    | Done          | Done  |
+| `margin-inline-end`     | Done   | Done     | Done    | Done          | Done  |
+| `margin-inline-start`   | Done   | Done     | Done    | Done          | Done  |
+| `margin-left`           | Done   | Done     | Done    | Done          | Done  |
+| `margin-right`          | Done   | Done     | Done    | Done          | Done  |
+| `margin-top`            | Done   | Done     | Done    | Done          | Done  |
+| `margin-trim`           | Done   | Done     | Done    | Done          | Done  |
+| `max-block-size`        | Done   | Done     | Done    | Done          | Done  |
+| `max-height`            | Done   | Done     | Done    | Done          | Done  |
+| `max-inline-size`       | Done   | Done     | Done    | Done          | Done  |
+| `max-width`             | Done   | Done     | Done    | Done          | Done  |
+| `min-block-size`        | Done   | Done     | Done    | Done          | Done  |
+| `min-height`            | Done   | Done     | Done    | Done          | Done  |
+| `min-inline-size`       | Done   | Done     | Done    | Done          | Done  |
+| `min-width`             | Done   | Done     | Done    | Done          | Done  |
+| `order`                 | Done   | Done     | Done    | Done          | Done  |
+| `padding`               | Done   | Done     | Done    | Done          | Done  |
+| `padding-block`         | Done   | Done     | Done    | Done          | Done  |
+| `padding-block-end`     | Done   | Done     | Done    | Done          | Done  |
+| `padding-block-start`   | Done   | Done     | Done    | Done          | Done  |
+| `padding-bottom`        | Done   | Done     | Done    | Done          | Done  |
+| `padding-inline`        | Done   | Done     | Done    | Done          | Done  |
+| `padding-inline-end`    | Done   | Done     | Done    | Done          | Done  |
+| `padding-inline-start`  | Done   | Done     | Done    | Done          | Done  |
+| `padding-left`          | Done   | Done     | Done    | Done          | Done  |
+| `padding-right`         | Done   | Done     | Done    | Done          | Done  |
+| `padding-top`           | Done   | Done     | Done    | Done          | Done  |
+| `place-content`         | Done   | Done     | Done    | Done          | Done  |
+| `row-gap`               | Done   | Done     | Done    | Done          | Done  |
+| `width`                 | Done   | Done     | Done    | Done          | Done  |
 
 ## Gaps in the sources
 

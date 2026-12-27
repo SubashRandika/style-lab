@@ -62,6 +62,8 @@ These follow the familiar browser developer tools colours, so what learners see 
 
 The Flexbox X-Ray uses the content colour for items and the margin colour for margins, and adds three. Each has its own pattern or label. The axes are dashed lines in the text colour.
 
+The Grid X-Ray uses the same colours and patterns. Line numbers stand at the top and left, sizes at the bottom and right. Columns and rows that the browser added to a template are hatched.
+
 | Part          | Dark      | Light     | Drawn as         |
 | ------------- | --------- | --------- | ---------------- |
 | Line of items | `#D9A4EA` | `#7A2E8E` | Outline, "line"  |

@@ -4,7 +4,7 @@ Read this first when starting a new session.
 
 **Now:** Phase 7 (Grid) is approved and in progress on the branch `phase-7-grid`. The plan is at the end of `IMPLEMENTATION_ROADMAP.md`.
 
-**Next:** steps 1 to 3 of that plan, ending with the lesson "Columns and rows". Then stop for the owner's review.
+**Waiting for:** the owner's review of the lesson "Columns and rows" (`/learn/grid/columns-and-rows`), the pattern for the other fourteen. Steps 1 to 3 of the plan are done: the Grid X-Ray, the track editor with the preview width, and this lesson. Steps 4 and 5 start after the owner's approval.
 
 | Phase                                  | Status              | Date       |
 | -------------------------------------- | ------------------- | ---------- |
@@ -30,5 +30,5 @@ Read this first when starting a new session.
 - `npx playwright test workspace` runs everything, because the folder "My Workspace" matches. Use `workspace.spec`.
 - WebKit runs only in CI, so push the phase branch to test it. Its test profile has two image pixels for each CSS pixel.
 - Never merge into `main`. Push the finished branch and give the owner the pull request link (D-42).
-- Every claim in a lesson has a test in `tests/box-model.spec.ts` or `tests/flexbox.spec.ts`. The box sizing and `flex-grow` lessons are the patterns for new ones; `tests/lesson.ts` has the helpers.
+- Every claim in a lesson has a test in `tests/box-model.spec.ts`, `tests/flexbox.spec.ts` or `tests/grid.spec.ts`. The box sizing and `flex-grow` lessons are the patterns for new ones; `tests/lesson.ts` has the helpers.
 - To compare the speed of two versions, build both and measure them in turn. The numbers of one run alone say little on this computer.

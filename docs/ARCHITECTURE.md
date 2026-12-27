@@ -1,6 +1,6 @@
 # Architecture
 
-Status: approved 2026-12-26. Built so far: the app shell, registry and curriculum (Phases 1 to 3), the preview, experiments, explanations and saving (Phase 4), and the box X-Ray, comparison, practice, questions and the box model lessons (Phase 5), and the Flexbox X-Ray and lessons (Phase 6).
+Status: approved 2026-12-26. Built so far: the app shell, registry and curriculum (Phases 1 to 3), the preview, experiments, explanations and saving (Phase 4), and the box X-Ray, comparison, practice, questions and the box model lessons (Phase 5), and the Flexbox X-Ray and lessons (Phase 6). Phase 7 (Grid) is in progress.
 
 ## Overview
 
@@ -99,7 +99,7 @@ The app CSP and the sanitiser are both needed. **Tested:** with the sandbox and 
 ### Bridge
 
 - The frame announces it is ready. The app checks that the message came from that exact frame with origin `null`, then hands over a private `MessagePort`. All later traffic uses the port, so other windows cannot inject messages.
-- `src/engines/preview/bridge.js` is the script inside the frame (12.5 KB gzip). `src/app/preview/route.ts` puts it into the page and allows it by its hash.
+- `src/engines/preview/bridge.js` is the script inside the frame (16.8 KB gzip). `src/app/preview/route.ts` puts it into the page and allows it by its hash.
 - The app sends everything at once: page styles, HTML, CSS and what to measure. The frame works out what changed and answers with one measurement. Each request has a number, and answers to older ones are ignored. The frame measures again when it is resized or scrolled, when a transition ends and when a picture arrives.
 - Some questions have no property to read: does another rule win, does a percentage count from nothing? Then the frame forces a value for a moment, measures, and puts everything back (`whileForced`). No transition may start from this.
 - Messages from the frame are checked by hand-written guards in `messages.ts`, which cost far less than Zod. Measurements are never inserted as HTML.
@@ -151,6 +151,8 @@ The Flexbox X-Ray (`flexOf` and `flexRay`) draws the container that the selected
 | Where does a wrapped line start and end?    | `align-self: flex-start`, then `flex-end`              |
 
 This costs two to six extra layouts. A question is left out when nothing in the CSS makes it matter: the largest size without a `max-width`, auto margins when no item has a margin, and lines without wrapping. It happens only while the X-Ray shows it, or in an experiment whose explanation needs it. Loose text and `::before` are items without an element, so the free space is then left out. So are the edges of lines that can wrap and are aligned on a baseline.
+
+The Grid X-Ray (`gridOf` and `gridRay`) does the same for a grid. The browser reports the sizes of the tracks, but not where they are or which cells an item is in. So the script puts invisible children between the lines, reads their positions and removes them again. They are absolutely positioned, so they cannot change a track. Tracks that the browser added after or before a template are hatched, and up to 100 tracks per axis are measured. `src/engines/diagnostics/grid.ts` turns the result into line numbers and free space.
 
 Each layer has a pattern of its own, a solid edge, and numbers where there is room. The inspector repeats all of it as a table (`layers.tsx` and `flex-layers.tsx`). A box that is turned, scaled, split over lines or part of a table is not drawn as layers, and the inspector says why.
 
@@ -233,14 +235,14 @@ Lessons on features the current browser lacks still open. They explain the featu
 
 Reference conditions: Lighthouse mobile preset (simulated slow 4G, 4x CPU slowdown) for loading; Chrome on a mid-range laptop with 4x CPU slowdown for interaction. Your actual reference device can replace this.
 
-| Measure                                 | Budget                                 |
-| --------------------------------------- | -------------------------------------- |
-| LCP / INP / CLS                         | 2.5 s / 200 ms / 0.1                   |
-| Control change to painted preview, p95  | 100 ms                                 |
-| JavaScript on first load, reading pages | 170 KB gzip                            |
-| JavaScript on first load, workspace     | 260 KB gzip                            |
-| Code editor                             | Loaded only when opened, 1,200 KB gzip |
-| Preview bridge                          | 15 KB gzip, before overlays            |
+| Measure                                 | Budget                                  |
+| --------------------------------------- | --------------------------------------- |
+| LCP / INP / CLS                         | 2.5 s / 200 ms / 0.1                    |
+| Control change to painted preview, p95  | 100 ms                                  |
+| JavaScript on first load, reading pages | 170 KB gzip                             |
+| JavaScript on first load, workspace     | 260 KB gzip                             |
+| Code editor                             | Loaded only when opened, 1,200 KB gzip  |
+| Preview bridge                          | 20 KB gzip, checked by `npm run budget` |
 
 The JavaScript budgets come from a measured baseline. A throwaway build of the pinned versions produced 133.6 KB gzip for an empty page and 196.9 KB for a page with a slider, select, tabs and dialog. That leaves about 36 KB and 63 KB for our own code. CI fails when a route exceeds its budget. The other rows are targets until there is something to measure.
 

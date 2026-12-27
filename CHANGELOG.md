@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Phase 7, in progress: an X-Ray for grid containers that draws the tracks, line numbers, names, gaps and free space; an editor for each column and row that needs no dragging; a control for the width of the preview; and the first Grid lesson, "Columns and rows", with two examples.
 - Phase 6: Flexbox. Fifteen lessons, from containers and items to items that refuse to shrink, with twelve examples from real pages, and short notes for the eight properties of the first Flexbox. An X-Ray for flex containers that draws both axes, lines, gaps and free space and measures how much every item grew or shrank. The welcome page asks where to start. Changes appear faster.
 - Fixed: a control said that the browser uses 0 for `flex-grow` when the `flex` shorthand had set it.
 - Fixed: search now shows the best answer for a known question first.

@@ -15,12 +15,12 @@ const notInline = (id: string, explain: string): Rule => ({
   explain,
   fix: { property: 'display', value: 'inline-block' },
 })
-const needsContainer = (id: string, explain: string, values: string[]): Rule => ({
+const needsContainer = (id: string, explain: string, values: string[], fix = 'flex'): Rule => ({
   id,
   kind: 'context',
   when: { type: 'computed', property: 'display', is: 'none-of', values },
   explain,
-  fix: { property: 'display', value: 'flex' },
+  fix: { property: 'display', value: fix },
 })
 /** For properties of the items. The parent has to change, so there is nothing to fix on the item. */
 const flexItem = (id: string, explain: string): Rule => ({
@@ -30,12 +30,41 @@ const flexItem = (id: string, explain: string): Rule => ({
   explain: `${explain} Its parent needs display: flex.`,
 })
 const flex = ['flex', 'inline-flex']
-const flexOrGrid = [...flex, 'grid', 'inline-grid']
+const grid = ['grid', 'inline-grid']
+const flexOrGrid = [...flex, ...grid]
 
 const size = (max: number, start: number): Control => ({
   type: 'length',
   units: [px(max, start), percent(), rem(max / 16, start / 16)],
   keywords: ['auto', ...fromContent],
+})
+
+/** The columns or rows of a grid. */
+const tracks = (
+  property: string,
+  layouts?: Extract<Control, { type: 'tracks' }>['layouts'],
+): PropertyInfo => ({
+  property,
+  control: {
+    type: 'tracks',
+    layouts,
+    units: [
+      px(400, 100),
+      percent(100, 25),
+      rem(25, 6),
+      { unit: 'fr', min: 0, max: 6, step: 0.5, start: 1 },
+    ],
+    keywords: ['auto', 'min-content', 'max-content', 'minmax(100px, 1fr)'],
+    added: layouts ? '1fr' : 'auto',
+  },
+  requires: [
+    needsContainer(
+      `${property}-container`,
+      `${property} only affects a grid container.`,
+      grid,
+      'grid',
+    ),
+  ],
 })
 
 const fromContent = ['min-content', 'max-content', 'fit-content']
@@ -619,4 +648,27 @@ export const properties: PropertyInfo[] = [
       ),
     ],
   },
+  tracks('grid-template-columns', [
+    {
+      value: '64px 64px 64px',
+      note: 'Three columns of a fixed size. They stay 64px, however much space there is.',
+      recommended: true,
+    },
+    {
+      value: '1fr 1fr 1fr',
+      note: 'Three columns that share the width equally, as long as their content fits.',
+      recommended: true,
+    },
+    {
+      value: '64px 1fr',
+      note: 'The first column stays 64px. The second takes the rest.',
+      recommended: true,
+    },
+    {
+      value: 'auto auto auto',
+      note: 'Each column starts from its content. What is left over is shared out equally.',
+      recommended: true,
+    },
+  ]),
+  tracks('grid-template-rows'),
 ]

@@ -4,6 +4,7 @@ import { aspectRatio } from './aspect-ratio'
 import { autoMargins } from './auto-margins'
 import { boxLayers } from './box-layers'
 import { boxSizing } from './box-sizing'
+import { columnsAndRows } from './columns-and-rows'
 import { containersAndItems } from './containers-and-items'
 import { flexBasis } from './flex-basis'
 import { flexDirection } from './flex-direction'
@@ -64,6 +65,7 @@ export const lessons: Lesson[] = [
   autoMargins,
   order,
   flexLineCount,
+  columnsAndRows,
 ]
 
 /** Enough to list a lesson and link to it. Small, so browser code receives this. */

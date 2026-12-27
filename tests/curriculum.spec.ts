@@ -99,12 +99,16 @@ test('a module opens by keyboard and leads to its neighbours', async ({ page }) 
   await expect(page.getByRole('link', { name: 'grid-area', exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Open the CSS Grid module' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('CSS Grid')
-  await expect(page.getByText('No lessons yet.')).toBeVisible()
+  await expect(
+    page.getByRole('main').getByRole('link', { name: 'Columns and rows' }).first(),
+  ).toBeVisible()
   await page
     .getByRole('navigation', { name: 'Modules' })
     .getByRole('link', { name: 'Flexbox' })
     .click()
   await expect(page.getByRole('main').getByRole('link', { name: 'justify-content' })).toHaveCount(2)
+  await page.goto('/learn/multi-column')
+  await expect(page.getByText('No lessons yet.')).toBeVisible()
 })
 
 test('facts pages show facts, gaps and warnings', async ({ page }) => {

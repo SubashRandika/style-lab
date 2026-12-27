@@ -6,6 +6,7 @@ const screens = [
   '/learn/box-model/the-box',
   '/learn/box-model/margin-collapsing',
   '/learn/box-model/margin-trim',
+  '/learn/grid/columns-and-rows',
   '/learn/how-to-read-css',
   '/reference/property/max-size',
   '/lab/plan-picker',

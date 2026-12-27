@@ -4,6 +4,7 @@ import { expect, test, type Page, type Request } from '@playwright/test'
 import { lessons } from '../src/content/lessons'
 
 const LESSON = '/learn/flexbox/justify-content'
+const COLUMNS = 'grid-template-columns'
 type Mode = 'explorer' | 'experimenter' | 'engineer'
 
 let errors: string[] = []
@@ -36,7 +37,7 @@ async function measured(page: Page) {
 
 const preview = (page: Page) => page.frameLocator('iframe')
 const target = (page: Page) =>
-  preview(page).locator('.site-nav, .card, .search, .photo, .done').first()
+  preview(page).locator('.site-nav, .card, .search, .photo, .done, .products').first()
 /** Chromium reports flex-start as flow-start, and flex-end as flow-end. */
 const computed = async (page: Page, property: string) =>
   (
@@ -523,6 +524,107 @@ test('flex-grow can be set without dragging, and other values are left alone', a
   await expect(section(page, 'Value')).toContainText('Not set on its own, so the browser uses 3')
 })
 
+test('the columns of a grid can be edited one by one with the keyboard', async ({ page }) => {
+  await open(page, `/lab/${COLUMNS}`)
+  const template = () => code(page).innerText()
+  const controls = section(page, 'Layouts to try')
+  const button = (name: string) => controls.getByRole('button', { name, exact: true })
+  const press = async (name: string) => {
+    await button(name).focus()
+    await page.keyboard.press('Enter')
+  }
+  await expect(field(page, 'Column 1, exact value')).toHaveValue('64')
+
+  await setNumber(page, 'Column 1, exact value', '120')
+  await expect.poll(template).toContain(`${COLUMNS}: 120px 64px 64px;`)
+  // Focus follows the column that moved, and stays usable at the end of the list.
+  await press('Move column 1 down')
+  await expect.poll(template).toContain(`${COLUMNS}: 64px 120px 64px;`)
+  await expect(button('Move column 2 down')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect.poll(template).toContain(`${COLUMNS}: 64px 64px 120px;`)
+  await expect(button('Move column 3 up')).toBeFocused()
+
+  await press('Add a column')
+  await expect.poll(template).toContain(`${COLUMNS}: 64px 64px 120px 1fr;`)
+  await expect(section(page, 'What happened')).toContainText('The grid has 4 columns')
+  await press('Remove column 4')
+  await expect(button('Remove column 3')).toBeFocused()
+  await press('Remove column 1')
+  await expect(button('Remove column 1')).toBeFocused()
+  await expect.poll(template).toContain(`${COLUMNS}: 64px 120px;`)
+
+  // Each change is one step to undo.
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect.poll(template).toContain(`${COLUMNS}: 64px 64px 120px;`)
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect.poll(template).toContain(`${COLUMNS}: 64px 64px 120px 1fr;`)
+
+  for (const place of [4, 3, 2, 1]) await press(`Remove column ${place}`)
+  await expect(button('Add a column')).toBeFocused()
+  await expect(controls.getByText('The template has no columns')).toBeVisible()
+  await expect.poll(template).not.toContain(COLUMNS)
+})
+
+test('the track editor changes units, and leaves names and functions as they are', async ({
+  page,
+}) => {
+  await open(page, `/lab/${COLUMNS}`)
+  const controls = section(page, 'Layouts to try')
+  await write(
+    page,
+    'CSS',
+    `.products { display: grid; ${COLUMNS}: [start] 64px [middle] repeat(2, 1fr) [end]; }`,
+  )
+  const template = () => target(page).evaluate((list) => getComputedStyle(list).gridTemplateColumns)
+  await expect.poll(template).toMatch(/^\[start] 64px \[middle] .+ \[end]$/)
+  await expect(controls.getByRole('button', { name: /^repeat\(2, 1fr\)/ })).toBeVisible()
+  await controls.getByRole('button', { name: /Column 1, unit or keyword/ }).click()
+  await page.getByRole('option', { name: 'rem', exact: true }).click()
+  await expect.poll(template).toMatch(/^\[start] 96px \[middle] .+ \[end]$/)
+  await controls.getByRole('button', { name: 'Move column 1 down' }).click()
+  await expect.poll(template).toMatch(/^\[start] [\d.]+px [\d.]+px \[middle] 96px \[end]$/)
+})
+
+test('Explorer starts with whole layouts, and loads the editor when it is asked for', async ({
+  page,
+}) => {
+  await open(page, `/lab/${COLUMNS}`, 'explorer')
+  const controls = section(page, 'Layouts to try')
+  await expect(controls.getByRole('radio')).toHaveCount(4)
+  await expect(page.getByRole('button', { name: 'Add a column' })).toHaveCount(0)
+  await controls.getByRole('radio', { name: '64px 1fr' }).check()
+  await expect(section(page, 'What happened')).toContainText('The grid has 2 columns')
+  await controls.getByRole('switch', { name: 'Edit each column' }).press('Space')
+  await expect(page.getByRole('button', { name: 'Add a column' })).toBeVisible()
+  await setNumber(page, 'Column 1, exact value', '120')
+  await expect
+    .poll(() => target(page).evaluate((list) => getComputedStyle(list).gridTemplateColumns))
+    .toMatch(/^120px /)
+})
+
+test('the preview can be made narrower without dragging, also while comparing', async ({
+  page,
+}) => {
+  await open(page, `/lab/${COLUMNS}`)
+  const width = () => target(page).evaluate(() => innerWidth)
+  const wide = await width()
+  await page.getByRole('switch', { name: 'Set width' }).press('Space')
+  await expect.poll(width).toBeLessThan(wide)
+  await setNumber(page, 'Preview width, exact value', '260')
+  await expect.poll(width).toBe(260)
+  await page.getByRole('switch', { name: 'Compare' }).press('Space')
+  await expect
+    .poll(async () => {
+      const frames = page.locator('iframe')
+      return Promise.all((await frames.all()).map(async (one) => (await one.boundingBox())!.width))
+    })
+    .toEqual([260, 260])
+  await page.getByRole('switch', { name: 'Compare' }).press('Space')
+  await page.getByRole('switch', { name: 'Set width' }).press('Space')
+  await expect.poll(width).toBe(wide)
+})
+
 test('order takes negative numbers, and a margin takes auto', async ({ page }) => {
   await open(page, '/learn/flexbox/order', 'explorer')
   const happened = section(page, 'What happened')
@@ -787,6 +889,21 @@ const claims: [string, (element: Element) => string[]][] = [
     (card) => [
       'The border takes 4px above',
       `${parseFloat(getComputedStyle(card).width)}px of that width is content.`,
+    ],
+  ],
+  [
+    COLUMNS,
+    (list) => [
+      'The grid has 3 columns, each 64px. ',
+      `${Math.round((parseFloat(getComputedStyle(list).width) - 208) * 10) / 10}px stays empty. `,
+      'The 6 items are in 2 rows.',
+    ],
+  ],
+  [
+    'product-grid',
+    (list) => [
+      `The grid has 1 column: ${Math.round(parseFloat(getComputedStyle(list).width) * 10) / 10}px. `,
+      'Without a template, the browser makes what the items need. The 4 items are in 4 rows.',
     ],
   ],
 ]

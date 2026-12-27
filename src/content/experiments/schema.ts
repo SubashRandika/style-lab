@@ -37,29 +37,41 @@ export const ruleSchema = z.strictObject({
 })
 
 const range = { min: number, max: number, step: number }
-const units = z
-  .array(
-    z.strictObject({
-      unit: z.enum(['px', '%', 'rem']),
-      ...range,
-      /** Where the slider starts when this unit is chosen. */
-      start: number,
-    }),
-  )
-  .min(1)
+const unitsFrom = <T extends [string, ...string[]]>(names: T) =>
+  z
+    .array(
+      z.strictObject({
+        unit: z.enum(names),
+        ...range,
+        /** Where the slider starts when this unit is chosen. */
+        start: number,
+      }),
+    )
+    .min(1)
+const units = unitsFrom(['px', '%', 'rem'])
+const options = z
+  .array(z.strictObject({ value: text, note: text, recommended: z.boolean().optional() }))
+  .min(2)
 
 export const controlSchema = z.discriminatedUnion('type', [
   z.strictObject({
     type: z.literal('choice'),
-    options: z
-      .array(z.strictObject({ value: text, note: text, recommended: z.boolean().optional() }))
-      .min(2),
+    options,
   }),
   z.strictObject({ type: z.literal('length'), units, keywords: z.array(text) }),
   z.strictObject({ type: z.literal('sides'), ...range }),
   /** A plain number, with the value the browser uses when it is not set. */
   z.strictObject({ type: z.literal('number'), ...range, initial: number }),
   z.strictObject({ type: z.literal('color') }),
+  /** The columns or rows of a grid: whole layouts to choose from, and each track on its own. */
+  z.strictObject({
+    type: z.literal('tracks'),
+    layouts: options.optional(),
+    units: unitsFrom(['px', '%', 'rem', 'fr']),
+    keywords: z.array(text),
+    /** What a new track starts with. */
+    added: text,
+  }),
 ])
 
 export const propertySchema = z.strictObject({

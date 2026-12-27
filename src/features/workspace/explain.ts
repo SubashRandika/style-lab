@@ -1,6 +1,7 @@
 import type { Control } from '@/content/experiments/schema'
 import { besides, changeIn, findItem, isLevel, leftOver, sizeOf } from '@/engines/diagnostics/flex'
 import { linesOf, measureAcross, measureFlow } from '@/engines/diagnostics/flow'
+import { freeSpace } from '@/engines/diagnostics/grid'
 import type { Measurement } from '@/engines/preview/messages'
 
 /** Plain text is ours. An object holds something the browser measured, and is shown differently. */
@@ -61,6 +62,52 @@ export function explain(property: string, control: Control, measurement: Measure
   }
 
   switch (property) {
+    case 'grid-template-columns':
+    case 'grid-template-rows': {
+      const grid = measurement.targetGrid
+      if (!grid || !computed.display?.includes('grid')) return []
+      const isRow = property.endsWith('rows')
+      const [axis, other] = isRow ? [grid.rows, grid.columns] : [grid.columns, grid.rows]
+      const [one, another] = isRow ? ['row', 'column'] : ['column', 'row']
+      const { tracks, explicit } = axis
+      const sizes = tracks.map(({ size }) => size)
+      const listed: Part[] =
+        sizes.length === 0
+          ? []
+          : sizes.length > 1 && same(sizes)
+            ? [', each ', px(sizes[0]!)]
+            : sizes.length <= 4
+              ? [
+                  ': ',
+                  ...sizes.flatMap((size, i) =>
+                    i ? [i === sizes.length - 1 ? ' and ' : ', ', px(size)] : [px(size)],
+                  ),
+                ]
+              : [', ', ...range(sizes)]
+      const added = tracks.length - explicit
+      const free = freeSpace(grid, axis)
+      return [
+        'The grid has ',
+        raw(count(tracks.length, one)),
+        ...listed,
+        '. ',
+        ...(added > 0
+          ? [
+              explicit === 0
+                ? 'Without a template, the browser makes what the items need. '
+                : `The template asks for ${explicit}. The browser added the rest, because an item needed them. `,
+            ]
+          : []),
+        ...(free !== null && free <= -0.5
+          ? ['That is ', px(-free), ' more than the grid has room for. ']
+          : free !== null && free >= 0.5
+            ? [px(free), ' stays empty. ']
+            : []),
+        `The ${count(items.length, 'item')} are in `,
+        raw(count(other.tracks.length, another)),
+        '.',
+      ]
+    }
     case 'justify-content': {
       const flow = measureFlow(target)
       if (!flow) return []

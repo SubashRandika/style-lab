@@ -558,4 +558,33 @@ export const experiments: Experiment[] = [
     also: ['height'],
     basics: ['height'],
   },
+  {
+    id: 'grid-template-columns',
+    property: 'grid-template-columns',
+    summary: 'Lists the columns of a grid. Every size you add makes one more column.',
+    scene: 'products',
+    css: rule('.products', 'display: grid', 'grid-template-columns: 64px 64px 64px', 'gap: 8px'),
+    also: ['grid-template-rows', 'gap', 'width', 'height', 'display'],
+    basics: ['grid-template-rows'],
+  },
+  {
+    id: 'form-labels',
+    title: 'Labels beside their fields',
+    property: 'grid-template-columns',
+    summary:
+      'Both columns are equally wide now. With max-content the first is only as wide as the longest label.',
+    scene: 'delivery-form',
+    css: rule('.delivery', 'display: grid', 'grid-template-columns: 1fr 1fr', 'gap: 8px'),
+    also: ['gap', 'grid-template-rows'],
+  },
+  {
+    id: 'product-grid',
+    title: 'Products beside each other',
+    property: 'grid-template-columns',
+    summary:
+      'Without columns every product gets a row of its own. Columns of 1fr share the width equally.',
+    scene: 'product-pictures',
+    css: rule('.shelf', 'display: grid', 'gap: 16px'),
+    also: ['gap', 'grid-template-rows'],
+  },
 ]

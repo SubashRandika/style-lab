@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { NumberField } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
@@ -10,6 +10,11 @@ import { browserAccepts, isComplete, readValue, splitValue } from '@/engines/css
 import { usePreferences } from '@/stores/preferences'
 import { toHex } from './color'
 import { useBench, useExperiment } from './context'
+
+// Only a grid needs it, so its code loads with the first one that is opened.
+const TrackEditor = lazy(() =>
+  import('./track-editor').then((file) => ({ default: file.TrackEditor })),
+)
 
 type ControlProps<T extends Control['type']> = {
   property: string
@@ -46,7 +51,15 @@ export function useWrite(property: string) {
   }
 }
 
-function Choices({ property, control, value }: ControlProps<'choice'>) {
+function Choices({
+  property,
+  control,
+  value,
+}: {
+  property: string
+  control: Pick<Extract<Control, { type: 'choice' }>, 'options'>
+  value: string | undefined
+}) {
   const { write } = useWrite(property)
   const explorer = usePreferences((state) => state.mode === 'explorer')
   const options = control.options.filter(
@@ -294,6 +307,30 @@ function Color({ property, value }: ControlProps<'color'>) {
   )
 }
 
+function Tracks({ property, control, value, main }: ControlProps<'tracks'> & { main?: boolean }) {
+  const explorer = usePreferences((state) => state.mode === 'explorer')
+  const [chosen, setChosen] = useState<boolean>()
+  const open = chosen ?? (main && !explorer)
+  return (
+    <div className="flex flex-col gap-2">
+      {main && control.layouts ? (
+        <Choices property={property} control={{ options: control.layouts }} value={value} />
+      ) : (
+        <p>
+          <span className="font-mono">{property}</span>
+          <code className="block font-mono text-fg-2">{value ?? NOT_SET}</code>
+        </p>
+      )}
+      <Switch isSelected={open} onChange={setChosen}>
+        {`Edit each ${property.endsWith('rows') ? 'row' : 'column'}`}
+      </Switch>
+      <Suspense>
+        {open && <TrackEditor property={property} control={control} value={value} />}
+      </Suspense>
+    </div>
+  )
+}
+
 export function PropertyControl({ info, main }: { info: PropertyInfo; main?: boolean }) {
   const { scene } = useBench()
   const { property, control } = info
@@ -319,6 +356,8 @@ export function PropertyControl({ info, main }: { info: PropertyInfo; main?: boo
       return <Sides {...props} control={control} />
     case 'color':
       return <Color {...props} control={control} />
+    case 'tracks':
+      return <Tracks {...props} control={control} main={main} />
   }
 }
 
