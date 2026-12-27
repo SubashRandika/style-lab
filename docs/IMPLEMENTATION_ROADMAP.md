@@ -117,7 +117,7 @@ Approved and delivered 2026-12-26. Differences from the plan:
 
 Approved and delivered 2026-12-26, with facts pages for all 936 features. Differences from the plan:
 
-- **Not done:** comparing ten properties with their published specifications by hand. A test compares them with values written from memory instead (K-10).
+- **Not done in this phase:** comparing ten properties with their published specifications. Done at the end of Phase 4.
 - The count of stable features stays at 608, not the 612 measured while planning: deprecated and vendor-specific features are left out (D-22).
 - The generator writes one file, one feature per line, instead of one file per kind.
 - 31 stable features have no syntax in the sources, not 39.
@@ -232,4 +232,4 @@ Approved 2026-12-27.
 - `react-resizable-panels` was replaced by our own splitter to stay within the JavaScript budget (D-31).
 - Editing works in every mode after choosing "Edit" (D-35).
 - "Not supported in this browser" is not separate from "not a valid value". The message says that this browser does not accept it.
-- **Not done:** comparing ten properties with their published specifications (K-10).
+- Ten properties were compared with their published specifications: syntax, initial value, inheritance, what they apply to and computed value. 48 of 50 facts are the same; `display` and `position` list extra values from newer drafts (K-10). The data package is itself made from these specifications, so this shows that nothing was lost on the way, not that the specifications are right.

@@ -19,7 +19,7 @@ Read this first when starting a new session.
 
 ## Still open
 
-- **K-10:** ten properties have not been compared with their published specifications. This was part of the Phase 4 plan.
+- **K-10:** ten properties were compared with their published specifications on 2026-12-27. 48 of 50 facts are the same. The other two list extra values from newer drafts, which the facts pages do not say yet.
 - `KNOWN_ISSUES.md` lists four new issues found in Phase 4 (K-13 to K-16).
 
 ## Good to know
