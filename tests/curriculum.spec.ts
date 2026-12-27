@@ -72,10 +72,12 @@ test('features with a lesson can be listed, and impossible filters explain thems
   const main = page.getByRole('main')
   await expect(main.getByText('Lesson started')).toBeVisible()
   // Every feature of the box model is taught, or has a note about what to use instead.
+  await page.goto('/learn?lesson=yes&module=box-model')
+  await expect(total(page)).not.toHaveText('936 features')
   const [taught] = (await total(page).innerText()).split(' ')
   await page.goto('/learn/box-model')
   await expect(main.getByText('No lesson yet')).toHaveCount(0)
-  await expect(main.getByText('Lesson complete')).toHaveCount(Number(taught) - 1)
+  await expect(main.getByText('Lesson complete')).toHaveCount(Number(taught))
   await expect(main.getByText('Short note')).toHaveCount(9)
   await page.getByRole('link', { name: 'max-size', exact: true }).click()
   await expect(main).toContainText('No finished browser version has it yet')
