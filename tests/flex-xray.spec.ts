@@ -17,7 +17,7 @@ const look = (page: Page, container: string, items: string[], extra = '') =>
       #target { display: flex; width: 500px; padding: 10px; ${container} }
       i { height: 40px }
       ${items.map((css, index) => `.i${index} { ${css} }`).join(' ')} ${extra}`,
-    xray: 'flex',
+    xray: 'items',
   }).then((measurement) => measurement.flex!)
 
 const summary = (flex: Flex) =>
@@ -150,9 +150,9 @@ for (const [name, container, items, expected] of sharing)
 test('a long word stops an item from shrinking', async ({ page }) => {
   const html = '<div id="target"><b>Waterproofingrepairservice</b><b>two short words</b></div>'
   const css = `${page100} #target { display: flex; width: 150px } b { flex: 1 1 200px }`
-  const { flex } = await show(page, { html, css, xray: 'flex' })
+  const { flex } = await show(page, { html, css, xray: 'items' })
   expect(flex!.lines[0]!.items.map(({ held }) => held)[0]).toBe('min')
-  const free = await show(page, { html, css: `${css} b { min-width: 0 }`, xray: 'flex' })
+  const free = await show(page, { html, css: `${css} b { min-width: 0 }`, xray: 'items' })
   expect(free.flex!.lines[0]!.items.map(({ held }) => held)).toEqual([null, null])
 })
 
@@ -276,33 +276,33 @@ test('only real items count', async ({ page }) => {
   const html = `<div id="target"><b>a</b><span style="display: contents"><b>b</b><b>c</b></span>
     <b style="position: absolute">d</b><b style="display: none">e</b></div>`
   const css = '#target { display: flex }'
-  const { flex } = await show(page, { html, css, xray: 'flex' })
+  const { flex } = await show(page, { html, css, xray: 'items' })
   expect(flex!.lines[0]!.items.map(({ path }) => path)).toEqual(['0.0', '0.1.0', '0.1.1'])
   expect(flex!.loose).toBe(false)
 
-  const text = await show(page, { html: html.replace('<b>a</b>', 'a'), css, xray: 'flex' })
+  const text = await show(page, { html: html.replace('<b>a</b>', 'a'), css, xray: 'items' })
   expect([text.flex!.loose, text.flex!.lines[0]!.room]).toEqual([true, null])
   const extra = `${css} #target::before { content: "x" }`
-  const before = await show(page, { html, css: extra, xray: 'flex' })
+  const before = await show(page, { html, css: extra, xray: 'items' })
   expect(before.flex!.loose).toBe(true)
 })
 
 test('it shows the container of a selected item, and says when there is none', async ({ page }) => {
   const html = '<div><p id="target">a</p><p>b</p></div>'
   const css = 'div { display: flex } #target { flex-grow: 1 }'
-  const item = await show(page, { html, css, xray: 'flex', around: true })
+  const item = await show(page, { html, css, xray: 'items', around: true })
   expect([item.container, item.itemOf]).toEqual(['0', '0'])
   expect(item.around).toEqual(item.flex)
   const hidden = await show(page, { html, css })
   expect([hidden.container, hidden.flex, hidden.around]).toEqual(['0', null, null])
-  const block = await show(page, { html, css: '', xray: 'flex', around: true })
+  const block = await show(page, { html, css: '', xray: 'items', around: true })
   expect([block.container, block.itemOf, block.flex, block.around]).toEqual([
     null,
     null,
     null,
     null,
   ])
-  const turned = await show(page, { html, css: `${css} div { rotate: 3deg }`, xray: 'flex' })
+  const turned = await show(page, { html, css: `${css} div { rotate: 3deg }`, xray: 'items' })
   expect([turned.container, turned.flex]).toEqual(['0', null])
 })
 
@@ -325,7 +325,7 @@ test('measuring leaves nothing behind', async ({ page }) => {
     .evaluate((target) => (target.scrollTop = target.scrollHeight))
   const before = await state()
   expect(before.top).toBeGreaterThan(50)
-  await show(page, { html, css, xray: 'flex', around: true })
+  await show(page, { html, css, xray: 'items', around: true })
   expect(await state()).toEqual(before)
 })
 
@@ -336,7 +336,7 @@ test('measuring a scrolled page does not start itself again', async ({ page }) =
   await bench(page)
     .locator('html')
     .evaluate(() => scrollTo(0, 9999))
-  await show(page, { html, css, xray: 'flex' })
+  await show(page, { html, css, xray: 'items' })
   // The overlay is drawn anew for every measurement, and nothing else in the page changes.
   const again = await bench(page)
     .locator('html')

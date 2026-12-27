@@ -293,18 +293,18 @@ function Steps() {
   )
 }
 
-/** Only an element in a flex container has more than one thing to show. */
+/** Only an element in a flex or grid container has more than one thing to show. */
 function Views() {
   const { view, setView } = useBench()
-  const possible = useExperiment((state) => typeof state.measurement?.container === 'string')
+  const layout = useExperiment((state) => state.measurement?.layout)
   return (
-    possible && (
+    layout && (
       <SegmentedControl<View>
         label="X-Ray shows"
         value={view}
         options={[
           { value: 'box', label: 'Box' },
-          { value: 'flex', label: 'Flex' },
+          { value: 'items', label: layout === 'grid' ? 'Grid' : 'Flex' },
         ]}
         onChange={setView}
       />

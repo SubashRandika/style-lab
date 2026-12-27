@@ -29,6 +29,9 @@
     '#a3195b',
     'repeating-linear-gradient(#a3195b99 0 1px,transparent 1px 4px)',
   ])
+  /** Tracks that no template asked for. */
+  const IMPLICIT = `repeating-linear-gradient(120deg,${LINE}55 0 1px,transparent 1px 9px)`
+  const MAX_TRACKS = 100
   /** For what we explain, not measure. Always dashed. */
   const AXIS = '#131a26'
 
@@ -270,18 +273,20 @@
   }
 
   const isFlex = (/** @type {Element} */ element) => /flex/.test(getComputedStyle(element).display)
-  /** The flex container an element is an item of. */
-  const flexParentOf = (/** @type {Element} */ element) => {
+  const isGrid = (/** @type {Element} */ element) =>
+    /^(inline-)?grid$/.test(getComputedStyle(element).display)
+  /** The flex or grid container an element is an item of. */
+  const containerOf = (/** @type {Element} */ element) => {
     let at = element.parentElement
     while (at && getComputedStyle(at).display === 'contents') at = at.parentElement
-    return at && isFlex(at) && itemsOf(at).includes(element) ? at : undefined
+    return at && (isFlex(at) || isGrid(at)) && itemsOf(at).includes(element) ? at : undefined
   }
 
   /** @typedef {'right' | 'left' | 'down' | 'up'} Way */
   const BACK = /** @type {const} */ ({ right: 'left', left: 'right', down: 'up', up: 'down' })
   /**
    * Which way the main axis and the cross axis run on screen.
-   * @param {CSSStyleDeclaration} style
+   * @param {Pick<CSSStyleDeclaration, 'writingMode' | 'direction' | 'flexDirection' | 'flexWrap'>} style
    * @returns {[Way, Way]}
    */
   const axesOf = ({ writingMode, direction, flexDirection, flexWrap }) => {
@@ -295,6 +300,24 @@
       flexWrap === 'wrap-reverse' ? BACK[cross] : cross,
     ]
   }
+
+  /** The size of a gap, or null when the CSS mixes units. */
+  const gapOf = (/** @type {string} */ value, /** @type {number} */ whole) => {
+    if (value === 'normal') return 0
+    const [, number, unit] = /^([\d.]+)(px|%)$/.exec(value) ?? []
+    if (!unit) return null
+    return round(unit === '%' ? (Number(number) / 100) * whole : Number(number))
+  }
+  /** Loose text and ::before are items too, but no element could be measured for them. */
+  const isLoose = (/** @type {Element} */ container) =>
+    [...container.childNodes].some(
+      (node) => node instanceof Text && (node.textContent ?? '').trim() !== '',
+    ) ||
+    ['::before', '::after'].some((name) => {
+      const { content, display, position } = getComputedStyle(container, name)
+      const box = content !== 'none' && content !== 'normal' && display !== 'none'
+      return box && position !== 'absolute' && position !== 'fixed'
+    })
 
   /**
    * How a flex container shares out its space, or null when that cannot be measured. The browser
@@ -397,15 +420,9 @@
       const { alignSelf } = getComputedStyle(item)
       return /baseline/.test(alignSelf === 'auto' ? style.alignItems : alignSelf)
     })
-    const gapOf = (/** @type {'x' | 'y'} */ axis) => {
-      const [value, within] = axis === 'x' ? [style.columnGap, 'width'] : [style.rowGap, 'height']
-      if (value === 'normal') return 0
-      const [, number, unit] = /^([\d.]+)(px|%)$/.exec(value) ?? []
-      if (!unit) return null
-      const whole = box.content[/** @type {'width' | 'height'} */ (within)]
-      return round(unit === '%' ? (Number(number) / 100) * whole : Number(number))
-    }
-    const gap = gapOf(level ? 'x' : 'y')
+    const across = gapOf(style.columnGap, box.content.width)
+    const down = gapOf(style.rowGap, box.content.height)
+    const [gap, lineGap] = level ? [across, down] : [down, across]
     const close = (/** @type {number} */ a, /** @type {number} */ b) => Math.abs(a - b) < 0.05
     for (const group of groups) {
       /** What the line needs along the main axis, for these sizes of its items. */
@@ -435,16 +452,7 @@
         }
       }
     }
-    // Loose text and ::before are items too, but no element could be measured for them.
-    const loose =
-      [...container.childNodes].some(
-        (node) => node instanceof Text && (node.textContent ?? '').trim() !== '',
-      ) ||
-      ['::before', '::after'].some((name) => {
-        const { content, display, position } = getComputedStyle(container, name)
-        const box = content !== 'none' && content !== 'normal' && display !== 'none'
-        return box && position !== 'absolute' && position !== 'fixed'
-      })
+    const loose = isLoose(container)
     return {
       path: box.path,
       rect: box.rect,
@@ -453,7 +461,7 @@
       cross,
       wraps,
       gap,
-      lineGap: gapOf(level ? 'y' : 'x'),
+      lineGap,
       loose,
       lines: groups.map((group) => {
         const used = group.reduce(
@@ -472,6 +480,242 @@
             starts && baseline
               ? null
               : { start: round(Math.min(from, to)), size: round(Math.abs(to - from)) },
+        }
+      }),
+    }
+  }
+
+  /**
+   * What the browser says about the tracks of one axis: their sizes, and the names of their lines.
+   * A subgrid takes its tracks from its parent, so only the names of its lines are listed.
+   */
+  const readTracks = (/** @type {string} */ value) => {
+    const subgrid = value.startsWith('subgrid')
+    const names = /** @type {string[][]} */ (subgrid ? [] : [[]])
+    const sizes = /** @type {number[]} */ ([])
+    for (const [, inside, size] of value.matchAll(/\[((?:\\.|[^\]\\])*)\]|([\d.]+)px/g)) {
+      const list = (inside ?? '').split(' ').filter(Boolean)
+      if (subgrid) names.push(list)
+      else if (size === undefined) names[names.length - 1].push(...list)
+      else {
+        sizes.push(Number(size))
+        names.push([])
+      }
+    }
+    return { subgrid, names, sizes, count: Math.max(0, names.length - 1) }
+  }
+
+  /** Where a box starts and ends, counted in the direction an axis runs. */
+  const spanOf = (/** @type {Box} */ { x, y, width, height }, /** @type {Way} */ way) =>
+    ({
+      right: [x, x + width],
+      left: [-x - width, -x],
+      down: [y, y + height],
+      up: [-y - height, -y],
+    })[way]
+
+  const TRACKS = ['grid-template-columns', 'grid-template-rows']
+  /**
+   * Where the tracks of a grid are and which of them each item is in, or null when that cannot be
+   * measured. The browser reports sizes only, so invisible elements are put between its lines for a
+   * moment. They are out of the flow, so they change no track.
+   * @param {Element} container
+   */
+  const gridOf = (container) => {
+    const box = measure(container)
+    const style = getComputedStyle(container)
+    if (box.undrawable || !hasStyle(container)) return null
+    const items = /** @type {(HTMLElement | SVGElement)[]} */ (itemsOf(container).filter(hasStyle))
+    const { writingMode, direction } = style
+    const ways = axesOf({ writingMode, direction, flexDirection: 'row', flexWrap: 'nowrap' })
+    const reported = TRACKS.map((name) => {
+      const tracks = readTracks(style.getPropertyValue(name))
+      // Chromium reports none for a subgrid without a parent grid, which then has one track.
+      return tracks.count || !items.length ? tracks : { ...tracks, names: [[], []], count: 1 }
+    })
+    if (reported.some(({ count }) => count > MAX_TRACKS)) return null
+
+    const probe = (/** @type {number} */ axis, /** @type {string} */ lines) => {
+      const element = document.createElement('div')
+      element.style.cssText = `all:initial!important;position:absolute!important;inset:0!important;${axis ? 'grid-row' : 'grid-column'}:${lines}!important`
+      return element
+    }
+    const state = () =>
+      JSON.stringify([TRACKS.map((name) => style.getPropertyValue(name)), items.map(rectOf)])
+    const before = state()
+    const inside = [
+      /** @type {[string, string][]} */ (
+        style.position === 'static'
+          ? [
+              ['position', 'relative'],
+              ['inset', 'auto'],
+            ]
+          : []
+      ),
+    ]
+    const found = whileForced([/** @type {HTMLElement} */ (container)], inside, () => {
+      const probes = reported.map(({ count }, axis) => [
+        ...Array.from({ length: count }, (_, index) => probe(axis, `${index + 1}/${index + 2}`)),
+        // The end of the last track that a template asked for.
+        probe(axis, 'auto/-1'),
+      ])
+      const added = probes.flat()
+      try {
+        // The CSS may treat the first or the last child in another way. One of the two will do.
+        container.append(...added)
+        if (state() !== before) container.prepend(...added)
+        if (state() !== before) return null
+
+        const axes = probes.map((list, axis) => {
+          const { count, sizes } = reported[axis]
+          const read = (/** @type {Element} */ one) => spanOf(rectOf(one), ways[axis])
+          const spans = list.map(read)
+          const [, end] = /** @type {number[]} */ (spans.pop())
+          const fits = (/** @type {number[]} */ [from, to], /** @type {number} */ index) =>
+            sizes[index] === undefined || Math.abs(to - from - sizes[index]) < 0.5
+          // Line 1 is where the template starts, and there can be tracks before it.
+          let lead = 0
+          while (
+            lead < count &&
+            !spans.slice(0, count - lead).every((one, i) => fits(one, lead + i))
+          )
+            lead++
+          const known = spans.slice(0, count - lead)
+          // Chromium puts tracks that auto-fit removed one gap after the end.
+          const last = Math.max(
+            spanOf(box.content, ways[axis])[1],
+            ...known.filter(([from, to]) => to > from).map(([, to]) => to),
+          )
+          for (const one of known) if (one[0] === one[1] && one[0] > last) one[0] = one[1] = last
+          // shortcut: an implicit track without a size directly after the template counts as part
+          // of it. Count the tracks without items if that ever matters.
+          const explicit = known.filter(([, to]) => to <= end + 0.5).length
+          const leading = Array.from({ length: lead }, (_, index) => {
+            const line = explicit + lead - index
+            return probe(axis, `${-line - 1}/${-line}`)
+          })
+          added.push(...leading)
+          list[0].before(...leading)
+          const all = [...leading.map(read), ...known]
+          return all.every(fits)
+            ? { lead, explicit, spans: all, elements: [...leading, ...list.slice(0, count - lead)] }
+            : null
+        })
+        const [columns, rows] = axes
+        if (!columns || !rows) return null
+
+        // An item can be smaller than its cells. At the start and at the end of them it touches
+        // their edges. The tracks are read again, because that can change their sizes.
+        const [starts, ends] =
+          whileForced(
+            items,
+            ['start', 'end'].map((side) => [
+              ['place-self', side],
+              ['margin', '0'],
+              ['inset', 'auto'],
+              ['transform', 'none'],
+              ['translate', 'none'],
+              ['rotate', 'none'],
+              ['scale', 'none'],
+            ]),
+            () => ({
+              tracks: [columns, rows].map(({ elements }) => elements.map(rectOf)),
+              items: items.map(rectOf),
+            }),
+          ) ?? []
+        if (!starts) return null
+        const cells = (/** @type {number} */ index, /** @type {number} */ axis) => {
+          const find = (
+            /** @type {typeof starts} */ { tracks, items },
+            /** @type {0 | 1} */ side,
+          ) => {
+            const edge = spanOf(items[index], ways[axis])[side]
+            const near = tracks[axis]
+              .map((track, at) => ({ at, track: spanOf(track, ways[axis]) }))
+              .filter(({ track }) => Math.abs(track[side] - edge) < 1)
+            return (near.find(({ track }) => track[1] > track[0]) ?? near[0])?.at
+          }
+          const [from, to] = [find(starts, 0), find(ends, 1)]
+          return from === undefined || to === undefined || to < from ? null : [from, to + 1]
+        }
+        return {
+          axes: [columns, rows],
+          places: items.map((_, index) => [cells(index, 0), cells(index, 1)]),
+        }
+      } finally {
+        for (const one of added) one.remove()
+      }
+    })?.[0]
+    if (!found) return null
+
+    // A subgrid without a gap of its own has the gap of its parent.
+    const gapFor = (/** @type {'columnGap' | 'rowGap'} */ name, /** @type {number} */ axis) => {
+      let at = /** @type {Element} */ (container)
+      for (let own = reported[axis].subgrid; own && getComputedStyle(at)[name] === 'normal';) {
+        const parent = containerOf(at)
+        if (!parent) break
+        at = parent
+        own = getComputedStyle(at).getPropertyValue(TRACKS[axis]).startsWith('subgrid')
+      }
+      const { content } = at === container ? box : measure(at)
+      return gapOf(getComputedStyle(at)[name], axis ? content.height : content.width)
+    }
+    const [columns, rows] = found.axes.map(({ lead, explicit, spans }, axis) => {
+      const way = ways[axis]
+      const forwards = way === 'right' || way === 'down'
+      return {
+        way,
+        gap: gapFor(axis ? 'rowGap' : 'columnGap', axis),
+        subgrid: reported[axis].subgrid,
+        lead,
+        explicit,
+        names: reported[axis].names,
+        tracks: spans.map(([from, to]) => ({
+          start: round(forwards ? from : -to),
+          size: round(to - from),
+        })),
+      }
+    })
+    /** @type {Map<string, {name: string, columns: number[], rows: number[]}>} */
+    const areas = new Map()
+    ;[...style.gridTemplateAreas.matchAll(/"([^"]*)"/g)].forEach(([, line], row) =>
+      line
+        .split(/\s+/)
+        .filter(Boolean)
+        .forEach((name, column) => {
+          if (/^\.+$/.test(name)) return
+          const [x, y] = [column + columns.lead, row + rows.lead]
+          const area = areas.get(name) ?? { name, columns: [x, x + 1], rows: [y, y + 1] }
+          area.columns[1] = Math.max(area.columns[1], x + 1)
+          area.rows[1] = y + 1
+          areas.set(name, area)
+        }),
+    )
+    return {
+      path: box.path,
+      rect: box.rect,
+      content: box.content,
+      columns,
+      rows,
+      areas: [...areas.values()],
+      loose: isLoose(container),
+      items: items.map((item, index) => {
+        const own = getComputedStyle(item)
+        const free = (/** @type {string[]} */ ...lines) =>
+          lines.every((line) => /^(auto|span\b)/.test(line))
+        return {
+          path: pathOf(item),
+          rect: rectOf(item),
+          margin: marginOf(item),
+          columns: found.places[index][0],
+          rows: found.places[index][1],
+          // Where the CSS names no line, the browser chooses.
+          auto: [
+            free(own.gridColumnStart, own.gridColumnEnd),
+            free(own.gridRowStart, own.gridRowEnd),
+          ],
+          subgrid:
+            isGrid(item) && TRACKS.some((name) => own.getPropertyValue(name).startsWith('subgrid')),
         }
       }),
     }
@@ -752,14 +996,133 @@
     ].join('')
   }
 
+  // The names in a grid are written by the learner. Everything else here is a number.
+  const escape = (/** @type {string} */ text) =>
+    text.replace(/[&<>"']/g, (one) => `&#${one.charCodeAt(0)};`)
+
+  /** Measured edges are solid. Tracks that no template asked for have a pattern. */
+  const gridRay = (/** @type {NonNullable<ReturnType<typeof gridOf>>} */ grid) => {
+    const { columns, rows, content, rect, areas, items } = grid
+    const level = columns.way === 'right' || columns.way === 'left'
+    const [h, v] = level ? [columns, rows] : [rows, columns]
+    /** @typedef {typeof columns} Axis */
+    /** From the first to the last of some tracks. */
+    const reach = (
+      /** @type {Axis} */ { tracks },
+      /** @type {number[]} */ [from, to],
+      /** @type {{start: number, size: number}} */ none,
+    ) => {
+      const some = tracks.slice(from, to)
+      if (some.length === 0) return none
+      const start = Math.min(...some.map((track) => track.start))
+      return { start, size: Math.max(...some.map((track) => track.start + track.size)) - start }
+    }
+    const place = (
+      /** @type {{start: number, size: number}} */ x,
+      /** @type {{start: number, size: number}} */ y,
+    ) => ({ x: x.start, y: y.start, width: x.size, height: y.size })
+    const inner = {
+      h: { start: content.x, size: content.width },
+      v: { start: content.y, size: content.height },
+    }
+    const wide = reach(h, [0, MAX_TRACKS], inner.h)
+    const tall = reach(v, [0, MAX_TRACKS], inner.v)
+    const bands = (/** @type {Axis} */ axis) => {
+      const across = axis === h
+      const area = (/** @type {number} */ start, /** @type {number} */ size) =>
+        across ? place({ start, size }, tall) : place(wide, { start, size })
+      const { start, size } = across ? inner.h : inner.v
+      const spaces =
+        axis.gap === null || axis.tracks.length === 0
+          ? ''
+          : spread(
+              axis.tracks.map((track) => ({ start: track.start, end: track.start + track.size })),
+              start,
+              start + size,
+              axis.gap,
+              area,
+            )
+      const edges = axis.tracks.map((track, index) => {
+        // Without a template all tracks are implicit, and there is no edge of it to show.
+        const asked = !axis.explicit || (index >= axis.lead && index < axis.lead + axis.explicit)
+        const sides = across ? '0 1px' : '1px 0'
+        return `<div style="${at(area(track.start, track.size))}border:solid ${LINE};border-width:${sides};background:${asked ? 'none' : IMPLICIT}"></div>`
+      })
+      return spaces + edges.join('')
+    }
+    /** The numbers of the lines on one side of the grid, and the sizes of the tracks on the other. */
+    const marks = (/** @type {Axis} */ axis) => {
+      const across = axis === h
+      const forwards = axis.way === 'right' || axis.way === 'down'
+      const ends = axis.tracks.map(({ start, size }) =>
+        forwards ? [start, start + size] : [start + size, start],
+      )
+      if (ends.length === 0) return ''
+      const lines = [ends[0][0], ...ends.slice(1).map(([from], i) => (ends[i][1] + from) / 2)]
+      lines.push(ends[ends.length - 1][1])
+      const beside = Math.max(8, (across ? rect.y : rect.x) - 9)
+      const numbers = lines.map((where, index) => {
+        const before = index - axis.lead
+        const number = before < 0 ? before - axis.explicit - 1 : before + 1
+        const near = [lines[index - 1], lines[index + 1]].filter((one) => one !== undefined)
+        const room = Math.min(...near.map((one) => Math.abs(one - where)))
+        const long = [number, ...axis.names[index].map(escape)].join(' ')
+        const text = across && long.length < 40 && widthOf(long) < room ? long : `${number}`
+        // Lines without space between them would only cover each other's numbers.
+        if (index > 0 && Math.abs(lines[index - 1] - where) < 1) return ''
+        return across ? label(where, beside, LINE, text) : label(beside, where, LINE, text)
+      })
+      const sizes = axis.tracks.map(({ start, size }) => {
+        const text = `${short(size)}`
+        const [width, middle] = [widthOf(text), start + size / 2]
+        if (size < (across ? width : 13)) return ''
+        const right = Math.min(innerWidth - width / 2, rect.x + rect.width + width / 2 + 3)
+        return across
+          ? label(middle, rect.y + rect.height + 9, CONTENT, text)
+          : label(right, middle, CONTENT, text)
+      })
+      return [...numbers, ...sizes].join('')
+    }
+    const boxOf = (/** @type {{columns: number[], rows: number[]}} */ one) =>
+      place(
+        reach(h, level ? one.columns : one.rows, wide),
+        reach(v, level ? one.rows : one.columns, tall),
+      )
+    let count = 0
+    return [
+      bands(h),
+      bands(v),
+      ...items.map((item) => {
+        // In the order of the page, so that the way the browser fills the cells can be followed.
+        const text = item.auto.some(Boolean) ? `auto ${++count}` : ''
+        const { rect, margin } = item
+        const fits = text && widthOf(text) < rect.width
+        return `${layer(LAYERS[0], rect, margin)}<div style="${at(rect)}border:1.5px solid ${CONTENT}"></div>${fits ? label(rect.x + rect.width - widthOf(text) / 2 - 2, rect.y + rect.height - 8, CONTENT, text) : ''}`
+      }),
+      ...areas.map((area) => {
+        const box = boxOf(area)
+        const text = area.name.slice(0, 30)
+        const fits = widthOf(text) < box.width
+        return `<div style="${at(box)}border:2.5px solid ${LINE}"></div>${fits ? label(box.x + widthOf(text) / 2 + 3, box.y + 9, LINE, escape(text)) : ''}`
+      }),
+      marks(h),
+      marks(v),
+    ].join('')
+  }
+
   const report = () => {
     if (!port || !shown) return
     const target = query(shown.target)
     const selected = elementAt(shown.selected) ?? target
     const chosen = selected ? measure(selected) : null
-    const container = selected && (isFlex(selected) ? selected : flexParentOf(selected))
-    const flex = container && shown.xray === 'flex' ? flexOf(container) : null
-    const itemOf = target && flexParentOf(target)
+    const holds = (/** @type {Element} */ element) => isFlex(element) || isGrid(element)
+    const container = selected && (holds(selected) ? selected : containerOf(selected))
+    const flex = container && shown.xray === 'items' && isFlex(container) ? flexOf(container) : null
+    const grid = container && shown.xray === 'items' && isGrid(container) ? gridOf(container) : null
+    const parentBox = target && containerOf(target)
+    const itemOf = parentBox && isFlex(parentBox) ? parentBox : undefined
+    const cells =
+      target && (isGrid(target) ? target : parentBox && isGrid(parentBox) ? parentBox : null)
     const parent = target?.parentElement
     const next = target?.nextElementSibling
     const all = [...document.body.querySelectorAll('*')].filter(
@@ -786,22 +1149,28 @@
       overridden: target ? overridden(target) : [],
       emptyPercentage: target ? emptyPercentage(target) : false,
       container: container ? pathOf(container) : null,
+      layout: container ? (isGrid(container) ? 'grid' : 'flex') : null,
       flex,
+      grid,
+      targetGrid:
+        !cells || !shown.around ? null : cells === container && grid ? grid : gridOf(cells),
       itemOf: itemOf ? pathOf(itemOf) : null,
       around:
         !itemOf || !shown.around ? null : itemOf === container && flex ? flex : flexOf(itemOf),
     })
     // Drawn last: a change between two measurements would make the browser lay out the page again.
-    // Only numbers and names from this file go into this HTML.
+    // Only numbers, names from this file and escaped names go into this HTML.
     // An element without a box, as with display: none, has nothing to draw around.
     overlay.innerHTML =
       !chosen || chosen.undrawable === 'none'
         ? ''
         : flex
           ? flexRay(flex)
-          : shown.xray && (shown.xray === 'box' || !container) && !chosen.undrawable
-            ? xray(chosen)
-            : `<div style="${at(around(chosen.rect, [4, 4, 4, 4]))}border:1.5px dashed ${OUTLINE}"></div>`
+          : grid
+            ? gridRay(grid)
+            : shown.xray && (shown.xray === 'box' || !container) && !chosen.undrawable
+              ? xray(chosen)
+              : `<div style="${at(around(chosen.rect, [4, 4, 4, 4]))}border:1.5px dashed ${OUTLINE}"></div>`
   }
 
   const isText = (/** @type {unknown} */ value) => typeof value === 'string'
@@ -809,7 +1178,7 @@
     message?.type === 'show' &&
     Number.isInteger(message.id) &&
     [message.base, message.html, message.css, message.target].every(isText) &&
-    [null, 'box', 'flex'].includes(message.xray) &&
+    [null, 'box', 'items'].includes(message.xray) &&
     typeof message.around === 'boolean' &&
     Array.isArray(message.properties) &&
     message.properties.every(isText) &&

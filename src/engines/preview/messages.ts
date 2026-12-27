@@ -9,11 +9,11 @@ export type Show = {
   /** Address of the selected element, or null for the target. */
   selected: string | null
   /**
-   * What to draw over the selected element, instead of an outline: its layers, or how the flex
-   * container it belongs to arranges its items. Without such a container, its layers.
+   * What to draw over the selected element, instead of an outline: its layers, or how the flex or
+   * grid container it belongs to arranges its items. Without such a container, its layers.
    */
-  xray: 'box' | 'flex' | null
-  /** Whether to measure the flex container that the target is an item of. */
+  xray: 'box' | 'items' | null
+  /** Whether to measure the flex container that the target is an item of, or the grid it is or is in. */
   around: boolean
   /** Computed values to read. */
   properties: string[]
@@ -83,6 +83,44 @@ export type Flex = {
   loose: boolean
   lines: FlexLine[]
 }
+/** From the first track to after the last one, counted from 0 and including implicit tracks. */
+export type Tracks = [from: number, to: number]
+export type GridAxis = {
+  /** Which way the tracks follow each other. */
+  way: Way
+  gap: number | null
+  /** Whether it takes its tracks from the grid around it. */
+  subgrid: boolean
+  /** Implicit tracks before line 1. */
+  lead: number
+  /** Tracks that a template asked for. They come after `lead`, and any others after them. */
+  explicit: number
+  /** For every line, so one more than there are tracks. */
+  names: string[][]
+  tracks: { start: number; size: number }[]
+}
+export type GridItem = {
+  path: string
+  rect: Rect
+  margin: Sides
+  /** Null when it could not be measured. */
+  columns: Tracks | null
+  rows: Tracks | null
+  /** Whether the browser chose the column and the row. */
+  auto: [column: boolean, row: boolean]
+  subgrid: boolean
+}
+/** Where the tracks of a grid are. Directions, names and areas follow from the CSS; the rest is measured. */
+export type Grid = {
+  path: string
+  rect: Rect
+  content: Rect
+  columns: GridAxis
+  rows: GridAxis
+  areas: { name: string; columns: Tracks; rows: Tracks }[]
+  loose: boolean
+  items: GridItem[]
+}
 export type FrameElement = { path: string; tag: string; className: string; text: string }
 export type Measurement = {
   type: 'measured'
@@ -104,10 +142,14 @@ export type Measurement = {
   overridden: { name: string; by: string }[]
   /** The target asks for a share of its parent's height, and the parent has none of its own. */
   emptyPercentage: boolean
-  /** Address of the flex container that the selected element is, or is an item of. */
+  /** Address of the flex or grid container that the selected element is, or is an item of. */
   container: string | null
+  layout: 'flex' | 'grid' | null
   /** That container, when the X-Ray shows it and it can be measured. */
   flex: Flex | null
+  grid: Grid | null
+  /** The grid that the target is or is an item of, when asked for and when it can be measured. */
+  targetGrid: Grid | null
   /** Address of the flex container that the target is an item of. */
   itemOf: string | null
   /** That container, when asked for and when it can be measured. */
@@ -180,6 +222,39 @@ const flex = object({
     }),
   ),
 })
+const pair =
+  (check: Check): Check =>
+  (value) =>
+    list(check, 2)(value) && (value as unknown[]).length === 2
+const axis = object({
+  way,
+  gap: orNull(number),
+  subgrid: flag,
+  lead: number,
+  explicit: number,
+  names: list(list(text)),
+  tracks: list(object({ start: number, size: number })),
+})
+const grid = object({
+  path,
+  rect: object(rect),
+  content: object(rect),
+  columns: axis,
+  rows: axis,
+  areas: list(object({ name: text, columns: pair(number), rows: pair(number) })),
+  loose: flag,
+  items: list(
+    object({
+      path,
+      rect: object(rect),
+      margin: sides,
+      columns: orNull(pair(number)),
+      rows: orNull(pair(number)),
+      auto: pair(flag),
+      subgrid: flag,
+    }),
+  ),
+})
 const isMeasurement = object({
   id: number,
   width: number,
@@ -195,7 +270,10 @@ const isMeasurement = object({
   overridden: list(object({ name: text, by: text })),
   emptyPercentage: flag,
   container: orNull(path),
+  layout: orNull((value) => value === 'flex' || value === 'grid'),
   flex: orNull(flex),
+  grid: orNull(grid),
+  targetGrid: orNull(grid),
   itemOf: orNull(path),
   around: orNull(flex),
 })

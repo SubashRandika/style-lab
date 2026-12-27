@@ -5,6 +5,8 @@ import { gzipSync } from 'node:zlib'
 
 const READING = 170
 const WORKSPACE = 260
+/** The script inside the preview frame, with everything it draws. */
+const BRIDGE = 20
 const isWorkspace = (route) =>
   route === '/design-system' || /^\/(learn\/[^/]+|lab)\/[^/]+$/.test(route)
 
@@ -44,5 +46,11 @@ for (const page of pages) {
   const line = `${size > budget ? 'OVER' : 'ok  '} ${group}: ${size.toFixed(1)} KB of ${budget} KB gzip`
   lines.set(line, (lines.get(line) ?? 0) + 1)
 }
+const bridge = gzipSync(readFileSync('src/engines/preview/bridge.js')).length / 1024
+if (bridge > BRIDGE) failed = true
+lines.set(
+  `${bridge > BRIDGE ? 'OVER' : 'ok  '} preview script: ${bridge.toFixed(1)} KB of ${BRIDGE} KB gzip`,
+  1,
+)
 for (const [line, count] of lines) console.log(count > 1 ? `${line} (${count} pages)` : line)
 process.exit(failed ? 1 : 0)

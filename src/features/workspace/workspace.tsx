@@ -54,9 +54,9 @@ const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   target.matches('textarea, [contenteditable], input:not([type=radio], [type=range], [type=color])')
 
-/** Experiments that start with the Flexbox X-Ray. The others start with the layers of the box. */
-const aboutFlex = (property: string) =>
-  /^(flex|order$|justify-|align-|place-|(margin-left|min-width)$)|gap$/.test(property)
+/** Experiments that start with the X-Ray of a container. The others start with the layers of a box. */
+const aboutItems = (property: string) =>
+  /^(flex|grid|order$|justify-|align-|place-|(margin-left|min-width)$)|gap$/.test(property)
 
 export function Workspace({ experiment, scene, properties, ...page }: WorkspaceProps) {
   const inspector = usePreferences((state) => state.inspector)
@@ -66,7 +66,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
   )
   const [b, setB] = useState<ExperimentStore>()
   const [side, setSide] = useState<Side>('a')
-  const [view, setView] = useState<View>(aboutFlex(experiment.property) ? 'flex' : 'box')
+  const [view, setView] = useState<View>(aboutItems(experiment.property) ? 'items' : 'box')
   // Counted, so that starting one again brings it back into view.
   const [lessonPair, setLessonPair] = useState(0)
   const [task, setTask] = useState(0)
