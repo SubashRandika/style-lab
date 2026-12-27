@@ -94,7 +94,6 @@ function Frame({
   const { store, scene, experiment } = useBench()
   const { html, css } = useSource()
   const selected = useExperiment((state) => state.selected)
-  const measurement = useExperiment((state) => state.measurement)
   const xray = usePreferences((state) => state.xray)
   const frame = useRef<HTMLIFrameElement>(null)
   const connection = useRef<ReturnType<typeof connectPreview>>(null)
@@ -105,7 +104,15 @@ function Frame({
     connection.current = connectPreview(frame.current!, {
       onMeasured: (next, { html, css }) => {
         setLost(false)
-        store.setState({ measurement: next, measured: { html, css } })
+        store.setState(({ measurement }) => {
+          // The same list again, so that the choice of elements is not built anew for every change.
+          const elements = measurement?.elements
+          const same = JSON.stringify(elements) === JSON.stringify(next.elements)
+          return {
+            measurement: same && elements ? { ...next, elements } : next,
+            measured: { html, css },
+          }
+        })
       },
       onPicked: (path) => {
         store.setState({ selected: path })
@@ -133,7 +140,6 @@ function Frame({
     connection.current?.show(show)
   }, [scene, experiment, html, css, selected, xray])
 
-  const { width = 0, height = 0, scroll = { x: 0, y: 0 } } = measurement ?? {}
   return (
     <div
       role={name && 'group'}
@@ -147,8 +153,8 @@ function Frame({
         </p>
       )}
       <div className="grid min-h-0 flex-1 grid-cols-[2.5rem_minmax(0,1fr)] grid-rows-[1.5rem_minmax(0,1fr)] p-4 pl-0 pt-1 max-md:block max-md:p-2">
-        <Ruler axis="x" size={width} scroll={scroll.x} />
-        <Ruler axis="y" size={height} scroll={scroll.y} />
+        <Ruler axis="x" />
+        <Ruler axis="y" />
         <div className="relative col-start-2 row-start-2 max-h-[34rem] min-h-0 max-md:h-full">
           {/* connectPreview loads it: content must never arrive before the page is listening. */}
           <iframe
@@ -183,8 +189,10 @@ function Frame({
 }
 
 /** Marks every 100px of the page inside the frame, so it moves when that page scrolls. */
-function Ruler({ axis, size, scroll }: { axis: 'x' | 'y'; size: number; scroll: number }) {
+function Ruler({ axis }: { axis: 'x' | 'y' }) {
   const across = axis === 'x'
+  const size = useExperiment((state) => state.measurement?.[across ? 'width' : 'height'] ?? 0)
+  const scroll = useExperiment((state) => state.measurement?.scroll[axis] ?? 0)
   const first = Math.floor(scroll / 100)
   const marks = Array.from({ length: Math.ceil(size / 100) + 1 }, (_, index) => first + index)
   const ticks = `repeating-linear-gradient(to ${across ? 'right' : 'bottom'}, var(--control) 0 1px, transparent 1px 10px)`
@@ -215,42 +223,67 @@ function Ruler({ axis, size, scroll }: { axis: 'x' | 'y'; size: number; scroll: 
   )
 }
 
+// Each part of the bar reads only what it shows. Drawing all of it for every change was slow.
+
+function ElementSelect() {
+  const { store } = useBench()
+  const elements = useExperiment((state) => state.measurement?.elements)
+  const path = useExperiment((state) => state.measurement?.selected?.path)
+  return (
+    <Select
+      label="Selected element"
+      hideLabel
+      code
+      value={path ?? ''}
+      options={(elements ?? []).map((element) => ({
+        value: element.path,
+        label: elementName(element) + (element.text && ` “${element.text}”`),
+      }))}
+      onChange={(selected) => store.setState({ selected })}
+      isDisabled={path === undefined}
+    />
+  )
+}
+
+function Size() {
+  const rect = useExperiment((state) => state.measurement?.selected?.rect)
+  return (
+    rect && (
+      <p className="mr-auto whitespace-nowrap font-mono text-measure max-sm:hidden">
+        <span className="sr-only">Size on screen: </span>
+        {Math.round(rect.width * 10) / 10} × {Math.round(rect.height * 10) / 10}px
+      </p>
+    )
+  )
+}
+
+function Steps() {
+  const { undo, redo, reset } = useBench().store.getState()
+  const canUndo = useExperiment(({ history }) => history.past.length > 0)
+  const canRedo = useExperiment(({ history }) => history.future.length > 0)
+  const changed = useExperiment(
+    ({ history: { present }, initial }) =>
+      present.html !== initial.html || present.css !== initial.css,
+  )
+  return (
+    <div className="ml-auto flex shrink-0">
+      <IconButton icon={Undo2} label="Undo" onPress={undo} isDisabled={!canUndo} />
+      <IconButton icon={Redo2} label="Redo" onPress={redo} isDisabled={!canRedo} />
+      <IconButton icon={RotateCcw} label="Reset" onPress={reset} isDisabled={!changed} />
+    </div>
+  )
+}
+
 function Bar() {
-  const { store, stores, side, setSide, compare } = useBench()
-  const { undo, redo, reset } = store.getState()
-  const { past, present, future } = useExperiment((state) => state.history)
-  const initial = useExperiment((state) => state.initial)
-  const measurement = useExperiment((state) => state.measurement)
+  const { stores, side, setSide, compare } = useBench()
   const xray = usePreferences((state) => state.xray)
-  const rect = measurement?.selected?.rect
-  const changed = present.html !== initial.html || present.css !== initial.css
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line bg-bg px-4 py-2 max-md:border-b max-md:px-2">
       <div className="min-w-0 flex-1 md:max-w-72">
-        <Select
-          label="Selected element"
-          hideLabel
-          code
-          value={measurement?.selected?.path ?? ''}
-          options={(measurement?.elements ?? []).map((element) => ({
-            value: element.path,
-            label: elementName(element) + (element.text && ` “${element.text}”`),
-          }))}
-          onChange={(selected) => store.setState({ selected })}
-          isDisabled={!measurement?.selected}
-        />
+        <ElementSelect />
       </div>
-      {rect && (
-        <p className="mr-auto whitespace-nowrap font-mono text-measure max-sm:hidden">
-          <span className="sr-only">Size on screen: </span>
-          {Math.round(rect.width * 10) / 10} × {Math.round(rect.height * 10) / 10}px
-        </p>
-      )}
-      <div className="ml-auto flex shrink-0">
-        <IconButton icon={Undo2} label="Undo" onPress={undo} isDisabled={past.length === 0} />
-        <IconButton icon={Redo2} label="Redo" onPress={redo} isDisabled={future.length === 0} />
-        <IconButton icon={RotateCcw} label="Reset" onPress={reset} isDisabled={!changed} />
-      </div>
+      <Size />
+      <Steps />
       <div className="flex w-full items-center gap-x-5">
         <Switch isSelected={xray} onChange={setXray}>
           X-Ray
