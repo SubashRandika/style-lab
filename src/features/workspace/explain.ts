@@ -15,7 +15,7 @@ const same = (values: number[]) => Math.max(...values) - Math.min(...values) <= 
 export function explain(property: string, control: Control, measurement: Measurement): Part[] {
   const { target, available, next } = measurement
   if (!target) return []
-  const { rect, margin, border, padding, overflow, computed, items } = target
+  const { rect, margin, border, padding, content, overflow, computed, items } = target
   const value = computed[property] ?? ''
   // Chromium reports flex-start as flow-start, and flex-end as flow-end.
   const written = value.replace(/^flow-/, 'flex-')
@@ -26,11 +26,11 @@ export function explain(property: string, control: Control, measurement: Measure
   const size: Part[] = [px(rect.width), ' wide and ', px(rect.height), ' tall']
   if (computed.display === 'none') return ['It takes up no space: it is ', ...size, '.']
 
-  const inner = (sides: number[], total: number, a: number, b: number) =>
-    total - sides[a]! - sides[b]!
-  const content = {
-    width: inner(padding, inner(border, rect.width, 1, 3), 1, 3),
-    height: inner(padding, inner(border, rect.height, 0, 2), 0, 2),
+  /** What surrounds the content. Whatever padding and border do not explain is a scrollbar. */
+  const around = (axis: 'width' | 'height', a: 0 | 3, b: 1 | 2): Part[] => {
+    const rest = rect[axis] - content[axis]
+    const bar = rest - padding[a] - padding[b] - border[a] - border[b] > 0.05
+    return [px(rest), bar ? ' of padding, border and scrollbar' : ' of padding and border']
   }
 
   switch (property) {
@@ -83,8 +83,8 @@ export function explain(property: string, control: Control, measurement: Measure
         ' wide: ',
         px(content.width),
         ' of content and ',
-        px(rect.width - content.width),
-        ' of padding and border. Its parent offers ',
+        ...around('width', 3, 1),
+        '. Its parent offers ',
         px(available),
         '.',
         ...(overflow.x > 0 ? [' Its content sticks out by ', px(overflow.x), '.'] : []),
@@ -96,8 +96,8 @@ export function explain(property: string, control: Control, measurement: Measure
         ' tall: ',
         px(content.height),
         ' of content area and ',
-        px(rect.height - content.height),
-        ' of padding and border.',
+        ...around('height', 0, 2),
+        '.',
         ...(overflow.y > 0
           ? [' The content does not fit and sticks out by ', px(overflow.y), '.']
           : [' The content fits.']),

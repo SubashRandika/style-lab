@@ -11,6 +11,8 @@ const box = (change: Partial<Measured> = {}, computed = {}): Measured => ({
   margin: [0, 0, 0, 0],
   border: [0, 0, 0, 0],
   padding: [0, 10, 0, 10],
+  content: { x: 20, y: 0, width: 400, height: 50 },
+  undrawable: null,
   overflow: { x: 0, y: 0 },
   computed: { display: 'flex', 'flex-direction': 'row', 'column-gap': '20px', ...computed },
   items: [

@@ -29,6 +29,8 @@ const measured = (target: Partial<Measured>, rest: Partial<Measurement> = {}): M
     margin: [0, 0, 0, 0],
     border: [0, 0, 0, 0],
     padding: [0, 0, 0, 0],
+    content: { x: 0, y: 0, width: 300, height: 20 },
+    undrawable: null,
     overflow: { x: 0, y: 0 },
     computed: { display: 'block' },
     items: [],
@@ -102,12 +104,17 @@ test('sizes separate the content from padding and border', () => {
     rect: { x: 0, y: 0, width: 300, height: 100 },
     padding: [10, 20, 10, 20] as Measured['padding'],
     border: [1, 1, 1, 1] as Measured['border'],
+    content: { x: 21, y: 11, width: 258, height: 78 },
   }
   expect(say('width', measured(target))).toBe(
     'On screen it is 300px wide: 258px of content and 42px of padding and border. Its parent offers 600px.',
   )
   expect(say('width', measured({ ...target, overflow: { x: 12, y: 0 } }))).toContain(
     'Its content sticks out by 12px.',
+  )
+  const content = { x: 21, y: 11, width: 243, height: 78 }
+  expect(say('width', measured({ ...target, content }))).toContain(
+    '243px of content and 57px of padding, border and scrollbar.',
   )
   expect(say('height', measured(target))).toContain('78px of content area')
   expect(say('padding', measured(target))).toContain('That leaves 258px by 78px for the content')

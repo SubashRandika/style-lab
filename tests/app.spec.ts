@@ -247,7 +247,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
   for (const screen of [...screens, 'search']) {
     test(`no automated accessibility violations: ${screen}, ${colorScheme}`, async ({ page }) => {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
-      await save(page, { mode: 'engineer', code: { open: true, size: 35 } })
+      await save(page, { mode: 'engineer', code: { open: true, size: 35 }, xray: true })
       await page.goto(screen === 'search' ? '/lab' : screen)
       await ready(page)
       const axe = new AxeBuilder({ page }).withTags([
@@ -288,7 +288,7 @@ for (const width of [320, 375, 768, 1024, 1440]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 800 })
-    await save(page, { mode: 'engineer', code: { open: true, size: 35 } })
+    await save(page, { mode: 'engineer', code: { open: true, size: 35 }, xray: true })
     for (const screen of screens) {
       await page.goto(screen)
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)

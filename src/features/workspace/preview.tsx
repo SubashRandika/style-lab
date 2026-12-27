@@ -5,9 +5,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { IconButton } from '@/components/ui/icon-button'
 import { Select } from '@/components/ui/select'
+import { Switch } from '@/components/ui/switch'
 import { declarationsFor } from '@/engines/css/source'
 import { connectPreview, SANDBOX } from '@/engines/preview/client'
 import type { FrameElement, Show } from '@/engines/preview/messages'
+import { usePreferences } from '@/stores/preferences'
 import { useBench, useExperiment, useSource } from './context'
 
 /** Shown in the Computed tab, and needed to measure free space. */
@@ -42,6 +44,7 @@ export function Preview() {
   const { html, css } = useSource()
   const selected = useExperiment((state) => state.selected)
   const measurement = useExperiment((state) => state.measurement)
+  const xray = usePreferences((state) => state.xray)
   const frame = useRef<HTMLIFrameElement>(null)
   const connection = useRef<ReturnType<typeof connectPreview>>(null)
   const [lost, setLost] = useState(false)
@@ -65,6 +68,7 @@ export function Preview() {
       css,
       target: scene.target,
       selected,
+      xray: xray ? 'box' : null,
       properties: COMPUTED,
       declarations: declarationsFor(css, scene.target).map(({ property, value }) => ({
         name: property,
@@ -72,7 +76,7 @@ export function Preview() {
       })),
     }
     connection.current?.show(show)
-  }, [scene, html, css, selected])
+  }, [scene, html, css, selected, xray])
 
   const { width = 0, height = 0, scroll = { x: 0, y: 0 } } = measurement ?? {}
   return (
@@ -152,6 +156,7 @@ function Bar() {
   const { undo, redo, reset } = store.getState()
   const { past, present, future } = useExperiment((state) => state.history)
   const measurement = useExperiment((state) => state.measurement)
+  const xray = usePreferences((state) => state.xray)
   const rect = measurement?.selected?.rect
   const changed = present.html !== scene.html || present.css !== experiment.css
   return (
@@ -176,7 +181,12 @@ function Bar() {
           {Math.round(rect.width * 10) / 10} × {Math.round(rect.height * 10) / 10}px
         </p>
       )}
-      <div className="ml-auto flex shrink-0">
+      <div className="ml-auto flex shrink-0 items-center">
+        <div className="mr-2 whitespace-nowrap">
+          <Switch isSelected={xray} onChange={(on) => usePreferences.setState({ xray: on })}>
+            X-Ray
+          </Switch>
+        </div>
         <IconButton icon={Undo2} label="Undo" onPress={undo} isDisabled={past.length === 0} />
         <IconButton icon={Redo2} label="Redo" onPress={redo} isDisabled={future.length === 0} />
         <IconButton icon={RotateCcw} label="Reset" onPress={reset} isDisabled={!changed} />

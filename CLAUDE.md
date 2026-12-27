@@ -13,6 +13,7 @@ Work in phases. Never start a phase without the owner's approval.
 1. **Before a phase**, present a plan headed `PHASE [N] — IMPLEMENTATION PLAN`: objective, current state, planned functionality, UI/UX changes, technical approach, dependencies, risks, testing plan, acceptance criteria, expected outcome, UI review instructions. Then wait for approval.
 2. **During a phase**, say what is done, what is next and any problems. Raise blockers instead of working around them. Don't remove existing functionality without approval.
 3. **After a phase**, stop and present `PHASE [N] — COMPLETION REPORT`: objective, status, features, screens and components, technical changes, files created and modified, dependencies, tests and results, accessibility, performance, acceptance criteria table (ID, criterion, status, evidence), known limitations, unresolved issues, technical debt, how to test through the UI, recommended next phase. Then wait for feedback.
+4. **Never merge into `main`.** Push the finished branch and give the owner a link that opens the pull request. The owner creates, reviews and merges it.
 
 ## Rules that always apply
 

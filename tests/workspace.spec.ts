@@ -427,6 +427,43 @@ test('elements can be selected by clicking or from the list', async ({ page }) =
   await expect(panel).toContainText('22px')
 })
 
+// ---------------------------------------------------------------- X-Ray
+
+test('the X-Ray says in numbers what it draws, and how the size adds up', async ({ page }) => {
+  await open(page, '/lab/padding')
+  await expect(page.getByRole('heading', { name: 'X-Ray' })).toBeHidden()
+  const toggle = page.getByRole('switch', { name: 'X-Ray' })
+  await toggle.focus()
+  await page.keyboard.press('Space')
+  const xray = section(page, 'X-Ray')
+  await setNumber(page, 'padding, exact value', '31')
+  await expect(xray.getByRole('row', { name: /^padding/ })).toHaveText('padding31313131')
+  await expect(xray).toContainText('content 280 + padding 62 = 342px')
+  await expect(xray).toContainText('width: 280px covers only the content')
+  await expect(xray).toContainText('Your CSS sets no height')
+  await page.getByRole('button', { name: /box-sizing/ }).click()
+  await page.getByRole('option', { name: 'border-box' }).click()
+  await expect(xray).toContainText('content 218 + padding 62 = 280px')
+  await expect(xray).toContainText('width: 280px covers everything up to the border')
+  expect((await target(page).boundingBox())!.width).toBe(280)
+
+  // It follows the selected element, and says so when there is nothing true to draw.
+  await preview(page).getByRole('link').click()
+  await expect(xray).toContainText('The layers of a, measured')
+  await expect(xray).not.toContainText('Your CSS')
+  await page.getByRole('button', { name: /Selected element/ }).click()
+  await page.getByRole('option', { name: /^article/ }).click()
+  await write(page, 'CSS', '.card { width: 200px; rotate: 5deg }')
+  await expect(xray).toContainText('is turned or scaled')
+  await expect(xray.getByRole('table')).toBeHidden()
+
+  await page.reload()
+  await expect(toggle).toBeChecked()
+  await toggle.focus()
+  await page.keyboard.press('Space')
+  await expect(xray).toBeHidden()
+})
+
 // ---------------------------------------------------------------- saving
 
 test('work is kept across a reload, and shared by the lesson and the lab', async ({ page }) => {

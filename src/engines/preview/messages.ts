@@ -8,6 +8,8 @@ export type Show = {
   target: string
   /** Address of the selected element, or null for the target. */
   selected: string | null
+  /** What to draw over the selected element, instead of an outline. */
+  xray: 'box' | null
   /** Computed values to read. */
   properties: string[]
   /** The learner's declarations on the target, checked for being overridden. */
@@ -16,12 +18,22 @@ export type Show = {
 
 export type Sides = [top: number, right: number, bottom: number, left: number]
 export type Rect = { x: number; y: number; width: number; height: number }
+/**
+ * Why the layers of a box cannot be drawn: it has no box, it is split over several lines or columns,
+ * it is turned or scaled, or it is part of a table.
+ */
+const reasons = ['none', 'split', 'turned', 'table'] as const
+export type Undrawable = (typeof reasons)[number]
 export type Measured = {
   path: string
   rect: Rect
+  /** The margins that take effect. */
   margin: Sides
   border: Sides
   padding: Sides
+  /** What is left inside border, scrollbars and padding. */
+  content: Rect
+  undrawable: Undrawable | null
   /** How far the content sticks out of the box. */
   overflow: { x: number; y: number }
   computed: Record<string, string>
@@ -76,6 +88,8 @@ const measured = object({
   margin: sides,
   border: sides,
   padding: sides,
+  content: object(rect),
+  undrawable: orNull((value) => reasons.includes(value as Undrawable)),
   overflow: object({ x: number, y: number }),
   computed: (value) => object({})(value) && list(text)(Object.values(value as object)),
   items: list(object({ ...rect, margin: sides })),

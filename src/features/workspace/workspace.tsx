@@ -16,10 +16,11 @@ import { Preview } from './preview'
 import { Section } from './section'
 
 // None of these are on the first paint, so their code loads afterwards: the code panel when it is
-// open, the outcome once the browser has measured the page, the typed value outside Explorer. Each
-// has its own boundary, so that waiting for one never holds up the rest of the page.
+// open, the outcome once the browser has measured the page, the layers with the X-Ray on, the typed
+// value outside Explorer. Each has its own boundary, so that waiting for one never holds up the rest of the page.
 const CodePanel = lazy(() => import('./code-panel').then((file) => ({ default: file.CodePanel })))
 const Outcome = lazy(() => import('./outcome').then((file) => ({ default: file.Outcome })))
+const Layers = lazy(() => import('./layers').then((file) => ({ default: file.Layers })))
 const TypedValue = lazy(() =>
   import('./typed-value').then((file) => ({ default: file.TypedValue })),
 )
@@ -131,6 +132,7 @@ function Stage({ title, code, summary, more, savedId }: PageProps) {
 function Inspector({ facts, teaching }: PageProps) {
   const { properties } = useBench()
   const mode = usePreferences((state) => state.mode)
+  const xray = usePreferences((state) => state.xray)
   const measured = useExperiment((state) => state.measurement !== undefined)
   const explorer = mode === 'explorer'
   const [first, ...others] = properties
@@ -145,6 +147,7 @@ function Inspector({ facts, teaching }: PageProps) {
         </ControlGroup>
       </Section>
       <Suspense>{measured && <Outcome />}</Suspense>
+      <Suspense>{measured && xray && <Layers />}</Suspense>
       {!explorer && (
         <>
           <Section title="Change it together with">

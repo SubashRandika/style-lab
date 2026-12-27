@@ -13,6 +13,8 @@ export type Preferences = {
   sidebarOpen: boolean
   inspector: PanelState
   code: PanelState
+  /** Whether previews draw the layers of the selected box. */
+  xray: boolean
   /** Path of the last lesson opened, or null. */
   lastLesson: string | null
 }
@@ -23,6 +25,7 @@ export const defaults: Preferences = {
   sidebarOpen: true,
   inspector: { open: true, size: 35 },
   code: { open: false, size: 35 },
+  xray: false,
   lastLesson: null,
 }
 
@@ -49,7 +52,7 @@ function cleanPanel(value: unknown, fallback: PanelState): PanelState {
 /** Saved data can be old, edited or damaged. Keep what is valid and use defaults for the rest. */
 export function cleanPreferences(saved: unknown): Preferences {
   if (!isObject(saved)) return defaults
-  const bool = (key: 'welcomeSeen' | 'sidebarOpen') =>
+  const bool = (key: 'welcomeSeen' | 'sidebarOpen' | 'xray') =>
     typeof saved[key] === 'boolean' ? saved[key] : defaults[key]
   return {
     mode: modes.find(({ value }) => value === saved.mode)?.value ?? defaults.mode,
@@ -57,6 +60,7 @@ export function cleanPreferences(saved: unknown): Preferences {
     sidebarOpen: bool('sidebarOpen'),
     inspector: cleanPanel(saved.inspector, defaults.inspector),
     code: cleanPanel(saved.code, defaults.code),
+    xray: bool('xray'),
     lastLesson:
       typeof saved.lastLesson === 'string' && saved.lastLesson.startsWith('/learn/')
         ? saved.lastLesson
