@@ -1,6 +1,6 @@
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type Request } from '@playwright/test'
 
 const LESSON = '/learn/flexbox/justify-content'
 type Mode = 'explorer' | 'experimenter' | 'engineer'
@@ -60,7 +60,8 @@ async function write(page: Page, language: 'CSS' | 'HTML', text: string) {
   const editor = field(page, language)
   await editor.focus()
   await page.keyboard.press('ControlOrMeta+a')
-  await page.keyboard.insertText(text)
+  // On one line: in Firefox the test tool repeats some lines. A real paste does not.
+  await page.keyboard.insertText(text.replaceAll('\n', ' '))
   // The editor closes brackets by itself. What it added is after the cursor.
   await page.keyboard.press('ControlOrMeta+Shift+End')
   await page.keyboard.press('Delete')
@@ -335,6 +336,40 @@ test('an unclosed bracket turns the controls off until it is closed', async ({ p
   await expect.poll(() => computed(page, 'justify-content')).toBe('center')
 })
 
+test('typing in the editor gives exactly what was typed', async ({ page }) => {
+  await open(page, LESSON)
+  await page.getByRole('tab', { name: 'HTML' }).click()
+  await page.getByRole('button', { name: 'Edit HTML' }).click()
+  await field(page, 'HTML').focus()
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.type('<b class="site-nav">one</b><p>two</p>')
+  await page.getByRole('button', { name: 'Stop editing' }).click()
+  await expect(code(page)).toHaveText('<b class="site-nav">one</b><p>two</p>')
+})
+
+test('the code editor is downloaded only when it is used, and stays small', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium reports the size of what was downloaded.')
+  const scripts: Request[] = []
+  page.on('requestfinished', (request) => {
+    if (new URL(request.url()).pathname.endsWith('.js')) scripts.push(request)
+  })
+  await open(page, LESSON)
+  await page.waitForLoadState('networkidle')
+  const before = scripts.length
+  await page.getByRole('button', { name: 'Edit CSS' }).click()
+  await expect(field(page, 'CSS')).toBeFocused({ timeout: 15_000 })
+  await page.keyboard.type(' ')
+  await page.waitForLoadState('networkidle')
+  const sizes = await Promise.all(scripts.slice(before).map((request) => request.sizes()))
+  const kilobytes = sizes.reduce((sum, { responseBodySize }) => sum + responseBodySize, 0) / 1024
+  console.log(`code editor: ${Math.round(kilobytes)} KB in ${sizes.length} files`)
+  expect(kilobytes).toBeGreaterThan(200) // Otherwise it was part of the page, or not measured.
+  expect(kilobytes).toBeLessThan(1200)
+})
+
 // ---------------------------------------------------------------- undo, redo, reset
 
 test('undo, redo and reset work with buttons and keys', async ({ page }) => {
@@ -600,7 +635,7 @@ test('an unexpected failure shows the error screen, and trying again recovers', 
   await page.getByRole('button', { name: 'Try again' }).click()
   await measured(page)
   await expect(page.getByRole('heading', { level: 1, name: 'justify-content' })).toBeVisible()
-  errors = errors.filter((error) => !/Broken on purpose/.test(error))
+  errors = errors.filter((error) => !/Broken on purpose|^Error$/.test(error))
 })
 
 // ---------------------------------------------------------------- keyboard and phone

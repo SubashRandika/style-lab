@@ -72,6 +72,7 @@ test('the main navigation marks where you are', async ({ page }) => {
 
 for (const screen of screens) {
   test(`every link leads somewhere: ${screen}`, async ({ page, baseURL }) => {
+    test.slow(screen === '/learn', 'It has a link to almost a thousand pages.')
     await page.goto(screen)
     const links = await page
       .locator('a[href]')

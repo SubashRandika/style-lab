@@ -107,6 +107,8 @@ export function createEditor(
     ariaLabel: options.language.toUpperCase(),
     // Tab leaves the editor, as it does everywhere else, so the keyboard is never caught.
     tabFocusMode: true,
+    // Typing "<" over selected text would wrap it in "<>" instead of replacing it.
+    autoSurround: 'never',
     tabSize: 2,
     fontFamily: getComputedStyle(container).fontFamily,
     fontSize: 14,

@@ -29,6 +29,12 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
     return () => element.close()
   }, [])
 
+  function open(entry: Entry | undefined) {
+    if (!entry) return
+    onClose()
+    router.push(entry.path)
+  }
+
   return (
     <dialog
       ref={dialog}
@@ -47,19 +53,19 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
             <Input
               placeholder="Search CSS features, modules and pages"
               className="min-h-10 w-full rounded-control bg-transparent px-2 text-lesson -outline-offset-2 placeholder:text-fg-2 [&::-webkit-search-cancel-button]:hidden"
-              // Escape closes search at once, instead of clearing the text first.
-              onKeyDown={(event) => event.key === 'Escape' && onClose()}
+              onKeyDown={(event) => {
+                // Closes search at once, instead of clearing the text first.
+                if (event.key === 'Escape') onClose()
+                // The list highlights its first result a moment later. Enter does not wait for that.
+                const highlighted = event.currentTarget.getAttribute('aria-activedescendant')
+                if (event.key === 'Enter' && !highlighted) open(results[0])
+              }}
             />
           </SearchField>
           <ListBox
             aria-label="Results"
             items={results}
-            onAction={(id) => {
-              const entry = results.find((result) => result.id === id)
-              if (!entry) return
-              onClose()
-              router.push(entry.path)
-            }}
+            onAction={(id) => open(results.find((result) => result.id === id))}
             className="min-h-0 overflow-auto p-1 outline-none"
             renderEmptyState={() => (
               <p className="p-3 text-fg-2">
