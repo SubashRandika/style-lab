@@ -10,9 +10,20 @@ test.afterEach(() => expect(errors).toEqual([]))
 
 const total = (page: Page) => page.getByRole('main').getByRole('status')
 
-test('the curriculum can be filtered, shared and cleared', async ({ page }) => {
+/** Opens the curriculum and waits until its filters react. Text typed before that is lost (K-13). */
+async function openCurriculum(page: Page) {
   await page.goto('/learn')
-  await page.waitForLoadState('networkidle')
+  const field = page.getByLabel('Name contains')
+  await expect(async () => {
+    await field.fill('a')
+    await expect(page).toHaveURL('/learn?q=a', { timeout: 500 })
+  }).toPass()
+  await field.fill('')
+  await expect(page).toHaveURL('/learn')
+}
+
+test('the curriculum can be filtered, shared and cleared', async ({ page }) => {
+  await openCurriculum(page)
   await expect(total(page)).toHaveText('936 features')
   await expect(page.getByRole('link', { name: 'flex-wrap', exact: true })).toBeHidden()
 
@@ -40,8 +51,7 @@ test('the curriculum can be filtered, shared and cleared', async ({ page }) => {
 })
 
 test('fast typing in the filter loses nothing, and other links reset it', async ({ page }) => {
-  await page.goto('/learn')
-  await page.waitForLoadState('networkidle')
+  await openCurriculum(page)
   const field = page.getByLabel('Name contains')
   await field.focus()
   await page.keyboard.type('margin-block')
@@ -66,8 +76,7 @@ test('exactly one feature has a lesson, and impossible filters explain themselve
 })
 
 test('a module opens by keyboard and leads to its neighbours', async ({ page }) => {
-  await page.goto('/learn')
-  await page.waitForLoadState('networkidle')
+  await openCurriculum(page)
   const grid = page.locator('details').filter({ hasText: 'CSS Grid' })
   await grid.locator('summary').focus()
   await page.keyboard.press('Enter')
