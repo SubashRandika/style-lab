@@ -23,7 +23,15 @@ function contrast(a: string, b: string) {
 
 const surfaces = ['bg', 'surface-1', 'surface-2', 'bench']
 const text = ['fg', 'fg-2', 'accent', 'measure', 'success', 'warning', 'error']
-const layers = ['box-margin', 'box-border', 'box-padding', 'box-content']
+const layers = [
+  'box-margin',
+  'box-border',
+  'box-padding',
+  'box-content',
+  'flex-line',
+  'flex-free',
+  'flex-gap',
+]
 
 const pairs = surfaces.flatMap((on) => [
   ...[...text, ...layers].map((name) => ({ name, on, min: 4.5 })),
@@ -41,5 +49,6 @@ test.each(pairs)('$name on $on is at least $min:1 in both themes', ({ name, on, 
 
 test('the X-Ray in the preview uses the light layer colours, because example pages are light', () => {
   const bridge = readFileSync('src/engines/preview/bridge.js', 'utf8')
-  for (const name of [...layers, 'accent']) expect(bridge).toContain(`'${tokens[name]!.light}'`)
+  for (const name of [...layers, 'accent', 'fg'])
+    expect(bridge).toContain(`'${tokens[name]!.light}'`)
 })

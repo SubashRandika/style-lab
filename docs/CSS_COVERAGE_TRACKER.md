@@ -2,7 +2,7 @@
 
 Generated from the registry and the lessons by `npm run coverage:update`. Do not edit it by hand: a test fails if it is out of date.
 
-**36 of 608 stable features have a complete lesson (5.9%).** 1 more has a lesson in progress. Having a facts page or a short note does not count as coverage.
+**37 of 608 stable features have a complete lesson (6.1%).** 1 more has a lesson in progress. Having a facts page or a short note does not count as coverage.
 
 "Stable" means it works in every major browser and is neither deprecated nor vendor-specific. P19-AC02 is measured against that number.
 
@@ -21,7 +21,7 @@ Generated from the registry and the lessons by `npm run coverage:update`. Do not
 | Borders and outlines                   | 113      | 67     | 0               | 0              | 0          | 113           |
 | Display and document flow              | 5        | 4      | 0               | 0              | 0          | 5             |
 | Positioning and stacking               | 26       | 25     | 0               | 0              | 0          | 26            |
-| Flexbox                                | 25       | 16     | 0               | 1              | 0          | 24            |
+| Flexbox                                | 25       | 16     | 1               | 1              | 0          | 23            |
 | CSS Grid                               | 21       | 20     | 0               | 0              | 0          | 21            |
 | Multi-column and fragmentation         | 63       | 12     | 0               | 0              | 0          | 63            |
 | Responsive design                      | 6        | 5      | 0               | 0              | 0          | 6             |
@@ -54,6 +54,7 @@ A lesson is complete when all five steps are done.
 | `aspect-ratio`         | Done   | Done     | Done    | Done          | Done  |
 | `block-size`           | Done   | Done     | Done    | Done          | Done  |
 | `box-sizing`           | Done   | Done     | Done    | Done          | Done  |
+| `flex-grow`            | Done   | Done     | Done    | Done          | Done  |
 | `height`               | Done   | Done     | Done    | Done          | Done  |
 | `inline-size`          | Done   | Done     | Done    | Done          | Done  |
 | `interpolate-size`     | Done   | Done     | Done    | Done          | Done  |

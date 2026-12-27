@@ -132,6 +132,34 @@ export const experiments: Experiment[] = [
     also: ['gap', 'display', 'flex-direction', 'align-items', 'width', 'height'],
   },
   {
+    id: 'flex-grow',
+    property: 'flex-grow',
+    summary: 'Lets a flex item take a share of the space that is left over on its line.',
+    scene: 'search-bar',
+    css: rule('.search', 'flex-grow: 1'),
+    also: ['width', 'max-width'],
+  },
+  {
+    id: 'form-row',
+    title: 'A field beside its button',
+    property: 'flex-grow',
+    summary:
+      'The button stays as wide as its word. The field can take everything that is left of the row.',
+    scene: 'newsletter',
+    css: rule('.email', 'flex-grow: 0'),
+    also: ['width', 'max-width'],
+  },
+  {
+    id: 'card-buttons',
+    title: 'Card buttons at one height',
+    property: 'flex-grow',
+    summary:
+      'The texts differ in length, so the buttons sit at different heights. Let the text grow, and it pushes each button to the bottom of its card.',
+    scene: 'jacket-cards',
+    css: rule('.about', 'flex-grow: 0'),
+    also: ['margin'],
+  },
+  {
     id: 'box-layers',
     title: 'The layers of a card',
     property: 'border-width',

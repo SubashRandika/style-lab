@@ -36,13 +36,16 @@ export function measureFlow(box: Measured): Flow | undefined {
   const display = computed.display ?? ''
   const flex = /flex/.test(display)
   if ((!flex && !/grid/.test(display)) || items.length === 0) return
-  const axis = flex && computed['flex-direction']?.startsWith('column') ? 'y' : 'x'
+  // A row follows the lines of text, and those can run down the page.
+  const upright = /^(vertical|sideways)/.test(computed['writing-mode'] ?? '')
+  const column = flex && !!computed['flex-direction']?.startsWith('column')
+  const axis = column !== upright ? 'y' : 'x'
   // Sides are listed as top, right, bottom, left.
   const [first, last] = axis === 'x' ? ([3, 1] as const) : ([0, 2] as const)
   const origin = rect[axis] + border[first] + padding[first]
   const full = axis === 'x' ? rect.width : rect.height
   const size = full - border[first] - border[last] - padding[first] - padding[last]
-  const gapText = computed[axis === 'x' ? 'column-gap' : 'row-gap'] ?? ''
+  const gapText = computed[column ? 'row-gap' : 'column-gap'] ?? ''
   const gap = (parseFloat(gapText) || 0) * (gapText.endsWith('%') ? size / 100 : 1)
 
   const lines = linesOf(items, axis === 'x' ? 'y' : 'x')

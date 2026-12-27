@@ -1,6 +1,7 @@
 import { aspectRatio } from './aspect-ratio'
 import { boxLayers } from './box-layers'
 import { boxSizing } from './box-sizing'
+import { flexGrow } from './flex-grow'
 import { interpolateSize } from './interpolate-size'
 import { intrinsicSizes } from './intrinsic-sizes'
 import { justifyContent } from './justify-content'
@@ -36,6 +37,7 @@ export const lessons: Lesson[] = [
   marginTrim,
   interpolateSize,
   justifyContent,
+  flexGrow,
 ]
 
 /** Enough to list a lesson and link to it. Small, so browser code receives this. */

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { properties } from '@/content/experiments/properties'
-import type { Measured, Measurement } from '@/engines/preview/messages'
+import type { Flex, Measured, Measurement } from '@/engines/preview/messages'
 import { explain, plainText } from './explain'
 
 const box = (x: number, width: number, y = 0) => ({
@@ -24,6 +24,10 @@ const measured = (target: Partial<Measured>, rest: Partial<Measurement> = {}): M
   next: null,
   selected: null,
   overridden: [],
+  container: null,
+  flex: null,
+  itemOf: null,
+  around: null,
   ...rest,
   target: {
     path: '0',
@@ -203,4 +207,59 @@ test('an element that is not displayed takes no space, whatever is being changed
   const gone = { rect: { x: 0, y: 0, width: 0, height: 0 }, computed: { display: 'none' } }
   for (const property of ['display', 'width', 'padding'])
     expect(say(property, measured(gone))).toBe('It takes up no space: it is 0px wide and 0px tall.')
+})
+
+test('flex-grow says what the item started with and took, and never adds up a wrong share', () => {
+  type Item = Flex['lines'][number]['items'][number]
+  const item = (path: string, change: Partial<Item>): Item => ({
+    path,
+    rect: { x: 0, y: 0, width: 100, height: 20 },
+    margin: [0, 0, 0, 0],
+    base: 100,
+    held: null,
+    grow: 0,
+    shrink: 1,
+    auto: 0,
+    ...change,
+  })
+  const line = (room: number | null, ...items: Item[]) =>
+    say(
+      'flex-grow',
+      measured(
+        { path: '0.0' },
+        {
+          around: {
+            path: '0',
+            rect: { x: 0, y: 0, width: 400, height: 20 },
+            content: { x: 0, y: 0, width: 400, height: 20 },
+            main: 'right',
+            cross: 'down',
+            wraps: false,
+            gap: 0,
+            lineGap: 0,
+            loose: room === null,
+            lines: [{ items, room, across: null }],
+          },
+        },
+      ),
+    )
+  const wide = (width: number) => ({ rect: { x: 0, y: 0, width, height: 20 } })
+  expect(line(200, item('0.0', { ...wide(300), grow: 1 }))).toBe(
+    '200px was left over on its line. The item started at 100px, took 200px of that and is now 300px wide. It is the only item that grows. Any number from 1 up gives the same result.',
+  )
+  expect(line(200, item('0.0', { ...wide(200), grow: 0.5 }))).toContain(
+    'Below 1 it takes only that part of the space. Still free: 100px.',
+  )
+  expect(
+    line(200, item('0.0', { ...wide(250), grow: 3 }), item('0.1', { ...wide(150), grow: 1 })),
+  ).toContain('Its share is 3 of 4.')
+  expect(line(200, item('0.0', {}))).toContain('With 0 the item takes none of it and stays 100px')
+  expect(line(0, item('0.0', { grow: 1 }))).toBe(
+    'Nothing is left over on its line. The item is 100px wide.',
+  )
+  expect(line(null, item('0.0', { grow: 1 }))).toBe('On screen it is 100px wide.')
+  expect(
+    line(200, item('0.0', { ...wide(120), grow: 1, held: 'max' }), item('0.1', { grow: 1 })),
+  ).toContain('cannot get any larger')
+  expect(say('flex-grow', measured({}))).toBe('')
 })

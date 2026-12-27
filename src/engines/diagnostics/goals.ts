@@ -1,4 +1,5 @@
 import type { Measurement } from '@/engines/preview/messages'
+import { changeIn, findItem, leftOver } from './flex'
 
 /** What a task or a prediction can be about: its name, and how to read it from a measurement. */
 const MEASURES = {
@@ -24,6 +25,22 @@ const MEASURES = {
       Math.abs(rect.x + rect.width / 2 - start - available / 2),
     ],
   ],
+  grown: [
+    'Share of the free space it took',
+    ({ target, around }) => {
+      const found = findItem(around, target.path)
+      if (!found?.line.room) return []
+      return [(changeIn(found.flex, found.item) / found.line.room) * 100]
+    },
+  ],
+  'left-over': [
+    'Free space that is left',
+    ({ target, around }) => {
+      const found = findItem(around, target.path)
+      const left = found && leftOver(found.flex, found.line)
+      return typeof left === 'number' ? [left] : []
+    },
+  ],
   share: [
     'Share of the parent’s width',
     ({ target, available }) => [(target.rect.width / available) * 100],
@@ -35,7 +52,7 @@ export type Measure = keyof typeof MEASURES
 export const measures = Object.keys(MEASURES) as Measure[]
 export const measureName = (what: Measure) => MEASURES[what][0]
 
-const UNITS: Partial<Record<Measure, string>> = { share: '%' }
+const UNITS: Partial<Record<Measure, string>> = { share: '%', grown: '%' }
 export const withUnit = (what: Measure, size: number) =>
   `${Math.round(size * 10) / 10}${UNITS[what] ?? 'px'}`
 

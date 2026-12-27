@@ -22,6 +22,13 @@ const needsContainer = (id: string, explain: string, values: string[]): Rule => 
   explain,
   fix: { property: 'display', value: 'flex' },
 })
+/** For properties of the items. The parent has to change, so there is nothing to fix on the item. */
+const flexItem = (id: string, explain: string): Rule => ({
+  id,
+  kind: 'context',
+  when: { type: 'found', what: 'no-flex-parent' },
+  explain: `${explain} Its parent needs display: flex.`,
+})
 const flex = ['flex', 'inline-flex']
 const flexOrGrid = [...flex, 'grid', 'inline-grid']
 
@@ -388,6 +395,20 @@ export const properties: PropertyInfo[] = [
         'flex-direction only affects a flex container.',
         flex,
       ),
+    ],
+  },
+  {
+    property: 'flex-grow',
+    control: { type: 'number', min: 0, max: 5, step: 0.25, initial: 0 },
+    requires: [
+      flexItem('flex-grow-item', 'flex-grow only works on an item of a flex container.'),
+      {
+        id: 'flex-grow-room',
+        kind: 'context',
+        when: { type: 'measured', what: 'room', atMost: 0 },
+        explain:
+          'There must be space left over on the line. Without it there is nothing to grow into.',
+      },
     ],
   },
   {

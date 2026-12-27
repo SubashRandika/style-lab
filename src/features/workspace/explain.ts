@@ -1,4 +1,5 @@
 import type { Control } from '@/content/experiments/schema'
+import { changeIn, findItem, isLevel, leftOver, sizeOf } from '@/engines/diagnostics/flex'
 import { linesOf, measureFlow } from '@/engines/diagnostics/flow'
 import type { Measurement } from '@/engines/preview/messages'
 
@@ -9,6 +10,7 @@ const px = (value: number): Part => ({ measured: `${Math.round(value * 10) / 10}
 const raw = (value: string): Part => ({ measured: value })
 const count = (value: number, one: string, many = `${one}s`) =>
   `${value} ${value === 1 ? one : many}`
+const round = (value: number) => Math.round(value * 100) / 100
 const same = (values: number[]) => Math.max(...values) - Math.min(...values) <= 0.2
 
 /** What the last change did. Every number is measured, so the text cannot disagree with the page. */
@@ -93,6 +95,46 @@ export function explain(property: string, control: Control, measurement: Measure
         ...(flow.gap > 0 && between.length > 0
           ? [' The space between items includes the ', px(flow.gap), ' gap.']
           : []),
+      ]
+    }
+    case 'flex-grow': {
+      const found = findItem(measurement.around, target.path)
+      if (!found) return []
+      const { flex, line, item } = found
+      const [now, change] = [sizeOf(flex, item), changeIn(flex, item)]
+      const size = isLevel(flex) ? 'wide' : 'tall'
+      const left = leftOver(flex, line)
+      if (line.room === null || left === null) return ['On screen it is ', px(now), ` ${size}.`]
+      if (line.room <= 0)
+        return ['Nothing is left over on its line. The item is ', px(now), ` ${size}.`]
+      const over: Part[] = [px(line.room), ' was left over on its line. ']
+      if (item.grow === 0)
+        return [...over, 'With 0 the item takes none of it and stays ', px(now), ` ${size}.`]
+      const all = line.items.reduce((sum, { grow }) => sum + grow, 0)
+      return [
+        ...over,
+        'The item started at ',
+        px(item.base),
+        ', took ',
+        px(change),
+        ' of that and is now ',
+        px(now),
+        ` ${size}.`,
+        ...(all === item.grow
+          ? [
+              ' It is the only item that grows.',
+              all < 1
+                ? ' Below 1 it takes only that part of the space.'
+                : ' Any number from 1 up gives the same result.',
+            ]
+          : [' Its share is ', raw(`${item.grow}`), ' of ', raw(`${round(all)}`), '.']),
+        ...(item.held === 'max'
+          ? [' It cannot get any larger, so it took less than its share.']
+          : []),
+        ...(item.held === 'min'
+          ? [' Its share alone would be too small for it, so it has its smallest size.']
+          : []),
+        ...(left > 0.05 ? [' Still free: ', px(left), '.'] : []),
       ]
     }
     case 'width':

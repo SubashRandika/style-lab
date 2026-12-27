@@ -77,6 +77,35 @@ test('a column is measured downwards, and wrapped lines are counted', () => {
   expect(measureFlow(box({ items: stacked }))!.lines).toBe(2)
 })
 
+test('a row runs down the page when the text does', () => {
+  const upright = { 'writing-mode': 'vertical-rl', 'row-gap': '5px' }
+  expect(measureFlow(box({}, upright))).toMatchObject({ axis: 'y', gap: 20 })
+  const column = { ...upright, 'flex-direction': 'column' }
+  expect(measureFlow(box({}, column))).toMatchObject({ axis: 'x', gap: 5 })
+})
+
+test('an item property needs a flex container around the item, and space on its line', () => {
+  const grow = (when: Subject['requires'][number]['when'], at: Partial<Measurement>) =>
+    diagnose(
+      '',
+      '.a',
+      [{ property: 'flex-grow', known: [], requires: [{ id: 'x', when, explain: '' }] }],
+      { ...measurement(box()), ...at },
+      accepts,
+    ).length > 0
+  const parent = { type: 'found', what: 'no-flex-parent' } as const
+  expect(grow(parent, { itemOf: null })).toBe(true)
+  expect(grow(parent, { itemOf: '' })).toBe(false)
+  const room = { type: 'measured', what: 'room', atMost: 0 } as const
+  const around = (left: number | null) =>
+    ({ lines: [{ items: [{ path: '0' }], room: left }] }) as unknown as Measurement['around']
+  expect(grow(room, { around: around(0) })).toBe(true)
+  expect(grow(room, { around: around(20) })).toBe(false)
+  // Unknown is not the same as nothing.
+  expect(grow(room, { around: around(null) })).toBe(false)
+  expect(grow(room, { around: null })).toBe(false)
+})
+
 test('grid space is measured from its columns', () => {
   const grid = { display: 'grid', 'grid-template-columns': '100px 100px' }
   expect(measureFlow(box({}, grid))!.free).toBe(180)

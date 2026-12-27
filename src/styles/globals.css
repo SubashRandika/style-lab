@@ -70,6 +70,9 @@
   --color-box-border: var(--box-border);
   --color-box-padding: var(--box-padding);
   --color-box-content: var(--box-content);
+  --color-flex-line: var(--flex-line);
+  --color-flex-free: var(--flex-free);
+  --color-flex-gap: var(--flex-gap);
   --color-scrim: var(--scrim);
 
   --font-sans: var(--font-geist), system-ui, sans-serif;

@@ -219,6 +219,155 @@ a {
 }`,
   },
   {
+    id: 'search-bar',
+    title: 'Search bar',
+    target: '.search',
+    html: `<form class="bar">
+  <span class="shop">Northwind</span>
+  <input class="search" type="search" aria-label="Search the shop" placeholder="Jackets">
+  <button class="go">Go</button>
+</form>`,
+    base: `${page}
+
+.bar {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: #e6e9ee;
+}
+
+.shop {
+  padding: 6px 8px;
+  color: #ffffff;
+  background: #1c2430;
+}
+
+.search {
+  box-sizing: border-box;
+  width: 90px;
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid #55606f;
+  border-radius: 0;
+  font: inherit;
+  color: inherit;
+  background: #ffffff;
+  appearance: none;
+}
+
+.go {
+  margin: 0;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  color: #ffffff;
+  background: #1c2430;
+}
+
+@media (width < 480px) {
+  body {
+    padding: 16px;
+  }
+}`,
+  },
+  {
+    id: 'newsletter',
+    title: 'Newsletter form',
+    target: '.email',
+    html: `<form class="news">
+  <label for="email">News about repairs</label>
+  <div class="row">
+    <input class="email" id="email" type="email" placeholder="you@example.com">
+    <button>Send</button>
+  </div>
+</form>`,
+    base: `${page}
+
+.news {
+  max-width: 440px;
+}
+
+label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.email {
+  box-sizing: border-box;
+  width: 160px;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #55606f;
+  font: inherit;
+  color: inherit;
+  background: #ffffff;
+}
+
+button {
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  font: inherit;
+  color: #ffffff;
+  background: #1c2430;
+}`,
+  },
+  {
+    id: 'jacket-cards',
+    title: 'Row of cards',
+    target: '.about',
+    html: `<div class="cards">
+  <article class="card">
+    <h2>Field</h2>
+    <p class="about">Waxed cotton.</p>
+    <button>Choose</button>
+  </article>
+  <article class="card">
+    <h2>Harbour</h2>
+    <p class="about">Heavy wool with a high collar. Made for wind, rain and early mornings.</p>
+    <button>Choose</button>
+  </article>
+</div>`,
+    base: `${page}
+
+.cards {
+  display: flex;
+  gap: 12px;
+  max-width: 440px;
+}
+
+.card {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  padding: 12px;
+  background: #e6e9ee;
+}
+
+h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.about {
+  margin: 0 0 12px;
+}
+
+button {
+  padding: 8px;
+  border: 0;
+  font: inherit;
+  color: #ffffff;
+  background: #1c2430;
+}`,
+  },
+  {
     id: 'notice',
     title: 'Notice',
     target: '.notice',

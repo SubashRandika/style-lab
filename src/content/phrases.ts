@@ -5,6 +5,8 @@ export const phrases: [phrase: string, ids: string[]][] = [
   ['push items apart', ['property:justify-content', 'property:gap']],
   ['space between items', ['property:gap', 'property:justify-content']],
   ['justify content not working', ['property:justify-content']],
+  ['fill the remaining space', ['property:flex-grow']],
+  ['buttons at different heights', ['property:flex-grow']],
   ['height 100% not working', ['property:height']],
   ['full height', ['property:min-height', 'property:height']],
   ['padding makes the box too wide', ['property:box-sizing']],

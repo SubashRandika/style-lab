@@ -28,6 +28,38 @@ const good = {
   selected: null,
   overridden: [],
   emptyPercentage: false,
+  container: '0',
+  flex: {
+    path: '0',
+    rect: box.rect,
+    content: box.rect,
+    main: 'right',
+    cross: 'down',
+    wraps: false,
+    gap: 8,
+    lineGap: null,
+    loose: false,
+    lines: [
+      {
+        items: [
+          {
+            path: '0.0',
+            rect: box.rect,
+            margin: [0, 0, 0, 0],
+            base: 5,
+            held: null,
+            grow: 1,
+            shrink: 1,
+            auto: 0,
+          },
+        ],
+        room: 5,
+        across: { start: 0, size: 10 },
+      },
+    ],
+  },
+  itemOf: null,
+  around: null,
 }
 
 test('complete messages are accepted', () => {
@@ -50,6 +82,8 @@ test.each([
   ['a computed value that is not text', { ...good, target: { ...box, computed: { a: {} } } }],
   ['too many elements', { ...good, elements: Array(201).fill(good.elements[0]) }],
   ['very long text', { ...good, removed: ['x'.repeat(10_001)] }],
+  ['an unknown direction', { ...good, flex: { ...good.flex, main: 'sideways' } }],
+  ['a container without an address', { ...good, itemOf: '<b>' }],
   ['an address with something else in it', { type: 'picked', path: '0"]' }],
 ])('a message with %s is ignored', (_, message) => {
   expect(readFrameMessage(message)).toBeUndefined()

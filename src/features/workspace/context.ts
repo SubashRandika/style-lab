@@ -4,6 +4,7 @@ import type { ExperimentData } from '@/content/experiments/data'
 import type { ExperimentStore } from '@/stores/experiment'
 
 export type Side = 'a' | 'b'
+export type View = 'box' | 'flex'
 type Bench = ExperimentData & {
   /** The experiment that the controls, the code and the measurements are about. */
   store: ExperimentStore
@@ -11,6 +12,9 @@ type Bench = ExperimentData & {
   stores: { a: ExperimentStore; b?: ExperimentStore }
   side: Side
   setSide: (side: Side) => void
+  /** What the X-Ray shows when the selected element is part of a flex container. */
+  view: View
+  setView: (view: View) => void
   compare: {
     /** With the CSS for both sides, or without it to start from two copies of the current work. */
     start: (css?: { a: string; b: string }) => void

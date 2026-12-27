@@ -11,7 +11,10 @@ import { declarationsFor } from '@/engines/css/source'
 import { connectPreview, SANDBOX } from '@/engines/preview/client'
 import type { FrameElement, Show } from '@/engines/preview/messages'
 import { setXray, usePreferences } from '@/stores/preferences'
-import { BenchContext, useBench, useExperiment, useSource, type Side } from './context'
+import { BenchContext, useBench, useExperiment, useSource, type Side, type View } from './context'
+
+/** Properties whose explanation needs to know what the other items on the line got. */
+const SHARED = ['flex', 'flex-grow', 'flex-shrink', 'flex-basis']
 
 /** Shown in the Computed tab, and needed to measure free space. */
 export const COMPUTED = [
@@ -38,6 +41,12 @@ export const COMPUTED = [
   'flex-wrap',
   'justify-content',
   'align-items',
+  'align-content',
+  'align-self',
+  'flex-grow',
+  'flex-shrink',
+  'flex-basis',
+  'order',
   'column-gap',
   'row-gap',
   'grid-template-columns',
@@ -91,7 +100,7 @@ function Frame({
   isActive: boolean
   onPick: () => void
 }) {
-  const { store, scene, experiment } = useBench()
+  const { store, scene, experiment, view } = useBench()
   const { html, css } = useSource()
   const selected = useExperiment((state) => state.selected)
   const xray = usePreferences((state) => state.xray)
@@ -130,7 +139,8 @@ function Frame({
       css,
       target: scene.target,
       selected,
-      xray: xray ? 'box' : null,
+      xray: xray ? view : null,
+      around: SHARED.includes(experiment.property),
       properties: [...new Set([...COMPUTED, experiment.property])],
       declarations: declarationsFor(css, scene.target).map(({ property, value }) => ({
         name: property,
@@ -138,7 +148,7 @@ function Frame({
       })),
     }
     connection.current?.show(show)
-  }, [scene, experiment, html, css, selected, xray])
+  }, [scene, experiment, html, css, selected, xray, view])
 
   return (
     <div
@@ -274,6 +284,25 @@ function Steps() {
   )
 }
 
+/** Only an element in a flex container has more than one thing to show. */
+function Views() {
+  const { view, setView } = useBench()
+  const possible = useExperiment((state) => typeof state.measurement?.container === 'string')
+  return (
+    possible && (
+      <SegmentedControl<View>
+        label="X-Ray shows"
+        value={view}
+        options={[
+          { value: 'box', label: 'Box' },
+          { value: 'flex', label: 'Flex' },
+        ]}
+        onChange={setView}
+      />
+    )
+  )
+}
+
 function Bar() {
   const { stores, side, setSide, compare } = useBench()
   const xray = usePreferences((state) => state.xray)
@@ -284,10 +313,11 @@ function Bar() {
       </div>
       <Size />
       <Steps />
-      <div className="flex w-full items-center gap-x-5">
+      <div className="flex w-full flex-wrap items-center gap-x-5 gap-y-1">
         <Switch isSelected={xray} onChange={setXray}>
           X-Ray
         </Switch>
+        {xray && <Views />}
         <Switch
           isSelected={stores.b !== undefined}
           onChange={(on) => (on ? compare.start() : compare.stop())}

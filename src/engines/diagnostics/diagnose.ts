@@ -6,12 +6,13 @@ import {
   type Accepts,
 } from '@/engines/css/source'
 import type { Measured, Measurement } from '@/engines/preview/messages'
+import { findItem } from './flex'
 import { measureFlow } from './flow'
 
 type Condition =
   | { type: 'computed'; property: string; is: 'one-of' | 'none-of'; values: string[] }
-  | { type: 'measured'; what: 'free-space' | 'padding-and-border'; atMost: number }
-  | { type: 'found'; what: 'empty-percentage' | 'other-shape' }
+  | { type: 'measured'; what: 'free-space' | 'padding-and-border' | 'room'; atMost: number }
+  | { type: 'found'; what: 'empty-percentage' | 'other-shape' | 'no-flex-parent' }
 type Rule = {
   id: string
   when: Condition
@@ -39,7 +40,15 @@ function otherShape({ computed, rect, content }: Measured) {
 const applies = (when: Condition, measurement: Measurement) => {
   const target = measurement.target!
   if (when.type === 'found')
-    return when.what === 'other-shape' ? otherShape(target) : measurement.emptyPercentage
+    return {
+      'other-shape': () => otherShape(target),
+      'empty-percentage': () => measurement.emptyPercentage,
+      'no-flex-parent': () => measurement.itemOf === null,
+    }[when.what]()
+  if (when.type === 'measured' && when.what === 'room') {
+    const room = findItem(measurement.around, target.path)?.line.room
+    return typeof room === 'number' && room <= when.atMost
+  }
   if (when.type === 'measured' && when.what === 'padding-and-border')
     return Math.max(...target.padding, ...target.border) <= when.atMost
   if (when.type === 'measured') {
