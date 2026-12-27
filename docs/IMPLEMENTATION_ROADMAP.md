@@ -238,7 +238,7 @@ Approved 2026-12-27.
 
 # PHASE 5: IMPLEMENTATION PLAN
 
-Proposed 2026-12-27. Not approved yet.
+Approved 2026-12-27.
 
 **Objective:** The first complete learning module. A learner can see every layer of a box, change it, and explain its size.
 

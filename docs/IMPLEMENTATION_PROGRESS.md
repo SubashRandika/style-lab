@@ -2,11 +2,11 @@
 
 Read this first when starting a new session.
 
-**Now:** Phase 4 is approved and on `main`. The plan for Phase 5 (box model) is presented and waits for approval.
+**Now:** Phase 5 (box model) is approved and in progress on the branch `phase-5-box-model`. The plan is at the end of `IMPLEMENTATION_ROADMAP.md`.
 
-**Next:** after approval, start Phase 5 on the branch `phase-5-box-model`. The plan is at the end of `IMPLEMENTATION_ROADMAP.md`. Do not start before.
+**Next:** steps 1 to 3 of the plan, then stop so that the owner can review the box sizing lesson.
 
-**Waiting on the owner:** approval of the Phase 5 plan.
+**Waiting on the owner:** nothing.
 
 | Phase                                  | Status              | Date       |
 | -------------------------------------- | ------------------- | ---------- |
@@ -15,7 +15,8 @@ Read this first when starting a new session.
 | 2 Application shell and navigation     | Approved, on `main` | 2026-12-26 |
 | 3 CSS registry and curriculum engine   | Approved, on `main` | 2026-12-27 |
 | 4 CSS experiment and preview engine    | Approved, on `main` | 2026-12-27 |
-| 5 to 20                                | Not started         |            |
+| 5 Box model learning module            | In progress         | 2026-12-27 |
+| 6 to 20                                | Not started         |            |
 
 ## Still open
 
