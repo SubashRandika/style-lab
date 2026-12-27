@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Phase 5, in progress: the X-Ray shows the measured layers of any box, comparison of two versions side by side, practice tasks checked by measuring, experiments with components from real pages, and the first complete lesson: `box-sizing`.
 - Phase 4: the Property Lab. Eight experiments with a live, isolated preview; controls for choices, lengths, sides and colours; explanations with numbers measured in the browser, also for changes that do nothing; HTML and CSS editing; undo, redo and reset; work that is kept on the device, and named copies.
 - Fixed: opening a list stopped the page in production builds.
 - Phase 3: facts for 936 CSS features generated from public data packages, a page for each, a curriculum explorer with filters that can be shared, a page for every module, search that tolerates typing mistakes and understands problems such as "center a div", and a generated coverage tracker.

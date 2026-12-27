@@ -70,15 +70,18 @@ Status is one of Passed, Failed, Partial or Not Tested. Nothing is marked Passed
 
 ## Phase 5: Box Model Learning Module
 
-| ID      | Acceptance criterion                                                                 | Status     | Verification evidence |
-| ------- | ------------------------------------------------------------------------------------ | ---------- | --------------------- |
-| P5-AC01 | All planned box model lessons are interactive.                                       | Not Tested |                       |
-| P5-AC02 | X-Ray dimensions match measured DOM dimensions.                                      | Not Tested |                       |
-| P5-AC03 | Content-box and border-box differences are accurately explained.                     | Not Tested |                       |
-| P5-AC04 | Real-world examples are available.                                                   | Not Tested |                       |
-| P5-AC05 | Related properties are navigable.                                                    | Not Tested |                       |
-| P5-AC06 | Representative edge cases are tested.                                                | Not Tested |                       |
-| P5-AC07 | Explanations of visible behaviour agree with values measured in the browser. (added) | Not Tested |                       |
+| ID      | Acceptance criterion                                                                            | Status     | Verification evidence |
+| ------- | ----------------------------------------------------------------------------------------------- | ---------- | --------------------- |
+| P5-AC01 | All planned box model lessons are interactive.                                                  | Not Tested |                       |
+| P5-AC02 | X-Ray dimensions match measured DOM dimensions.                                                 | Not Tested |                       |
+| P5-AC03 | Content-box and border-box differences are accurately explained.                                | Not Tested |                       |
+| P5-AC04 | Real-world examples are available.                                                              | Not Tested |                       |
+| P5-AC05 | Related properties are navigable.                                                               | Not Tested |                       |
+| P5-AC06 | Representative edge cases are tested.                                                           | Not Tested |                       |
+| P5-AC07 | Explanations of visible behaviour agree with values measured in the browser. (added)            | Not Tested |                       |
+| P5-AC08 | The X-Ray has a text equivalent and does not rely on colour. (added)                            | Not Tested |                       |
+| P5-AC09 | Both previews of a comparison run under equal conditions and can be changed separately. (added) | Not Tested |                       |
+| P5-AC10 | Every feature of the module has a lesson or a reference note. (added)                           | Not Tested |                       |
 
 ## Phase 6: Flexbox Learning Module
 

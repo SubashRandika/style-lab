@@ -324,14 +324,6 @@
     const target = query(shown.target)
     const selected = elementAt(shown.selected) ?? target
     const chosen = selected ? measure(selected) : null
-    // Only numbers and names from this file go into this HTML.
-    // An element without a box, as with display: none, has nothing to draw around.
-    overlay.innerHTML =
-      !chosen || chosen.undrawable === 'none'
-        ? ''
-        : shown.xray === 'box' && !chosen.undrawable
-          ? xray(chosen)
-          : `<div style="${at(around(chosen.rect, [4, 4, 4, 4]))}border:1.5px dashed ${OUTLINE}"></div>`
     const all = [...document.body.querySelectorAll('*')].filter(
       (element) => element.localName !== 'style',
     )
@@ -348,12 +340,21 @@
         className: (element.getAttribute('class') ?? '').slice(0, 80),
         text: (element.childElementCount ? '' : (element.textContent ?? '')).trim().slice(0, 40),
       })),
-      target: target ? measure(target) : null,
+      target: target === selected ? chosen : target ? measure(target) : null,
       available: target?.parentElement ? innerWidthOf(target.parentElement) : 0,
       next: target?.nextElementSibling ? rectOf(target.nextElementSibling) : null,
       selected: chosen,
       overridden: target ? overridden(target) : [],
     })
+    // Drawn last: a change between two measurements would make the browser lay out the page again.
+    // Only numbers and names from this file go into this HTML.
+    // An element without a box, as with display: none, has nothing to draw around.
+    overlay.innerHTML =
+      !chosen || chosen.undrawable === 'none'
+        ? ''
+        : shown.xray === 'box' && !chosen.undrawable
+          ? xray(chosen)
+          : `<div style="${at(around(chosen.rect, [4, 4, 4, 4]))}border:1.5px dashed ${OUTLINE}"></div>`
   }
 
   const isText = (/** @type {unknown} */ value) => typeof value === 'string'

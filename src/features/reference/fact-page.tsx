@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { lessonByFact } from '@/content/curriculum'
-import { lessonPath } from '@/content/lessons'
+import { lessonPath } from '@/content/lessons/path'
 import { modules } from '@/content/modules'
 import { nameFont } from '@/features/curriculum/feature-list'
 import { facts, sources } from '@/registry'

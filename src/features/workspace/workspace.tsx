@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { SplitPanels } from '@/components/ui/split-panels'
 import type { ExperimentData } from '@/content/experiments/data'
+import { lessonPath } from '@/content/lessons/path'
 import { FactList, type FactRow } from '@/features/reference/fact-list'
 import { Keeping } from '@/features/saved/keeping'
 import { ModeSelect } from '@/features/shell/mode-select'
@@ -96,6 +97,12 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
     }),
     [experiment, scene, properties, store, a, b, side],
   )
+
+  // Not in the lesson text, which loads later: someone may leave before that.
+  const lesson = page.teaching?.lesson
+  useEffect(() => {
+    if (lesson) usePreferences.setState({ lastLesson: lessonPath(lesson) })
+  }, [lesson])
 
   // The panels have their saved sizes one frame after this runs, so they can be shown.
   useEffect(() => {

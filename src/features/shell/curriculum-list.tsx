@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { lessonPath, lessons } from '@/content/lessons'
+import { lessons } from '@/content/lessons'
+import { lessonPath } from '@/content/lessons/path'
 import { modules } from '@/content/modules'
 
 const item =

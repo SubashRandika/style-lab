@@ -1,6 +1,6 @@
 # Architecture
 
-Status: approved 2026-12-26. Built so far: the app shell, registry and curriculum (Phases 1 to 3), and the preview, experiments, explanations and saving (Phase 4). Overlays are still a plan.
+Status: approved 2026-12-26. Built so far: the app shell, registry and curriculum (Phases 1 to 3), the preview, experiments, explanations and saving (Phase 4), and the box X-Ray, comparison and practice (Phase 5, in progress).
 
 ## Overview
 
@@ -44,9 +44,9 @@ After updating a data package, run `npm run registry` and `npm run coverage:upda
 
 A fact holds what the sources say and nothing else: syntax, initial value, inheritance, what it applies to, first supporting version per browser, Baseline status, and links. A missing value stays missing and is shown as "Not listed in our sources". The exact shape is `factSchema`.
 
-A lesson holds the teaching: its tier, the features it is responsible for, explanation, values, related features and common mistake. It names the experiment it uses. It also lists which of five steps are done, and only a lesson with all five counts as complete. The exact shape is `lessonSchema`. Overlays and the ten lesson sections are added by the phases that build them.
+A lesson holds the teaching: its tier, the features it is responsible for, explanation, values, related features and common mistake. It names the experiment it uses. It also lists which of five steps are done, and only a lesson with all five counts as complete. The exact shape is `lessonSchema`. A Full lesson with all five steps must also have every section, or the build fails. CSS in a lesson is checked like an experiment's, and "Show it in the preview" applies it as a step that can be undone.
 
-An experiment (`src/content/experiments`) names a scene, starting CSS, and the properties that can be changed. Each property has a control, explanations of its values and its prerequisite rules, so a lesson and the Property Lab share them. The exact shapes are in `schema.ts` there. A control is one of:
+An experiment (`src/content/experiments`) has an id that never changes, because saved work uses it. The id is a property name, or a name of its own together with a title. It names a scene, starting CSS, and the properties that can be changed. Each property has a control, explanations of its values and its prerequisite rules, so a lesson and the Property Lab share them. The exact shapes are in `schema.ts` there. A control is one of:
 
 | Type     | For                            | Phase 4 example                    |
 | -------- | ------------------------------ | ---------------------------------- |
@@ -59,11 +59,11 @@ Tracks, shadow, gradient, transform and easing are added in the phase that first
 
 This changes the `CSSPropertyDefinition` sketched in section 13.1 of the brief. That version mixed facts with teaching in one hand-written record, which would mean retyping hundreds of facts and letting them go stale. Section 13.1 allows the change ("an initial contract, not a final rigid schema").
 
-A prerequisite rule is data too: a condition on a computed value or on the measured free space, a sentence, and sometimes a fix. The same rule is shown under "What it depends on" and checked by the diagnostics.
+A prerequisite rule is data too: a condition on a computed value or on measured space, a sentence, and sometimes a fix. The same rule is shown under "What it depends on" and checked by the diagnostics.
 
 ## Experiment engine
 
-One experiment is one store, created by a factory and provided through React context. A single global store would be simpler, but the Comparison Arena needs two independent experiments on one page, so this is a present requirement.
+One experiment is one store, created by a factory and provided through React context. A single global store would be simpler, but comparing needs two independent experiments on one page. While comparing, the workspace holds two stores, and `store` in the context is the one being changed.
 
 - **State** (`src/stores/experiment.ts`): HTML, CSS, history, the selected element and the last measurement. Learning mode is a preference, not part of the experiment.
 - **The CSS text is the only record of the styles** (`src/engines/css/source.ts`). A control finds its declaration in the text and changes only that, so comments and formatting survive and nothing can disagree. While a bracket or quote is open, controls are off, because there is no safe place to write.
@@ -135,7 +135,9 @@ Overlays are drawn **inside** the preview frame, in a closed shadow root in the 
 
 The brief requires overlays to stay aligned during resize and scroll (P10-AC01), which decides it. The same measurements are sent to the app, which renders the legend and a text description for screen readers.
 
-An overlay is a function from measurements to shapes, and each shape is tagged `measured` or `explained`. The tag sets the line style, so an overlay cannot present an inference as a measurement by accident.
+The box X-Ray (`xray` in `bridge.js`) turns measurements into shapes. Everything it draws is measured, so all its lines are solid. An overlay that also shows an explanation, such as a flex axis, will need a second line style for it.
+
+Each layer has a pattern of its own, a solid edge, and numbers where there is room. The inspector repeats all of it as a table (`layers.tsx`). A box that is turned, scaled, split over lines or part of a table is not drawn as layers, and the inspector says why.
 
 3D is limited to an optional stacking view in Phase 10, loaded only on request. We will try CSS 3D transforms before adding Three.js.
 

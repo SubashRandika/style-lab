@@ -1,7 +1,8 @@
 'use client'
 
 import { ButtonLink } from '@/components/ui/button-link'
-import { lessonPath, lessons } from '@/content/lessons'
+import { lessons } from '@/content/lessons'
+import { lessonPath } from '@/content/lessons/path'
 import { usePreferences } from '@/stores/preferences'
 
 /** Continue where you left off, or start. The fixed minimum height stops the page from jumping. */

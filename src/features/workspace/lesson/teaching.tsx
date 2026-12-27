@@ -1,10 +1,10 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Accordion } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
-import { lessonPath, type Lesson } from '@/content/lessons'
+import type { Lesson } from '@/content/lessons'
 import { setXray, usePreferences } from '@/stores/preferences'
 import { useBench } from '../context'
 import { Section } from '../section'
@@ -38,9 +38,6 @@ export function Teaching({ lesson, related, examples }: LessonParts) {
   const { compare, practice: running } = useBench()
   const xray = usePreferences((state) => state.xray)
   const explorer = usePreferences((state) => state.mode === 'explorer')
-  useEffect(() => {
-    usePreferences.setState({ lastLesson: lessonPath(lesson) })
-  }, [lesson])
   const { visual, comparison, advanced, practice, remember } = lesson
 
   const sections: { id: string; title: string; content: ReactNode }[] = []

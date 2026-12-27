@@ -65,7 +65,7 @@ Global     Search (Ctrl K), learning mode, theme, settings, help
 | Facts                      | `/reference/[kind]/[name]`        | Facts and support for one CSS feature                                | 3               |
 | Lesson                     | `/learn/[module]/[lesson]`        | Guided lesson around the workspace                                   | 3 shell, 4 live |
 | Property Lab index         | `/lab`                            | Find an experiment or a saved copy                                   | 4               |
-| Property Lab               | `/lab/[property]`                 | Same workspace without the lesson; eight properties so far           | 4               |
+| Property Lab               | `/lab/[experiment]`               | Same workspace without the lesson; one page for each experiment      | 4               |
 | Real-World Studio          | `/studio`, `/studio/[component]`  | Inspect and edit real components                                     | 8               |
 | Comparison Arena           | `/compare`                        | Two isolated previews under equal conditions                         | 9               |
 | X-Ray gallery              | `/x-ray`                          | Curated scenes for each overlay                                      | 10              |

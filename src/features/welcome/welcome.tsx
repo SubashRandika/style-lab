@@ -2,7 +2,8 @@
 
 import { Wordmark } from '@/components/layout/wordmark'
 import { ButtonLink } from '@/components/ui/button-link'
-import { lessonPath, lessons } from '@/content/lessons'
+import { lessons } from '@/content/lessons'
+import { lessonPath } from '@/content/lessons/path'
 import { modes } from '@/content/modes'
 import { ModeSelect } from '@/features/shell/mode-select'
 import { usePreferences } from '@/stores/preferences'

@@ -120,10 +120,12 @@ test('margins above and below inline text count only when they take effect', asy
 
 /** The colours along a row of pixels in the frame, which is at the top left of the window. */
 async function row(page: Page, y: number, points: number[]) {
+  // Some screens draw several pixels for each one in CSS.
+  const scale = await page.evaluate(() => devicePixelRatio)
   const image = (await page.screenshot()).toString('base64')
   const blank = await page.context().newPage()
   const colours = await blank.evaluate(
-    async ([source, y, points]) => {
+    async ([source, y, points, scale]) => {
       const picture = new Image()
       picture.src = `data:image/png;base64,${source}`
       await picture.decode()
@@ -132,9 +134,11 @@ async function row(page: Page, y: number, points: number[]) {
       canvas.height = picture.height
       const context = canvas.getContext('2d')!
       context.drawImage(picture, 0, 0)
-      return points.map((x) => [...context.getImageData(x, y, 1, 1).data.slice(0, 3)].join())
+      return points.map((x) =>
+        [...context.getImageData(x * scale, y * scale, 1, 1).data.slice(0, 3)].join(),
+      )
     },
-    [image, y, points] as const,
+    [image, y, points, scale] as const,
   )
   await blank.close()
   return colours
