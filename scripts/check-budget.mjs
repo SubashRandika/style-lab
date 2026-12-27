@@ -5,7 +5,8 @@ import { gzipSync } from 'node:zlib'
 
 const READING = 170
 const WORKSPACE = 260
-const isWorkspace = (route) => route === '/design-system' || /^\/learn\/[^/]+\/[^/]+$/.test(route)
+const isWorkspace = (route) =>
+  route === '/design-system' || /^\/(learn\/[^/]+|lab)\/[^/]+$/.test(route)
 
 const root = '.next/server/app'
 const pages = readdirSync(root, { recursive: true, withFileTypes: true })

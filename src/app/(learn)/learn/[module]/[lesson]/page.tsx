@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { features } from '@/content/curriculum'
+import { experimentData } from '@/content/experiments/data'
+import { experimentPath } from '@/content/experiments/path'
 import { lessons } from '@/content/lessons'
-import { scenes } from '@/content/scenes'
 import { factRows } from '@/features/reference/fact-text'
 import { Workspace } from '@/features/workspace/workspace'
 import { factById } from '@/registry'
@@ -33,9 +34,12 @@ export default async function LessonPage({ params }: Props) {
   })
   return (
     <Workspace
-      lesson={lesson}
-      scene={scenes.find((scene) => scene.id === lesson.scene)!}
-      related={related}
+      {...experimentData(lesson.experiment)!}
+      title={lesson.title}
+      code={lesson.code}
+      summary={lesson.summary}
+      more={{ label: 'Open it in the Property Lab', path: experimentPath(lesson.experiment) }}
+      teaching={{ lesson, related }}
       facts={factRows(factById.get(lesson.facts[0]!)!)}
     />
   )

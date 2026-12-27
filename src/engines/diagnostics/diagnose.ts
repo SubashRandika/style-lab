@@ -1,0 +1,151 @@
+import {
+  browserAccepts,
+  declarationsFor,
+  isComplete,
+  readValue,
+  type Accepts,
+} from '@/engines/css/source'
+import type { Measurement } from '@/engines/preview/messages'
+import { measureFlow } from './flow'
+
+type Condition =
+  | { type: 'computed'; property: string; is: 'one-of' | 'none-of'; values: string[] }
+  | { type: 'measured'; what: 'free-space'; atMost: number }
+type Rule = {
+  id: string
+  when: Condition
+  explain: string
+  fix?: { property: string; value: string }
+}
+export type Subject = { property: string; requires: Rule[]; known: string[] }
+export type Problem = {
+  id: string
+  /** Offered to the learner, never applied on its own. */
+  fix?: { property: string; value: string }
+  message: string
+}
+
+const applies = (when: Condition, measurement: Measurement) => {
+  const target = measurement.target!
+  if (when.type === 'measured') {
+    const flow = measureFlow(target)
+    // Each line of a wrapping flex container has its own free space, and only the first is measured.
+    if (!flow || (flow.lines > 1 && /flex/.test(target.computed.display ?? ''))) return false
+    return flow.free <= when.atMost
+  }
+  const value = target.computed[when.property]
+  if (value === undefined) return false
+  return when.values.includes(value) === (when.is === 'one-of')
+}
+
+function distance(a: string, b: string) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i]
+    for (let j = 1; j <= b.length; j++)
+      next.push(
+        Math.min(next[j - 1]! + 1, row[j]! + 1, row[j - 1]! + Number(a[i - 1] !== b[j - 1])),
+      )
+    row = next
+  }
+  return row[b.length]!
+}
+
+/** The known word closest to a misspelt one, if any is close enough to be meant. */
+export function suggest(word: string, known: string[]) {
+  const best = known
+    .map((option) => ({ option, away: distance(word.toLowerCase(), option) }))
+    .sort((a, b) => a.away - b.away)[0]
+  return best && best.away > 0 && best.away <= Math.max(1, Math.floor(word.length / 3))
+    ? best.option
+    : undefined
+}
+
+export function invalidValue(property: string, value: string, known: string[]): Problem {
+  const close = suggest(value, known)
+  return {
+    id: `invalid:${property}`,
+    message:
+      `This browser does not accept “${value}” for ${property}, so it ignores the declaration.` +
+      (close ? ` Did you mean ${close}?` : ' Check the spelling, the unit and the brackets.'),
+    fix: close ? { property, value: close } : undefined,
+  }
+}
+
+/**
+ * Reasons why a style has no visible effect, most basic first. Only what can be checked is listed:
+ * an empty result does not prove that everything works.
+ */
+export function diagnose(
+  css: string,
+  selector: string,
+  subjects: Subject[],
+  measurement: Measurement | undefined,
+  accepts: Accepts = browserAccepts,
+): Problem[] {
+  if (!isComplete(css))
+    return [
+      {
+        id: 'unclosed',
+        message:
+          'A bracket, quote or comment in the CSS is not closed, so the browser has to guess where it ends. The controls work again once it is closed.',
+      },
+    ]
+  const problems: Problem[] = []
+  const known = new Map(subjects.map((subject) => [subject.property, subject.known]))
+  const all = declarationsFor(css, selector)
+  const checked = new Set<string>()
+  for (const { property, value } of all) {
+    if (checked.has(property + value) || accepts(property, value)) continue
+    checked.add(property + value)
+    // Every property accepts "initial", unless the browser does not know the property.
+    problems.push(
+      accepts(property, 'initial')
+        ? invalidValue(property, value, known.get(property) ?? [])
+        : {
+            id: `unknown:${property}`,
+            message: `This browser does not know a property called ${property}. It is misspelt, or too new for this browser.`,
+          },
+    )
+  }
+  if (!measurement) return problems
+  if (!measurement.target)
+    return [
+      ...problems,
+      {
+        id: 'no-target',
+        message: `Nothing in the HTML matches ${selector}, so its styles have nothing to apply to.`,
+      },
+    ]
+
+  for (const { name, by } of measurement.overridden)
+    problems.push({
+      id: `overridden:${name}`,
+      message:
+        by === 'style'
+          ? `Another value wins for ${name}: the style attribute in the HTML.`
+          : `Another rule wins for ${name}${by ? `: ${by}` : ''}. It is more specific, comes later or uses !important.`,
+    })
+
+  const hidden = measurement.target.computed.display === 'none'
+  if (hidden && subjects[0]?.property !== 'display')
+    return [
+      ...problems,
+      {
+        id: 'hidden',
+        message:
+          'display: none removes the element from the page, so none of its other styles show.',
+        fix: { property: 'display', value: 'block' },
+      },
+    ]
+  // One missing condition usually stops several properties, so only the first one is reported.
+  for (const { property, requires } of subjects) {
+    const main = property === subjects[0]!.property
+    if (!main && readValue(css, selector, property, accepts) === undefined) continue
+    const rule = requires.find(({ when }) => applies(when, measurement))
+    if (!rule) continue
+    problems.push({ id: rule.id, message: rule.explain, fix: rule.fix })
+    break
+  }
+  return problems
+}

@@ -55,7 +55,6 @@ async function start(page: Page) {
           selected: null,
           properties: ['color', 'width'],
           declarations: [],
-          outline: '#4f46e5',
         })
       })
   })

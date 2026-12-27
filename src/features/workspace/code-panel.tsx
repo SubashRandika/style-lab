@@ -1,0 +1,109 @@
+'use client'
+
+import { useState, type ReactNode } from 'react'
+import { Button } from '@/components/ui/button'
+import { Tabs } from '@/components/ui/tabs'
+import { isComplete, readValue, rulesFor } from '@/engines/css/source'
+import { useBench, useExperiment, useSource } from './context'
+import { CodeEditor } from './editor/code-editor'
+import { COMPUTED, elementName } from './preview'
+
+export function CodePanel() {
+  return (
+    <Tabs
+      label="Code"
+      tabs={[
+        { id: 'css', title: 'CSS', content: <Source language="css" /> },
+        { id: 'html', title: 'HTML', content: <Source language="html" /> },
+        { id: 'computed', title: 'Computed', content: <Computed /> },
+      ]}
+    />
+  )
+}
+
+const block = 'overflow-auto whitespace-pre font-mono'
+
+function Source({ language }: { language: 'css' | 'html' }) {
+  const { scene } = useBench()
+  const source = useSource()[language]
+  const [editing, setEditing] = useState(false)
+  const [status, setStatus] = useState('')
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(source)
+      setStatus('Copied.')
+    } catch {
+      setStatus('The browser did not allow copying. Select the code and copy it yourself.')
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button onPress={() => setEditing(!editing)}>
+          {editing ? 'Stop editing' : `Edit ${language.toUpperCase()}`}
+        </Button>
+        <Button onPress={copy}>Copy {language.toUpperCase()}</Button>
+        <p role="status" className="text-fg-2">
+          {status}
+        </p>
+      </div>
+      {editing ? (
+        <CodeEditor language={language} />
+      ) : (
+        <pre className={block}>{language === 'css' ? <Marked css={source} /> : source}</pre>
+      )}
+      {language === 'css' && (
+        <details>
+          <summary className="cursor-pointer text-fg-2 pointer-coarse:min-h-11">
+            Styles of the page around it
+          </summary>
+          <pre className={`${block} mt-2 text-fg-2`}>{scene.base}</pre>
+        </details>
+      )}
+    </div>
+  )
+}
+
+/** Marks the declaration the experiment is about. */
+function Marked({ css }: { css: string }): ReactNode {
+  const { scene, properties } = useBench()
+  const { property } = properties[0]!
+  if (!isComplete(css)) return css
+  const value = readValue(css, scene.target, property, () => true)
+  const found = rulesFor(css, scene.target)
+    .flatMap((rule) => rule.declarations)
+    .findLast((one) => one.property === property && one.value === value)
+  if (!found) return css
+  return (
+    <>
+      {css.slice(0, found.start)}
+      <mark className="bg-transparent text-accent">{css.slice(found.start, found.end)}</mark>
+      {css.slice(found.end)}
+    </>
+  )
+}
+
+function Computed() {
+  const measurement = useExperiment((state) => state.measurement)
+  const selected = measurement?.selected
+  const element = measurement?.elements.find(({ path }) => path === selected?.path)
+  if (!selected || !element) return <p className="text-fg-2">There is no element to measure.</p>
+  return (
+    <>
+      <p className="mb-3 text-fg-2">
+        What the browser uses for <code className="font-mono text-fg">{elementName(element)}</code>.
+        Click an element in the preview, or choose one below it, to see another.
+      </p>
+      <dl className="grid max-w-2xl grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-x-4 gap-y-1 font-mono">
+        {COMPUTED.map((property) => (
+          <div key={property} className="col-span-2 grid grid-cols-subgrid">
+            <dt className="wrap-anywhere">{property}</dt>
+            <dd className="wrap-anywhere text-measure">{selected.computed[property]}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  )
+}

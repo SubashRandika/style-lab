@@ -49,9 +49,9 @@ Generated from the registry and the lessons by `npm run coverage:update`. Do not
 
 A lesson is complete when all five steps are done.
 
-| Feature           | Lesson | Controls | Example | Visualisation | Tests   |
-| ----------------- | ------ | -------- | ------- | ------------- | ------- |
-| `justify-content` | Done   | Not yet  | Not yet | Not yet       | Not yet |
+| Feature           | Lesson | Controls | Example | Visualisation | Tests |
+| ----------------- | ------ | -------- | ------- | ------------- | ----- |
+| `justify-content` | Done   | Done     | Done    | Not yet       | Done  |
 
 ## Gaps in the sources
 

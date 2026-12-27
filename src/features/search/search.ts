@@ -11,7 +11,8 @@ export function createSearch(entries: Entry[]) {
 
   return (query: string): Entry[] => {
     // Before anything is typed, offer what can be opened and used now.
-    if (!query.trim()) return entries.filter(({ detail }) => /^(Lesson|Page|Module)$/.test(detail))
+    if (!query.trim())
+      return entries.filter(({ detail }) => /^(Lesson|Page|Module|Property Lab)$/.test(detail))
     const options = {
       boost: { title: 3 },
       prefix: true,

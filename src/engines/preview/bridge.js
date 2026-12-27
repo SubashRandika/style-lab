@@ -8,6 +8,8 @@
     'script, meta, base, link, iframe, frame, frameset, object, embed, portal, fencedframe'
   const LINK_ATTRIBUTES = ['href', 'xlink:href', 'action', 'formaction']
   const MAX_ELEMENTS = 200
+  /** The accent colour of the light theme, because example pages are light. */
+  const OUTLINE = '#4f46e5'
 
   /** @type {MessagePort | undefined} */
   let port
@@ -87,6 +89,11 @@
     const { left, top, width, height } = element.getBoundingClientRect()
     return { x: round(left), y: round(top), width: round(width), height: round(height) }
   }
+  /** The width an element offers its children. */
+  const innerWidthOf = (/** @type {Element} */ element) => {
+    const { paddingLeft, paddingRight } = getComputedStyle(element)
+    return round(element.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight))
+  }
   const SIDES = ['top', 'right', 'bottom', 'left']
 
   /** @param {Element} element */
@@ -102,6 +109,11 @@
       margin: side('margin'),
       border: side('border', '-width'),
       padding: side('padding'),
+      // How far the content sticks out of the box.
+      overflow: {
+        x: Math.max(0, element.scrollWidth - element.clientWidth),
+        y: Math.max(0, element.scrollHeight - element.clientHeight),
+      },
       computed: Object.fromEntries(
         shown.properties.map((/** @type {string} */ name) => [
           name,
@@ -168,9 +180,10 @@
     if (!port || !shown) return
     const target = query(shown.target)
     const selected = elementAt(shown.selected) ?? target
-    const box = selected?.getBoundingClientRect()
+    // An element without a box, as with display: none, has nothing to draw around.
+    const box = selected?.getClientRects().length ? selected.getBoundingClientRect() : undefined
     outline.style.cssText = box
-      ? `position:absolute;box-sizing:border-box;border:1.5px dashed ${shown.outline};left:${box.left - 4}px;top:${box.top - 4}px;width:${box.width + 8}px;height:${box.height + 8}px`
+      ? `position:absolute;box-sizing:border-box;border:1.5px dashed ${OUTLINE};left:${box.left - 4}px;top:${box.top - 4}px;width:${box.width + 8}px;height:${box.height + 8}px`
       : 'display:none'
     const all = [...document.body.querySelectorAll('*')].filter(
       (element) => element.localName !== 'style',
@@ -180,6 +193,7 @@
       id: shown.id,
       width: innerWidth,
       height: innerHeight,
+      scroll: { x: round(scrollX), y: round(scrollY) },
       removed: [...new Set(removed)].slice(0, 20),
       elements: all.slice(0, MAX_ELEMENTS).map((element) => ({
         path: pathOf(element),
@@ -188,7 +202,8 @@
         text: (element.childElementCount ? '' : (element.textContent ?? '')).trim().slice(0, 40),
       })),
       target: target ? measure(target) : null,
-      parent: target?.parentElement ? rectOf(target.parentElement) : null,
+      available: target?.parentElement ? innerWidthOf(target.parentElement) : 0,
+      next: target?.nextElementSibling ? rectOf(target.nextElementSibling) : null,
       selected: selected ? measure(selected) : null,
       overridden: target ? overridden(target) : [],
     })
@@ -198,8 +213,7 @@
   const isShow = (/** @type {any} */ message) =>
     message?.type === 'show' &&
     Number.isInteger(message.id) &&
-    [message.base, message.html, message.css, message.target, message.outline].every(isText) &&
-    /^#[0-9a-f]{6}$/i.test(message.outline) &&
+    [message.base, message.html, message.css, message.target].every(isText) &&
     Array.isArray(message.properties) &&
     message.properties.every(isText) &&
     Array.isArray(message.declarations) &&

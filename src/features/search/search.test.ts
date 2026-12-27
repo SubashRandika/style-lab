@@ -27,9 +27,11 @@ test('nonsense finds nothing', () => {
 })
 
 test('an empty search offers only what can be used now', () => {
-  expect(search(' ').every(({ detail }) => ['Lesson', 'Module', 'Page'].includes(detail))).toBe(
-    true,
-  )
+  expect(
+    search(' ').every(({ detail }) =>
+      ['Lesson', 'Module', 'Page', 'Property Lab'].includes(detail),
+    ),
+  ).toBe(true)
 })
 
 test('every feature is there, and says so when it has no lesson', () => {

@@ -1,17 +1,14 @@
-/** The main destinations. Lab, Studios and Practice each open an overview until their tools exist. */
+/** The main destinations. Each lists its tools that do not exist yet. */
 export const areas = {
   lab: {
     path: '/lab',
     title: 'Lab',
-    summary: 'Experiment freely with any CSS property, without a lesson around it.',
+    summary:
+      'Change CSS on a real component and see what the browser does, without a lesson around it.',
     tools: [
       {
-        title: 'Property Lab',
-        summary: 'Change any property on a real component and see what the browser does.',
-      },
-      {
-        title: 'Saved experiments',
-        summary: 'Come back to what you made. Everything stays in your browser.',
+        title: 'Every other property',
+        summary: 'More properties to experiment with. They follow together with their lessons.',
       },
     ],
   },

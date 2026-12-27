@@ -11,6 +11,8 @@ const shortcuts = [
     'Left and right arrows on a panel edge',
     'Resize a side panel. Use up and down for the code panel',
   ],
+  ['Ctrl Z, or Command Z on a Mac', 'Undo the last change to an experiment'],
+  ['Ctrl Shift Z or Ctrl Y, or Command Shift Z on a Mac', 'Redo it'],
   ['Escape', 'Close search, a menu or a dialog'],
 ] as const
 

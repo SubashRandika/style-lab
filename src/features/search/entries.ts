@@ -1,5 +1,8 @@
 import { areas, navigation } from '@/content/areas'
 import { features, lessonByFact } from '@/content/curriculum'
+import { experiments } from '@/content/experiments'
+import { experimentPath } from '@/content/experiments/path'
+import { properties } from '@/content/experiments/properties'
 import { modules } from '@/content/modules'
 import { phrases } from '@/content/phrases'
 import { factById } from '@/registry'
@@ -34,6 +37,9 @@ export const entries: Entry[] = [
   ...features.map((feature): Entry => {
     const fact = factById.get(feature.id)!
     const lesson = lessonByFact.get(feature.id)
+    const control = properties.find(
+      ({ property }) => `property:${property}` === feature.id,
+    )?.control
     const old = feature.availability === 'deprecated' || feature.availability === 'vendor'
     return {
       id: feature.id,
@@ -43,7 +49,8 @@ export const entries: Entry[] = [
       words: [
         ...phrasesFor(feature.id),
         ...(fact.includes ?? []),
-        ...(lesson ? [...lesson.keywords, ...lesson.values.map(({ value }) => value)] : []),
+        ...(lesson ? lesson.keywords : []),
+        ...(control?.type === 'choice' ? control.options.map(({ value }) => value) : []),
       ].join(' '),
       weight: lesson ? 3 : old ? 0.3 : 1,
     }
@@ -55,6 +62,14 @@ export const entries: Entry[] = [
     detail: 'Module',
     words: module.summary,
     weight: 1.5,
+  })),
+  ...experiments.map(({ property, summary }): Entry => ({
+    id: `experiment:${property}`,
+    path: experimentPath(property),
+    title: `Experiment with ${property}`,
+    detail: 'Property Lab',
+    words: summary,
+    weight: 0.9,
   })),
   ...navigation.map(({ path, title }) => page(path, title, path === '/' ? 'home start' : '')),
   page('/learn', 'Curriculum', 'all features modules explore'),

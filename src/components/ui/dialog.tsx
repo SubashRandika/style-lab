@@ -7,9 +7,9 @@ import { frameIconClass } from './button-class'
 
 type Props = {
   /** Text of the button that opens the dialog. */
-  trigger: string
+  trigger: ReactNode
   title: string
-  children: ReactNode
+  children: ReactNode | ((close: () => void) => ReactNode)
   actions?: (close: () => void) => ReactNode
 }
 
@@ -54,7 +54,9 @@ export function Dialog({ trigger, title, children, actions }: Props) {
               <X size={16} aria-hidden />
             </button>
           </div>
-          <div className="text-fg-2">{children}</div>
+          <div className="text-fg-2">
+            {typeof children === 'function' ? children(close) : children}
+          </div>
           {actions && <div className="mt-2 flex flex-wrap justify-end gap-2">{actions(close)}</div>}
         </div>
       </dialog>

@@ -12,8 +12,6 @@ export type Show = {
   properties: string[]
   /** The learner's declarations on the target, checked for being overridden. */
   declarations: { name: string; value: string }[]
-  /** Colour of the selection outline, as six hex digits. */
-  outline: string
 }
 
 export type Sides = [top: number, right: number, bottom: number, left: number]
@@ -24,6 +22,8 @@ export type Measured = {
   margin: Sides
   border: Sides
   padding: Sides
+  /** How far the content sticks out of the box. */
+  overflow: { x: number; y: number }
   computed: Record<string, string>
   /** Children that take part in the layout. */
   items: (Rect & { margin: Sides })[]
@@ -34,11 +34,15 @@ export type Measurement = {
   id: number
   width: number
   height: number
+  scroll: { x: number; y: number }
   /** Names of elements and attributes that were taken out for safety. */
   removed: string[]
   elements: FrameElement[]
   target: Measured | null
-  parent: Rect | null
+  /** The width the target's parent offers it. */
+  available: number
+  /** The element after the target. */
+  next: Rect | null
   selected: Measured | null
   overridden: { name: string; by: string }[]
 }
@@ -72,6 +76,7 @@ const measured = object({
   margin: sides,
   border: sides,
   padding: sides,
+  overflow: object({ x: number, y: number }),
   computed: (value) => object({})(value) && list(text)(Object.values(value as object)),
   items: list(object({ ...rect, margin: sides })),
 })
@@ -79,10 +84,12 @@ const isMeasurement = object({
   id: number,
   width: number,
   height: number,
+  scroll: object({ x: number, y: number }),
   removed: list(text),
   elements: list(object({ path, tag: text, className: text, text })),
   target: orNull(measured),
-  parent: orNull(object(rect)),
+  available: number,
+  next: orNull(object(rect)),
   selected: orNull(measured),
   overridden: list(object({ name: text, by: text })),
 })

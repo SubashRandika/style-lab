@@ -1,7 +1,11 @@
+import { isComplete } from '@/engines/css/source'
 import { factById, facts } from '@/registry'
 import { availability, factPath, type Availability, type Kind } from '@/registry/labels'
+import { experiments } from './experiments'
+import { properties } from './experiments/properties'
+import { experimentSchema, propertySchema, sceneSchema } from './experiments/schema'
 import { lessonPath, lessons } from './lessons'
-import { lessonSchema, sceneSchema, steps, type Lesson } from './lessons/schema'
+import { lessonSchema, steps, type Lesson } from './lessons/schema'
 import { modules } from './modules'
 import { phrases } from './phrases'
 import { scenes } from './scenes'
@@ -23,14 +27,23 @@ export type Feature = {
   path: string
 }
 
-export function checkCurriculum(input: { lessons: unknown; scenes: unknown }) {
+type Input = { lessons: unknown; scenes: unknown; experiments: unknown; properties: unknown }
+
+export function checkCurriculum(input: Input) {
   const checked = lessonSchema.array().parse(input.lessons)
-  const sceneIds = new Set(
+  const sceneById = new Map(
     sceneSchema
       .array()
       .parse(input.scenes)
-      .map((scene) => scene.id),
+      .map((scene) => [scene.id, scene]),
   )
+  const controlled = new Set(
+    propertySchema
+      .array()
+      .parse(input.properties)
+      .map(({ property }) => property),
+  )
+  const tried = new Set<string>()
   const moduleSlugs = new Set(modules.map((module) => module.slug))
   const owners = new Map<string, Lesson>()
   const paths = new Set<string>()
@@ -40,12 +53,25 @@ export function checkCurriculum(input: { lessons: unknown; scenes: unknown }) {
 
   for (const fact of facts)
     if (!moduleSlugs.has(fact.module)) fail(`${fact.id} is in unknown module "${fact.module}"`)
+  for (const property of controlled)
+    if (!factById.has(`property:${property}`)) fail(`there is a control for unknown "${property}"`)
+  for (const { property, scene, css, also } of experimentSchema.array().parse(input.experiments)) {
+    if (tried.has(property)) fail(`${property} has two experiments`)
+    tried.add(property)
+    for (const name of [property, ...also])
+      if (!controlled.has(name)) fail(`the ${property} experiment has no control for ${name}`)
+    const target = sceneById.get(scene)?.target
+    if (!target) fail(`the ${property} experiment uses unknown scene "${scene}"`)
+    if (!isComplete(css) || (also.length > 0 && !css.startsWith(`${target} {`)))
+      fail(`the ${property} experiment does not start with a complete rule for ${target}`)
+  }
   for (const lesson of checked) {
     const path = lessonPath(lesson)
     if (paths.has(path)) fail(`two lessons are at ${path}`)
     paths.add(path)
     if (!moduleSlugs.has(lesson.module)) fail(`${path} is in an unknown module`)
-    if (!sceneIds.has(lesson.scene)) fail(`${path} uses unknown scene "${lesson.scene}"`)
+    if (!tried.has(lesson.experiment))
+      fail(`${path} uses unknown experiment "${lesson.experiment}"`)
     for (const id of [...lesson.facts, ...lesson.related.map((related) => related.id)])
       if (!factById.has(id)) fail(`${path} refers to unknown feature "${id}"`)
     for (const id of lesson.facts) {
@@ -59,7 +85,7 @@ export function checkCurriculum(input: { lessons: unknown; scenes: unknown }) {
 }
 
 /** The lesson responsible for each feature that has one. */
-export const lessonByFact = checkCurriculum({ lessons, scenes })
+export const lessonByFact = checkCurriculum({ lessons, scenes, experiments, properties })
 
 export const progressOf = (lesson: Lesson | undefined): Progress =>
   !lesson ? 'none' : steps.every((step) => lesson.done.includes(step)) ? 'complete' : 'started'

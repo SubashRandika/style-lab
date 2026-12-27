@@ -9,6 +9,7 @@ import { Dialog } from '@/components/ui/dialog'
 import { modes } from '@/content/modes'
 import { ModeSelect } from '@/features/shell/mode-select'
 import { clearPreferences, resetLayout, usePreferences } from '@/stores/preferences'
+import { clearSaved } from '@/stores/saved'
 
 function Row({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
@@ -45,7 +46,7 @@ export function Settings() {
       </Row>
       <Row
         title="Your data"
-        text="StyleLab keeps your settings and last lesson in this browser. Nothing is sent anywhere."
+        text="StyleLab keeps your settings, last lesson and experiments in this browser. Nothing is sent anywhere."
       >
         <Dialog
           trigger="Delete my data"
@@ -58,7 +59,13 @@ export function Settings() {
                 onPress={() => {
                   clearPreferences()
                   setTheme('system')
-                  setStatus('Your data was deleted.')
+                  clearSaved().then(
+                    () => setStatus('Your data was deleted.'),
+                    () =>
+                      setStatus(
+                        'Your settings were deleted. The browser did not allow deleting experiments.',
+                      ),
+                  )
                   close()
                 }}
               >
@@ -67,8 +74,8 @@ export function Settings() {
             </>
           )}
         >
-          This removes your theme, learning mode, layout and last lesson from this browser. You
-          cannot undo it.
+          This removes your theme, learning mode, layout, last lesson and every experiment,
+          including saved copies, from this browser. You cannot undo it.
         </Dialog>
       </Row>
       <Row

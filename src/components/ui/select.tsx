@@ -18,6 +18,8 @@ type Props<T extends string> = {
   onChange: (value: T) => void
   /** Use when choosing the value of a CSS property. */
   code?: boolean
+  /** Hide the visible label only when what is chosen already makes it clear. */
+  hideLabel?: boolean
   isDisabled?: boolean
 }
 
@@ -27,6 +29,7 @@ export function Select<T extends string>({
   value,
   onChange,
   code,
+  hideLabel,
   isDisabled,
 }: Props<T>) {
   const font = code ? 'font-mono' : ''
@@ -35,9 +38,10 @@ export function Select<T extends string>({
       value={value}
       onChange={(next) => onChange(next as T)}
       isDisabled={isDisabled}
-      className="flex flex-col gap-1 data-disabled:opacity-50"
+      aria-label={hideLabel ? label : undefined}
+      className="flex min-w-0 flex-col gap-1 data-disabled:opacity-50"
     >
-      <Label className={font}>{label}</Label>
+      {!hideLabel && <Label className={font}>{label}</Label>}
       <Button className="flex min-h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-control border border-control bg-bg px-2.5 text-left data-hovered:border-fg-2 data-disabled:cursor-not-allowed pointer-coarse:min-h-11">
         {/* Show only the text: by default this copies the whole option, tick included. */}
         <SelectValue className={`truncate ${font}`}>

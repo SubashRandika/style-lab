@@ -102,22 +102,50 @@
   }
 }
 
-/* The panel library writes inline styles, so stacking on narrow screens has to override them. */
+/* Two panels with a movable edge. SplitPanels sets --side, the size of the second one. */
+.split {
+  display: grid;
+  height: 100%;
+}
+.split-right {
+  grid-template-columns: minmax(0, 1fr) 4px var(--side);
+}
+.split-bottom {
+  grid-template-rows: minmax(0, 1fr) 4px var(--side);
+}
 @media (width < 48rem) {
-  .stackable {
-    flex-direction: column !important;
-    height: auto !important;
-    overflow: visible !important;
+  .split {
+    display: block;
+    height: auto;
   }
-  .stackable > [data-panel] {
-    flex: none !important;
-    max-height: none !important;
+  /* Without boxes of their own, so that the preview can stay in view beside everything below it. */
+  .split .split,
+  .split-main {
+    display: contents;
   }
-  .stackable > [data-panel] > div {
-    max-height: none !important;
-    overflow: visible !important;
+}
+
+/* The preview takes the space the lesson leaves. On a phone it stays below the header instead. */
+.bench {
+  flex: 1 0 20rem;
+  min-height: 20rem;
+}
+@media (width < 48rem) {
+  .bench {
+    flex: none;
+    min-height: 0;
+    height: 18rem;
   }
-  .stackable > [data-separator] {
-    display: none;
+}
+@media (width < 48rem) and (height >= 40rem) {
+  .bench {
+    position: sticky;
+    top: 3.5rem;
+    z-index: 10;
+    height: 40dvh;
+  }
+  /* Keeps a focused control out from under the preview and the bottom bar. */
+  html:has(.bench) {
+    scroll-padding: calc(3.5rem + 40dvh + 0.5rem) 0 4rem;
   }
 }

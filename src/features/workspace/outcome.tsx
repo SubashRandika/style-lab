@@ -1,0 +1,108 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { diagnose } from '@/engines/diagnostics/diagnose'
+import { useBench, useExperiment } from './context'
+import { knownValues } from './controls'
+import { explain, plainText } from './explain'
+import { Section } from './section'
+
+/** Long enough that a drag or a run of key presses is announced once, when it is over. */
+const QUIET = 600
+
+export function Outcome() {
+  const { store, scene, properties } = useBench()
+  // Shown only once there is a measurement, so both parts describe the same moment.
+  const measurement = useExperiment((state) => state.measurement)!
+  const { past, present, future } = useExperiment((state) => state.history)
+  const main = properties[0]!
+  const problems = diagnose(
+    present.css,
+    scene.target,
+    properties.map(({ property, requires, control }) => ({
+      property,
+      requires,
+      known: knownValues(control),
+    })),
+    measurement,
+  )
+  const parts = explain(main.property, main.control, measurement)
+  const stopping = [
+    'unclosed',
+    'no-target',
+    'hidden',
+    `invalid:${main.property}`,
+    `overridden:${main.property}`,
+    ...main.requires.map((rule) => rule.id),
+  ]
+  const stopped = parts.length === 0 || problems.some(({ id }) => stopping.includes(id))
+  const { removed } = measurement
+
+  const changed = past.length + future.length > 0
+  const text = changed
+    ? [...problems.map(({ message }) => message), plainText(parts)].join(' ').trim()
+    : ''
+  const [spoken, setSpoken] = useState('')
+  useEffect(() => {
+    const timer = setTimeout(() => setSpoken(text), QUIET)
+    return () => clearTimeout(timer)
+  }, [text])
+
+  return (
+    <>
+      {problems.length > 0 && (
+        <Section title={stopped ? 'Why nothing happened' : 'Something has no effect'}>
+          <ul className="flex flex-col gap-3">
+            {problems.map(({ id, message, fix }) => (
+              <li key={id} className="flex flex-col items-start gap-2">
+                <p>{message}</p>
+                {fix && (
+                  <Button
+                    onPress={() => {
+                      store.getState().setValue(fix.property, fix.value)
+                      store.getState().settle()
+                    }}
+                  >
+                    <span>
+                      Use{' '}
+                      <code className="font-mono">
+                        {fix.property}: {fix.value}
+                      </code>
+                    </span>
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+      {parts.length > 0 && (
+        <Section title="What happened">
+          <p>
+            {parts.map((part, index) =>
+              typeof part === 'string' ? (
+                part
+              ) : (
+                <span key={index} className="font-mono text-measure">
+                  {part.measured}
+                </span>
+              ),
+            )}
+          </p>
+        </Section>
+      )}
+      {removed.length > 0 && (
+        <Section title="Taken out for safety">
+          <p>
+            The preview leaves out <code className="font-mono">{removed.join(', ')}</code>. Scripts
+            and content from other places never run or load here.
+          </p>
+        </Section>
+      )}
+      <p role="status" className="sr-only">
+        {spoken}
+      </p>
+    </>
+  )
+}

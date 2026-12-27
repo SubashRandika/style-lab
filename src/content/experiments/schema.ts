@@ -1,0 +1,89 @@
+import { z } from 'zod'
+
+// Used while building and in tests. Browser code imports only the types from here.
+
+const text = z.string().trim().min(1)
+const property = z.string().regex(/^[a-z-]+$/)
+const number = z.number()
+
+/** When a rule applies. The preview engine checks these against the real page. */
+const condition = z.discriminatedUnion('type', [
+  z.strictObject({
+    type: z.literal('computed'),
+    property: text,
+    is: z.enum(['one-of', 'none-of']),
+    values: z.array(text).min(1),
+  }),
+  z.strictObject({
+    type: z.literal('measured'),
+    what: z.literal('free-space'),
+    atMost: number,
+  }),
+])
+
+/** Data, so that the lesson text, the live messages and the tests share one definition. */
+export const ruleSchema = z.strictObject({
+  id: z.string().regex(/^[a-z-]+$/),
+  kind: z.enum(['context', 'potential', 'suggestion']),
+  when: condition,
+  explain: text,
+  fix: z.strictObject({ property, value: text }).optional(),
+  /** What this rule cannot detect. */
+  limits: text.optional(),
+})
+
+const range = { min: number, max: number, step: number }
+const units = z
+  .array(
+    z.strictObject({
+      unit: z.enum(['px', '%', 'rem']),
+      ...range,
+      /** Where the slider starts when this unit is chosen. */
+      start: number,
+    }),
+  )
+  .min(1)
+
+export const controlSchema = z.discriminatedUnion('type', [
+  z.strictObject({
+    type: z.literal('choice'),
+    options: z
+      .array(z.strictObject({ value: text, note: text, recommended: z.boolean().optional() }))
+      .min(2),
+  }),
+  z.strictObject({ type: z.literal('length'), units, keywords: z.array(text) }),
+  z.strictObject({ type: z.literal('sides'), ...range }),
+  z.strictObject({ type: z.literal('color') }),
+])
+
+export const propertySchema = z.strictObject({
+  property,
+  control: controlSchema,
+  requires: z.array(ruleSchema),
+})
+
+export const sceneSchema = z.strictObject({
+  id: z.string().regex(/^[a-z-]+$/),
+  title: text,
+  /** The element whose styles the experiment changes. */
+  target: text,
+  html: text,
+  /** The page around the example. Learners can read it but not change it. */
+  base: text,
+})
+
+export const experimentSchema = z.strictObject({
+  /** The property it is about, which also names its address. */
+  property,
+  summary: text,
+  scene: text,
+  css: text,
+  /** Properties worth changing together with it. */
+  also: z.array(property),
+})
+
+export type Rule = z.infer<typeof ruleSchema>
+export type Control = z.infer<typeof controlSchema>
+export type PropertyInfo = z.infer<typeof propertySchema>
+export type Scene = z.infer<typeof sceneSchema>
+export type Experiment = z.infer<typeof experimentSchema>

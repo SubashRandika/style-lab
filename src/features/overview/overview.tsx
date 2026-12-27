@@ -1,13 +1,15 @@
+import type { ReactNode } from 'react'
 import { Page } from '@/components/layout/page'
 import { Planned } from '@/components/ui/planned'
 import { areas, type AreaId } from '@/content/areas'
 
-export function Overview({ area }: { area: AreaId }) {
+/** What an area offers now, if anything, and then what is still to come. */
+export function Overview({ area, children }: { area: AreaId; children?: ReactNode }) {
   const { title, summary, tools } = areas[area]
   return (
     <Page title={title} summary={summary}>
-      <h2 className="text-section font-semibold">What is coming</h2>
-      <p className="mb-5 text-fg-2">None of these are ready yet.</p>
+      {children && <div className="mb-12 flex flex-col gap-12">{children}</div>}
+      <h2 className="mb-3 text-section font-semibold">What is coming</h2>
       <ul>
         {tools.map((tool) => (
           <li

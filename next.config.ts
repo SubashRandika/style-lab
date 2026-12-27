@@ -3,6 +3,15 @@ import type { NextConfig } from 'next'
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  turbopack: {
+    rules: {
+      '**/intlStrings.mjs': { loaders: ['./scripts/build/english-only.cjs'], as: '*.js' },
+      '**/monaco-editor/esm/vs/internal/common/workers.js': {
+        loaders: ['./scripts/build/monaco-parts.cjs'],
+        as: '*.js',
+      },
+    },
+  },
   headers: async () => [
     {
       // Every page except /preview, which sends its own, stricter policy.

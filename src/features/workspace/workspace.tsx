@@ -1,29 +1,55 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { SplitPanels } from '@/components/ui/split-panels'
-import { Tabs } from '@/components/ui/tabs'
+import type { ExperimentData } from '@/content/experiments/data'
 import { lessonPath, type Lesson } from '@/content/lessons'
-import type { Scene } from '@/content/lessons/schema'
 import { FactList, type FactRow } from '@/features/reference/fact-list'
+import { Keeping } from '@/features/saved/keeping'
 import { ModeSelect } from '@/features/shell/mode-select'
+import { createExperiment } from '@/stores/experiment'
 import { setPanel, usePreferences } from '@/stores/preferences'
+import { BenchContext, useBench, useExperiment } from './context'
+import { ControlGroup, PropertyControl } from './controls'
+import { Preview } from './preview'
+import { Section } from './section'
 
-export type LessonData = {
-  lesson: Lesson
-  scene: Scene
-  related: { name: string; path: string; note: string }[]
+// None of these are on the first paint, so their code loads afterwards: the code panel when it is
+// open, the outcome once the browser has measured the page, the typed value outside Explorer. Each
+// has its own boundary, so that waiting for one never holds up the rest of the page.
+const CodePanel = lazy(() => import('./code-panel').then((file) => ({ default: file.CodePanel })))
+const Outcome = lazy(() => import('./outcome').then((file) => ({ default: file.Outcome })))
+const TypedValue = lazy(() =>
+  import('./typed-value').then((file) => ({ default: file.TypedValue })),
+)
+
+type LessonParts = { lesson: Lesson; related: { name: string; path: string; note: string }[] }
+export type WorkspaceProps = ExperimentData & {
+  title: string
+  /** True when the title is CSS code. */
+  code: boolean
+  summary: string
+  /** Where to go from here: from a lesson to the lab, and back. */
+  more: { label: string; path: string }
   facts: FactRow[]
+  /** Only in a lesson. The lab has the same workspace without it. */
+  teaching?: LessonParts
+  /** A named copy to open instead of the work in progress. */
+  savedId?: string
 }
 
-export function Workspace({ lesson, scene, related, facts }: LessonData) {
+/** Typing has its own undo in the browser. */
+const isTyping = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  target.matches('textarea, [contenteditable], input:not([type=radio], [type=range], [type=color])')
+
+export function Workspace({ experiment, scene, properties, ...page }: WorkspaceProps) {
   const inspector = usePreferences((state) => state.inspector)
   const code = usePreferences((state) => state.code)
-
-  useEffect(() => {
-    usePreferences.setState({ lastLesson: lessonPath(lesson) })
-  }, [lesson])
+  const [store] = useState(() =>
+    createExperiment({ html: scene.html, css: experiment.css }, scene.target),
+  )
 
   // The panels have their saved sizes one frame after this runs, so they can be shown.
   useEffect(() => {
@@ -31,117 +57,142 @@ export function Workspace({ lesson, scene, related, facts }: LessonData) {
     return () => cancelAnimationFrame(frame)
   }, [])
 
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || isTyping(event.target)) return
+      const key = event.key.toLowerCase()
+      const redo = key === 'y' || (key === 'z' && event.shiftKey)
+      if (!redo && key !== 'z') return
+      event.preventDefault()
+      store.getState()[redo ? 'redo' : 'undo']()
+    }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [store])
+
   return (
-    <div className="md:h-[calc(100dvh-3.5rem)] restoring:invisible">
-      <SplitPanels
-        title="Inspector"
-        position="right"
-        {...inspector}
-        onOpenChange={(open) => setPanel('inspector', { open })}
-        onSizeChange={(size) => setPanel('inspector', { size })}
-        main={
-          <SplitPanels
-            title="Code"
-            position="bottom"
-            {...code}
-            onOpenChange={(open) => setPanel('code', { open })}
-            onSizeChange={(size) => setPanel('code', { size })}
-            main={<Stage lesson={lesson} />}
-            side={<Code scene={scene} />}
-          />
-        }
-        side={<Inspector lesson={lesson} related={related} facts={facts} />}
-      />
-    </div>
+    <BenchContext value={{ experiment, scene, properties, store }}>
+      <div className="md:h-[calc(100dvh-3.5rem)] restoring:invisible">
+        <SplitPanels
+          title="Inspector"
+          position="right"
+          {...inspector}
+          onOpenChange={(open) => setPanel('inspector', { open })}
+          onSizeChange={(size) => setPanel('inspector', { size })}
+          main={
+            <SplitPanels
+              title="Code"
+              position="bottom"
+              {...code}
+              onOpenChange={(open) => setPanel('code', { open })}
+              onSizeChange={(size) => setPanel('code', { size })}
+              main={<Stage {...page} />}
+              side={<Suspense>{code.open && <CodePanel />}</Suspense>}
+            />
+          }
+          side={<Inspector {...page} />}
+        />
+      </div>
+    </BenchContext>
   )
 }
 
-function Stage({ lesson }: { lesson: Lesson }) {
+type PageProps = Omit<WorkspaceProps, keyof ExperimentData>
+
+function Stage({ title, code, summary, more, savedId }: PageProps) {
+  const { store, experiment } = useBench()
   return (
     <div
       role="group"
-      aria-label="Lesson"
+      aria-label={title}
       tabIndex={0}
-      className="flex h-full flex-col overflow-auto -outline-offset-2"
+      className="flex h-full flex-col overflow-auto -outline-offset-2 max-md:contents"
     >
       <div className="px-4 py-5 sm:px-6">
-        <h1
-          className={`mb-1 text-title ${lesson.code ? 'font-mono font-medium' : 'font-semibold'}`}
-        >
-          {lesson.title}
+        <h1 className={`mb-1 text-title ${code ? 'font-mono font-medium' : 'font-semibold'}`}>
+          {title}
         </h1>
-        <p className="max-w-[62ch] text-lesson text-fg-2">{lesson.summary}</p>
-        <div className="mt-4 lg:hidden">
-          <ModeSelect />
+        <p className="max-w-[62ch] text-lesson text-fg-2">{summary}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Keeping store={store} property={experiment.property} savedId={savedId} />
+          <Link href={more.path} className="text-accent underline underline-offset-4">
+            {more.label}
+          </Link>
+          <div className="lg:hidden">
+            <ModeSelect />
+          </div>
         </div>
       </div>
-      <div className="grid min-h-48 flex-1 place-items-center border-t border-line bg-bench p-6 text-center">
-        <div className="max-w-[44ch]">
-          <p className="font-medium">The live preview is not built yet</p>
-          <p className="text-fg-2">
-            It is planned. Until then you can read the lesson and see its code.
-          </p>
-        </div>
-      </div>
+      <Preview />
     </div>
   )
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="border-t border-line px-4 py-4 first:border-t-0 first:pt-1">
-      <h3 className="mb-2 font-medium">{title}</h3>
-      {children}
-    </section>
-  )
-}
-
-/** Three real flex items, arranged by the value beside them. */
-function Glyph({ value }: { value: string }) {
-  return (
-    <span
-      aria-hidden
-      style={{ justifyContent: value }}
-      className="flex h-4 w-20 shrink-0 gap-0.5 rounded-control border border-control p-0.5"
-    >
-      {[1, 2, 3].map((item) => (
-        <span key={item} className="w-2.5 bg-control" />
-      ))}
-    </span>
-  )
-}
-
-function Inspector({ lesson, related, facts }: Omit<LessonData, 'scene'>) {
+function Inspector({ facts, teaching }: PageProps) {
+  const { properties } = useBench()
   const mode = usePreferences((state) => state.mode)
+  const measured = useExperiment((state) => state.measurement !== undefined)
   const explorer = mode === 'explorer'
-  const values = explorer ? lesson.values.filter(({ recommended }) => recommended) : lesson.values
+  const [first, ...others] = properties
+  const main = first!
   return (
     <>
-      <Section title={explorer ? 'Values to learn first' : 'Values'}>
-        <ul className="flex flex-col gap-3">
-          {values.map(({ value, note }) => (
-            <li key={value}>
-              <div className="flex items-center justify-between gap-3">
-                <code className="font-mono">{value}</code>
-                <Glyph value={value} />
+      <Section
+        title={explorer && main.control.type === 'choice' ? 'Values to learn first' : 'Value'}
+      >
+        <ControlGroup>
+          <PropertyControl info={main} main />
+        </ControlGroup>
+      </Section>
+      <Suspense>{measured && <Outcome />}</Suspense>
+      {!explorer && (
+        <>
+          <Section title="Change it together with">
+            <ControlGroup>
+              <div className="flex flex-col gap-5">
+                {others.map((info) => (
+                  <PropertyControl key={info.property} info={info} />
+                ))}
               </div>
-              <p className="text-fg-2">{note}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
-      <Section title="Why it works this way">
-        <p className="text-fg-2">{lesson.why}</p>
-      </Section>
-      {lesson.requires.length > 0 && (
-        <Section title="What it needs">
+            </ControlGroup>
+          </Section>
+          <Section title="Type any value">
+            <ControlGroup>
+              <Suspense>
+                <TypedValue />
+              </Suspense>
+            </ControlGroup>
+          </Section>
+        </>
+      )}
+      {teaching && <Teaching {...teaching} explorer={explorer} />}
+      {main.requires.length > 0 && (
+        <Section title="What it depends on">
           <ul className="flex flex-col gap-2 text-fg-2">
-            {lesson.requires.map((rule) => (
+            {main.requires.map((rule) => (
               <li key={rule.id}>{rule.explain}</li>
             ))}
           </ul>
         </Section>
       )}
+      {mode === 'engineer' && (
+        <Section title="Specification facts">
+          <FactList rows={facts} />
+        </Section>
+      )}
+    </>
+  )
+}
+
+function Teaching({ lesson, related, explorer }: LessonParts & { explorer: boolean }): ReactNode {
+  useEffect(() => {
+    usePreferences.setState({ lastLesson: lessonPath(lesson) })
+  }, [lesson])
+  return (
+    <>
+      <Section title="Why it works this way">
+        <p className="text-fg-2">{lesson.why}</p>
+      </Section>
       {!explorer && (
         <Section title="Works together with">
           <ul className="flex flex-col gap-2">
@@ -159,24 +210,6 @@ function Inspector({ lesson, related, facts }: Omit<LessonData, 'scene'>) {
       <Section title="Common mistake">
         <p className="text-fg-2">{lesson.mistake}</p>
       </Section>
-      {mode === 'engineer' && (
-        <Section title="Specification facts">
-          <FactList rows={facts} />
-        </Section>
-      )}
     </>
-  )
-}
-
-function Code({ scene }: { scene: Scene }) {
-  const block = (source: string) => <pre className="overflow-auto font-mono">{source}</pre>
-  return (
-    <Tabs
-      label="Code"
-      tabs={[
-        { id: 'css', title: 'CSS', content: block(scene.css) },
-        { id: 'html', title: 'HTML', content: block(scene.html) },
-      ]}
-    />
   )
 }

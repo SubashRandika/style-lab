@@ -2,14 +2,17 @@ import { expect, test } from 'vitest'
 import { factById, facts } from '@/registry'
 import { factSchema } from '@/registry/schema'
 import { checkCurriculum, features, progressOf } from './curriculum'
+import { experiments } from './experiments'
+import { properties } from './experiments/properties'
 import { lessons } from './lessons'
 import { steps } from './lessons/schema'
 import { modules } from './modules'
 import { scenes } from './scenes'
 
 const lesson = lessons[0]!
+const all = { lessons, scenes, experiments, properties }
 const check = (change: object) => () =>
-  checkCurriculum({ lessons: [{ ...lesson, ...change }], scenes })
+  checkCurriculum({ ...all, lessons: [{ ...lesson, ...change }] })
 
 test('every feature is in exactly one module, and every module has features', () => {
   expect(new Set(facts.map(({ id }) => id)).size).toBe(facts.length)
@@ -35,15 +38,36 @@ test('a broken lesson is refused', () => {
   expect(check({})).not.toThrow()
   expect(check({ summary: ' ' })).toThrow()
   expect(check({ module: 'flexbocks' })).toThrow(/unknown module/)
-  expect(check({ scene: 'nowhere' })).toThrow(/unknown scene/)
+  expect(check({ experiment: 'nothing' })).toThrow(/unknown experiment/)
   expect(check({ facts: ['property:justify-contents'] })).toThrow(/unknown feature/)
   expect(check({ related: [{ id: 'property:gapp', note: 'x' }] })).toThrow(/unknown feature/)
-  expect(check({ requires: [{ ...lesson.requires[0], when: { type: 'guess' } }] })).toThrow()
-  expect(() => checkCurriculum({ lessons: [lesson, lesson], scenes })).toThrow(/two lessons/)
+  expect(() => checkCurriculum({ ...all, lessons: [lesson, lesson] })).toThrow(/two lessons/)
   expect(() =>
-    checkCurriculum({ lessons: [lesson, { ...lesson, slug: 'other' }], scenes }),
+    checkCurriculum({ ...all, lessons: [lesson, { ...lesson, slug: 'other' }] }),
   ).toThrow(/has two lessons/)
-  expect(() => checkCurriculum({ lessons, scenes: [{ id: 'site-nav' }] })).toThrow()
+})
+
+test('a broken experiment is refused', () => {
+  const [experiment] = experiments
+  const [first] = properties
+  const attempt = (change: object) => () =>
+    checkCurriculum({
+      ...all,
+      experiments: [{ ...experiment, ...change }, ...experiments.slice(1)],
+    })
+  expect(attempt({})).not.toThrow()
+  expect(attempt({ scene: 'nowhere' })).toThrow(/unknown scene/)
+  expect(attempt({ also: ['float'] })).toThrow(/no control for float/)
+  expect(attempt({ css: '.card { color: red' })).toThrow(/complete rule/)
+  expect(attempt({ property: 'width' })).toThrow(/two experiments/)
+  const rule = { id: 'x', kind: 'context', when: { type: 'guess' }, explain: 'x' }
+  expect(() =>
+    checkCurriculum({
+      ...all,
+      properties: [{ ...first, requires: [rule] }, ...properties.slice(1)],
+    }),
+  ).toThrow()
+  expect(() => checkCurriculum({ ...all, scenes: [{ id: 'site-nav' }] })).toThrow()
 })
 
 test('a lesson counts as complete only when every step is done', () => {

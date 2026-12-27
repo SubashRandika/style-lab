@@ -1,0 +1,131 @@
+'use client'
+
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
+import { experimentPath } from '@/content/experiments/path'
+import type { ExperimentStore } from '@/stores/experiment'
+import { currentId, keep, loadSaved, saveCopy } from '@/stores/saved'
+import { NameDialog } from './name-dialog'
+
+/** Long enough to skip the steps of a drag, short enough to lose nothing that matters. */
+const DELAY = 300
+
+type State = 'loading' | 'ready' | 'missing' | 'unavailable'
+type Props = { store: ExperimentStore; property: string; savedId?: string }
+
+/** Brings back earlier work, then keeps every change on this device without being asked. */
+function useKeeping({ store, property, savedId }: Props) {
+  const [state, setState] = useState<State>('loading')
+  const [name, setName] = useState<string | null>(null)
+
+  useEffect(() => {
+    const id = savedId ?? currentId(property)
+    let ready = false
+    let opening = false
+    let changed = false
+    let stopped = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+
+    const write = () => {
+      clearTimeout(timer)
+      if (!ready || !changed) return
+      changed = false
+      keep(id, property, store.getState().history.present).then(
+        (kept) => !kept && setState('missing'),
+        () => setState('unavailable'),
+      )
+    }
+    const later = () => {
+      clearTimeout(timer)
+      timer = setTimeout(write, DELAY)
+    }
+    const unsubscribe = store.subscribe((next, before) => {
+      if (opening || next.history.present === before.history.present) return
+      changed = true
+      later()
+    })
+    loadSaved(id).then(
+      (found) => {
+        if (stopped) return
+        if (savedId && found?.property !== property) return setState('missing')
+        // A change made while this was loading is newer than what was saved.
+        if (found && !changed) {
+          opening = true
+          store.getState().open({ html: found.html, css: found.css })
+          opening = false
+        }
+        ready = true
+        if (changed) later()
+        setName(found?.name ?? null)
+        setState('ready')
+      },
+      () => !stopped && setState('unavailable'),
+    )
+
+    const onHide = () => document.visibilityState === 'hidden' && write()
+    addEventListener('pagehide', write)
+    document.addEventListener('visibilitychange', onHide)
+    return () => {
+      stopped = true
+      unsubscribe()
+      write()
+      removeEventListener('pagehide', write)
+      document.removeEventListener('visibilitychange', onHide)
+    }
+  }, [store, property, savedId])
+
+  return { state, name }
+}
+
+export function Keeping(props: Props) {
+  const { store, property } = props
+  const { state, name } = useKeeping(props)
+  const [result, setResult] = useState<{ name: string } | 'failed'>()
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-fg-2">
+      <NameDialog
+        trigger="Save a copy"
+        title="Save a copy"
+        action="Save"
+        initial={`${property} experiment`}
+        onName={(chosen) =>
+          saveCopy(chosen, property, store.getState().history.present).then(
+            () => setResult({ name: chosen }),
+            () => setResult('failed'),
+          )
+        }
+      />
+      <p>
+        {state === 'ready' &&
+          (name === null
+            ? 'Your changes are kept on this device.'
+            : `This is your copy “${name}”. Changes to it are kept.`)}
+        {state === 'missing' && (
+          <>
+            This saved copy is not on this device any more, so changes here are not kept.{' '}
+            <Link
+              href={experimentPath(property)}
+              className="text-accent underline underline-offset-4"
+            >
+              Open the experiment without it
+            </Link>
+          </>
+        )}
+        {state === 'unavailable' &&
+          'This browser does not let StyleLab store anything, so your changes will be lost when you leave.'}
+      </p>
+      <p role="status">
+        {result === 'failed' && 'The copy could not be saved. This browser did not allow it.'}
+        {typeof result === 'object' && (
+          <>
+            Saved “{result.name}”.{' '}
+            <Link href="/lab" className="text-accent underline underline-offset-4">
+              See saved work
+            </Link>
+          </>
+        )}
+      </p>
+    </div>
+  )
+}

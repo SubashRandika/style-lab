@@ -12,6 +12,7 @@ const total = (page: Page) => page.getByRole('main').getByRole('status')
 
 test('the curriculum can be filtered, shared and cleared', async ({ page }) => {
   await page.goto('/learn')
+  await page.waitForLoadState('networkidle')
   await expect(total(page)).toHaveText('936 features')
   await expect(page.getByRole('link', { name: 'flex-wrap', exact: true })).toBeHidden()
 

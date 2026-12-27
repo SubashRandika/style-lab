@@ -1,0 +1,62 @@
+'use client'
+
+import { useState } from 'react'
+import { TextField } from '@/components/ui/field'
+import { Select } from '@/components/ui/select'
+import { browserAccepts, isSingleValue, readValue } from '@/engines/css/source'
+import { invalidValue } from '@/engines/diagnostics/diagnose'
+import { useBench, useSource } from './context'
+import { knownValues, useWrite } from './controls'
+
+/** Any value the browser accepts, for everything the controls do not offer. */
+export function TypedValue() {
+  const { scene, properties } = useBench()
+  const { css } = useSource()
+  const [property, setProperty] = useState(properties[0]!.property)
+  const info = properties.find((one) => one.property === property)!
+  const { write } = useWrite(property)
+  const current = readValue(css, scene.target, property, () => true) ?? ''
+  const [draft, setDraft] = useState<string>()
+  const [error, setError] = useState<string>()
+  // A change made anywhere else replaces what is being typed, so the field never disagrees.
+  const [seen, setSeen] = useState(property + current)
+  if (seen !== property + current) {
+    setSeen(property + current)
+    setDraft(undefined)
+    setError(undefined)
+  }
+
+  function apply() {
+    const value = draft?.trim()
+    setError(undefined)
+    if (value === undefined || value === current) return setDraft(undefined)
+    if (!isSingleValue(value))
+      return setError('Type one value. Brackets and quotes must be closed, with no semicolon.')
+    if (!browserAccepts(property, value))
+      return setError(invalidValue(property, value, knownValues(info.control)).message)
+    write(value)
+    setDraft(undefined)
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Select
+        label="Property"
+        code
+        value={property}
+        options={properties.map((one) => ({ value: one.property, label: one.property }))}
+        onChange={setProperty}
+      />
+      <TextField
+        label="Value"
+        code
+        value={draft ?? current}
+        onChange={setDraft}
+        onKeyDown={(event) => event.key === 'Enter' && apply()}
+        onBlur={apply}
+        error={error}
+        description={error ? undefined : 'Press Enter to apply it.'}
+      />
+    </div>
+  )
+}

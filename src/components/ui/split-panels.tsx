@@ -8,8 +8,14 @@ import {
   PanelRightOpen,
   Plus,
 } from 'lucide-react'
-import { useEffect, useRef, type ReactNode } from 'react'
-import { Group, Panel, Separator, type PanelImperativeHandle } from 'react-resizable-panels'
+import {
+  useId,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react'
 import { IconButton } from './icon-button'
 
 type Props = {
@@ -27,13 +33,15 @@ type Props = {
 }
 
 const STEP = 10
+const KEY_STEP = 5
 const MIN = 20
 const MAX = 60
+const clamp = (size: number) => Math.round(Math.min(MAX, Math.max(MIN, size)))
 
 /**
  * The edge can be dragged, moved with arrow keys, or changed with buttons, so dragging is never
  * required. A closed panel shrinks to a strip that keeps its button in reach. On narrow screens the
- * panels stack (see .stackable in globals.css) and only opening and closing remain.
+ * panels stack (see .split in globals.css) and only opening and closing remain.
  */
 export function SplitPanels({
   main,
@@ -45,90 +53,117 @@ export function SplitPanels({
   size,
   onSizeChange,
 }: Props) {
-  const panel = useRef<PanelImperativeHandle>(null)
+  const id = useId()
+  const [dragged, setDragged] = useState<number>()
   const name = title.toLowerCase()
   const right = position === 'right'
   const [smaller, larger] = right ? ['narrower', 'wider'] : ['shorter', 'taller']
   const HideIcon = right ? PanelRightClose : PanelBottomClose
   const ShowIcon = right ? PanelRightOpen : PanelBottomOpen
 
-  useEffect(() => {
-    const handle = panel.current
-    if (!handle) return
-    if (!open) handle.collapse()
-    else if (handle.isCollapsed() || Math.abs(handle.getSize().asPercentage - size) >= 1)
-      handle.resize(`${size}%`)
-  }, [open, size])
+  const shown = dragged ?? size
+
+  function onPointerDown(event: PointerEvent<HTMLElement>) {
+    if (event.button !== 0) return
+    event.currentTarget.setPointerCapture(event.pointerId)
+    if (open) setDragged(size)
+  }
+  function onPointerMove(event: PointerEvent<HTMLElement>) {
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
+    const {
+      right: x,
+      bottom: y,
+      width,
+      height,
+    } = event.currentTarget.parentElement!.getBoundingClientRect()
+    const next = right ? (x - event.clientX) / width : (y - event.clientY) / height
+    // Dragged well below its smallest size, the panel closes; pulled out again, it opens.
+    if (next * 100 < MIN / 2 === open) onOpenChange(!open)
+    setDragged(clamp(next * 100))
+  }
+  function onPointerEnd() {
+    if (dragged !== undefined && open) onSizeChange(dragged)
+    setDragged(undefined)
+  }
+  function onKeyDown(event: KeyboardEvent) {
+    const change = {
+      [right ? 'ArrowLeft' : 'ArrowUp']: size + KEY_STEP,
+      [right ? 'ArrowRight' : 'ArrowDown']: size - KEY_STEP,
+      Home: MAX,
+      End: MIN,
+    }[event.key]
+    if (event.key === 'Enter') onOpenChange(!open)
+    else if (change !== undefined && open) onSizeChange(clamp(change))
+    else return
+    event.preventDefault()
+  }
 
   return (
-    <Group
-      className="stackable"
-      orientation={right ? 'horizontal' : 'vertical'}
-      onLayoutChanged={(_, { isUserInteraction }) => {
-        const handle = panel.current
-        if (!isUserInteraction || !handle) return
-        const collapsed = handle.isCollapsed()
-        if (collapsed === open) onOpenChange(!collapsed)
-        if (!collapsed) onSizeChange(Math.round(handle.getSize().asPercentage))
-      }}
+    <div
+      className={`split ${right ? 'split-right' : 'split-bottom'}`}
+      style={{ '--side': open ? `${shown}%` : '3rem' } as CSSProperties}
     >
-      <Panel minSize={`${100 - MAX}%`}>{main}</Panel>
-      <Separator
+      <div id={id} className="split-main min-h-0 min-w-0">
+        {main}
+      </div>
+      {/* Its position is the share the main panel has, which grows to the right or downwards. */}
+      <div
+        role="separator"
+        tabIndex={0}
         aria-label={`Resize ${name}`}
-        className={`bg-line transition-colors hover:bg-accent focus-visible:bg-accent ${right ? 'w-1' : 'h-1'}`}
+        aria-orientation={right ? 'vertical' : 'horizontal'}
+        aria-controls={id}
+        aria-valuemin={100 - MAX}
+        aria-valuemax={100}
+        aria-valuenow={open ? 100 - shown : 100}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+        onKeyDown={onKeyDown}
+        className={`relative touch-none bg-line transition-colors before:absolute hover:bg-accent focus-visible:bg-accent max-md:hidden ${right ? 'cursor-col-resize before:inset-y-0 before:-inset-x-1' : 'cursor-row-resize before:inset-x-0 before:-inset-y-1'}`}
       />
-      <Panel
-        panelRef={panel}
-        collapsible
-        collapsedSize="48px"
-        defaultSize={open ? `${size}%` : '48px'}
-        minSize={`${MIN}%`}
-        maxSize={`${MAX}%`}
+      <section
+        aria-label={title}
+        className="flex min-h-0 min-w-0 flex-col max-md:border-t max-md:border-line"
       >
-        <section
-          aria-label={title}
-          className="flex h-full min-h-0 flex-col max-md:border-t max-md:border-line"
+        <header
+          className={`flex min-h-12 shrink-0 items-center gap-1 p-0.5 ${open ? 'pl-4' : right ? 'justify-center max-md:justify-between max-md:pl-4' : 'pl-4'}`}
         >
-          <header
-            className={`flex min-h-12 shrink-0 items-center gap-1 p-0.5 ${open ? 'pl-4' : right ? 'justify-center max-md:justify-between max-md:pl-4' : 'pl-4'}`}
-          >
-            <h2 className={`mr-auto font-semibold ${!open && right ? 'md:sr-only' : ''}`}>
-              {title}
-            </h2>
-            {open && (
-              <div className="flex max-md:hidden">
-                <IconButton
-                  icon={Minus}
-                  label={`Make ${name} ${smaller}`}
-                  onPress={() => onSizeChange(Math.max(MIN, size - STEP))}
-                  isDisabled={size <= MIN}
-                />
-                <IconButton
-                  icon={Plus}
-                  label={`Make ${name} ${larger}`}
-                  onPress={() => onSizeChange(Math.min(MAX, size + STEP))}
-                  isDisabled={size >= MAX}
-                />
-              </div>
-            )}
-            <IconButton
-              icon={open ? HideIcon : ShowIcon}
-              label={`${open ? 'Hide' : 'Show'} ${name}`}
-              onPress={() => onOpenChange(!open)}
-            />
-          </header>
-          {/* Focusable so that the keyboard can scroll text that has no controls in it. */}
-          <div
-            role="group"
-            aria-label={`${title} content`}
-            tabIndex={0}
-            hidden={!open}
-            className="min-h-0 flex-1 overflow-auto -outline-offset-2"
-          >
-            {side}
-          </div>
-        </section>
-      </Panel>
-    </Group>
+          <h2 className={`mr-auto font-semibold ${!open && right ? 'md:sr-only' : ''}`}>{title}</h2>
+          {open && (
+            <div className="flex max-md:hidden">
+              <IconButton
+                icon={Minus}
+                label={`Make ${name} ${smaller}`}
+                onPress={() => onSizeChange(Math.max(MIN, size - STEP))}
+                isDisabled={size <= MIN}
+              />
+              <IconButton
+                icon={Plus}
+                label={`Make ${name} ${larger}`}
+                onPress={() => onSizeChange(Math.min(MAX, size + STEP))}
+                isDisabled={size >= MAX}
+              />
+            </div>
+          )}
+          <IconButton
+            icon={open ? HideIcon : ShowIcon}
+            label={`${open ? 'Hide' : 'Show'} ${name}`}
+            onPress={() => onOpenChange(!open)}
+          />
+        </header>
+        {/* Focusable so that the keyboard can scroll text that has no controls in it. */}
+        <div
+          role="group"
+          aria-label={`${title} content`}
+          tabIndex={0}
+          hidden={!open}
+          className="min-h-0 flex-1 overflow-auto -outline-offset-2"
+        >
+          {side}
+        </div>
+      </section>
+    </div>
   )
 }
