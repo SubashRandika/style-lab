@@ -7,7 +7,7 @@ import { modes } from '@/content/modes'
 import { ModeSelect } from '@/features/shell/mode-select'
 import { usePreferences } from '@/stores/preferences'
 
-export function Welcome({ firstLesson }: { firstLesson: string }) {
+export function Welcome({ boxModel, flexbox }: { boxModel: string; flexbox: string }) {
   const mode = usePreferences((state) => state.mode)
   const done = () => usePreferences.setState({ welcomeSeen: true })
   return (
@@ -25,13 +25,23 @@ export function Welcome({ firstLesson }: { firstLesson: string }) {
           {modes.find(({ value }) => value === mode)!.description}
         </p>
       </div>
-      <div className="flex flex-wrap gap-3">
-        <ButtonLink variant="primary" href={firstLesson} onClick={done}>
-          Open the first lesson
-        </ButtonLink>
-        <ButtonLink href="/" onClick={done}>
-          Skip to the home page
-        </ButtonLink>
+      <div>
+        <h2 className="mb-2 text-section font-semibold">Where do you want to start?</h2>
+        <p className="mb-4 max-w-[52ch] text-fg-2">
+          Every element is a box, and Flexbox arranges boxes. Go straight to Flexbox if width,
+          padding and margin hold no surprises for you.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink variant="primary" href={boxModel} onClick={done}>
+            Start with the box model
+          </ButtonLink>
+          <ButtonLink href={flexbox} onClick={done}>
+            Start with Flexbox
+          </ButtonLink>
+          <ButtonLink href="/" onClick={done}>
+            Skip to the home page
+          </ButtonLink>
+        </div>
       </div>
       <p className="text-fg-2">
         Never written any CSS?{' '}

@@ -21,6 +21,8 @@ export type Entry = {
   words: string
   /** Above 1 comes first among equal matches; below 1 comes last. */
   weight: number
+  /** What people type when this is the first thing to show them. */
+  best?: string[]
 }
 
 const page = (path: string, title: string, words = ''): Entry => ({
@@ -58,6 +60,7 @@ export const entries: Entry[] = [
         ...(control?.type === 'choice' ? control.options.map(({ value }) => value) : []),
       ].join(' '),
       weight: lesson ? 3 : old ? 0.3 : 1,
+      best: phrases.filter(([, ids]) => ids[0] === feature.id).map(([phrase]) => phrase),
     }
   }),
   // The others are found as the feature they are named after.
