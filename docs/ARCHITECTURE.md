@@ -99,7 +99,7 @@ The app CSP and the sanitiser are both needed. **Tested:** with the sandbox and 
 ### Bridge
 
 - The frame announces it is ready. The app checks that the message came from that exact frame with origin `null`, then hands over a private `MessagePort`. All later traffic uses the port, so other windows cannot inject messages.
-- `src/engines/preview/bridge.js` is the script inside the frame (7.2 KB gzip). `src/app/preview/route.ts` puts it into the page and allows it by its hash.
+- `src/engines/preview/bridge.js` is the script inside the frame (12.3 KB gzip). `src/app/preview/route.ts` puts it into the page and allows it by its hash.
 - The app sends everything at once: page styles, HTML, CSS and what to measure. The frame works out what changed and answers with one measurement. Each request has a number, and answers to older ones are ignored. The frame measures again when it is resized or scrolled, when a transition ends and when a picture arrives.
 - Some questions have no property to read: does another rule win, does a percentage count from nothing? Then the frame forces a value for a moment, measures, and puts everything back (`whileForced`). No transition may start from this.
 - Messages from the frame are checked by hand-written guards in `messages.ts`, which cost far less than Zod. Measurements are never inserted as HTML.
@@ -140,9 +140,19 @@ Overlays are drawn **inside** the preview frame, in a closed shadow root in the 
 
 The brief requires overlays to stay aligned during resize and scroll (P10-AC01), which decides it. The same measurements are sent to the app, which renders the legend and a text description for screen readers.
 
-The box X-Ray (`xray` in `bridge.js`) turns measurements into shapes. Everything it draws is measured, so all its lines are solid. An overlay that also shows an explanation, such as a flex axis, will need a second line style for it.
+The box X-Ray (`xray` in `bridge.js`) turns measurements into shapes. Everything it draws is measured, so all its lines are solid.
+The Flexbox X-Ray (`flexOf` and `flexRay`) draws the container that the selected element is, or is an item of: lines, items, gaps, free space and both axes. Measured edges are solid. The axes are dashed, because their direction follows from the CSS and is not something we measured. Several things have no property to read, so the frame forces values for a moment (`whileForced`):
 
-Each layer has a pattern of its own, a solid edge, and numbers where there is room. The inspector repeats all of it as a table (`layers.tsx`). A box that is turned, scaled, split over lines or part of a table is not drawn as layers, and the inspector says why.
+| Question                                    | Forced on the items                                    |
+| ------------------------------------------- | ------------------------------------------------------ |
+| How large was an item before it grew?       | No growing or shrinking, no limits                     |
+| Is it held by its smallest or largest size? | A starting size of 0, then a huge one, with its limits |
+| How much did auto margins take?             | A huge starting size, which leaves nothing for them    |
+| Where does a wrapped line start and end?    | `align-self: flex-start`, then `flex-end`              |
+
+This costs six or fewer extra layouts and happens only while the X-Ray shows it, or in an experiment whose explanation needs it. Loose text and `::before` are items without an element, so the free space is then left out. So are the edges of lines that can wrap and are aligned on a baseline.
+
+Each layer has a pattern of its own, a solid edge, and numbers where there is room. The inspector repeats all of it as a table (`layers.tsx` and `flex-layers.tsx`). A box that is turned, scaled, split over lines or part of a table is not drawn as layers, and the inspector says why.
 
 3D is limited to an optional stacking view in Phase 10, loaded only on request. We will try CSS 3D transforms before adding Three.js.
 

@@ -4,11 +4,11 @@ Read this first when starting a new session.
 
 **Now:** Phase 6 (Flexbox) is approved and in progress on the branch `phase-6-flexbox`. The plan is at the end of `IMPLEMENTATION_ROADMAP.md`.
 
-**Next:** steps 1 to 3 of the plan: speed, the Flexbox X-Ray, and the `flex-grow` lesson as the pattern. Then stop for the owner's review of that lesson.
+**Done so far:** steps 1 to 3 of the plan: less repeated drawing, the Flexbox X-Ray, and the `flex-grow` lesson as the pattern, with two examples.
 
-**Done so far:** nothing yet beyond the plan.
+**Waiting on the owner:** a review of the `flex-grow` lesson and the X-Ray.
 
-**Waiting on the owner:** nothing.
+**Next, after that review:** step 4, the other lessons, examples and notes with a test for every claim. Then step 5: the choice on the welcome page, documents, all checks and the completion report.
 
 | Phase                                  | Status              | Date       |
 | -------------------------------------- | ------------------- | ---------- |
@@ -33,5 +33,5 @@ Read this first when starting a new session.
 - `npx playwright test workspace` runs everything, because the folder "My Workspace" matches. Use `workspace.spec`.
 - WebKit runs only in CI, so push the phase branch to test it. Its test profile has two image pixels for each CSS pixel.
 - Never merge into `main`. Push the finished branch and give the owner the pull request link (D-42).
-- Every claim in a lesson has a test in `tests/box-model.spec.ts`. The box sizing lesson is the pattern for new ones; `tests/lesson.ts` has the helpers.
+- Every claim in a lesson has a test in `tests/box-model.spec.ts` or `tests/flexbox.spec.ts`. The box sizing and `flex-grow` lessons are the patterns for new ones; `tests/lesson.ts` has the helpers.
 - To compare the speed of two versions, build both and measure them in turn. The numbers of one run alone say little on this computer.
