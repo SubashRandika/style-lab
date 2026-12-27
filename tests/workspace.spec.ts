@@ -942,6 +942,7 @@ test('an unexpected failure shows the error screen, and trying again recovers', 
 }) => {
   await open(page, LESSON)
   await page.getByRole('radio', { name: 'center' }).check()
+  await expect(section(page, 'What happened')).toContainText('Half goes before the first item')
   await page.evaluate(() => {
     const store = window as unknown as { supports: typeof CSS.supports }
     store.supports = CSS.supports

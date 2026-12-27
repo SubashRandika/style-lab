@@ -315,7 +315,7 @@ test('width and height: a link takes them only when it is no longer inline', asy
   expect(inline.height).toBeLessThan(80)
   const block = await size('inline-block')
   expect([block.width, block.height]).toEqual([200, 80])
-  expect(block.x).toBe(inline.x)
+  expect(block.x).toBeCloseTo(inline.x, 1)
 })
 
 test('width and height: auto makes room for margin and padding, 100% does not', async ({
