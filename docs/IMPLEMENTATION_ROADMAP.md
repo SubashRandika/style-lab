@@ -225,3 +225,11 @@ Approved 2026-12-27.
 **Expected outcome:** Open `justify-content`, change it by control or by code, see the real result with measured numbers, break it, and be told why. Come back tomorrow and it is still there.
 
 **UI review instructions:** Open the `justify-content` lesson. Change the value, then edit the CSS by hand. Set `display` to `block` and read the explanation. Type a wrong value. Undo, reload, save a copy and reopen it from `/lab`. Repeat at phone width.
+
+**Delivered 2026-12-27.** What differs from the plan:
+
+- The bridge and frame are in `src/engines/preview` and `src/app/preview`, not `public/preview`, so that types and lint cover them.
+- `react-resizable-panels` was replaced by our own splitter to stay within the JavaScript budget (D-31).
+- Editing works in every mode after choosing "Edit" (D-35).
+- "Not supported in this browser" is not separate from "not a valid value". The message says that this browser does not accept it.
+- **Not done:** comparing ten properties with their published specifications (K-10).

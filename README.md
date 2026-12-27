@@ -4,7 +4,7 @@ See it. Style it. Master it.
 
 An interactive environment for learning CSS by changing real styles and seeing what the browser does.
 
-**Status:** early development. You can browse and search facts about 936 CSS features, switch learning mode and read one sample lesson. The live preview and the other lessons are not built yet.
+**Status:** early development. You can change eight CSS properties and see what the browser does, with measured explanations, undo, code editing and saved copies. There are facts about 936 CSS features and one lesson. The other lessons and tools are not built yet.
 
 ## Run it
 

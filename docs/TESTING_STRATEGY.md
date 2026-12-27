@@ -15,9 +15,11 @@ jsdom has no layout engine, so nothing about sizes, overlays or `CSS.supports` i
 
 ## Tests specific to StyleLab
 
-- **Isolation.** Every attack from the Phase 0 prototype becomes a permanent test in three engines, with real clicks.
+- **Isolation.** Every attack from the Phase 0 prototype is a permanent test in three engines, with real clicks. A real server counts the requests that arrive, because browsers also report the ones they block.
 - **Truthfulness.** For each claim about visible behaviour, a test sets the value, measures the result and compares it with the explanation.
 - **Content.** Every lesson validates, its links resolve, and no feature has two lessons. The generated facts must match the pinned packages (`npm run registry:check`).
+- **Speed.** A test fails when the median change takes over 100 ms. Test computers are too busy to prove the real target, so that is measured by hand on a quiet one and recorded in `ARCHITECTURE.md`.
+- **Editor size.** A test adds up what is downloaded when "Edit" is pressed.
 - **Migrations.** Stored data from each old version still opens.
 
 ## When each runs

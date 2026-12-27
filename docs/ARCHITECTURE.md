@@ -1,6 +1,6 @@
 # Architecture
 
-Status: approved 2026-12-26. The app shell, the registry and the curriculum are built (Phases 1 to 3); the engines described here are not. Statements marked **tested** were checked with a throwaway prototype on 2026-12-26; the results are at the end of the preview section.
+Status: approved 2026-12-26. Built so far: the app shell, registry and curriculum (Phases 1 to 3), and the preview, experiments, explanations and saving (Phase 4). Overlays are still a plan.
 
 ## Overview
 
@@ -44,59 +44,39 @@ After updating a data package, run `npm run registry` and `npm run coverage:upda
 
 A fact holds what the sources say and nothing else: syntax, initial value, inheritance, what it applies to, first supporting version per browser, Baseline status, and links. A missing value stays missing and is shown as "Not listed in our sources". The exact shape is `factSchema`.
 
-A lesson holds the teaching: its tier, the features it is responsible for, explanation, values, prerequisite rules, related features, common mistake and scene. It also lists which of five steps are done, and only a lesson with all five counts as complete. The exact shape is `lessonSchema`. Controls, overlays and the ten lesson sections are added by the phases that build them. Controls will be typed like this:
+A lesson holds the teaching: its tier, the features it is responsible for, explanation, values, related features and common mistake. It names the experiment it uses. It also lists which of five steps are done, and only a lesson with all five counts as complete. The exact shape is `lessonSchema`. Overlays and the ten lesson sections are added by the phases that build them.
 
-```typescript
-type Control =
-  | {
-      type: 'choice'
-      property: string
-      options: { value: string; note: string; recommended?: boolean }[]
-    }
-  | {
-      type: 'length'
-      property: string
-      min: number
-      max: number
-      step: number
-      units: string[]
-      keywords?: string[]
-    }
-  | { type: 'sides'; property: 'margin' | 'padding' | 'border-width' | 'inset' }
-  | { type: 'color'; property: string }
-// tracks, shadow, gradient, transform and easing are added in the phase that first needs them
-```
+An experiment (`src/content/experiments`) names a scene, starting CSS, and the properties that can be changed. Each property has a control, explanations of its values and its prerequisite rules, so a lesson and the Property Lab share them. The exact shapes are in `schema.ts` there. A control is one of:
+
+| Type     | For                            | Phase 4 example                    |
+| -------- | ------------------------------ | ---------------------------------- |
+| `choice` | A fixed list, each with a note | `justify-content`, `display`       |
+| `length` | Slider, number, unit, keywords | `width`, `height`, `border-radius` |
+| `sides`  | Four numbers, or one for all   | `padding`, `margin`                |
+| `color`  | The browser's colour picker    | `background-color`                 |
+
+Tracks, shadow, gradient, transform and easing are added in the phase that first needs them.
 
 This changes the `CSSPropertyDefinition` sketched in section 13.1 of the brief. That version mixed facts with teaching in one hand-written record, which would mean retyping hundreds of facts and letting them go stale. Section 13.1 allows the change ("an initial contract, not a final rigid schema").
 
-A `Rule` is data, so the same definition drives prerequisites, diagnostics and tests:
-
-```typescript
-interface Rule {
-  id: string
-  kind:
-    'invalid' | 'unsupported' | 'overridden' | 'context' | 'potential' | 'confirmed' | 'suggestion'
-  when: Condition // on computed values or measurements, for example free space <= 0
-  explain: string
-  fix?: { property: string; value: string } // offered, never applied automatically
-  limits?: string // what this rule cannot detect
-}
-```
+A prerequisite rule is data too: a condition on a computed value or on the measured free space, a sentence, and sometimes a fix. The same rule is shown under "What it depends on" and checked by the diagnostics.
 
 ## Experiment engine
 
 One experiment is one store, created by a factory and provided through React context. A single global store would be simpler, but the Comparison Arena needs two independent experiments on one page, so this is a present requirement.
 
-- **State:** experiment ID, lesson or scene ID, HTML, CSS, selected element, declarations, viewport size, overlay choices, schema version, dates. Learning mode is a user preference, not part of the experiment.
-- **Derived, never stored:** generated CSS, active rules, whether undo is available.
-- **Undo and redo:** snapshots of the declarations and source, capped at 200. The state is small, so snapshots are simpler and safer than reversible patches. One slider drag is one history entry.
-- **Validation:** `CSS.supports(property, value)`. An invalid value is kept in the input, reported, and not applied. This tells us only whether _this_ browser accepts it, so the message combines the result with support data to separate "invalid" from "not supported here".
+- **State** (`src/stores/experiment.ts`): HTML, CSS, history, the selected element and the last measurement. Learning mode is a preference, not part of the experiment.
+- **The CSS text is the only record of the styles** (`src/engines/css/source.ts`). A control finds its declaration in the text and changes only that, so comments and formatting survive and nothing can disagree. While a bracket or quote is open, controls are off, because there is no safe place to write.
+- **Undo and redo** (`src/engines/history`): snapshots of HTML and CSS, capped at 200. One slider drag, or typing without a pause of a second, is one entry. Reset is an entry too.
+- **Validation:** `CSS.supports(property, value)`. An invalid value stays in its field with a reason and is not applied.
+- **Why nothing happened** (`src/engines/diagnostics`): unclosed bracket, no matching rule, hidden element, unknown property, refused value, a rule that wins over the learner's, and the prerequisite rules.
+- **What happened** (`src/features/workspace/explain.ts`): sentences built from the measurement. Measured numbers are marked in the data, so they always look different from our words.
 
 ## Preview engine
 
 ### Isolation
 
-Each preview is an iframe with `sandbox="allow-scripts"` and **without** `allow-same-origin`. Its origin is opaque, so it cannot reach the app's page or storage. Allowing both permissions together would let content remove its own sandbox, so that combination is banned by a lint rule and a test.
+Each preview is an iframe with `sandbox="allow-scripts"` and **without** `allow-same-origin`. Its origin is opaque, so it cannot reach the app's page or storage. Allowing both permissions together would let content remove its own sandbox, so a test checks that the two are never combined.
 
 Scripts are allowed only so that our own bridge file can run. Learner scripts are stopped by several independent layers:
 
@@ -107,19 +87,21 @@ Scripts are allowed only so that our own bridge file can run. Learner scripts ar
 | App CSP                     | `frame-src 'self'` stops the frame from leaving for another site                                                                                                              |
 | Sanitiser                   | Content is parsed inertly; `script`, `meta`, `base`, `link`, `iframe`, `frame`, `object` and `embed` are removed                                                              |
 | Click guard                 | Link activation is cancelled inside the frame                                                                                                                                 |
-| Size limits                 | 200 KB of HTML and 200 KB of CSS per experiment (starting values)                                                                                                             |
-| Recovery                    | If the frame stops answering for 2 seconds it is rebuilt from the store, with a message                                                                                       |
+| Size limits                 | 200,000 characters of HTML and of CSS per experiment                                                                                                                          |
+| Recovery                    | If the frame does not answer for 2 seconds it is loaded again, twice. Then a message offers to restart it                                                                     |
 
 The app CSP and the sanitiser are both needed. **Tested:** with the sandbox and frame CSP alone, a plain link or a refresh tag _did_ take the frame to an outside site. The app CSP stops the request, but in Chromium the frame then shows an error page. Only the sanitiser and click guard keep the preview alive.
 
 ### Bridge
 
 - The frame announces it is ready. The app checks that the message came from that exact frame with origin `null`, then hands over a private `MessagePort`. All later traffic uses the port, so other windows cannot inject messages.
-- Every message in both directions is checked against a Zod schema on the app side and a small hand-written guard in the frame, to keep the frame script tiny.
-- Messages: `render`, `declare` (change one property without re-rendering), `select`, `overlay`, `measure`. Replies carry measurements.
-- The app always treats measurements as untrusted data and never inserts them as HTML.
+- `src/engines/preview/bridge.js` is the script inside the frame (3.9 KB gzip). `src/app/preview/route.ts` puts it into the page and allows it by its hash.
+- The app sends everything at once: page styles, HTML, CSS and what to measure. The frame works out what changed and answers with one measurement. Each request has a number, and answers to older ones are ignored.
+- Messages from the frame are checked by hand-written guards in `messages.ts`, which cost far less than Zod. Measurements are never inserted as HTML.
 
-### Prototype results (tested 2026-12-26)
+### Prototype results (2026-12-26)
+
+The attacks are now permanent tests in `tests/isolation.spec.ts`. They pass in Chromium, Firefox and WebKit. This table is the prototype that led to the design.
 
 | Attack or check                                                   | Chromium 160               | Firefox 162                | WebKit     |
 | ----------------------------------------------------------------- | -------------------------- | -------------------------- | ---------- |
@@ -135,12 +117,9 @@ The app CSP and the sanitiser are both needed. **Tested:** with the sandbox and 
 | Frame's `color-scheme` changes `prefers-color-scheme` inside      | No                         | Yes                        | Not tested |
 | Change one property and measure, 300 items (median / p95)         | 0.4 / 1.1 ms               | 5 / 10 ms                  | Not tested |
 
-WebKit could not be launched because Windows Smart App Control blocks Playwright's unsigned WebKit files on this machine. It has to be tested in CI on Linux before Phase 4 can pass. Timings are headless on a development machine and exclude painting, so they show the bridge is not a bottleneck but do not prove the 100 ms target.
-
 ### Known limits of the isolation
 
 - CSS can still make a preview slow. Whether that also slows the app depends on whether the browser gives the frame its own process.
-- Clicks in the prototype were synthetic. Real user clicks need an end-to-end test in Phase 4.
 - Anything the learner types is visible to the learner only. If experiments ever become shareable, this model needs a fresh review.
 
 ## Overlays (X-Ray)
@@ -163,8 +142,10 @@ An overlay is a function from measurements to shapes, and each shape is tagged `
 ## Persistence
 
 - IndexedDB through `idb` for experiments, history and progress. `localStorage` for theme, mode and panel sizes.
-- Every record carries a schema version. Migrations are pure functions tested against stored fixtures of each old version.
-- Imported files are size-limited, validated, and rejected as a whole with a reason if invalid.
+- Work in progress is kept 300 ms after each change, one record per property, shared by the lesson and the lab. A named copy is a record of its own (`src/stores/saved.ts`).
+- A closing page cannot wait for IndexedDB. So each change is first written to `localStorage`, and removed when IndexedDB has it. What is left over is saved on the next visit.
+- Every record carries a schema version and is checked when it is read. Damaged records are ignored. There is one version so far; later migrations are pure functions tested against stored records of each old version.
+- Imported files (Phase 17) are size-limited, validated, and rejected as a whole with a reason if invalid.
 - If storage is full or unavailable (private browsing), the app still works and says that nothing will be saved.
 
 ### Saved preferences
@@ -197,7 +178,6 @@ src/
   content/        modules, lessons, scenes, recipes, challenges
   stores/         preferences and experiment store factory
   styles/         tokens and global CSS
-public/preview/   frame document and bridge
 scripts/          registry generator, coverage report
 tests/            end-to-end, accessibility, visual
 docs/
@@ -215,13 +195,12 @@ The version set below is pinned exactly in Phase 1. See `DECISION_LOG.md` for re
 | Language            | TypeScript **6.0.3**                              | 7.x is out, but the lint tools require below 6.1                                 |
 | Styling             | Tailwind CSS 4.3 with CSS-variable tokens         |                                                                                  |
 | Accessible controls | React Aria Components 1.23                        | Covers sliders, number fields, colour controls, trees and keyboard drag and drop |
-| Panels              | react-resizable-panels 4.28                       |                                                                                  |
 | State               | Zustand 5.1                                       |                                                                                  |
 | Validation          | Zod 4.6                                           | Runs while building and in tests; not sent to the browser yet                    |
 | Icons               | lucide-react 1.96                                 |                                                                                  |
-| Storage             | idb 8                                             | Phase 4                                                                          |
+| Storage             | idb 8                                             | Experiments and saved copies                                                     |
 | Search              | MiniSearch 7                                      | Loaded when search opens                                                         |
-| Code editor         | Monaco 0.58, HTML and CSS only                    | Phase 4, loaded on demand; see D-08                                              |
+| Code editor         | Monaco 0.58, HTML and CSS only                    | Loaded when a learner chooses to edit; see D-08                                  |
 | Lint and format     | ESLint 10.17, Prettier 3.10                       | Needs three `overrides` entries; see D-10                                        |
 | Tests               | Vitest 5.1, Testing Library, Playwright 1.66, axe |                                                                                  |
 | Animation library   | None yet                                          | CSS and the Web Animations API first; Motion if a guided animation needs it      |
@@ -237,13 +216,24 @@ Lessons on features the current browser lacks still open. They explain the featu
 
 Reference conditions: Lighthouse mobile preset (simulated slow 4G, 4x CPU slowdown) for loading; Chrome on a mid-range laptop with 4x CPU slowdown for interaction. Your actual reference device can replace this.
 
-| Measure                                 | Budget                      |
-| --------------------------------------- | --------------------------- |
-| LCP / INP / CLS                         | 2.5 s / 200 ms / 0.1        |
-| Control change to painted preview, p95  | 100 ms                      |
-| JavaScript on first load, reading pages | 170 KB gzip                 |
-| JavaScript on first load, workspace     | 260 KB gzip                 |
-| Code editor                             | Loaded only when opened     |
-| Preview bridge                          | 15 KB gzip, before overlays |
+| Measure                                 | Budget                                 |
+| --------------------------------------- | -------------------------------------- |
+| LCP / INP / CLS                         | 2.5 s / 200 ms / 0.1                   |
+| Control change to painted preview, p95  | 100 ms                                 |
+| JavaScript on first load, reading pages | 170 KB gzip                            |
+| JavaScript on first load, workspace     | 260 KB gzip                            |
+| Code editor                             | Loaded only when opened, 1,200 KB gzip |
+| Preview bridge                          | 15 KB gzip, before overlays            |
 
-The JavaScript budgets come from a measured baseline. A throwaway build of the pinned versions produced 133.6 KB gzip for an empty page and 196.9 KB for a page with a slider, select, tabs and dialog. That leaves about 36 KB and 63 KB for our own code. CI fails when a route exceeds its budget. After Phase 1 the design-system page, which uses every control, measures 247.7 KB (see K-05). The other rows are targets until there is something to measure.
+The JavaScript budgets come from a measured baseline. A throwaway build of the pinned versions produced 133.6 KB gzip for an empty page and 196.9 KB for a page with a slider, select, tabs and dialog. That leaves about 36 KB and 63 KB for our own code. CI fails when a route exceeds its budget. The other rows are targets until there is something to measure.
+
+After Phase 4, a workspace page needs 242 KB, a reading page 134 to 153 KB, the editor 1,070 KB and the bridge 3.9 KB.
+
+**Control change to painted preview,** measured on 2026-12-27 in headless Chromium on a quiet laptop (AMD Ryzen AI 7 350), 80 changes of `justify-content`:
+
+| Processor      | Median | p95   |
+| -------------- | ------ | ----- |
+| Normal         | 15 ms  | 25 ms |
+| 4 times slower | 71 ms  | 90 ms |
+
+The margin is small. It was reached by letting each control listen to its own value only; a control that listens to the whole CSS text draws again on every change.

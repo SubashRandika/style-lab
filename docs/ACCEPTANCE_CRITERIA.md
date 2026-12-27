@@ -54,19 +54,19 @@ Status is one of Passed, Failed, Partial or Not Tested. Nothing is marked Passed
 
 ## Phase 4: CSS Experiment and Preview Engine
 
-| ID      | Acceptance criterion                                                                      | Status     | Verification evidence |
-| ------- | ----------------------------------------------------------------------------------------- | ---------- | --------------------- |
-| P4-AC01 | Property controls update actual browser rendering.                                        | Not Tested |                       |
-| P4-AC02 | Preview CSS cannot modify the application shell.                                          | Not Tested |                       |
-| P4-AC03 | Generated CSS reflects the current experiment.                                            | Not Tested |                       |
-| P4-AC04 | Invalid values are handled gracefully.                                                    | Not Tested |                       |
-| P4-AC05 | Reset restores initial state.                                                             | Not Tested |                       |
-| P4-AC06 | Undo and redo work correctly.                                                             | Not Tested |                       |
-| P4-AC07 | Preview isolation tests pass.                                                             | Not Tested |                       |
-| P4-AC08 | An experiment can be saved and is restored after a refresh. (added)                       | Not Tested |                       |
-| P4-AC09 | The isolation tests pass in Chromium, Firefox and WebKit, using real user clicks. (added) | Not Tested |                       |
-| P4-AC10 | When justify-content has no visible effect, the app says why. (added)                     | Not Tested |                       |
-| P4-AC11 | Controls, code and preview always agree, whichever one was changed. (added)               | Not Tested |                       |
+| ID      | Acceptance criterion                                                                      | Status | Verification evidence                                                                                                                                                                                           |
+| ------- | ----------------------------------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P4-AC01 | Property controls update actual browser rendering.                                        | Passed | Browser tests in Chromium, Firefox and WebKit (CI): each of the eight controls changes the computed style inside the preview                                                                                    |
+| P4-AC02 | Preview CSS cannot modify the application shell.                                          | Passed | `isolation.spec.ts` and the hostile-code test in the workspace: the header, title and address of the app stay the same                                                                                          |
+| P4-AC03 | Generated CSS reflects the current experiment.                                            | Passed | After every change by control, code, undo or typed value, the CSS panel contains exactly the value the browser uses                                                                                             |
+| P4-AC04 | Invalid values are handled gracefully.                                                    | Passed | A refused value stays in its field with a reason and a suggestion, and changes nothing. An unclosed bracket turns the controls off until it is closed                                                           |
+| P4-AC05 | Reset restores initial state.                                                             | Passed | Reset restores HTML and CSS, and can itself be undone (browser test)                                                                                                                                            |
+| P4-AC06 | Undo and redo work correctly.                                                             | Passed | Unit tests for the history; browser tests with buttons and keys. A slider drag and a run of typing are one step each                                                                                            |
+| P4-AC07 | Preview isolation tests pass.                                                             | Passed | 17 tests, among them eight ways to click out of the preview. A real server counted the requests that got out: none                                                                                              |
+| P4-AC08 | An experiment can be saved and is restored after a refresh. (added)                       | Passed | Kept without being asked, also when the page is reloaded right after a change. Named copies can be saved, reopened, renamed and deleted                                                                         |
+| P4-AC09 | The isolation tests pass in Chromium, Firefox and WebKit, using real user clicks. (added) | Passed | All pass in the three engines, WebKit in CI, with real clicks on links and forms                                                                                                                                |
+| P4-AC10 | When justify-content has no visible effect, the app says why. (added)                     | Passed | Six cases tested in the browser: not a container, no free space, misspelt value, overridden by another rule, unknown property, hidden element. A fix is offered where there is one, and never applied by itself |
+| P4-AC11 | Controls, code and preview always agree, whichever one was changed. (added)               | Passed | A test compares control, code and computed style after a change made in each of the three places                                                                                                                |
 
 ## Phase 5: Box Model Learning Module
 

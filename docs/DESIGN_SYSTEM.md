@@ -118,7 +118,7 @@ Tablet, 760 to 1279                 Phone, under 760
                                     +-----------------------+
 ```
 
-On a phone the preview stays pinned while the controls scroll, so a change is always visible.
+On a phone the preview stays pinned while the controls scroll, so a change is always visible. On a screen lower than 640px it scrolls away instead, because it would leave no room for the controls. The code panel comes before the controls (K-14).
 
 ## Other key screens
 
