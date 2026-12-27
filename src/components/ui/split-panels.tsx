@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import {
   useId,
+  useRef,
   useState,
   type CSSProperties,
   type KeyboardEvent,
@@ -55,6 +56,8 @@ export function SplitPanels({
 }: Props) {
   const id = useId()
   const [dragged, setDragged] = useState<number>()
+  /** The last position, which may not be drawn yet when the pointer is released. */
+  const latest = useRef<number>(undefined)
   const name = title.toLowerCase()
   const right = position === 'right'
   const [smaller, larger] = right ? ['narrower', 'wider'] : ['shorter', 'taller']
@@ -66,6 +69,7 @@ export function SplitPanels({
   function onPointerDown(event: PointerEvent<HTMLElement>) {
     if (event.button !== 0) return
     event.currentTarget.setPointerCapture(event.pointerId)
+    latest.current = undefined
     if (open) setDragged(size)
   }
   function onPointerMove(event: PointerEvent<HTMLElement>) {
@@ -79,10 +83,12 @@ export function SplitPanels({
     const next = right ? (x - event.clientX) / width : (y - event.clientY) / height
     // Dragged well below its smallest size, the panel closes; pulled out again, it opens.
     if (next * 100 < MIN / 2 === open) onOpenChange(!open)
-    setDragged(clamp(next * 100))
+    latest.current = clamp(next * 100)
+    setDragged(latest.current)
   }
   function onPointerEnd() {
-    if (dragged !== undefined && open) onSizeChange(dragged)
+    if (latest.current !== undefined && open) onSizeChange(latest.current)
+    latest.current = undefined
     setDragged(undefined)
   }
   function onKeyDown(event: KeyboardEvent) {

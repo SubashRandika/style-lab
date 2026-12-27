@@ -154,8 +154,9 @@ test('dragging a panel edge is remembered too', async ({ page }) => {
   await page.mouse.down()
   await page.mouse.move(box.x - 150, 400, { steps: 5 })
   await page.mouse.up()
-  const moved = (await edge.boundingBox())!.x
-  expect(moved).toBeLessThan(box.x - 100)
+  const position = async () => (await edge.boundingBox())!.x
+  await expect.poll(position).toBeLessThan(box.x - 140)
+  const moved = await position()
   await page.reload()
   await expect.poll(async () => Math.abs((await edge.boundingBox())!.x - moved)).toBeLessThan(12)
 })
