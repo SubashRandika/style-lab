@@ -1,23 +1,13 @@
 import type { Control } from '@/content/experiments/schema'
 import { besides, changeIn, findItem, isLevel, leftOver, sizeOf } from '@/engines/diagnostics/flex'
 import { linesOf, measureAcross, measureFlow } from '@/engines/diagnostics/flow'
-import { freeSpace } from '@/engines/diagnostics/grid'
 import type { Measurement } from '@/engines/preview/messages'
+import { explainGrid } from './explain-grid'
+import { count, px, range, raw, same, type Part } from './parts'
 
-/** Plain text is ours. An object holds something the browser measured, and is shown differently. */
-export type Part = string | { measured: string }
+export type { Part }
 
-const px = (value: number): Part => ({ measured: `${Math.round(value * 10) / 10}px` })
-const raw = (value: string): Part => ({ measured: value })
-const count = (value: number, one: string, many = `${one}s`) =>
-  `${value} ${value === 1 ? one : many}`
 const round = (value: number) => Math.round(value * 100) / 100
-const same = (values: number[]) => Math.max(...values) - Math.min(...values) <= 0.2
-/** One size, or the smallest and the largest. */
-const range = (values: number[]): Part[] =>
-  same(values)
-    ? [px(values[0]!)]
-    : ['from ', px(Math.min(...values)), ' to ', px(Math.max(...values))]
 const inOrder = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true })
 
 /** What the last change did. Every number is measured, so the text cannot disagree with the page. */
@@ -27,7 +17,8 @@ export function explain(property: string, control: Control, measurement: Measure
   const { rect, margin, border, padding, content, overflow, computed, items } = target
   const value = computed[property] ?? ''
   // Chromium reports flex-start as flow-start, and flex-end as flow-end.
-  const written = value.replace(/^flow-/, 'flex-')
+  // Some browsers write the normal word row as well.
+  const written = value.replace(/^flow-/, 'flex-').replace(/^row dense$/, 'dense')
   const note =
     control.type === 'choice'
       ? control.options.find((option) => option.value === written)?.note
@@ -61,53 +52,10 @@ export function explain(property: string, control: Control, measurement: Measure
     ]
   }
 
+  const grid = explainGrid(property, note ?? '', measurement)
+  if (grid) return grid
+
   switch (property) {
-    case 'grid-template-columns':
-    case 'grid-template-rows': {
-      const grid = measurement.targetGrid
-      if (!grid || !computed.display?.includes('grid')) return []
-      const isRow = property.endsWith('rows')
-      const [axis, other] = isRow ? [grid.rows, grid.columns] : [grid.columns, grid.rows]
-      const [one, another] = isRow ? ['row', 'column'] : ['column', 'row']
-      const { tracks, explicit } = axis
-      const sizes = tracks.map(({ size }) => size)
-      const listed: Part[] =
-        sizes.length === 0
-          ? []
-          : sizes.length > 1 && same(sizes)
-            ? [', each ', px(sizes[0]!)]
-            : sizes.length <= 4
-              ? [
-                  ': ',
-                  ...sizes.flatMap((size, i) =>
-                    i ? [i === sizes.length - 1 ? ' and ' : ', ', px(size)] : [px(size)],
-                  ),
-                ]
-              : [', ', ...range(sizes)]
-      const added = tracks.length - explicit
-      const free = freeSpace(grid, axis)
-      return [
-        'The grid has ',
-        raw(count(tracks.length, one)),
-        ...listed,
-        '. ',
-        ...(added > 0
-          ? [
-              explicit === 0
-                ? 'Without a template, the browser makes what the items need. '
-                : `The template asks for ${explicit}. The browser added the rest, because an item needed them. `,
-            ]
-          : []),
-        ...(free !== null && free <= -0.5
-          ? ['That is ', px(-free), ' more than the grid has room for. ']
-          : free !== null && free >= 0.5
-            ? [px(free), ' stays empty. ']
-            : []),
-        `The ${count(items.length, 'item')} are in `,
-        raw(count(other.tracks.length, another)),
-        '.',
-      ]
-    }
     case 'justify-content': {
       const flow = measureFlow(target)
       if (!flow) return []

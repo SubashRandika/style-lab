@@ -60,7 +60,9 @@ export function TrackEditor({ property, control, value }: Props) {
     <div ref={box} className="flex flex-col gap-3">
       {at.length === 0 && (
         <p className="text-fg-2">
-          The template has no {noun}s, so the browser makes as many as it needs.
+          {property.startsWith('grid-auto')
+            ? `No size is set, so each ${noun} the browser adds follows its content.`
+            : `The template has no ${noun}s, so the browser makes as many as it needs.`}
         </p>
       )}
       <ol className="flex flex-col gap-4">

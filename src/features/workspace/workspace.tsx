@@ -222,7 +222,7 @@ function Inspector({
         title={
           explorer && main.control.type === 'choice'
             ? 'Values to learn first'
-            : main.control.type === 'tracks'
+            : 'layouts' in main.control
               ? 'Layouts to try'
               : 'Value'
         }

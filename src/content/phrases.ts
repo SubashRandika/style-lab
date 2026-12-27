@@ -1,4 +1,7 @@
-/** What people type when they do not know the feature's name. Every id is checked in curriculum.ts. */
+/**
+ * What people type when they do not know the feature's name. An id is a feature, or a lesson as
+ * "lesson:module/name". All are checked in curriculum.ts.
+ */
 export const phrases: [phrase: string, ids: string[]][] = [
   ['center a div', ['property:justify-content', 'property:align-items', 'property:place-items']],
   ['center vertically', ['property:align-items', 'property:align-content', 'property:place-items']],
@@ -7,6 +10,18 @@ export const phrases: [phrase: string, ids: string[]][] = [
   ['space between items', ['property:gap', 'property:justify-content']],
   ['justify content not working', ['property:justify-content']],
   ['fill the remaining space', ['property:flex-grow', 'property:flex']],
+  ['grid overflows', ['lesson:grid/content-sized-tracks', 'type:flex', 'property:gap']],
+  ['columns stick out', ['lesson:grid/columns-and-rows', 'property:grid-template-columns']],
+  ['columns not equal', ['lesson:grid/content-sized-tracks', 'type:flex']],
+  ['auto-fit not working', ['lesson:grid/auto-fit-and-auto-fill']],
+  ['auto-fit does nothing', ['lesson:grid/auto-fit-and-auto-fill']],
+  ['extra row', ['property:grid-auto-rows', 'property:grid-row']],
+  ['empty cells in grid', ['property:grid-auto-flow']],
+  ['holes in grid', ['property:grid-auto-flow']],
+  ['page layout with sidebar', ['property:grid-template-areas', 'property:grid-template-columns']],
+  ['items on top of each other', ['property:grid-area', 'property:z-index']],
+  ['responsive columns', ['lesson:grid/auto-fit-and-auto-fill', 'at-rule:media']],
+  ['span two columns', ['property:grid-column']],
   ['equal width columns', ['property:flex', 'property:grid-template-columns']],
   ['item does not shrink', ['property:min-width', 'property:flex-shrink']],
   ['image or icon gets squashed', ['property:flex-shrink']],

@@ -1057,4 +1057,627 @@ h2 {
   margin-top: 8px;
 }`,
   },
+  {
+    id: 'services',
+    title: 'List of services',
+    target: '.services',
+    html: `<div class="services">
+  <article class="service">
+    <h2>Zip</h2>
+    <p>€24</p>
+  </article>
+  <article class="service">
+    <h2>Cuffs</h2>
+    <p>€30</p>
+  </article>
+  <article class="service">
+    <h2>Lining</h2>
+    <p>€60</p>
+  </article>
+</div>`,
+    base: `${page}
+
+.services {
+  background: #e6e9ee;
+}
+
+.service {
+  padding: 8px;
+  background: #b9cbe0;
+}
+
+h2,
+p {
+  margin: 0;
+  font-size: 16px;
+}`,
+  },
+  {
+    id: 'new-product',
+    title: 'A product among others',
+    target: '.new',
+    html: `<ul class="products">
+  <li class="new">Field</li>
+  <li>Ridge</li>
+  <li>Moor</li>
+  <li>Coast</li>
+  <li>Dale</li>
+  <li>Wren</li>
+</ul>`,
+    base: `${page}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: #e6e9ee;
+}
+
+li {
+  padding: 12px 8px;
+  background: #b9cbe0;
+}
+
+.new {
+  color: #ffffff;
+  background: #1c2430;
+}`,
+  },
+  {
+    id: 'order-details',
+    title: 'Details of an order',
+    target: '.details',
+    html: `<dl class="details">
+  <dt>Jacket</dt>
+  <dd>Field</dd>
+  <dt>Ready on</dt>
+  <dd>Monday</dd>
+  <dt>Send questions to</dt>
+  <dd>repairs@northwind.example</dd>
+</dl>`,
+    base: `${page}
+
+.details {
+  margin: 0;
+  background: #e6e9ee;
+}
+
+dt,
+dd {
+  margin: 0;
+  padding: 8px;
+  background: #b9cbe0;
+}`,
+  },
+  {
+    id: 'story-page',
+    title: 'Story with a wide picture',
+    target: '.photo',
+    html: `<article class="story">
+  <h1>Thirty years in one jacket</h1>
+  <p>It has new cuffs, a second zip and most of its first lining.</p>
+  <img class="photo" src="${hill}" alt="">
+  <p>We asked its owner what a repair costs.</p>
+</article>`,
+    base: `${page}
+
+.story {
+  display: grid;
+  grid-template-columns: [full-start] 40px [text-start] 1fr [text-end] 40px [full-end];
+  row-gap: 12px;
+  max-width: 440px;
+  background: #e6e9ee;
+}
+
+.story > * {
+  grid-column: text;
+  margin: 0;
+}
+
+h1 {
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+img {
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+}`,
+  },
+  {
+    id: 'timetable',
+    title: 'Timetable for one day',
+    target: '.talk',
+    html: `<section class="day">
+  <h2 class="nine">9:00</h2>
+  <h2 class="ten">10:00</h2>
+  <h2 class="eleven">11:00</h2>
+  <p class="talk">How to sew in a zip</p>
+</section>`,
+    base: `${page}
+
+.day {
+  display: grid;
+  grid-template-rows: [nine] 40px [ten] 40px [eleven] 40px [twelve];
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  max-width: 440px;
+  background: #e6e9ee;
+}
+
+h2 {
+  grid-column: 1;
+  margin: 0;
+  padding: 8px;
+  font-size: 16px;
+}
+
+.nine {
+  grid-row: nine;
+}
+
+.ten {
+  grid-row: ten;
+}
+
+.eleven {
+  grid-row: eleven;
+}
+
+.talk {
+  grid-column: 2;
+  margin: 0;
+  padding: 8px;
+  background: #b9cbe0;
+}`,
+  },
+  {
+    id: 'page-areas',
+    title: 'Page with a menu',
+    target: '.page',
+    html: `<div class="page">
+  <header>Northwind</header>
+  <nav>Jackets</nav>
+  <main>Thirty years in one jacket</main>
+  <footer>Repairs are free</footer>
+</div>`,
+    base: `${page}
+
+.page {
+  background: #e6e9ee;
+}
+
+.page > * {
+  padding: 12px 8px;
+  background: #b9cbe0;
+}
+
+header {
+  grid-area: header;
+}
+
+nav {
+  grid-area: menu;
+}
+
+main {
+  grid-area: content;
+}
+
+footer {
+  grid-area: footer;
+}`,
+  },
+  {
+    id: 'page-columns',
+    title: 'Page with a menu beside the text',
+    target: '.page',
+    html: `<div class="page">
+  <nav>
+    <a href="/jackets">Jackets</a>
+    <a href="/repairs">Repairs</a>
+  </nav>
+  <main>
+    <h1>Thirty years in one jacket</h1>
+    <p>It has new cuffs, a second zip and most of its first lining.</p>
+  </main>
+</div>`,
+    base: `${page}
+
+.page {
+  background: #e6e9ee;
+}
+
+nav,
+main {
+  padding: 12px;
+  background: #ffffff;
+  border: 1px solid #55606f;
+}
+
+a {
+  display: block;
+  color: inherit;
+}
+
+h1,
+p {
+  margin: 0;
+  font-size: 18px;
+}
+
+p {
+  font-size: 16px;
+}`,
+  },
+  {
+    id: 'dashboard',
+    title: 'Dashboard of a shop',
+    target: '.chart',
+    html: `<section class="board">
+  <article class="sales"><h2>Sales</h2><p>€4,210</p></article>
+  <article class="orders"><h2>Orders</h2><p>38</p></article>
+  <article class="returns"><h2>Returns</h2><p>2</p></article>
+  <article class="chart"><h2>This week</h2><img src="${hill}" alt=""></article>
+  <article class="open"><h2>Open</h2><p>6 repairs</p></article>
+</section>`,
+    base: `${page}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-width: 560px;
+}
+
+article {
+  padding: 8px;
+  background: #e6e9ee;
+}
+
+h2,
+p {
+  margin: 0;
+  font-size: 16px;
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: 72px;
+}`,
+  },
+  {
+    id: 'dashboard-areas',
+    title: 'Dashboard with named areas',
+    target: '.chart',
+    html: `<section class="board">
+  <article class="sales"><h2>Sales</h2><p>€4,210</p></article>
+  <article class="orders"><h2>Orders</h2><p>38</p></article>
+  <article class="returns"><h2>Returns</h2><p>2</p></article>
+  <article class="chart"><h2>This week</h2><img src="${hill}" alt=""></article>
+  <article class="open"><h2>Open</h2><p>6 repairs</p></article>
+</section>`,
+    base: `${page}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-areas:
+    "sales orders returns"
+    "wide wide side";
+  gap: 8px;
+  max-width: 560px;
+}
+
+article {
+  padding: 8px;
+  background: #e6e9ee;
+}
+
+h2,
+p {
+  margin: 0;
+  font-size: 16px;
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: 72px;
+}
+
+.sales {
+  grid-area: sales;
+}
+
+.orders {
+  grid-area: orders;
+}
+
+.returns {
+  grid-area: returns;
+}
+
+.open {
+  grid-area: side;
+}`,
+  },
+  {
+    id: 'calendar',
+    title: 'Month of a calendar',
+    target: '.month',
+    html: `<ol class="month">
+  <li>1</li>
+  <li>2</li>
+  <li>3</li>
+  <li>4</li>
+  <li>5</li>
+  <li>6</li>
+  <li>7</li>
+  <li>8</li>
+  <li>9</li>
+  <li>10</li>
+  <li>11</li>
+  <li>12</li>
+  <li>13</li>
+  <li>14</li>
+  <li>15</li>
+  <li>16</li>
+  <li>17</li>
+  <li>18</li>
+  <li>19</li>
+  <li>20</li>
+  <li>21</li>
+  <li>22</li>
+  <li>23</li>
+  <li>24</li>
+  <li>25</li>
+  <li>26</li>
+  <li>27</li>
+  <li>28</li>
+</ol>`,
+    base: `${page}
+
+.month {
+  max-width: 440px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 4px;
+  background: #e6e9ee;
+}`,
+  },
+  {
+    id: 'gallery',
+    title: 'Gallery of pictures',
+    target: '.gallery',
+    html: `<div class="gallery">
+  <img src="${hill}" alt="">
+  <img src="${face}" alt="">
+  <img src="${hill}" alt="">
+  <img src="${face}" alt="">
+  <img src="${hill}" alt="">
+  <img src="${face}" alt="">
+  <img src="${hill}" alt="">
+  <img src="${face}" alt="">
+</div>`,
+    base: `${page}
+
+img {
+  display: block;
+  width: 100%;
+  height: 80px;
+  object-fit: cover;
+}`,
+  },
+  {
+    id: 'wall',
+    title: 'Products of two sizes',
+    target: '.wall',
+    html: `<ul class="wall">
+  <li>Field</li>
+  <li>Ridge</li>
+  <li class="wide">Moor</li>
+  <li>Coast</li>
+  <li>Dale</li>
+</ul>`,
+    base: `${page}
+
+.wall {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: #e6e9ee;
+}
+
+li {
+  padding: 12px 8px;
+  background: #b9cbe0;
+}
+
+.wide {
+  grid-column: span 2;
+}`,
+  },
+  {
+    id: 'mixed-gallery',
+    title: 'Gallery with wide pictures',
+    target: '.gallery',
+    html: `<div class="gallery">
+  <img src="${hill}" alt="">
+  <img src="${face}" alt="">
+  <img class="wide" src="${hill}" alt="">
+  <img src="${face}" alt="">
+  <img class="wide" src="${hill}" alt="">
+  <img src="${face}" alt="">
+</div>`,
+    base: `${page}
+
+.gallery {
+  max-width: 440px;
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: 72px;
+  object-fit: cover;
+}
+
+.wide {
+  grid-column: span 2;
+}`,
+  },
+  {
+    id: 'picture-label',
+    title: 'Label on a picture',
+    target: '.label',
+    html: `<figure class="card">
+  <img src="${hill}" alt="">
+  <figcaption class="label">Repaired</figcaption>
+</figure>`,
+    base: `${page}
+
+.card {
+  display: grid;
+  max-width: 300px;
+  margin: 0;
+}
+
+img,
+.label {
+  grid-area: 1 / 1;
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: 160px;
+}
+
+.label {
+  margin: 8px;
+  padding: 4px 8px;
+  color: #ffffff;
+  background: #1c2430;
+}`,
+  },
+  {
+    id: 'keypad',
+    title: 'Keypad of a door',
+    target: '.keys',
+    html: `<div class="keys">
+  <button>1</button>
+  <button>2</button>
+  <button>3</button>
+  <button>4</button>
+  <button>5</button>
+  <button>6</button>
+  <button>7</button>
+  <button>8</button>
+  <button>9</button>
+</div>`,
+    base: `${page}
+
+.keys {
+  max-width: 440px;
+  padding: 12px 0;
+  background: #e6e9ee;
+}
+
+button {
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: #ffffff;
+  background: #1c2430;
+}`,
+  },
+  {
+    id: 'repair-cards',
+    title: 'Cards that share their rows',
+    target: '.card',
+    html: `<div class="cards">
+  <article class="card">
+    <h2>Zip</h2>
+    <p>We replace the slider, the teeth or all of it. Bring your own if you like.</p>
+    <b>€24</b>
+  </article>
+  <article class="card">
+    <h2>Cuffs and collar</h2>
+    <p>Cut to match.</p>
+    <b>€30</b>
+  </article>
+</div>`,
+    base: `${page}
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  max-width: 296px;
+}
+
+.card {
+  padding: 8px;
+  background: #b9cbe0;
+}
+
+h2,
+p {
+  margin: 0;
+  font-size: 16px;
+}`,
+  },
+  {
+    id: 'form-rows',
+    title: 'Form with a box around each row',
+    target: '.row',
+    html: `<form class="form">
+  <div class="row">
+    <label for="name">Name</label>
+    <input id="name" autocomplete="name">
+  </div>
+  <div class="row">
+    <label for="postcode">Postcode</label>
+    <input id="postcode" autocomplete="postal-code">
+  </div>
+</form>`,
+    base: `${page}
+
+.form {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px;
+  max-width: 440px;
+}
+
+.row {
+  align-items: center;
+  padding: 8px;
+  background: #e6e9ee;
+}
+
+input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #55606f;
+  font: inherit;
+  color: inherit;
+  background: #ffffff;
+}`,
+  },
 ]

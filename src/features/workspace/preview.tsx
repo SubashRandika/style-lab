@@ -26,6 +26,9 @@ const SHARED = [
   'margin-left',
 ]
 
+/** Experiments whose explanation needs the grid that the target is or is in. */
+const GRID = /grid|place-|justify-(items|self)/
+
 /** Shown in the Computed tab, and needed to measure free space. */
 export const COMPUTED = [
   'display',
@@ -167,7 +170,8 @@ function Frame({
       target: scene.target,
       selected,
       xray: xray ? view : null,
-      around: SHARED.includes(experiment.property) || experiment.property.startsWith('grid'),
+      around:
+        SHARED.includes(experiment.property) || GRID.test(experiment.property + experiment.css),
       properties: [...new Set([...COMPUTED, experiment.property])],
       declarations: declarationsFor(css, scene.target).map(({ property, value }) => ({
         name: property,

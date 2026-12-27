@@ -1,7 +1,22 @@
-import type { Measurement } from '@/engines/preview/messages'
+import type { Grid, GridAxis, Measurement } from '@/engines/preview/messages'
 import { changeIn, findItem, leftOver, sizeOf } from './flex'
 import { measureAcross, measureFlow } from './flow'
-import { freeSpace } from './grid'
+import { cellOf, emptyCells, freeSpace, linesOf, spaceAround } from './grid'
+
+const apart = (tracks: GridAxis['tracks'] = []) => {
+  const there = tracks.filter(({ size }) => size > 0).sort((a, b) => a.start - b.start)
+  return there.slice(1).map((one, i) => one.start - there[i]!.start - there[i]!.size)
+}
+const aroundItems = (grid: Grid | null) =>
+  grid?.items.flatMap((item) => {
+    const cell = cellOf(grid, item)
+    return cell ? [spaceAround(cell, item.rect)] : []
+  }) ?? []
+/** The number of the line where the target starts or ends in the grid it is an item of. */
+function lineOf({ target, targetGrid }: Found, axis: 'columns' | 'rows', side: 0 | 1) {
+  const tracks = targetGrid?.items.find(({ path }) => path === target.path)?.[axis]
+  return tracks ? [linesOf(targetGrid![axis], tracks)[side]] : []
+}
 
 /** What a task or a prediction can be about: its name, and how to read it from a measurement. */
 const MEASURES = {
@@ -124,6 +139,82 @@ const MEASURES = {
       return typeof free === 'number' ? [free] : []
     },
   ],
+  'column-difference': [
+    'Difference between the widest and the narrowest column',
+    ({ targetGrid }) => {
+      const sizes = targetGrid?.columns.tracks.map(({ size }) => size).filter(Boolean) ?? []
+      return sizes.length > 0 ? [Math.max(...sizes) - Math.min(...sizes)] : []
+    },
+  ],
+  'first-share': [
+    'Share of the first column in all columns',
+    ({ targetGrid }) => {
+      const sizes = targetGrid?.columns.tracks.map(({ size }) => size) ?? []
+      const all = sizes.reduce((sum, size) => sum + size, 0)
+      return all > 0 ? [(sizes[0]! / all) * 100] : []
+    },
+  ],
+  'space-between-columns': [
+    'Space between the columns',
+    ({ targetGrid }) => apart(targetGrid?.columns.tracks),
+  ],
+  'space-between-rows': [
+    'Space between the rows',
+    ({ targetGrid }) => apart(targetGrid?.rows.tracks),
+  ],
+  'columns-off-centre': [
+    'Distance of the columns from the middle',
+    ({ targetGrid }) => {
+      const tracks = targetGrid?.columns.tracks ?? []
+      if (!targetGrid || tracks.length === 0) return []
+      const { content } = targetGrid
+      const start = Math.min(...tracks.map((track) => track.start))
+      const end = Math.max(...tracks.map((track) => track.start + track.size))
+      return [Math.abs((start + end) / 2 - content.x - content.width / 2)]
+    },
+  ],
+  'row-height': [
+    'Height of each row',
+    ({ targetGrid }) => targetGrid?.rows.tracks.map(({ size }) => size) ?? [],
+  ],
+  'first-row': [
+    'Height of the first row',
+    ({ targetGrid }) => targetGrid?.rows.tracks.slice(0, 1).map(({ size }) => size) ?? [],
+  ],
+  'shared-rows': [
+    'Rows shared with the grid around it',
+    ({ targetGrid }) =>
+      targetGrid ? [targetGrid.rows.subgrid ? targetGrid.rows.tracks.length : 0] : [],
+  ],
+  'empty-cells': ['Empty cells', ({ targetGrid }) => (targetGrid ? [emptyCells(targetGrid)] : [])],
+  'second-item-rows': [
+    'Rows that the second item covers',
+    ({ targetGrid }) => {
+      const rows = targetGrid?.items[1]?.rows
+      return rows ? [rows[1] - rows[0]] : []
+    },
+  ],
+  'item-width': [
+    'Width of the first item',
+    ({ targetGrid }) => targetGrid?.items.slice(0, 1).map(({ rect }) => rect.width) ?? [],
+  ],
+  'off-cell-centre': [
+    'Distance of each item from the middle of its cell',
+    ({ targetGrid }) =>
+      aroundItems(targetGrid).flatMap(([left, right, top, bottom]) => [
+        Math.abs(left - right) / 2,
+        Math.abs(top - bottom) / 2,
+      ]),
+  ],
+  'room-in-cell': [
+    'Space that each item leaves in its cell',
+    ({ targetGrid }) =>
+      aroundItems(targetGrid).flatMap(([left, right, top, bottom]) => [left + right, top + bottom]),
+  ],
+  'column-from': ['Starts at column line', (found) => lineOf(found, 'columns', 0)],
+  'column-to': ['Ends at column line', (found) => lineOf(found, 'columns', 1)],
+  'row-from': ['Starts at row line', (found) => lineOf(found, 'rows', 0)],
+  'row-to': ['Ends at row line', (found) => lineOf(found, 'rows', 1)],
   share: [
     'Share of the parent’s width',
     ({ target, available }) => [(target.rect.width / available) * 100],
@@ -141,6 +232,14 @@ const UNITS: Partial<Record<Measure, string>> = {
   lines: '',
   columns: '',
   rows: '',
+  'first-share': '%',
+  'shared-rows': '',
+  'empty-cells': '',
+  'second-item-rows': '',
+  'column-from': '',
+  'column-to': '',
+  'row-from': '',
+  'row-to': '',
 }
 export const withUnit = (what: Measure, size: number) =>
   `${Math.round(size * 10) / 10}${UNITS[what] ?? 'px'}`

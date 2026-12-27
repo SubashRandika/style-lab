@@ -2,7 +2,7 @@
 
 Generated from the registry and the lessons by `npm run coverage:update`. Do not edit it by hand: a test fails if it is out of date.
 
-**54 of 608 stable features have a complete lesson (8.9%).** 0 more have a lesson in progress. Having a facts page or a short note does not count as coverage.
+**72 of 608 stable features have a complete lesson (11.8%).** 0 more have a lesson in progress. Having a facts page or a short note does not count as coverage.
 
 "Stable" means it works in every major browser and is neither deprecated nor vendor-specific. P19-AC02 is measured against that number.
 
@@ -22,7 +22,7 @@ Generated from the registry and the lessons by `npm run coverage:update`. Do not
 | Display and document flow              | 5        | 4      | 0               | 0              | 0          | 5             |
 | Positioning and stacking               | 26       | 25     | 0               | 0              | 0          | 26            |
 | Flexbox                                | 25       | 16     | 17              | 0              | 8          | 0             |
-| CSS Grid                               | 21       | 20     | 2               | 0              | 0          | 19            |
+| CSS Grid                               | 21       | 20     | 20              | 0              | 1          | 0             |
 | Multi-column and fragmentation         | 63       | 12     | 0               | 0              | 0          | 63            |
 | Responsive design                      | 6        | 5      | 0               | 0              | 0          | 6             |
 | Images and replaced elements           | 9        | 5      | 0               | 0              | 0          | 9             |
@@ -67,12 +67,27 @@ A lesson is complete when all five steps are done.
 | `flex-shrink`           | Done   | Done     | Done    | Done          | Done  |
 | `flex-wrap`             | Done   | Done     | Done    | Done          | Done  |
 | `gap`                   | Done   | Done     | Done    | Done          | Done  |
+| `grid`                  | Done   | Done     | Done    | Done          | Done  |
+| `grid-area`             | Done   | Done     | Done    | Done          | Done  |
+| `grid-auto-columns`     | Done   | Done     | Done    | Done          | Done  |
+| `grid-auto-flow`        | Done   | Done     | Done    | Done          | Done  |
+| `grid-auto-rows`        | Done   | Done     | Done    | Done          | Done  |
+| `grid-column`           | Done   | Done     | Done    | Done          | Done  |
+| `grid-column-end`       | Done   | Done     | Done    | Done          | Done  |
+| `grid-column-start`     | Done   | Done     | Done    | Done          | Done  |
+| `grid-row`              | Done   | Done     | Done    | Done          | Done  |
+| `grid-row-end`          | Done   | Done     | Done    | Done          | Done  |
+| `grid-row-start`        | Done   | Done     | Done    | Done          | Done  |
+| `grid-template`         | Done   | Done     | Done    | Done          | Done  |
+| `grid-template-areas`   | Done   | Done     | Done    | Done          | Done  |
 | `grid-template-columns` | Done   | Done     | Done    | Done          | Done  |
 | `grid-template-rows`    | Done   | Done     | Done    | Done          | Done  |
 | `height`                | Done   | Done     | Done    | Done          | Done  |
 | `inline-size`           | Done   | Done     | Done    | Done          | Done  |
 | `interpolate-size`      | Done   | Done     | Done    | Done          | Done  |
 | `justify-content`       | Done   | Done     | Done    | Done          | Done  |
+| `justify-items`         | Done   | Done     | Done    | Done          | Done  |
+| `justify-self`          | Done   | Done     | Done    | Done          | Done  |
 | `margin`                | Done   | Done     | Done    | Done          | Done  |
 | `margin-block`          | Done   | Done     | Done    | Done          | Done  |
 | `margin-block-end`      | Done   | Done     | Done    | Done          | Done  |
@@ -106,8 +121,11 @@ A lesson is complete when all five steps are done.
 | `padding-right`         | Done   | Done     | Done    | Done          | Done  |
 | `padding-top`           | Done   | Done     | Done    | Done          | Done  |
 | `place-content`         | Done   | Done     | Done    | Done          | Done  |
+| `place-items`           | Done   | Done     | Done    | Done          | Done  |
+| `place-self`            | Done   | Done     | Done    | Done          | Done  |
 | `row-gap`               | Done   | Done     | Done    | Done          | Done  |
 | `width`                 | Done   | Done     | Done    | Done          | Done  |
+| `<flex>`                | Done   | Done     | Done    | Done          | Done  |
 
 ## Gaps in the sources
 

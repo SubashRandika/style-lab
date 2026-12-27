@@ -36,6 +36,7 @@ const page = (path: string, title: string, words = ''): Entry => ({
 
 const phrasesFor = (id: string) =>
   phrases.filter(([, ids]) => ids.includes(id)).map(([phrase]) => phrase)
+const bestFor = (id: string) => phrases.filter(([, ids]) => ids[0] === id).map(([phrase]) => phrase)
 
 export const entries: Entry[] = [
   ...features.map((feature): Entry => {
@@ -60,7 +61,7 @@ export const entries: Entry[] = [
         ...(control?.type === 'choice' ? control.options.map(({ value }) => value) : []),
       ].join(' '),
       weight: lesson ? 3 : old ? 0.3 : 1,
-      best: phrases.filter(([, ids]) => ids[0] === feature.id).map(([phrase]) => phrase),
+      best: bestFor(feature.id),
     }
   }),
   // The others are found as the feature they are named after.
@@ -71,8 +72,11 @@ export const entries: Entry[] = [
       path: lessonPath(lesson),
       title: lesson.title,
       detail: 'Lesson',
-      words: lesson.keywords.join(' '),
+      words: [...lesson.keywords, ...phrasesFor(`lesson:${lesson.module}/${lesson.slug}`)].join(
+        ' ',
+      ),
       weight: 3,
+      best: bestFor(`lesson:${lesson.module}/${lesson.slug}`),
     })),
   ...modules.map((module): Entry => ({
     id: `module:${module.slug}`,

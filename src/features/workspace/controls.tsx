@@ -15,6 +15,9 @@ import { useBench, useExperiment } from './context'
 const TrackEditor = lazy(() =>
   import('./track-editor').then((file) => ({ default: file.TrackEditor })),
 )
+const AreasEditor = lazy(() =>
+  import('./areas-editor').then((file) => ({ default: file.AreasEditor })),
+)
 
 type ControlProps<T extends Control['type']> = {
   property: string
@@ -42,7 +45,8 @@ export function useWrite(property: string) {
   const { setValue, settle } = store.getState()
   return {
     write: (value: string | null) => {
-      setValue(property, value)
+      // Each row of a map of areas on its own line, so that the code looks like the page.
+      setValue(property, value && value.replace(/"\s+"/g, '"\n    "'))
       settle()
     },
     /** For drags: many changes, one step to undo. Call settle at the end. */
@@ -307,7 +311,13 @@ function Color({ property, value }: ControlProps<'color'>) {
   )
 }
 
-function Tracks({ property, control, value, main }: ControlProps<'tracks'> & { main?: boolean }) {
+/** Whole layouts to choose from, and an editor for the parts of one. */
+function Layouts({
+  property,
+  control,
+  value,
+  main,
+}: ControlProps<'tracks' | 'areas'> & { main?: boolean }) {
   const explorer = usePreferences((state) => state.mode === 'explorer')
   const [chosen, setChosen] = useState<boolean>()
   const open = chosen ?? (main && !explorer)
@@ -322,10 +332,17 @@ function Tracks({ property, control, value, main }: ControlProps<'tracks'> & { m
         </p>
       )}
       <Switch isSelected={open} onChange={setChosen}>
-        {`Edit each ${property.endsWith('rows') ? 'row' : 'column'}`}
+        {control.type === 'areas'
+          ? 'Edit the map'
+          : `Edit each ${property.endsWith('rows') ? 'row' : 'column'}`}
       </Switch>
       <Suspense>
-        {open && <TrackEditor property={property} control={control} value={value} />}
+        {open &&
+          (control.type === 'areas' ? (
+            <AreasEditor property={property} value={value} />
+          ) : (
+            <TrackEditor property={property} control={control} value={value} />
+          ))}
       </Suspense>
     </div>
   )
@@ -357,7 +374,8 @@ export function PropertyControl({ info, main }: { info: PropertyInfo; main?: boo
     case 'color':
       return <Color {...props} control={control} />
     case 'tracks':
-      return <Tracks {...props} control={control} main={main} />
+    case 'areas':
+      return <Layouts {...props} control={control} main={main} />
   }
 }
 

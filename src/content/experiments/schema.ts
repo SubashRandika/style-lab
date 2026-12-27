@@ -21,7 +21,14 @@ const condition = z.discriminatedUnion('type', [
   }),
   z.strictObject({
     type: z.literal('found'),
-    what: z.enum(['empty-percentage', 'other-shape', 'no-flex-parent', 'fits', 'one-line']),
+    what: z.enum([
+      'empty-percentage',
+      'other-shape',
+      'no-flex-parent',
+      'no-grid-parent',
+      'fits',
+      'one-line',
+    ]),
   }),
 ])
 
@@ -72,6 +79,8 @@ export const controlSchema = z.discriminatedUnion('type', [
     /** What a new track starts with. */
     added: text,
   }),
+  /** The map of a grid's named areas. */
+  z.strictObject({ type: z.literal('areas'), layouts: options.optional() }),
 ])
 
 export const propertySchema = z.strictObject({
@@ -104,6 +113,8 @@ export const experimentSchema = z.strictObject({
   also: z.array(property),
   /** Those the experiment makes no sense without, so Explorer mode shows them as well. */
   basics: z.array(property).optional(),
+  /** Offered for the main property, in place of its usual values. */
+  values: options.optional(),
 })
 
 export type Rule = z.infer<typeof ruleSchema>
