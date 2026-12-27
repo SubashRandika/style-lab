@@ -55,7 +55,8 @@ const isTyping = (target: EventTarget | null) =>
   target.matches('textarea, [contenteditable], input:not([type=radio], [type=range], [type=color])')
 
 /** Experiments that start with the Flexbox X-Ray. The others start with the layers of the box. */
-const aboutFlex = (property: string) => /^(flex|order$|justify-|align-|place-)|gap$/.test(property)
+const aboutFlex = (property: string) =>
+  /^(flex|order$|justify-|align-|place-|(margin-left|min-width)$)|gap$/.test(property)
 
 export function Workspace({ experiment, scene, properties, ...page }: WorkspaceProps) {
   const inspector = usePreferences((state) => state.inspector)

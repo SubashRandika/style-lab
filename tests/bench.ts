@@ -53,7 +53,17 @@ export async function start(page: Page) {
           selected: null,
           xray,
           around,
-          properties: ['color', 'width'],
+          properties: [
+            'color',
+            'width',
+            'display',
+            'min-width',
+            'writing-mode',
+            'flex-direction',
+            'flex-wrap',
+            'row-gap',
+            'column-gap',
+          ],
           declarations,
         })
       })

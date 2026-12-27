@@ -11,6 +11,13 @@ const soon = (name: string, width: string, height: string): Note => ({
   instead: [`property:${width}`, `property:${height}`],
 })
 
+/** The first version of Flexbox, from 2009. Browsers knew it with a prefix only. */
+const first = (name: string, standard: string, text: string): Note => ({
+  id: `property:${name}`,
+  text: `Part of the first version of Flexbox, from 2009. Browsers only knew it with a prefix, as -webkit-${name}, together with display: -webkit-box. ${text}`,
+  instead: [`property:${standard}`],
+})
+
 /**
  * Features that get no lesson, because there is something better to use. Checked in curriculum.ts.
  */
@@ -24,4 +31,19 @@ export const notes: Note[] = [
   soon('size', 'width', 'height'),
   soon('min-size', 'min-width', 'min-height'),
   soon('max-size', 'max-width', 'max-height'),
+  first('box-align', 'align-items', 'It decided where items sit across the line.'),
+  first('box-direction', 'flex-direction', 'It could turn the order of the items around.'),
+  first('box-flex', 'flex', 'It was a single number for growing and shrinking.'),
+  first('box-flex-group', 'flex', 'It let some items grow before others. Nothing replaces that.'),
+  first('box-lines', 'flex-wrap', 'It was meant for wrapping, but hardly any browser had it.'),
+  first('box-ordinal-group', 'order', 'It moved an item to another place, counting from 1.'),
+  {
+    ...first(
+      'box-orient',
+      'flex-direction',
+      'It chose between a row and a column. You still meet it in CSS that cuts off a text after a few lines, beside -webkit-line-clamp.',
+    ),
+    instead: ['property:flex-direction', 'property:line-clamp'],
+  },
+  first('box-pack', 'justify-content', 'It shared out the free space along the line.'),
 ]

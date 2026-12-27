@@ -179,9 +179,12 @@ function Length({ property, control, value, main }: ControlProps<'length'> & { m
 }
 
 function Plain({ property, control, value }: ControlProps<'number'>) {
-  const { min, max, step, initial } = control
+  const { min, max, step } = control
+  // A shorthand can have set it as well, so the browser says what it uses.
+  const used = useExperiment(({ measurement }) => measurement?.target?.computed[property])
+  const initial = used && Number.isFinite(Number(used)) ? Number(used) : control.initial
   // Something like calc() or a variable. The slider would replace it, so say what it is.
-  const other = value !== undefined && !/^[\d.]+$/.test(value)
+  const other = value !== undefined && !/^-?[\d.]+$/.test(value)
   return (
     <div>
       <Range
@@ -197,7 +200,7 @@ function Plain({ property, control, value }: ControlProps<'number'>) {
               Set to <code className="font-mono">{value}</code> in the code.
             </>
           ) : (
-            `Not set, so the browser uses ${initial}.`
+            `Not set${initial === control.initial ? '' : ' on its own'}, so the browser uses ${initial}.`
           )}
         </p>
       )}

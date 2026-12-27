@@ -46,11 +46,14 @@ export async function checkLesson(
     if (width === 1200) continue
     const one = await measure(page, comparison!.a, experiment)
     const other = await measure(page, comparison!.b, experiment)
-    expect([one.target!.rect, one.target!.content, one.next], `${width}`).not.toEqual([
-      other.target!.rect,
-      other.target!.content,
-      other.next,
-    ])
+    const shown = ({ target, next, around }: typeof one) => [
+      target!.rect,
+      target!.content,
+      target!.items,
+      next,
+      around?.lines.map(({ items }) => items.map(({ rect }) => rect)),
+    ]
+    expect(shown(one), `${width}`).not.toEqual(shown(other))
   }
 }
 

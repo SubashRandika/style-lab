@@ -1,7 +1,18 @@
+import { alignContent } from './align-content'
+import { alignItems } from './align-items'
 import { aspectRatio } from './aspect-ratio'
+import { autoMargins } from './auto-margins'
 import { boxLayers } from './box-layers'
 import { boxSizing } from './box-sizing'
+import { containersAndItems } from './containers-and-items'
+import { flexBasis } from './flex-basis'
+import { flexDirection } from './flex-direction'
 import { flexGrow } from './flex-grow'
+import { flexLineCount } from './flex-line-count'
+import { flexShorthand } from './flex-shorthand'
+import { flexShrink } from './flex-shrink'
+import { flexWrap } from './flex-wrap'
+import { gap } from './gap'
 import { interpolateSize } from './interpolate-size'
 import { intrinsicSizes } from './intrinsic-sizes'
 import { justifyContent } from './justify-content'
@@ -10,6 +21,8 @@ import { margin } from './margin'
 import { marginCollapsing } from './margin-collapsing'
 import { marginTrim } from './margin-trim'
 import { minAndMax } from './min-and-max'
+import { minimumSize } from './minimum-size'
+import { order } from './order'
 import { padding } from './padding'
 import { percentages } from './percentages'
 import { widthAndHeight } from './width-and-height'
@@ -36,8 +49,21 @@ export const lessons: Lesson[] = [
   logicalSizes,
   marginTrim,
   interpolateSize,
+  containersAndItems,
+  flexDirection,
   justifyContent,
+  alignItems,
+  gap,
+  flexWrap,
+  alignContent,
   flexGrow,
+  flexShrink,
+  flexBasis,
+  flexShorthand,
+  minimumSize,
+  autoMargins,
+  order,
+  flexLineCount,
 ]
 
 /** Enough to list a lesson and link to it. Small, so browser code receives this. */

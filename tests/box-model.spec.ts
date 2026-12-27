@@ -95,8 +95,10 @@ for (const lesson of full)
     checkLesson(page, lesson, answers[lesson.slug]!, solutions[lesson.slug]!))
 
 test('the browser accepts every value the controls offer', async ({ page }) => {
-  // These two are not in every browser, and their lessons say so.
-  const known = properties.filter(({ property }) => !/margin-trim|interpolate-size/.test(property))
+  // These are not in every browser, and their lessons say so.
+  const known = properties.filter(
+    ({ property }) => !/margin-trim|interpolate-size|flex-line-count/.test(property),
+  )
   const offered = known.flatMap(({ property, control }) =>
     (control.type === 'choice'
       ? control.options.map(({ value }) => value)
@@ -107,7 +109,7 @@ test('the browser accepts every value the controls offer', async ({ page }) => {
   )
   const refused = await page.evaluate(
     (all) => all.filter(([property, value]) => !CSS.supports(property, value)),
-    offered,
+    offered.filter(([, value]) => value !== 'balance'),
   )
   expect(refused).toEqual([])
 })

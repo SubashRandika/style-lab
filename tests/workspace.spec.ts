@@ -1,6 +1,7 @@
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { expect, test, type Page, type Request } from '@playwright/test'
+import { lessons } from '../src/content/lessons'
 
 const LESSON = '/learn/flexbox/justify-content'
 type Mode = 'explorer' | 'experimenter' | 'engineer'
@@ -34,7 +35,8 @@ async function measured(page: Page) {
 }
 
 const preview = (page: Page) => page.frameLocator('iframe')
-const target = (page: Page) => preview(page).locator('.site-nav, .card, .search').first()
+const target = (page: Page) =>
+  preview(page).locator('.site-nav, .card, .search, .photo, .done').first()
 /** Chromium reports flex-start as flow-start, and flex-end as flow-end. */
 const computed = async (page: Page, property: string) =>
   (
@@ -516,6 +518,41 @@ test('flex-grow can be set without dragging, and other values are left alone', a
   expect(await computed(page, 'flex-grow')).toBe('2')
   await write(page, 'CSS', '.search { }')
   await expect(section(page, 'Value')).toContainText('Not set, so the browser uses 0')
+  // The flex shorthand sets it too.
+  await write(page, 'CSS', '.search { flex: 3 }')
+  await expect(section(page, 'Value')).toContainText('Not set on its own, so the browser uses 3')
+})
+
+test('order takes negative numbers, and a margin takes auto', async ({ page }) => {
+  await open(page, '/learn/flexbox/order', 'explorer')
+  const happened = section(page, 'What happened')
+  await expect(happened).toContainText('The browser places it as number 3.')
+  await setNumber(page, 'order, exact value', '-1')
+  await expect.poll(() => computed(page, 'order')).toBe('-1')
+  await expect(section(page, 'Value')).not.toContainText('Set to')
+  await expect(happened).toContainText('The browser places it as number 1.')
+
+  await open(page, '/lab/toolbar-end', 'explorer')
+  const right = async () => {
+    const box = (await target(page).boundingBox())!
+    return box.x + box.width
+  }
+  const before = await right()
+  await page.getByRole('button', { name: /margin-left, unit or keyword/ }).click()
+  await page.getByRole('option', { name: 'auto', exact: true }).click()
+  await expect.poll(right).toBeGreaterThan(before + 20)
+  await expect(happened).toContainText('Auto margins of this item took')
+})
+
+test('every Flexbox lesson works in the workspace without an error', async ({ page }) => {
+  test.slow()
+  const list = lessons.filter(({ module }) => module === 'flexbox')
+  expect(list).toHaveLength(15)
+  for (const { slug, title } of list) {
+    await open(page, `/learn/flexbox/${slug}`, 'explorer')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
+    await expect(section(page, 'What happened')).toContainText(/\d/)
+  }
 })
 
 // ---------------------------------------------------------------- a full lesson

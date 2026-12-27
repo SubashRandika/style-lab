@@ -13,8 +13,17 @@ import type { FrameElement, Show } from '@/engines/preview/messages'
 import { setXray, usePreferences } from '@/stores/preferences'
 import { BenchContext, useBench, useExperiment, useSource, type Side, type View } from './context'
 
-/** Properties whose explanation needs to know what the other items on the line got. */
-const SHARED = ['flex', 'flex-grow', 'flex-shrink', 'flex-basis']
+/** Properties of a flex item. Their explanation needs to know about the other items on the line. */
+const SHARED = [
+  'flex',
+  'flex-grow',
+  'flex-shrink',
+  'flex-basis',
+  'align-self',
+  'order',
+  'min-width',
+  'margin-left',
+]
 
 /** Shown in the Computed tab, and needed to measure free space. */
 export const COMPUTED = [

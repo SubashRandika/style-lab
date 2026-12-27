@@ -364,10 +364,19 @@ export const properties: PropertyInfo[] = [
     control: {
       type: 'choice',
       options: [
-        { value: 'stretch', note: 'Items grow to fill the height of their line.' },
-        { value: 'flex-start', note: 'Items sit at the start of the cross axis.' },
-        { value: 'center', note: 'Items are centred across the line.' },
-        { value: 'flex-end', note: 'Items sit at the end of the cross axis.' },
+        {
+          value: 'stretch',
+          note: 'Items without a size of their own fill the line.',
+          recommended: true,
+        },
+        {
+          value: 'flex-start',
+          note: 'Items sit at the start of the cross axis.',
+          recommended: true,
+        },
+        { value: 'center', note: 'Items are centred across the line.', recommended: true },
+        { value: 'flex-end', note: 'Items sit at the end of the cross axis.', recommended: true },
+        { value: 'baseline', note: 'The first lines of text stand on one line.' },
       ],
     },
     requires: [
@@ -383,9 +392,9 @@ export const properties: PropertyInfo[] = [
     control: {
       type: 'choice',
       options: [
-        { value: 'row', note: 'The main axis runs along the line of text.' },
-        { value: 'column', note: 'The main axis runs down the page.' },
-        { value: 'row-reverse', note: 'A row that starts at the other end.' },
+        { value: 'row', note: 'The main axis runs along the line of text.', recommended: true },
+        { value: 'column', note: 'The main axis runs down the page.', recommended: true },
+        { value: 'row-reverse', note: 'A row that starts at the other end.', recommended: true },
         { value: 'column-reverse', note: 'A column that starts at the bottom.' },
       ],
     },
@@ -411,6 +420,194 @@ export const properties: PropertyInfo[] = [
       },
     ],
   },
+  {
+    property: 'flex-shrink',
+    control: { type: 'number', min: 0, max: 5, step: 0.25, initial: 1 },
+    requires: [
+      flexItem('flex-shrink-item', 'flex-shrink only works on an item of a flex container.'),
+      {
+        id: 'flex-shrink-fits',
+        kind: 'context',
+        when: { type: 'found', what: 'fits' },
+        explain:
+          'The items on the line must need more space than there is. When they fit, nothing has to shrink.',
+      },
+    ],
+  },
+  {
+    property: 'flex-basis',
+    control: {
+      type: 'length',
+      units: [px(400, 160), percent(100, 40), rem(25, 10)],
+      keywords: ['auto', 'content'],
+    },
+    requires: [
+      flexItem('flex-basis-item', 'flex-basis only works on an item of a flex container.'),
+    ],
+  },
+  {
+    property: 'flex',
+    control: {
+      type: 'choice',
+      options: [
+        {
+          value: 'initial',
+          note: 'Short for 0 1 auto, the normal values. Starts from its own size, can shrink, does not grow.',
+          recommended: true,
+        },
+        {
+          value: '1',
+          note: 'Short for 1 1 0. Starts from nothing, so the whole line is shared out.',
+          recommended: true,
+        },
+        {
+          value: 'auto',
+          note: 'Short for 1 1 auto. Starts from its own size and shares what is left.',
+          recommended: true,
+        },
+        {
+          value: 'none',
+          note: 'Short for 0 0 auto. Keeps its own size, whatever happens.',
+          recommended: true,
+        },
+      ],
+    },
+    requires: [flexItem('flex-item', 'flex only works on an item of a flex container.')],
+  },
+  {
+    property: 'order',
+    control: { type: 'number', min: -3, max: 3, step: 1, initial: 0 },
+    requires: [
+      {
+        ...flexItem('order-item', 'order only works on an item of a flex or grid container.'),
+        limits: 'Items of a grid container also count, but this check does not look for them.',
+      },
+    ],
+  },
+  {
+    property: 'align-self',
+    control: {
+      type: 'choice',
+      options: [
+        { value: 'auto', note: 'Does what align-items of the container says.', recommended: true },
+        { value: 'stretch', note: 'Fills the line, if it has no size of its own.' },
+        { value: 'flex-start', note: 'Sits at the start of the cross axis.', recommended: true },
+        { value: 'center', note: 'Is centred across the line.', recommended: true },
+        { value: 'flex-end', note: 'Sits at the end of the cross axis.', recommended: true },
+      ],
+    },
+    requires: [
+      {
+        ...flexItem(
+          'align-self-item',
+          'align-self only works on an item of a flex or grid container.',
+        ),
+        limits: 'Items of a grid container also count, but this check does not look for them.',
+      },
+    ],
+  },
+  {
+    property: 'flex-wrap',
+    control: {
+      type: 'choice',
+      options: [
+        {
+          value: 'nowrap',
+          note: 'Everything stays on one line. Items shrink, and stick out when they cannot.',
+          recommended: true,
+        },
+        {
+          value: 'wrap',
+          note: 'What does not fit moves to a new line.',
+          recommended: true,
+        },
+        {
+          value: 'wrap-reverse',
+          note: 'Like wrap, but each new line goes on the other side of the one before.',
+          recommended: true,
+        },
+        {
+          value: 'balance',
+          note: 'Like wrap, but spreads the items evenly over the lines. Not in every browser yet.',
+        },
+      ],
+    },
+    requires: [
+      needsContainer('flex-wrap-container', 'flex-wrap only affects a flex container.', flex),
+    ],
+  },
+  {
+    property: 'flex-line-count',
+    control: { type: 'number', min: 1, max: 6, step: 1, initial: 1 },
+    requires: [
+      needsContainer(
+        'flex-line-count-container',
+        'flex-line-count only affects a flex container.',
+        flex,
+      ),
+      {
+        id: 'flex-line-count-balance',
+        kind: 'context',
+        when: {
+          type: 'computed',
+          property: 'flex-wrap',
+          is: 'one-of',
+          values: ['nowrap', 'wrap', 'wrap-reverse'],
+        },
+        explain: 'It only works together with flex-wrap: balance.',
+        fix: { property: 'flex-wrap', value: 'balance' },
+      },
+    ],
+  },
+  {
+    property: 'align-content',
+    control: {
+      type: 'choice',
+      options: [
+        {
+          value: 'stretch',
+          note: 'The lines become taller until they fill the container.',
+          recommended: true,
+        },
+        { value: 'flex-start', note: 'The lines stay together at the start.', recommended: true },
+        { value: 'center', note: 'The lines stay together in the middle.', recommended: true },
+        { value: 'flex-end', note: 'The lines stay together at the end.' },
+        {
+          value: 'space-between',
+          note: 'The free space goes between the lines.',
+          recommended: true,
+        },
+        { value: 'space-around', note: 'Each line gets an equal share on both sides.' },
+        { value: 'space-evenly', note: 'Equal shares everywhere, also at the outer edges.' },
+      ],
+    },
+    requires: [
+      {
+        id: 'align-content-lines',
+        kind: 'context',
+        when: { type: 'found', what: 'one-line' },
+        explain:
+          'It moves whole lines, so a flex container must be allowed to have more than one. With flex-wrap: nowrap its only line already fills it.',
+        fix: { property: 'flex-wrap', value: 'wrap' },
+      },
+    ],
+  },
+  ...['margin-left', 'margin-right'].map((property): PropertyInfo => ({
+    property,
+    control: { type: 'length', units: [px(80, 16, 1, -40)], keywords: ['auto'] },
+    requires: [],
+  })),
+  ...['row-gap', 'column-gap'].map((property): PropertyInfo => ({
+    property,
+    control: { type: 'length', units: [px(120, 8), rem(8, 0.5)], keywords: [] },
+    requires: [
+      needsContainer(
+        `${property}-container`,
+        `${property} only works in a flex, grid or multi-column container.`,
+        flexOrGrid,
+      ),
+    ],
+  })),
   {
     property: 'gap',
     control: { type: 'length', units: [px(120, 8), rem(8, 0.5)], keywords: [] },

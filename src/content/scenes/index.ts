@@ -42,6 +42,47 @@ p:last-child {
 }`,
 }
 
+const inBag = {
+  html: `<div class="line">
+  <img class="thumb" src="${hill}" alt="">
+  <span class="name">Field jacket</span>
+  <span class="price">€240</span>
+  <button class="edit">Edit</button>
+</div>`,
+  base: `${page}
+
+.line {
+  display: flex;
+  gap: 12px;
+  max-width: 440px;
+  padding: 8px;
+  background: #e6e9ee;
+}
+
+.thumb {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+}
+
+.name {
+  flex-grow: 1;
+}
+
+.price {
+  font-size: 20px;
+}
+
+button {
+  margin: 0;
+  padding: 6px 12px;
+  border: 0;
+  font: inherit;
+  color: #ffffff;
+  background: #1c2430;
+}`,
+}
+
 /** Example components that experiments change. */
 export const scenes: Scene[] = [
   { id: 'article', title: 'Article', target: '.story', ...article },
@@ -365,6 +406,344 @@ button {
   font: inherit;
   color: #ffffff;
   background: #1c2430;
+}`,
+  },
+  { id: 'bag-line', title: 'Line in a bag', target: '.line', ...inBag },
+  { id: 'bag-price', title: 'Price in a bag', target: '.price', ...inBag },
+  {
+    id: 'categories',
+    title: 'List of categories',
+    target: '.tags',
+    html: `<ul class="tags">
+  <li>Jackets</li>
+  <li>Trousers</li>
+  <li>Hats</li>
+  <li>Bags</li>
+  <li>Boots and shoes</li>
+  <li>Sale</li>
+  <li>New</li>
+  <li>Repairs</li>
+</ul>`,
+    base: `${page}
+
+.tags {
+  box-sizing: border-box;
+  max-width: 440px;
+  margin: 0;
+  padding: 12px;
+  background: #e6e9ee;
+  list-style: none;
+}
+
+li {
+  padding: 4px 10px;
+  background: #ffffff;
+}`,
+  },
+  {
+    id: 'customer',
+    title: 'Customer beside a review',
+    target: '.face',
+    html: `<article class="review">
+  <span class="face">MK</span>
+  <p class="said">They kept my old lining and sent me a photo of every seam they had to open.</p>
+</article>`,
+    base: `${page}
+
+.review {
+  display: flex;
+  gap: 12px;
+  max-width: 440px;
+}
+
+.face {
+  border-radius: 50%;
+  color: #ffffff;
+  background: #1c2430;
+  line-height: 64px;
+  text-align: center;
+}
+
+.said {
+  margin: 0;
+}`,
+  },
+  {
+    id: 'shop-filters',
+    title: 'Filters beside a list',
+    target: '.side',
+    html: `<div class="shop">
+  <aside class="side">
+    <h2>Filters</h2>
+    <p>Wool, cotton, repaired</p>
+  </aside>
+  <div class="list">
+    <h2>Jackets</h2>
+    <p>Field, Harbour, Moor and nine more.</p>
+  </div>
+</div>`,
+    base: `${page}
+
+.shop {
+  display: flex;
+  gap: 12px;
+  max-width: 560px;
+}
+
+.side,
+.list {
+  box-sizing: border-box;
+  padding: 12px;
+  background: #e6e9ee;
+}
+
+.list {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+p {
+  margin: 0;
+}`,
+  },
+  {
+    id: 'promises',
+    title: 'Three promises',
+    target: '.fact',
+    html: `<div class="facts">
+  <p class="fact">Mended by hand, for ten years</p>
+  <p class="fact">Paid once</p>
+  <p class="fact">Made to last</p>
+</div>`,
+    base: `${page}
+
+.facts {
+  display: flex;
+  gap: 12px;
+  max-width: 560px;
+}
+
+.fact {
+  margin: 0;
+  padding: 12px;
+  background: #dfe6f0;
+}`,
+  },
+  {
+    id: 'download',
+    title: 'File to download',
+    target: '.about',
+    html: `<div class="file">
+  <div class="about">
+    <p class="name">field-jacket-care-and-repair-instructions.pdf</p>
+    <p>2 MB</p>
+  </div>
+  <button>Open</button>
+</div>`,
+    base: `${page}
+
+.file {
+  box-sizing: border-box;
+  display: flex;
+  gap: 12px;
+  max-width: 300px;
+  padding: 12px;
+  background: #e6e9ee;
+}
+
+.about {
+  background: #ffffff;
+}
+
+p {
+  margin: 0;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button {
+  margin: 0;
+  padding: 8px 12px;
+  border: 0;
+  font: inherit;
+  color: #ffffff;
+  background: #1c2430;
+}`,
+  },
+  {
+    id: 'story-card',
+    title: 'Card with its photo last',
+    target: '.photo',
+    html: `<article class="post">
+  <h2>Where the jacket has been</h2>
+  <p>Three repairs, two owners, one hill.</p>
+  <img class="photo" src="${hill}" alt="A white sun beside a dark hill">
+</article>`,
+    base: `${page}
+
+.post {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 260px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+p {
+  margin: 0;
+}
+
+.photo {
+  aspect-ratio: 3 / 2;
+}`,
+  },
+  {
+    id: 'empty-bag',
+    title: 'Empty bag',
+    target: '.empty',
+    html: `<section class="empty">
+  <div class="message">
+    <h2>Your bag is empty</h2>
+    <a href="/jackets">See the jackets</a>
+  </div>
+</section>`,
+    base: `${page}
+
+.empty {
+  background: #e6e9ee;
+}
+
+.message {
+  padding: 12px;
+  background: #ffffff;
+}
+
+h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+a {
+  color: inherit;
+}`,
+  },
+  {
+    id: 'question',
+    title: 'Question with two buttons',
+    target: '.actions',
+    html: `<section class="dialog">
+  <h2>Cancel this repair?</h2>
+  <p>We send the jacket back as it is.</p>
+  <div class="actions">
+    <button>Keep it</button>
+    <button class="main">Cancel repair</button>
+  </div>
+</section>`,
+    base: `${page}
+
+.dialog {
+  max-width: 400px;
+  padding: 16px;
+  background: #e6e9ee;
+}
+
+h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+p {
+  margin: 0 0 16px;
+}
+
+button {
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  background: #ffffff;
+}
+
+.main {
+  color: #ffffff;
+  background: #1c2430;
+}`,
+  },
+  {
+    id: 'toolbar',
+    title: 'Toolbar',
+    target: '.done',
+    html: `<div class="tools">
+  <button>Bold</button>
+  <button>Italic</button>
+  <button>Link</button>
+  <button class="done">Done</button>
+</div>`,
+    base: `${page}
+
+.tools {
+  display: flex;
+  gap: 4px;
+  max-width: 440px;
+  padding: 4px;
+  background: #e6e9ee;
+}
+
+button {
+  margin: 0;
+  padding: 6px 10px;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  background: #ffffff;
+}
+
+.done {
+  color: #ffffff;
+  background: #1c2430;
+}`,
+  },
+  {
+    id: 'colours',
+    title: 'Colours to choose from',
+    target: '.colour',
+    html: `<ul class="colours">
+  <li class="colour">Sand</li>
+  <li class="colour">Moss</li>
+  <li class="colour">Slate</li>
+  <li class="colour">Rust</li>
+  <li class="colour">Navy</li>
+</ul>`,
+    base: `${page}
+
+.colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 440px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.colour {
+  box-sizing: border-box;
+  padding: 12px;
+  background: #dfe6f0;
 }`,
   },
   {

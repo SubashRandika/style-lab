@@ -33,14 +33,14 @@ test('the curriculum can be filtered, shared and cleared', async ({ page }) => {
   await expect(page).toHaveURL('/learn?module=flexbox&q=wrap')
   const result = page.getByRole('listitem').filter({ hasText: 'flex-wrap' })
   await expect(result).toContainText('All major browsers')
-  await expect(result).toContainText('No lesson yet')
+  await expect(result).toContainText('Lesson complete')
 
   await page.reload()
   await expect(total(page)).toHaveText('1 feature')
   await expect(page.getByLabel('Name contains')).toHaveValue('wrap')
 
   await page.getByRole('link', { name: 'flex-wrap', exact: true }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('flex-wrap')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wrapping onto new lines')
   await page.goBack()
   await expect(total(page)).toHaveText('1 feature')
   await page.getByRole('button', { name: 'Clear filters' }).click()
@@ -68,17 +68,20 @@ test('fast typing in the filter loses nothing, and other links reset it', async 
 test('features with a lesson can be listed, and impossible filters explain themselves', async ({
   page,
 }) => {
-  await page.goto('/learn?lesson=yes')
   const main = page.getByRole('main')
-  await expect(main.getByText('Lesson started')).toBeVisible()
-  // Every feature of the box model is taught, or has a note about what to use instead.
-  await page.goto('/learn?lesson=yes&module=box-model')
-  await expect(total(page)).not.toHaveText('936 features')
-  const [taught] = (await total(page).innerText()).split(' ')
-  await page.goto('/learn/box-model')
-  await expect(main.getByText('No lesson yet')).toHaveCount(0)
-  await expect(main.getByText('Lesson complete')).toHaveCount(Number(taught))
-  await expect(main.getByText('Short note')).toHaveCount(9)
+  // Every feature of a finished module is taught, or has a note about what to use instead.
+  for (const [module, noted] of [
+    ['flexbox', 8],
+    ['box-model', 9],
+  ] as const) {
+    await page.goto(`/learn?lesson=yes&module=${module}`)
+    await expect(total(page)).not.toHaveText('936 features')
+    const [taught] = (await total(page).innerText()).split(' ')
+    await page.goto(`/learn/${module}`)
+    await expect(main.getByText('No lesson yet')).toHaveCount(0)
+    await expect(main.getByText('Lesson complete')).toHaveCount(Number(taught))
+    await expect(main.getByText('Short note')).toHaveCount(noted)
+  }
   await page.getByRole('link', { name: 'max-size', exact: true }).click()
   await expect(main).toContainText('No finished browser version has it yet')
   await main.getByRole('link', { name: 'max-width' }).first().click()
@@ -107,11 +110,11 @@ test('a module opens by keyboard and leads to its neighbours', async ({ page }) 
 test('facts pages show facts, gaps and warnings', async ({ page }) => {
   await page.goto('/reference/property/flex-wrap')
   const main = page.getByRole('main')
-  await expect(main).toContainText('No lesson yet.')
   await expect(main).toContainText('nowrap')
   await expect(main.getByRole('row')).toHaveCount(8)
 
   await page.goto('/reference/type/length')
+  await expect(main).toContainText('No lesson yet.')
   await expect(main).toContainText('Not listed in our sources')
 
   await page.goto('/reference/property/clip')
