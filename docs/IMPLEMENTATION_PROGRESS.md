@@ -2,11 +2,9 @@
 
 Read this first when starting a new session.
 
-**Now:** Phase 6 (Flexbox) is finished on the branch `phase-6-flexbox`. The plan is at the end of `IMPLEMENTATION_ROADMAP.md`.
+**Now:** Phase 7 (Grid) is approved and in progress on the branch `phase-7-grid`. The plan is at the end of `IMPLEMENTATION_ROADMAP.md`.
 
-**Waiting on the owner:** a review of Phase 6 and its pull request.
-
-**Next, after that review:** a plan for Phase 7 (Grid). Do not start it without approval.
+**Next:** steps 1 to 3 of that plan, ending with the lesson "Columns and rows". Then stop for the owner's review.
 
 | Phase                                  | Status              | Date       |
 | -------------------------------------- | ------------------- | ---------- |
@@ -16,8 +14,9 @@ Read this first when starting a new session.
 | 3 CSS registry and curriculum engine   | Approved, on `main` | 2026-12-27 |
 | 4 CSS experiment and preview engine    | Approved, on `main` | 2026-12-27 |
 | 5 Box model learning module            | Approved, on `main` | 2026-12-27 |
-| 6 Flexbox learning module              | Waiting for review  | 2026-12-27 |
-| 7 to 20                                | Not started         |            |
+| 6 Flexbox learning module              | Approved, on `main` | 2026-12-27 |
+| 7 Grid learning module                 | In progress         | 2026-12-27 |
+| 8 to 20                                | Not started         |            |
 
 ## Still open
 

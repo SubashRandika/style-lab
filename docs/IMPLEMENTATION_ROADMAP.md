@@ -300,3 +300,38 @@ Approved 2026-12-27.
 **Acceptance criteria:** P6-AC01 to P6-AC06, plus four additions: P6-AC07 the X-Ray has a text equivalent and does not rely on colour; P6-AC08 growth and shrinkage amounts are measured, never calculated by us; P6-AC09 every Flexbox feature has a lesson or a note; P6-AC10 95% of changes appear within 100 ms on a processor slowed four times.
 
 **Not in this phase:** Grid (Phase 7), a full comparison of Flexbox and Grid (Phase 9), the relationship map, export and import (Phase 17).
+
+---
+
+# PHASE 7: IMPLEMENTATION PLAN
+
+Approved 2026-12-27.
+
+**Objective:** A visual CSS Grid laboratory. A learner can see lines, tracks, areas and automatic placement, and find out why an item landed where it did. It also completes the first usable MVP.
+
+**Current state:** 21 features: 20 stable, and `fit-tolerance`, which is experimental. No lessons. Controls cannot edit a list of tracks or a map of areas.
+
+**Planned functionality:**
+
+- **Lessons, Full (15), in this order:** grid containers and items (nested ones too); columns and rows; the `fr` unit; `repeat()` and `minmax()`; `auto-fit` and `auto-fill`; tracks sized by their content (`fit-content()`, and why `1fr` can overflow); placing items by line; named lines; named areas; implicit rows and columns; automatic placement; aligning items in their cells; gaps and aligning the whole grid; the shorthands; subgrid.
+- **Short note (1):** `fit-tolerance`, because only Safari has released the layout it belongs to.
+- **Grid X-Ray:** numbered and named lines, tracks and their sizes, cells, areas, gaps, explicit and implicit parts, automatically placed items, and a subgrid's link to its parent. A table repeats it.
+- **Track editor** and **areas editor,** both complete without dragging.
+- **Preview width control,** for responsive examples.
+- **Real examples:** dashboard, product grid, responsive gallery, page layout, form with aligned labels.
+- **Common problems,** also findable through search: a grid that overflows, equal columns that are not equal, `auto-fit` that seems to do nothing, unexpected extra rows.
+- **Welcome** also offers Grid.
+
+**Technical approach, in this order:**
+
+1. The Grid X-Ray, tested in three engines before lessons depend on it.
+2. The track editor and the preview width control.
+3. **"Columns and rows" as the pattern lesson.** The owner reviews it before the others are written.
+4. The areas editor, then the other lessons and examples, with a test for each claim.
+5. The welcome screen, documents, a full check of the MVP, CI and the completion report.
+
+**Limits:** no new packages. The preview script may grow to 20 KB, checked in CI; its first limit of 15 KB did not count overlays. Both editors load only when used.
+
+**Acceptance criteria:** P7-AC01 to P7-AC06, plus five additions: P7-AC07 the X-Ray has a text version and does not rely on colour; P7-AC08 both editors can be used fully without dragging; P7-AC09 every Grid feature has a lesson or a note; P7-AC10 changes appear no slower than in Phase 6, measured in turn; P7-AC11 the MVP path works from start to finish in three engines.
+
+**Not in this phase:** a full comparison of Flexbox and Grid (Phase 9), device presets (Phase 11), export and import (Phase 17), putting the app online.

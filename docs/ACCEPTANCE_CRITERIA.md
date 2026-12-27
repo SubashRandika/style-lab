@@ -100,14 +100,19 @@ Status is one of Passed, Failed, Partial or Not Tested. Nothing is marked Passed
 
 ## Phase 7: CSS Grid Learning Module
 
-| ID      | Acceptance criterion                                            | Status     | Verification evidence |
-| ------- | --------------------------------------------------------------- | ---------- | --------------------- |
-| P7-AC01 | Registered stable Grid properties have interactive lessons.     | Not Tested |                       |
-| P7-AC02 | Grid overlays reflect actual browser geometry.                  | Not Tested |                       |
-| P7-AC03 | Track sizing changes update previews.                           | Not Tested |                       |
-| P7-AC04 | Named areas are editable.                                       | Not Tested |                       |
-| P7-AC05 | Auto-fit and auto-fill differences are demonstrated accurately. | Not Tested |                       |
-| P7-AC06 | Real-world Grid examples work responsively.                     | Not Tested |                       |
+| ID      | Acceptance criterion                                                | Status     | Verification evidence |
+| ------- | ------------------------------------------------------------------- | ---------- | --------------------- |
+| P7-AC01 | Registered stable Grid properties have interactive lessons.         | Not Tested |                       |
+| P7-AC02 | Grid overlays reflect actual browser geometry.                      | Not Tested |                       |
+| P7-AC03 | Track sizing changes update previews.                               | Not Tested |                       |
+| P7-AC04 | Named areas are editable.                                           | Not Tested |                       |
+| P7-AC05 | Auto-fit and auto-fill differences are demonstrated accurately.     | Not Tested |                       |
+| P7-AC06 | Real-world Grid examples work responsively.                         | Not Tested |                       |
+| P7-AC07 | The X-Ray has a text version and does not rely on colour. (added)   | Not Tested |                       |
+| P7-AC08 | Both editors can be used fully without dragging. (added)            | Not Tested |                       |
+| P7-AC09 | Every Grid feature has a lesson or a note. (added)                  | Not Tested |                       |
+| P7-AC10 | Changes appear no slower than in Phase 6, measured in turn. (added) | Not Tested |                       |
+| P7-AC11 | The MVP path works from start to finish in three engines. (added)   | Not Tested |                       |
 
 ## Phase 8: Real-World Studio
 
