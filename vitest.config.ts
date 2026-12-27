@@ -8,7 +8,7 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['./tests/setup.ts'],
     coverage: {
-      include: ['src/components/**', 'src/stores/**', 'src/features/search/**'],
+      include: ['src/components/**', 'src/engines/**', 'src/stores/**', 'src/features/search/**'],
       reporter: ['text'],
     },
   },

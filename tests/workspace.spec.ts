@@ -52,6 +52,12 @@ const section = (page: Page, title: string) =>
 const field = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true })
 const kept = (page: Page) => expect(page.getByText('Your changes are kept')).toBeVisible()
 
+/** The editor asks the browser which computer this is, and WebKit always answers "a Mac". */
+async function selectAll(page: Page) {
+  const mac = await page.evaluate(() => navigator.userAgent.includes('Mac'))
+  await page.keyboard.press(mac ? 'Meta+a' : 'Control+a')
+}
+
 /** Replaces everything in the code editor. */
 async function write(page: Page, language: 'CSS' | 'HTML', text: string) {
   await page.getByRole('tab', { name: language }).click()
@@ -59,11 +65,10 @@ async function write(page: Page, language: 'CSS' | 'HTML', text: string) {
   if (await edit.isVisible()) await edit.click()
   const editor = field(page, language)
   await editor.focus()
-  await page.keyboard.press('ControlOrMeta+a')
+  await selectAll(page)
   // On one line: in Firefox the test tool repeats some lines. A real paste does not.
   await page.keyboard.insertText(text.replaceAll('\n', ' '))
-  // The editor closes brackets by itself. What it added is after the cursor.
-  await page.keyboard.press('ControlOrMeta+Shift+End')
+  // The editor closes an open bracket by itself. That bracket is after the cursor.
   await page.keyboard.press('Delete')
 }
 
@@ -341,7 +346,7 @@ test('typing in the editor gives exactly what was typed', async ({ page }) => {
   await page.getByRole('tab', { name: 'HTML' }).click()
   await page.getByRole('button', { name: 'Edit HTML' }).click()
   await field(page, 'HTML').focus()
-  await page.keyboard.press('ControlOrMeta+a')
+  await selectAll(page)
   await page.keyboard.type('<b class="site-nav">one</b><p>two</p>')
   await page.getByRole('button', { name: 'Stop editing' }).click()
   await expect(code(page)).toHaveText('<b class="site-nav">one</b><p>two</p>')

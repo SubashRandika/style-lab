@@ -1,0 +1,51 @@
+import { expect, test } from 'vitest'
+import { readFrameMessage } from './messages'
+
+const box = {
+  path: '0.1',
+  rect: { x: 0, y: 0, width: 10, height: 10 },
+  margin: [0, 0, 0, 0],
+  border: [0, 0, 0, 0],
+  padding: [0, 0, 0, 0],
+  overflow: { x: 0, y: 0 },
+  computed: { display: 'flex' },
+  items: [],
+}
+const good = {
+  type: 'measured',
+  id: 1,
+  width: 600,
+  height: 400,
+  scroll: { x: 0, y: 0 },
+  removed: ['script'],
+  elements: [{ path: '0', tag: 'nav', className: 'a', text: '' }],
+  target: box,
+  available: 600,
+  next: null,
+  selected: null,
+  overridden: [],
+}
+
+test('complete messages are accepted', () => {
+  expect(readFrameMessage(good)).toBe(good)
+  expect(readFrameMessage({ type: 'picked', path: '0.2.1' })).toEqual({
+    type: 'picked',
+    path: '0.2.1',
+  })
+})
+
+test.each([
+  ['nothing', null],
+  ['text', 'measured'],
+  ['an unknown type', { ...good, type: 'run' }],
+  ['a missing part', { ...good, scroll: undefined }],
+  ['a number that is not finite', { ...good, width: Infinity }],
+  ['text in place of a number', { ...good, available: '600' }],
+  ['a side too few', { ...good, target: { ...box, margin: [0, 0, 0] } }],
+  ['a computed value that is not text', { ...good, target: { ...box, computed: { a: {} } } }],
+  ['too many elements', { ...good, elements: Array(201).fill(good.elements[0]) }],
+  ['very long text', { ...good, removed: ['x'.repeat(10_001)] }],
+  ['an address with something else in it', { type: 'picked', path: '0"]' }],
+])('a message with %s is ignored', (_, message) => {
+  expect(readFrameMessage(message)).toBeUndefined()
+})
