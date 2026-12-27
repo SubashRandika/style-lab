@@ -2,13 +2,13 @@
 
 Read this first when starting a new session.
 
-**Now:** Phase 5 (box model) is finished on the branch `phase-5-box-model` and waits for the owner's review. The completion report was given on 2026-12-27.
+**Now:** Phase 6 (Flexbox) is approved and in progress on the branch `phase-6-flexbox`. The plan is at the end of `IMPLEMENTATION_ROADMAP.md`.
 
-**Next:** the owner reviews it and merges the pull request. Then present the plan for Phase 6 (Flexbox). Do not start Phase 6 before it is approved, and check first that Phase 5 is on `main`.
+**Next:** steps 1 to 3 of the plan: speed, the Flexbox X-Ray, and the `flex-grow` lesson as the pattern. Then stop for the owner's review of that lesson.
 
-**In Phase 5:** 13 box model lessons, 9 short notes, the X-Ray, comparison, practice tasks, questions before a change, and the page "How to read a CSS rule". The owner approved the box sizing lesson as the pattern on 2026-12-27.
+**Done so far:** nothing yet beyond the plan.
 
-**Waiting on the owner:** the review of Phase 5, and the pull request.
+**Waiting on the owner:** nothing.
 
 | Phase                                  | Status              | Date       |
 | -------------------------------------- | ------------------- | ---------- |
@@ -17,8 +17,9 @@ Read this first when starting a new session.
 | 2 Application shell and navigation     | Approved, on `main` | 2026-12-26 |
 | 3 CSS registry and curriculum engine   | Approved, on `main` | 2026-12-27 |
 | 4 CSS experiment and preview engine    | Approved, on `main` | 2026-12-27 |
-| 5 Box model learning module            | Waiting for review  | 2026-12-27 |
-| 6 to 20                                | Not started         |            |
+| 5 Box model learning module            | Approved, on `main` | 2026-12-27 |
+| 6 Flexbox learning module              | In progress         | 2026-12-27 |
+| 7 to 20                                | Not started         |            |
 
 ## Still open
 

@@ -85,14 +85,18 @@ Status is one of Passed, Failed, Partial or Not Tested. Nothing is marked Passed
 
 ## Phase 6: Flexbox Learning Module
 
-| ID      | Acceptance criterion                                       | Status     | Verification evidence |
-| ------- | ---------------------------------------------------------- | ---------- | --------------------- |
-| P6-AC01 | All registered stable Flexbox properties have lessons.     | Not Tested |                       |
-| P6-AC02 | Main and cross axes update correctly.                      | Not Tested |                       |
-| P6-AC03 | Flex direction changes affect explanations and overlays.   | Not Tested |                       |
-| P6-AC04 | Growth and shrinkage examples use native browser behavior. | Not Tested |                       |
-| P6-AC05 | Wrapping and alignment examples work.                      | Not Tested |                       |
-| P6-AC06 | Real-world Flexbox examples are functional.                | Not Tested |                       |
+| ID      | Acceptance criterion                                                          | Status     | Verification evidence |
+| ------- | ----------------------------------------------------------------------------- | ---------- | --------------------- |
+| P6-AC01 | All registered stable Flexbox properties have lessons.                        | Not Tested |                       |
+| P6-AC02 | Main and cross axes update correctly.                                         | Not Tested |                       |
+| P6-AC03 | Flex direction changes affect explanations and overlays.                      | Not Tested |                       |
+| P6-AC04 | Growth and shrinkage examples use native browser behavior.                    | Not Tested |                       |
+| P6-AC05 | Wrapping and alignment examples work.                                         | Not Tested |                       |
+| P6-AC06 | Real-world Flexbox examples are functional.                                   | Not Tested |                       |
+| P6-AC07 | The X-Ray has a text equivalent and does not rely on colour. (added)          | Not Tested |                       |
+| P6-AC08 | Growth and shrinkage amounts are measured, never calculated by us. (added)    | Not Tested |                       |
+| P6-AC09 | Every Flexbox feature has a lesson or a note. (added)                         | Not Tested |                       |
+| P6-AC10 | 95% of changes appear within 100 ms on a processor slowed four times. (added) | Not Tested |                       |
 
 ## Phase 7: CSS Grid Learning Module
 
