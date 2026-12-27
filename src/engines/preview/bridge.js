@@ -327,22 +327,32 @@
       [`max-${size}`, 'none'],
     ]
     const HUGE = 100_000
+    // Every state below makes the browser lay out the page again, so only the ones that can matter.
+    const limited = items.some(
+      (item) => getComputedStyle(item)[level ? 'maxWidth' : 'maxHeight'] !== 'none',
+    )
+    const spaced = items.some((item) => marginOf(item)[first] || marginOf(item)[last])
     const forced = whileForced(
       items,
       [
         // The size each item starts from, and the smallest and largest its limits allow.
         [...still(), ...free],
         still('0px'),
-        still(`${HUGE}px`),
+        ...(limited ? [still(`${HUGE}px`)] : []),
         // Nothing is left over now, so an auto margin is 0 and only the other margins remain.
-        [...still(`${HUGE}px`), ...free],
+        .../** @type {[string, string][][]} */ (spaced ? [[...still(`${HUGE}px`), ...free]] : []),
         // Shows where each line starts and ends across.
         ...(wraps ? [[['align-self', 'flex-start']], [['align-self', 'flex-end']]] : []),
       ],
       () => items.map((item) => ({ rect: rectOf(item), margin: marginOf(item) })),
     )
     if (!forced) return null
-    const [base, least, most, plain, starts, ends] = forced
+    const [base, least, ...rest] = forced
+    const most = limited ? rest.shift() : undefined
+    const plain = spaced ? rest.shift() : undefined
+    const [starts, ends] = rest
+    // Without the last one every margin is 0, also an auto margin that has nothing to take.
+    const ownMargin = (/** @type {number} */ index) => plain?.[index].margin ?? [0, 0, 0, 0]
 
     /** The edge of an item's margin on one side, given which way that side is. */
     const edge = (
@@ -355,7 +365,7 @@
     const all = items.map((item, index) => {
       const { flexGrow, flexShrink } = getComputedStyle(item)
       const margin = marginOf(item)
-      const own = plain[index].margin
+      const own = ownMargin(index)
       return {
         path: pathOf(item),
         rect: rectOf(item),
@@ -401,12 +411,11 @@
       /** What the line needs along the main axis, for these sizes of its items. */
       const taken = (/** @type {(index: number) => number} */ sizeOf) =>
         group.reduce(
-          (sum, index) =>
-            sum + sizeOf(index) + plain[index].margin[first] + plain[index].margin[last],
+          (sum, index) => sum + sizeOf(index) + ownMargin(index)[first] + ownMargin(index)[last],
           (gap ?? 0) * (group.length - 1),
         )
       const min = (/** @type {number} */ index) => least[index].rect[size]
-      const max = (/** @type {number} */ index) => most[index].rect[size]
+      const max = (/** @type {number} */ index) => most?.[index].rect[size] ?? Infinity
       const start = (/** @type {number} */ index) => base[index].rect[size]
       // As in the specification: whether a line grows or shrinks depends on the sizes within their
       // limits. An item whose limit works against that direction starts at the limit.
@@ -448,8 +457,7 @@
       loose,
       lines: groups.map((group) => {
         const used = group.reduce(
-          (sum, index) =>
-            sum + all[index].base + plain[index].margin[first] + plain[index].margin[last],
+          (sum, index) => sum + all[index].base + ownMargin(index)[first] + ownMargin(index)[last],
           (gap ?? 0) * (group.length - 1),
         )
         const [from, to] = starts
@@ -725,7 +733,9 @@
           const fits = widthOf(text) < rect.width
           return `${layer(LAYERS[0], rect, margin)}<div style="${at(rect)}border:1.5px solid ${CONTENT}"></div>${fits ? label(rect.x + rect.width / 2, rect.y + rect.height, CONTENT, text) : ''}`
         }),
-        across && lines.length > 1 ? label(whole.x + 24, whole.y, LINE, `line ${index + 1}`) : '',
+        across && lines.length > 1
+          ? label(whole.x + whole.width - 24, whole.y, LINE, `line ${index + 1}`)
+          : '',
       ].join('')
     })
     const between =

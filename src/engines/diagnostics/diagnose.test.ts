@@ -56,6 +56,7 @@ test('free space is what the items and gaps leave over', () => {
     free: 180,
     before: 0,
     between: [200],
+    apart: [200],
     after: 0,
     gap: 20,
     lines: 1,
@@ -104,6 +105,31 @@ test('an item property needs a flex container around the item, and space on its 
   // Unknown is not the same as nothing.
   expect(grow(room, { around: around(null) })).toBe(false)
   expect(grow(room, { around: null })).toBe(false)
+})
+
+test('shrinking needs too little space, and align-content needs a second line', () => {
+  const found = (what: 'fits' | 'one-line', at: Partial<Measurement>, computed = {}) =>
+    diagnose(
+      '',
+      '.a',
+      [
+        {
+          property: 'flex-shrink',
+          known: [],
+          requires: [{ id: 'x', when: { type: 'found', what }, explain: '' }],
+        },
+      ],
+      { ...measurement(box({}, computed)), ...at },
+      accepts,
+    ).length > 0
+  const around = (room: number | null) =>
+    ({ lines: [{ items: [{ path: '0' }], room }] }) as unknown as Measurement['around']
+  expect(found('fits', { around: around(0) })).toBe(true)
+  expect(found('fits', { around: around(-1) })).toBe(false)
+  expect(found('fits', { around: around(null) })).toBe(false)
+  expect(found('one-line', {}, { 'flex-wrap': 'nowrap' })).toBe(true)
+  expect(found('one-line', {}, { 'flex-wrap': 'wrap' })).toBe(false)
+  expect(found('one-line', {}, { 'flex-wrap': 'nowrap', display: 'block' })).toBe(false)
 })
 
 test('grid space is measured from its columns', () => {

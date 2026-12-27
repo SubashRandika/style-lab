@@ -12,7 +12,10 @@ import { measureFlow } from './flow'
 type Condition =
   | { type: 'computed'; property: string; is: 'one-of' | 'none-of'; values: string[] }
   | { type: 'measured'; what: 'free-space' | 'padding-and-border' | 'room'; atMost: number }
-  | { type: 'found'; what: 'empty-percentage' | 'other-shape' | 'no-flex-parent' }
+  | {
+      type: 'found'
+      what: 'empty-percentage' | 'other-shape' | 'no-flex-parent' | 'fits' | 'one-line'
+    }
 type Rule = {
   id: string
   when: Condition
@@ -44,6 +47,9 @@ const applies = (when: Condition, measurement: Measurement) => {
       'other-shape': () => otherShape(target),
       'empty-percentage': () => measurement.emptyPercentage,
       'no-flex-parent': () => measurement.itemOf === null,
+      fits: () => (findItem(measurement.around, target.path)?.line.room ?? -1) >= 0,
+      'one-line': () =>
+        /flex/.test(target.computed.display ?? '') && target.computed['flex-wrap'] === 'nowrap',
     }[when.what]()
   if (when.type === 'measured' && when.what === 'room') {
     const room = findItem(measurement.around, target.path)?.line.room

@@ -21,7 +21,7 @@ const condition = z.discriminatedUnion('type', [
   }),
   z.strictObject({
     type: z.literal('found'),
-    what: z.enum(['empty-percentage', 'other-shape', 'no-flex-parent']),
+    what: z.enum(['empty-percentage', 'other-shape', 'no-flex-parent', 'fits', 'one-line']),
   }),
 ])
 

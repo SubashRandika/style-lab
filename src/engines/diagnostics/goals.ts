@@ -1,5 +1,6 @@
 import type { Measurement } from '@/engines/preview/messages'
-import { changeIn, findItem, leftOver } from './flex'
+import { changeIn, findItem, leftOver, sizeOf } from './flex'
+import { measureAcross, measureFlow } from './flow'
 
 /** What a task or a prediction can be about: its name, and how to read it from a measurement. */
 const MEASURES = {
@@ -41,6 +42,65 @@ const MEASURES = {
       return typeof left === 'number' ? [left] : []
     },
   ],
+  uneven: [
+    'Difference between the largest and the smallest item',
+    ({ target, around }) => {
+      const found = findItem(around, target.path)
+      if (!found) return []
+      const sizes = found.line.items.map((item) => sizeOf(found.flex, item))
+      return [Math.max(...sizes) - Math.min(...sizes)]
+    },
+  ],
+  between: ['Space between the items', ({ target }) => measureFlow(target)?.apart ?? []],
+  before: [
+    'Space before the first item',
+    ({ target }) => {
+      const flow = measureFlow(target)
+      return flow ? [flow.before] : []
+    },
+  ],
+  'items-off-centre': [
+    'Distance of the items from the middle',
+    ({ target }) => {
+      const flow = measureFlow(target)
+      return flow ? [Math.abs(flow.before - flow.after) / 2] : []
+    },
+  ],
+  lines: [
+    'Lines of items',
+    ({ target }) => {
+      const flow = measureFlow(target)
+      return flow ? [flow.lines] : []
+    },
+  ],
+  'above-lines': [
+    'Space above the first line',
+    ({ target }) => {
+      const across = measureAcross(target)
+      return across ? [across.before] : []
+    },
+  ],
+  'below-lines': [
+    'Space below the last line',
+    ({ target }) => {
+      const across = measureAcross(target)
+      return across ? [across.after] : []
+    },
+  ],
+  'between-lines': [
+    'Space between the lines',
+    ({ target }) => measureAcross(target)?.between ?? [],
+  ],
+  'off-line': [
+    'Distance of each item from the middle of the line',
+    ({ target }) =>
+      (measureAcross(target)?.beside ?? []).map(([before, after]) => Math.abs(before - after) / 2),
+  ],
+  'margin-left': ['Margin on the left', ({ target }) => [target.margin[3]]],
+  'from-top': [
+    'Distance from the top of its container',
+    ({ target, around }) => (around ? [target.rect.y - around.content.y] : []),
+  ],
   share: [
     'Share of the parent’s width',
     ({ target, available }) => [(target.rect.width / available) * 100],
@@ -52,7 +112,7 @@ export type Measure = keyof typeof MEASURES
 export const measures = Object.keys(MEASURES) as Measure[]
 export const measureName = (what: Measure) => MEASURES[what][0]
 
-const UNITS: Partial<Record<Measure, string>> = { share: '%', grown: '%' }
+const UNITS: Partial<Record<Measure, string>> = { share: '%', grown: '%', lines: '' }
 export const withUnit = (what: Measure, size: number) =>
   `${Math.round(size * 10) / 10}${UNITS[what] ?? 'px'}`
 

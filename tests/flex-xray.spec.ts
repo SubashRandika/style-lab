@@ -110,6 +110,12 @@ const sharing: [string, string, string[], ReturnType<typeof summary>[number]][] 
     { room: 285, start: [100, 100], change: [0, 0], held: [null, null], left: 0 },
   ],
   [
+    'an auto margin that a growing item leaves nothing for',
+    '',
+    ['width: 100px; flex-grow: 1', 'width: 100px; margin-left: auto'],
+    { room: 300, start: [100, 100], change: [300, 0], held: [null, null], left: 0 },
+  ],
+  [
     'a gap in percent',
     'gap: 10%',
     ['width: 100px', 'width: 100px'],

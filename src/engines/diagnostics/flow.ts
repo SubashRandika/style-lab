@@ -7,6 +7,8 @@ export type Flow = {
   /** Empty space at the start edge, between neighbours and at the end edge, as it is on screen. */
   before: number
   between: number[]
+  /** The same between the boxes themselves, so margins are part of it. */
+  apart: number[]
   after: number
   gap: number
   lines: number
@@ -30,6 +32,12 @@ export function linesOf<T extends Rect>(boxes: T[], cross: 'x' | 'y' = 'y') {
   return lines
 }
 
+/** Without wrapping there is one line, even when items sit at opposite ends of it. */
+const linesIn = ({ items, computed }: Measured, cross: 'x' | 'y') =>
+  computed['flex-wrap'] === 'nowrap' && /flex/.test(computed.display ?? '')
+    ? [[...items]]
+    : linesOf(items, cross)
+
 /** Where the space in a flex or grid container went. Every number comes from the browser. */
 export function measureFlow(box: Measured): Flow | undefined {
   const { computed, rect, border, padding, items } = box
@@ -48,7 +56,7 @@ export function measureFlow(box: Measured): Flow | undefined {
   const gapText = computed[column ? 'row-gap' : 'column-gap'] ?? ''
   const gap = (parseFloat(gapText) || 0) * (gapText.endsWith('%') ? size / 100 : 1)
 
-  const lines = linesOf(items, axis === 'x' ? 'y' : 'x')
+  const lines = linesIn(box, axis === 'x' ? 'y' : 'x')
   const length = axis === 'x' ? 'width' : 'height'
   const line = lines[0]!.sort((a, b) => a[axis] - b[axis])
   const spans = line.map((item) => ({
@@ -65,8 +73,42 @@ export function measureFlow(box: Measured): Flow | undefined {
     free: round(size - used - gap * (count - 1)),
     before: round(spans[0]!.start - origin),
     between: spans.slice(1).map(({ start }, i) => round(start - spans[i]!.end)),
+    apart: line.slice(1).map((item, i) => round(item[axis] - line[i]![axis] - line[i]![length])),
     after: round(origin + size - spans.at(-1)!.end),
     gap: round(gap),
     lines: lines.length,
+  }
+}
+
+/** The same across the lines of a flex container, where align-items and align-content work. */
+export function measureAcross(box: Measured) {
+  const flow = measureFlow(box)
+  if (!flow || !/flex/.test(box.computed.display ?? '')) return
+  const [axis, length, first, last] =
+    flow.axis === 'x' ? (['y', 'height', 0, 2] as const) : (['x', 'width', 3, 1] as const)
+  const start = box.content[axis]
+  const end = start + box.content[length]
+  const lines = linesIn(box, axis).map((line) => {
+    const spans = line.map((item) => ({
+      start: item[axis] - item.margin[first],
+      end: item[axis] + item[length] + item.margin[last],
+    }))
+    return {
+      start: Math.min(...spans.map((span) => span.start)),
+      end: Math.max(...spans.map((span) => span.end)),
+      spans,
+    }
+  })
+  return {
+    axis,
+    size: round(end - start),
+    before: round(lines[0]!.start - start),
+    between: lines.slice(1).map((line, i) => round(line.start - lines[i]!.end)),
+    after: round(end - lines.at(-1)!.end),
+    /** The space on both sides of each item, for a single line. It fills the container. */
+    beside:
+      lines.length === 1
+        ? lines[0]!.spans.map((span) => [round(span.start - start), round(end - span.end)] as const)
+        : null,
   }
 }
