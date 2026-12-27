@@ -17,8 +17,12 @@ export function explain(property: string, control: Control, measurement: Measure
   if (!target) return []
   const { rect, margin, border, padding, overflow, computed, items } = target
   const value = computed[property] ?? ''
+  // Chromium reports flex-start as flow-start, and flex-end as flow-end.
+  const written = value.replace(/^flow-/, 'flex-')
   const note =
-    control.type === 'choice' ? control.options.find((option) => option.value === value)?.note : ''
+    control.type === 'choice'
+      ? control.options.find((option) => option.value === written)?.note
+      : ''
   const size: Part[] = [px(rect.width), ' wide and ', px(rect.height), ' tall']
   if (computed.display === 'none') return ['It takes up no space: it is ', ...size, '.']
 

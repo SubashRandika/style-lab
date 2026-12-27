@@ -5,17 +5,18 @@ import { TextField } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
 import { browserAccepts, isSingleValue, readValue } from '@/engines/css/source'
 import { invalidValue } from '@/engines/diagnostics/diagnose'
-import { useBench, useSource } from './context'
+import { useBench, useExperiment } from './context'
 import { knownValues, useWrite } from './controls'
 
 /** Any value the browser accepts, for everything the controls do not offer. */
 export function TypedValue() {
   const { scene, properties } = useBench()
-  const { css } = useSource()
   const [property, setProperty] = useState(properties[0]!.property)
   const info = properties.find((one) => one.property === property)!
   const { write } = useWrite(property)
-  const current = readValue(css, scene.target, property, () => true) ?? ''
+  const current = useExperiment(
+    ({ history }) => readValue(history.present.css, scene.target, property, () => true) ?? '',
+  )
   const [draft, setDraft] = useState<string>()
   const [error, setError] = useState<string>()
   // A change made anywhere else replaces what is being typed, so the field never disagrees.

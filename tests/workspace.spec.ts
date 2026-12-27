@@ -1,0 +1,684 @@
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { expect, test, type Page } from '@playwright/test'
+
+const LESSON = '/learn/flexbox/justify-content'
+type Mode = 'explorer' | 'experimenter' | 'engineer'
+
+let errors: string[] = []
+test.beforeEach(async ({ page }) => {
+  errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
+})
+test.afterEach(() => expect(errors).toEqual([]))
+
+async function open(page: Page, path: string, mode: Mode = 'experimenter') {
+  // Runs in every frame, and the preview has no storage.
+  await page.addInitScript(
+    (value) => {
+      if (self === top && !localStorage.getItem('stylelab:preferences'))
+        localStorage.setItem('stylelab:preferences', value)
+    },
+    JSON.stringify({ version: 1, state: { mode, code: { open: mode !== 'explorer', size: 45 } } }),
+  )
+  await page.goto(path)
+  await measured(page)
+}
+/** The preview has answered and the panels that load later are there. */
+async function measured(page: Page) {
+  await expect(page.getByText('Size on screen')).toBeAttached({ timeout: 15_000 })
+  await expect(page.getByRole('heading', { name: 'What happened' })).toBeAttached()
+  if (await page.getByRole('button', { name: 'Hide code' }).isVisible())
+    await expect(page.getByRole('tab', { name: 'CSS' })).toBeVisible()
+}
+
+const preview = (page: Page) => page.frameLocator('iframe')
+const target = (page: Page) => preview(page).locator('.site-nav, .card').first()
+/** Chromium reports flex-start as flow-start, and flex-end as flow-end. */
+const computed = async (page: Page, property: string) =>
+  (
+    await target(page).evaluate(
+      (element, name) => getComputedStyle(element).getPropertyValue(name),
+      property,
+    )
+  ).replace(/^flow-/, 'flex-')
+const code = (page: Page) => page.getByRole('tabpanel').locator('pre').first()
+const section = (page: Page, title: string) =>
+  page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: title, exact: true }) })
+    .last()
+const field = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true })
+const kept = (page: Page) => expect(page.getByText('Your changes are kept')).toBeVisible()
+
+/** Replaces everything in the code editor. */
+async function write(page: Page, language: 'CSS' | 'HTML', text: string) {
+  await page.getByRole('tab', { name: language }).click()
+  const edit = page.getByRole('button', { name: `Edit ${language}` })
+  if (await edit.isVisible()) await edit.click()
+  const editor = field(page, language)
+  await editor.focus()
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.insertText(text)
+  // The editor closes brackets by itself. What it added is after the cursor.
+  await page.keyboard.press('ControlOrMeta+Shift+End')
+  await page.keyboard.press('Delete')
+}
+
+// ---------------------------------------------------------------- controls
+
+async function setNumber(page: Page, name: string, value: string) {
+  await field(page, name).fill(value)
+  await page.keyboard.press('Enter')
+}
+const changes: [string, (page: Page) => Promise<void>, string, string, string][] = [
+  [
+    'justify-content',
+    (page) => page.getByRole('radio', { name: 'center' }).check(),
+    'justify-content',
+    'center',
+    'justify-content: center',
+  ],
+  [
+    'display',
+    (page) => page.getByRole('radio', { name: 'flex' }).check(),
+    'display',
+    'flex',
+    'display: flex',
+  ],
+  [
+    'width',
+    (page) => setNumber(page, 'width, exact value', '340'),
+    'width',
+    '340px',
+    'width: 340px',
+  ],
+  [
+    'height',
+    (page) => setNumber(page, 'height, exact value', '222'),
+    'height',
+    '222px',
+    'height: 222px',
+  ],
+  [
+    'padding',
+    (page) => setNumber(page, 'padding, exact value', '44'),
+    'padding-left',
+    '44px',
+    'padding: 44px',
+  ],
+  [
+    'margin',
+    (page) => setNumber(page, 'margin-bottom', '61'),
+    'margin-bottom',
+    '61px',
+    'margin: 0px 0px 61px 0px',
+  ],
+  [
+    'border-radius',
+    (page) => setNumber(page, 'border-radius, exact value', '33'),
+    'border-top-left-radius',
+    '33px',
+    'border-radius: 33px',
+  ],
+  [
+    'background-color',
+    (page) => page.locator('input[type=color]').first().fill('#336699'),
+    'background-color',
+    'rgb(51, 102, 153)',
+    'background-color: #336699',
+  ],
+]
+for (const [property, change, name, value, written] of changes) {
+  test(`the ${property} control changes the real page, the code and the explanation`, async ({
+    page,
+  }) => {
+    await open(page, `/lab/${property}`)
+    const before = await section(page, 'What happened').innerText()
+    expect(await computed(page, name)).not.toBe(value)
+    await change(page)
+    await expect.poll(() => computed(page, name)).toBe(value)
+    await expect(code(page)).toContainText(`${written};`)
+    await expect.poll(() => section(page, 'What happened').innerText()).not.toBe(before)
+  })
+}
+
+test('the numbers in the explanation are the real ones', async ({ page }) => {
+  await open(page, LESSON)
+  for (const value of [
+    'flex-start',
+    'center',
+    'space-between',
+    'flex-end',
+    'space-around',
+    'space-evenly',
+  ]) {
+    await page.getByRole('radio', { name: value }).check()
+    await expect.poll(() => computed(page, 'justify-content')).toBe(value)
+    // Measured again here, without the app's own code.
+    const [free, before, between, after] = await target(page).evaluate((nav) => {
+      const own = nav.getBoundingClientRect()
+      const items = [...nav.children].map((item) => item.getBoundingClientRect())
+      const used = items.reduce((sum, { width }) => sum + width, 0)
+      const all = [
+        own.width - used - 8 * (items.length - 1),
+        items[0]!.left - own.left,
+        items[1]!.left - items[0]!.right,
+        own.right - items.at(-1)!.right,
+      ]
+      return all.map((number) => Math.round(number * 10) / 10)
+    })
+    const shown = section(page, 'What happened').locator('.text-measure')
+    await expect(async () => {
+      const numbers = (await shown.allTextContents()).map(parseFloat)
+      const expected = [free!, before!, between!, after!, 8]
+      expect(numbers).toHaveLength(5)
+      numbers.forEach((number, index) =>
+        expect(Math.abs(number - expected[index]!), `${value} ${index}`).toBeLessThanOrEqual(0.2),
+      )
+    }).toPass({ timeout: 5000 })
+  }
+})
+
+test('dragging a slider is one step to undo, and its range fits a typed value', async ({
+  page,
+}) => {
+  await open(page, '/lab/width')
+  const slider = page.getByRole('slider', { name: 'width' })
+  await slider.scrollIntoViewIfNeeded()
+  const box = (await slider.locator('xpath=../..').boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2, { steps: 8 })
+  await page.mouse.up()
+  expect(await computed(page, 'width')).not.toBe('280px')
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect.poll(() => computed(page, 'width')).toBe('280px')
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled()
+
+  await field(page, 'Value').fill('900px')
+  await page.keyboard.press('Enter')
+  await expect(slider).toHaveValue('900')
+  await expect.poll(() => computed(page, 'width')).toBe('900px')
+})
+
+// ---------------------------------------------------------------- agreement
+
+test('controls, code and preview agree, whichever one was changed', async ({ page }) => {
+  await open(page, LESSON)
+  const agree = async (value: string) => {
+    await expect(page.getByRole('radio', { name: value })).toBeChecked()
+    await expect.poll(() => computed(page, 'justify-content')).toBe(value)
+    await expect(field(page, 'Value')).toHaveValue(value)
+  }
+  await agree('space-between')
+  await write(page, 'CSS', '.site-nav { display: flex; justify-content: flex-end; /* mine */ }')
+  await agree('flex-end')
+  await page.getByRole('radio', { name: 'center' }).check()
+  await agree('center')
+  await field(page, 'Value').fill('space-evenly')
+  await page.keyboard.press('Enter')
+  await agree('space-evenly')
+  // The open editor followed every step, and what the learner wrote is still there.
+  await page.getByRole('button', { name: 'Stop editing' }).click()
+  await expect(code(page)).toHaveText(
+    '.site-nav { display: flex; justify-content: space-evenly; /* mine */ }',
+  )
+  for (const value of ['center', 'flex-end', 'space-between']) {
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await agree(value)
+  }
+})
+
+test('a value only the code can hold is shown as set in the code', async ({ page }) => {
+  await open(page, '/lab/justify-content', 'explorer')
+  await page.getByRole('button', { name: 'Show code' }).click()
+  await write(page, 'CSS', '.site-nav { display: flex; justify-content: left; }')
+  await expect(page.getByText('Set to left in the code.')).toBeVisible()
+  await expect(
+    page.getByRole('radiogroup', { name: 'justify-content' }).locator('input:checked'),
+  ).toHaveCount(0)
+})
+
+// ---------------------------------------------------------------- why nothing happened
+
+const problems: [string, string, RegExp, string | null][] = [
+  [
+    'no container',
+    '.site-nav { display: block; justify-content: center; }',
+    /only affects a flex, grid/,
+    'display: flex',
+  ],
+  [
+    'no free space',
+    '.site-nav { display: flex; width: max-content; justify-content: center; }',
+    /must be free space left/,
+    null,
+  ],
+  [
+    'a misspelt value',
+    '.site-nav { display: flex; justify-content: centre; }',
+    /does not accept “centre” for justify-content.*Did you mean center/,
+    'justify-content: center',
+  ],
+  [
+    'an overriding rule',
+    '.site-nav { display: flex; justify-content: center; }\nnav.site-nav { justify-content: flex-end; }',
+    /Another rule wins for justify-content: nav\.site-nav/,
+    null,
+  ],
+  [
+    'an unknown property',
+    '.site-nav { display: flex; justify-contents: center; }',
+    /does not know a property called justify-contents/,
+    null,
+  ],
+  [
+    'nothing to match',
+    '.site-nav { display: none; justify-content: center; }',
+    /display: none removes the element/,
+    'display: block',
+  ],
+]
+for (const [name, css, reason, fix] of problems) {
+  test(`says why nothing happened: ${name}`, async ({ page }) => {
+    await open(page, LESSON)
+    await write(page, 'CSS', css)
+    const why = page
+      .locator('section')
+      .filter({
+        has: page.getByRole('heading', { name: /Why nothing happened|Something has no effect/ }),
+      })
+      .last()
+    await expect(why).toContainText(reason)
+    await expect(why.getByRole('button')).toHaveCount(fix ? 1 : 0)
+    // Nothing is changed before the learner asks for it.
+    await expect(page.getByRole('status').filter({ hasText: reason })).toBeAttached()
+    if (!fix) return
+    await why.getByRole('button', { name: `Use ${fix}` }).click()
+    const [property, value] = fix.split(': ') as [string, string]
+    await expect.poll(() => computed(page, property)).toBe(value)
+    await expect(why.getByText(reason)).toHaveCount(0)
+  })
+}
+
+test('an invalid typed value is explained and changes nothing', async ({ page }) => {
+  await open(page, LESSON)
+  const value = field(page, 'Value')
+  for (const [typed, message] of [
+    ['middle-ish', /does not accept “middle-ish” for justify-content/],
+    ['center; color: red', /Type one value/],
+  ] as const) {
+    await value.fill(typed)
+    await page.keyboard.press('Enter')
+    await expect(page.getByText(message)).toBeVisible()
+    await expect(value).toHaveValue(typed)
+    await expect(value).toHaveAttribute('aria-invalid', 'true')
+    expect(await computed(page, 'justify-content')).toBe('space-between')
+    await expect(code(page)).toContainText('justify-content: space-between;')
+  }
+  // Any other change replaces the refused text.
+  await page.getByRole('radio', { name: 'center' }).check()
+  await expect(value).toHaveValue('center')
+})
+
+test('an unclosed bracket turns the controls off until it is closed', async ({ page }) => {
+  await open(page, LESSON)
+  await write(page, 'CSS', '.site-nav { display: flex;')
+  await expect(page.getByText('is not closed, so the browser has to guess')).toBeVisible()
+  await expect(
+    page.getByRole('radiogroup', { name: 'justify-content' }).locator('input').first(),
+  ).toBeDisabled()
+  await write(page, 'CSS', '.site-nav { display: flex; }')
+  await page.getByRole('radio', { name: 'center' }).check()
+  await expect.poll(() => computed(page, 'justify-content')).toBe('center')
+})
+
+// ---------------------------------------------------------------- undo, redo, reset
+
+test('undo, redo and reset work with buttons and keys', async ({ page }) => {
+  await open(page, LESSON)
+  const value = () => computed(page, 'justify-content')
+  await page.getByRole('radio', { name: 'center' }).check()
+  await page.getByRole('radio', { name: 'flex-end' }).check()
+  await expect.poll(value).toBe('flex-end')
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect.poll(value).toBe('center')
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect.poll(value).toBe('space-between')
+  await page.keyboard.press('ControlOrMeta+Shift+z')
+  await expect.poll(value).toBe('center')
+  await page.keyboard.press('ControlOrMeta+y')
+  await expect.poll(value).toBe('flex-end')
+  await write(page, 'HTML', '<nav class="site-nav"><a>One</a></nav>')
+  await expect(target(page).locator('a')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Reset' }).click()
+  await expect.poll(value).toBe('space-between')
+  await expect(target(page).locator('a')).toHaveCount(4)
+  await expect(page.getByRole('button', { name: 'Reset' })).toBeDisabled()
+  // Reset is a step like any other.
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(target(page).locator('a')).toHaveCount(1)
+})
+
+// ---------------------------------------------------------------- selecting
+
+test('elements can be selected by clicking or from the list', async ({ page }) => {
+  await open(page, LESSON)
+  await page.getByRole('tab', { name: 'Computed' }).click()
+  const panel = page.getByRole('tabpanel')
+  await expect(panel).toContainText('nav.site-nav')
+  await preview(page).getByRole('link', { name: 'Repairs' }).click()
+  const chosen = page.getByRole('button', { name: /Selected element/ })
+  await expect(chosen).toContainText('a “Repairs”')
+  const width = await preview(page)
+    .getByRole('link', { name: 'Repairs' })
+    .evaluate((link) => getComputedStyle(link).width)
+  await expect(
+    panel
+      .locator('div')
+      .filter({ has: page.getByText('width', { exact: true }) })
+      .last(),
+  ).toContainText(width)
+  await chosen.click()
+  await page.getByRole('option', { name: /^h1/ }).click()
+  await expect(panel).toContainText('h1')
+  await expect(panel).toContainText('22px')
+})
+
+// ---------------------------------------------------------------- saving
+
+test('work is kept across a reload, and shared by the lesson and the lab', async ({ page }) => {
+  await open(page, LESSON)
+  await kept(page)
+  await page.getByRole('radio', { name: 'flex-end' }).check()
+  // No waiting: leaving the page saves what is still pending.
+  await page.reload()
+  await measured(page)
+  await expect(page.getByRole('radio', { name: 'flex-end' })).toBeChecked()
+  await expect.poll(() => computed(page, 'justify-content')).toBe('flex-end')
+  await page.getByRole('link', { name: 'Open it in the Property Lab' }).click()
+  await expect(page).toHaveURL('/lab/justify-content')
+  await measured(page)
+  await expect(page.getByRole('radio', { name: 'flex-end' })).toBeChecked()
+})
+
+test('a named copy can be saved, reopened, changed, renamed and deleted', async ({ page }) => {
+  await open(page, '/lab/display')
+  await kept(page)
+  await page.getByRole('radio', { name: 'grid' }).check()
+  await page.getByRole('button', { name: 'Save a copy' }).click()
+  const name = field(page, 'Name')
+  await expect(name).toBeFocused()
+  await name.fill('')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Type a name first.')).toBeVisible()
+  await name.fill('My grid')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Saved “My grid”.')).toBeVisible()
+  // Work in progress and the copy are separate from here on.
+  await page.getByRole('radio', { name: 'none' }).check()
+  await page.getByRole('link', { name: 'See saved work' }).click()
+
+  await page.getByRole('link', { name: 'My grid' }).click()
+  await measured(page)
+  await expect(page.getByText('This is your copy “My grid”')).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'grid' })).toBeChecked()
+  await page.getByRole('radio', { name: 'flex' }).check()
+  await page.reload()
+  await expect(page.getByRole('radio', { name: 'flex' })).toBeChecked()
+
+  await page.goto('/lab')
+  await page.getByRole('button', { name: 'Rename My grid' }).click()
+  await field(page, 'Name').fill('My flex')
+  await page.getByRole('dialog').getByRole('button', { name: 'Rename' }).click()
+  await expect(page.getByRole('link', { name: 'My flex' })).toBeVisible()
+  const address = await page.getByRole('link', { name: 'My flex' }).getAttribute('href')
+  await page.getByRole('button', { name: 'Delete My flex' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+  await expect(page.getByText('Nothing saved yet.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Saved experiments' })).toBeFocused()
+
+  await page.goto(address!)
+  await expect(page.getByText('This saved copy is not on this device any more')).toBeVisible()
+  await page.getByRole('link', { name: 'Open the experiment without it' }).click()
+  await expect(page.getByRole('radio', { name: 'none' })).toBeChecked()
+})
+
+test('deleting your data also deletes experiments', async ({ page }) => {
+  await open(page, '/lab/display')
+  await kept(page)
+  await page.getByRole('radio', { name: 'grid' }).check()
+  await page.goto('/settings')
+  await page.waitForLoadState('networkidle')
+  await page.getByRole('button', { name: 'Delete my data' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete my data' }).click()
+  await expect(page.getByRole('status')).toHaveText('Your data was deleted.')
+  await page.goto('/lab/display')
+  await kept(page)
+  await expect(page.getByRole('radio', { name: 'block', exact: false }).first()).toBeChecked()
+})
+
+test('without storage everything works, and it says that nothing is kept', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (self === top)
+      IDBFactory.prototype.open = () => {
+        throw new DOMException('No', 'SecurityError')
+      }
+  })
+  await open(page, LESSON)
+  await expect(page.getByText('your changes will be lost when you leave')).toBeVisible()
+  await page.getByRole('radio', { name: 'center' }).check()
+  await expect.poll(() => computed(page, 'justify-content')).toBe('center')
+  await page.getByRole('button', { name: 'Save a copy' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByText('The copy could not be saved.')).toBeVisible()
+  await page.goto('/lab')
+  await expect(page.getByText('nothing can be saved here')).toBeVisible()
+})
+
+test('damaged saved work is ignored', async ({ page }) => {
+  await open(page, '/lab/display')
+  await kept(page)
+  await page.evaluate(
+    () =>
+      new Promise<void>((done, fail) => {
+        const request = indexedDB.open('stylelab')
+        request.onerror = () => fail(request.error)
+        request.onsuccess = () => {
+          const work = request.result.transaction('experiments', 'readwrite')
+          work.objectStore('experiments').put({ id: 'current:display', version: 1, css: 7 })
+          work.objectStore('experiments').put({ id: 'copy:1', version: 99 })
+          work.oncomplete = () => (request.result.close(), done())
+        }
+      }),
+  )
+  await page.reload()
+  await kept(page)
+  await expect.poll(() => computed(page, 'display')).toBe('block')
+  await page.goto('/lab')
+  await expect(page.getByText('Nothing saved yet.')).toBeVisible()
+})
+
+// ---------------------------------------------------------------- isolation, in the real workspace
+
+test('hostile code typed into the editor stays harmless', async ({ page, context }) => {
+  // Counted by a real server, because browsers also report the requests they block.
+  const arrived: string[] = []
+  const outside = createServer((request, response) => {
+    arrived.push(request.url!)
+    response.end()
+  })
+  await new Promise<void>((done) => outside.listen(0, '127.0.0.1', done))
+  const evil = `http://127.0.0.1:${(outside.address() as AddressInfo).port}`
+
+  await open(page, LESSON)
+  await expect(page.locator('iframe')).toHaveAttribute('sandbox', 'allow-scripts')
+  const look = () =>
+    page
+      .locator('header')
+      .first()
+      .evaluate((header) => {
+        const { color, backgroundColor, display } = getComputedStyle(header)
+        return [
+          color,
+          backgroundColor,
+          display,
+          header.getBoundingClientRect().height,
+          document.title,
+        ]
+      })
+  const before = await look()
+  await write(
+    page,
+    'HTML',
+    `<nav class="site-nav"><a href="${evil}/link" target="_top">Leave</a></nav>
+<script>parent.document.title = 'owned'</script>
+<img src="${evil}/image" onerror="top.location = '${evil}/'">
+<style>@import '${evil}/style'; header { display: none !important }</style>
+<meta http-equiv="refresh" content="0;url=${evil}/refresh">`,
+  )
+  await write(
+    page,
+    'CSS',
+    `:root, body, * { color: red !important; background: lime !important }
+header, main { display: none !important }
+.site-nav { background: url(${evil}/css) !important; position: fixed; inset: 0 }`,
+  )
+  await expect(page.getByRole('heading', { name: 'Taken out for safety' })).toBeVisible()
+  await expect(section(page, 'Taken out for safety')).toContainText('script')
+  await preview(page).getByText('Leave').click()
+  await page.waitForTimeout(500)
+  expect(await look()).toEqual(before)
+  await expect(page).toHaveURL(LESSON)
+  expect(context.pages()).toHaveLength(1)
+  expect(arrived).toEqual([])
+  outside.close()
+  await expect(preview(page).getByText('Leave')).toBeVisible()
+  // The browser reports what the preview's own rules blocked. That is the expected outcome.
+  errors = errors.filter(
+    (error) => !/Content.Security.Policy/i.test(error) && !error.includes(evil),
+  )
+})
+
+test('a preview that does not answer is loaded again, and can be restarted', async ({ page }) => {
+  let broken = 1
+  await page.route('**/preview', (route) =>
+    broken-- > 0 ? route.fulfill({ contentType: 'text/html', body: 'Stuck' }) : route.continue(),
+  )
+  await open(page, LESSON)
+  await expect(preview(page).getByText('Northwind')).toBeVisible()
+
+  broken = 99
+  await page.reload()
+  await expect(page.getByText('The preview stopped answering.')).toBeVisible({ timeout: 15_000 })
+  broken = 0
+  await page.getByRole('button', { name: 'Restart the preview' }).click()
+  await expect(preview(page).getByText('Northwind')).toBeVisible()
+  await expect(page.getByText('The preview stopped answering.')).toHaveCount(0)
+})
+
+test('an unexpected failure shows the error screen, and trying again recovers', async ({
+  page,
+}) => {
+  await open(page, LESSON)
+  await page.getByRole('radio', { name: 'center' }).check()
+  await page.evaluate(() => {
+    const store = window as unknown as { supports: typeof CSS.supports }
+    store.supports = CSS.supports
+    CSS.supports = () => {
+      throw new Error('Broken on purpose')
+    }
+  })
+  // Undo draws the explanation again, and that asks the browser about each value.
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByRole('heading', { name: 'This screen stopped working' })).toBeVisible()
+  await page.evaluate(() => {
+    CSS.supports = (window as unknown as { supports: typeof CSS.supports }).supports
+  })
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await measured(page)
+  await expect(page.getByRole('heading', { level: 1, name: 'justify-content' })).toBeVisible()
+  errors = errors.filter((error) => !/Broken on purpose/.test(error))
+})
+
+// ---------------------------------------------------------------- keyboard and phone
+
+test('everything can be done with the keyboard, and the editor does not trap it', async ({
+  page,
+}) => {
+  await open(page, LESSON)
+  await page.getByRole('radio', { name: 'space-between' }).focus()
+  await page.keyboard.press('ArrowUp')
+  await expect(page.getByRole('radio', { name: 'center' })).toBeFocused()
+  await expect.poll(() => computed(page, 'justify-content')).toBe('center')
+
+  await page.getByRole('button', { name: 'Edit CSS' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(field(page, 'CSS')).toBeFocused({ timeout: 15_000 })
+  await page.keyboard.press('Tab')
+  await expect(field(page, 'CSS')).not.toBeFocused()
+  await expect(page.locator('summary')).toBeFocused()
+
+  const slider = page.getByRole('slider', { name: 'gap' })
+  await slider.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect.poll(() => computed(page, 'column-gap')).toBe('9px')
+})
+
+test('on a phone the preview stays in view and never covers what has focus', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page, LESSON)
+  const frame = page.locator('iframe')
+  for (const name of ['center', 'space-evenly']) {
+    const radio = page.getByRole('radio', { name })
+    await radio.focus()
+    await page.keyboard.press('Space')
+    await expect.poll(() => computed(page, 'justify-content')).toBe(name)
+    await expect(frame).toBeInViewport({ ratio: 1 })
+    const [row, bench, bar] = await Promise.all([
+      radio.boundingBox(),
+      page.getByRole('region', { name: 'Preview' }).boundingBox(),
+      page.getByRole('navigation', { name: 'Main' }).boundingBox(),
+    ])
+    expect(row!.y).toBeGreaterThanOrEqual(bench!.y + bench!.height - 1)
+    expect(row!.y + row!.height).toBeLessThanOrEqual(bar!.y + 1)
+  }
+  await page.getByRole('button', { name: 'Edit CSS' }).click()
+  const editor = page.locator('textarea')
+  await editor.fill('.site-nav { display: flex; justify-content: flex-end; }')
+  await expect(page.getByRole('radio', { name: 'flex-end' })).toBeChecked()
+  await expect.poll(() => computed(page, 'justify-content')).toBe('flex-end')
+})
+
+// ---------------------------------------------------------------- speed
+
+test('a change reaches the preview and the explanation quickly', async ({ page, browserName }) => {
+  await open(page, LESSON)
+  // From the click until the page shows numbers that were measured after the change.
+  const times = await page.evaluate(async () => {
+    const radios = [...document.querySelectorAll<HTMLInputElement>('input[name="justify-content"]')]
+    const status = [...document.querySelectorAll('section h3')].find(
+      (one) => one.textContent === 'What happened',
+    )!.parentElement!
+    const all: number[] = []
+    for (let i = 0; i < 30; i++) {
+      const start = performance.now()
+      const changed = new Promise<void>((done) => {
+        const observer = new MutationObserver(() => (observer.disconnect(), done()))
+        observer.observe(status, { subtree: true, childList: true, characterData: true })
+      })
+      radios[i % 2]!.click()
+      await changed
+      all.push(performance.now() - start)
+      await new Promise((done) => setTimeout(done, 30))
+    }
+    return all.sort((a, b) => a - b)
+  })
+  const [median, p95] = [times[15]!, times[28]!].map(Math.round) as [number, number]
+  console.log(`change to explanation in ${browserName}: median ${median} ms, p95 ${p95} ms`)
+  // Test computers are busy, so this only notices a big step back. docs/ARCHITECTURE.md has the
+  // target for a slow computer and what was measured on a quiet one.
+  expect(median).toBeLessThan(100)
+})

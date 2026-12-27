@@ -3,6 +3,9 @@ import type { NextConfig } from 'next'
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Files of React Aria import each other in a circle. Merged into one module, some of them start
+  // before the others are ready, and opening any list stopped the page. Costs 3 KB.
+  experimental: { turbopackScopeHoisting: false },
   turbopack: {
     rules: {
       '**/intlStrings.mjs': { loaders: ['./scripts/build/english-only.cjs'], as: '*.js' },

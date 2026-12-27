@@ -128,7 +128,7 @@ export function SplitPanels({
         className="flex min-h-0 min-w-0 flex-col max-md:border-t max-md:border-line"
       >
         <header
-          className={`flex min-h-12 shrink-0 items-center gap-1 p-0.5 ${open ? 'pl-4' : right ? 'justify-center max-md:justify-between max-md:pl-4' : 'pl-4'}`}
+          className={`flex min-h-12 shrink-0 flex-wrap items-center gap-1 p-0.5 ${open ? 'pl-4' : right ? 'justify-center max-md:justify-between max-md:pl-4' : 'pl-4'}`}
         >
           <h2 className={`mr-auto font-semibold ${!open && right ? 'md:sr-only' : ''}`}>{title}</h2>
           {open && (

@@ -9,7 +9,7 @@ import type { Control, PropertyInfo } from '@/content/experiments/schema'
 import { browserAccepts, isComplete, readValue, splitValue } from '@/engines/css/source'
 import { usePreferences } from '@/stores/preferences'
 import { toHex } from './color'
-import { useBench, useExperiment, useSource } from './context'
+import { useBench, useExperiment } from './context'
 
 type ControlProps<T extends Control['type']> = {
   property: string
@@ -266,11 +266,13 @@ function Color({ property, value }: ControlProps<'color'>) {
 
 export function PropertyControl({ info, main }: { info: PropertyInfo; main?: boolean }) {
   const { scene } = useBench()
-  const { css } = useSource()
   const { property, control } = info
   // Rendered on the server as well, where no browser can say what is valid.
   const accepts = typeof CSS === 'undefined' ? () => true : browserAccepts
-  const value = readValue(css, scene.target, property, accepts)
+  // Only its own value, so that changing one property does not draw every control again.
+  const value = useExperiment(({ history }) =>
+    readValue(history.present.css, scene.target, property, accepts),
+  )
   const props = { property, value }
   switch (control.type) {
     case 'choice': {
@@ -295,7 +297,7 @@ export const knownValues = (control: Control) =>
 
 /** Controls have nowhere safe to write while a bracket is open. */
 export function ControlGroup({ children }: { children: ReactNode }) {
-  const complete = isComplete(useSource().css)
+  const complete = useExperiment(({ history }) => isComplete(history.present.css))
   return (
     <fieldset disabled={!complete} inert={!complete} className={complete ? '' : 'opacity-50'}>
       {children}

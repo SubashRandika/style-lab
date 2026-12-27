@@ -30,33 +30,59 @@ const connect = () =>
   })
 
 export const currentId = (property: string) => `current:${property}`
+const isCurrent = (id: string) => id.startsWith('current:')
+
+const isText = (one: unknown) => typeof one === 'string' && one.length <= MAX_SOURCE
 
 /** Saved data can be old, edited or damaged. Anything that is not complete is left alone. */
 export function readSaved(value: unknown): SavedExperiment | undefined {
   if (typeof value !== 'object' || value === null) return
   const { version, id, property, name, html, css, created, modified } = value as SavedExperiment
-  const text = (one: unknown) => typeof one === 'string' && one.length <= MAX_SOURCE
-  if (version !== 1 || ![id, property, html, css].every(text)) return
-  if (name !== null && !text(name)) return
+  if (version !== 1 || ![id, property, html, css].every(isText)) return
+  if (name !== null && !isText(name)) return
   if (!Number.isFinite(created) || !Number.isFinite(modified)) return
   return { version, id, property, name, html, css, created, modified }
 }
 
-export const loadSaved = (id: string) =>
-  withDatabase(async (db) => readSaved(await db.get('experiments', id)))
+/**
+ * The database cannot finish its work while a page is closing. So each change is first written to
+ * local storage, at once, and taken out when the database has it. What is left over waits there
+ * for the next visit. Without local storage everything still works, except for that last moment.
+ */
+const WAITING = 'stylelab:waiting:'
+function storage<T>(work: () => T) {
+  try {
+    return work()
+  } catch {
+    return undefined // Blocked, full or damaged.
+  }
+}
+const readWaiting = (id: string) =>
+  storage(() => {
+    const { property, html, css } = JSON.parse(localStorage.getItem(WAITING + id) ?? '{}')
+    return [property, html, css].every(isText)
+      ? { property: property as string, html: html as string, css: css as string }
+      : undefined
+  })
 
-const current = (id: string) => id.startsWith('current:')
+export async function loadSaved(id: string) {
+  const waiting = readWaiting(id)
+  if (waiting) await keep(id, waiting.property, waiting)
+  return withDatabase(async (db) => readSaved(await db.get('experiments', id)))
+}
 
 /**
  * Keeps the newest HTML and CSS of work in progress or of a named copy. A copy that was renamed or
  * deleted in another tab stays renamed or deleted. Returns false when there is nothing to update.
  */
-export const keep = (id: string, property: string, { html, css }: Source) =>
-  withDatabase(async (db) => {
+export async function keep(id: string, property: string, { html, css }: Source) {
+  const waiting = JSON.stringify({ property, html, css })
+  storage(() => localStorage.setItem(WAITING + id, waiting))
+  const kept = await withDatabase(async (db) => {
     const { store, done } = db.transaction('experiments', 'readwrite')
     const old = readSaved(await store.get(id))
     const now = Date.now()
-    if (old || current(id))
+    if (old || isCurrent(id))
       await store.put({
         ...(old ?? { version: 1, id, property, name: null, created: now }),
         html,
@@ -64,8 +90,14 @@ export const keep = (id: string, property: string, { html, css }: Source) =>
         modified: now,
       })
     await done
-    return Boolean(old) || current(id)
+    return Boolean(old) || isCurrent(id)
   })
+  // A newer change may be waiting by now. That one stays.
+  storage(() => {
+    if (localStorage.getItem(WAITING + id) === waiting) localStorage.removeItem(WAITING + id)
+  })
+  return kept
+}
 
 /** Saves a new named copy and returns its id. */
 export const saveCopy = (name: string, property: string, { html, css }: Source) =>
@@ -101,5 +133,14 @@ export const listSaved = () =>
       .sort((a, b) => b.modified - a.modified),
   )
 
-export const removeSaved = (id: string) => withDatabase((db) => db.delete('experiments', id))
-export const clearSaved = () => withDatabase((db) => db.clear('experiments'))
+export function removeSaved(id: string) {
+  storage(() => localStorage.removeItem(WAITING + id))
+  return withDatabase((db) => db.delete('experiments', id))
+}
+export function clearSaved() {
+  storage(() => {
+    for (const key of Object.keys(localStorage))
+      if (key.startsWith(WAITING)) localStorage.removeItem(key)
+  })
+  return withDatabase((db) => db.clear('experiments'))
+}

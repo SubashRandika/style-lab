@@ -96,8 +96,9 @@ export function Keeping(props: Props) {
           )
         }
       />
-      <p>
-        {state === 'ready' &&
+      {/* Takes up its space while loading, so that nothing below it moves. */}
+      <p className={state === 'loading' ? 'invisible' : ''}>
+        {(state === 'ready' || state === 'loading') &&
           (name === null
             ? 'Your changes are kept on this device.'
             : `This is your copy “${name}”. Changes to it are kept.`)}

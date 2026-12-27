@@ -13,6 +13,9 @@ const screens = [
   '/reference/property/margin',
   '/reference/selector/-webkit-slider-runnable-track',
   '/lab',
+  '/lab/justify-content',
+  '/lab/padding',
+  '/lab/background-color',
   '/studios',
   '/practice',
   '/settings',
@@ -27,9 +30,10 @@ test.beforeEach(async ({ page }) => {
 })
 test.afterEach(() => expect(errors).toEqual([]))
 
+/** Runs in every frame, and the preview has no storage. */
 const save = (page: Page, state: object) =>
   page.addInitScript(
-    (value) => localStorage.setItem('stylelab:preferences', value),
+    (value) => self === top && localStorage.setItem('stylelab:preferences', value),
     JSON.stringify({ version: 1, state }),
   )
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Main' })
@@ -154,7 +158,9 @@ test('dragging a panel edge is remembered too', async ({ page }) => {
 })
 
 test('damaged saved data does not break the lesson', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('stylelab:preferences', '{broken'))
+  await page.addInitScript(
+    () => self === top && localStorage.setItem('stylelab:preferences', '{broken'),
+  )
   await page.goto(LESSON)
   await expect(page.getByRole('heading', { level: 1, name: 'justify-content' })).toBeVisible()
   await expect(page.getByText('space-between', { exact: true })).toBeVisible()
