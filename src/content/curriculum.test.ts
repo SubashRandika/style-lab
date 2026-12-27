@@ -41,6 +41,11 @@ test('a broken lesson is refused', () => {
   expect(check({ experiment: 'nothing' })).toThrow(/unknown experiment/)
   expect(check({ facts: ['property:justify-contents'] })).toThrow(/unknown feature/)
   expect(check({ related: [{ id: 'property:gapp', note: 'x' }] })).toThrow(/unknown feature/)
+  expect(check({ examples: [{ experiment: 'nothing', note: 'x' }] })).toThrow(/unknown experiment/)
+  expect(check({ comparison: { text: 'x', a: '.other {}', b: '.site-nav {}' } })).toThrow(
+    /complete rule for its target/,
+  )
+  expect(check({ done: [...steps] })).toThrow(/counts as complete but has no visual/)
   expect(() => checkCurriculum({ ...all, lessons: [lesson, lesson] })).toThrow(/two lessons/)
   expect(() =>
     checkCurriculum({ ...all, lessons: [lesson, { ...lesson, slug: 'other' }] }),
@@ -59,7 +64,9 @@ test('a broken experiment is refused', () => {
   expect(attempt({ scene: 'nowhere' })).toThrow(/unknown scene/)
   expect(attempt({ also: ['float'] })).toThrow(/no control for float/)
   expect(attempt({ css: '.card { color: red' })).toThrow(/complete rule/)
-  expect(attempt({ property: 'width' })).toThrow(/two experiments/)
+  expect(attempt({ id: 'width', property: 'width' })).toThrow(/two experiments/)
+  expect(attempt({ id: 'fills' })).toThrow(/needs a title/)
+  expect(attempt({ id: 'fills', title: 'Fills' })).not.toThrow()
   const rule = { id: 'x', kind: 'context', when: { type: 'guess' }, explain: 'x' }
   expect(() =>
     checkCurriculum({
@@ -75,6 +82,7 @@ test('a lesson counts as complete only when every step is done', () => {
   expect(progressOf({ ...lesson, done: steps.slice(1) })).toBe('started')
   expect(progressOf({ ...lesson, done: [...steps] })).toBe('complete')
   expect(features.filter(({ progress }) => progress !== 'none').map(({ name }) => name)).toEqual([
+    'box-sizing',
     'justify-content',
   ])
 })

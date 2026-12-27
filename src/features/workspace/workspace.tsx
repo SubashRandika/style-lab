@@ -1,17 +1,17 @@
 'use client'
 
 import Link from 'next/link'
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { SplitPanels } from '@/components/ui/split-panels'
 import type { ExperimentData } from '@/content/experiments/data'
-import { lessonPath, type Lesson } from '@/content/lessons'
 import { FactList, type FactRow } from '@/features/reference/fact-list'
 import { Keeping } from '@/features/saved/keeping'
 import { ModeSelect } from '@/features/shell/mode-select'
-import { createExperiment } from '@/stores/experiment'
+import { createExperiment, type ExperimentStore } from '@/stores/experiment'
 import { setPanel, usePreferences } from '@/stores/preferences'
-import { BenchContext, useBench, useExperiment } from './context'
+import { BenchContext, useBench, useExperiment, type Side } from './context'
 import { ControlGroup, PropertyControl } from './controls'
+import type { LessonParts } from './lesson/teaching'
 import { Preview } from './preview'
 import { Section } from './section'
 
@@ -20,12 +20,18 @@ import { Section } from './section'
 // value outside Explorer. Each has its own boundary, so that waiting for one never holds up the rest of the page.
 const CodePanel = lazy(() => import('./code-panel').then((file) => ({ default: file.CodePanel })))
 const Outcome = lazy(() => import('./outcome').then((file) => ({ default: file.Outcome })))
+const Differences = lazy(() =>
+  import('./differences').then((file) => ({ default: file.Differences })),
+)
+const Teaching = lazy(() =>
+  import('./lesson/teaching').then((file) => ({ default: file.Teaching })),
+)
+const Task = lazy(() => import('./lesson/task').then((file) => ({ default: file.Task })))
 const Layers = lazy(() => import('./layers').then((file) => ({ default: file.Layers })))
 const TypedValue = lazy(() =>
   import('./typed-value').then((file) => ({ default: file.TypedValue })),
 )
 
-type LessonParts = { lesson: Lesson; related: { name: string; path: string; note: string }[] }
 export type WorkspaceProps = ExperimentData & {
   title: string
   /** True when the title is CSS code. */
@@ -48,8 +54,47 @@ const isTyping = (target: EventTarget | null) =>
 export function Workspace({ experiment, scene, properties, ...page }: WorkspaceProps) {
   const inspector = usePreferences((state) => state.inspector)
   const code = usePreferences((state) => state.code)
-  const [store] = useState(() =>
+  const [a] = useState(() =>
     createExperiment({ html: scene.html, css: experiment.css }, scene.target),
+  )
+  const [b, setB] = useState<ExperimentStore>()
+  const [side, setSide] = useState<Side>('a')
+  // Counted, so that starting one again brings it back into view.
+  const [lessonPair, setLessonPair] = useState(0)
+  const [task, setTask] = useState(0)
+  const store = side === 'b' && b ? b : a
+  const bench = useMemo(
+    () => ({
+      experiment,
+      scene,
+      properties,
+      store,
+      stores: { a, b },
+      side,
+      setSide,
+      compare: {
+        start(css?: { a: string; b: string }) {
+          if (css) a.getState().edit({ css: css.a })
+          const { present } = a.getState().history
+          setB(createExperiment({ ...present, css: css?.b ?? present.css }, scene.target))
+          // The first change someone makes should show a difference to their own work.
+          setSide(css ? 'a' : 'b')
+          setLessonPair((count) => (css ? count + 1 : 0))
+        },
+        stop() {
+          setB(undefined)
+          setSide('a')
+        },
+      },
+      practice: {
+        start(css: string) {
+          store.getState().edit({ css })
+          setTask((count) => count + 1)
+        },
+        stop: () => setTask(0),
+      },
+    }),
+    [experiment, scene, properties, store, a, b, side],
   )
 
   // The panels have their saved sizes one frame after this runs, so they can be shown.
@@ -72,7 +117,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
   }, [store])
 
   return (
-    <BenchContext value={{ experiment, scene, properties, store }}>
+    <BenchContext value={bench}>
       <div className="md:h-[calc(100dvh-3.5rem)] restoring:invisible">
         <SplitPanels
           title="Inspector"
@@ -88,10 +133,10 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
               onOpenChange={(open) => setPanel('code', { open })}
               onSizeChange={(size) => setPanel('code', { size })}
               main={<Stage {...page} />}
-              side={<Suspense>{code.open && <CodePanel />}</Suspense>}
+              side={<Suspense>{code.open && <CodePanel key={side} />}</Suspense>}
             />
           }
-          side={<Inspector {...page} />}
+          side={<Inspector {...page} lessonPair={lessonPair} task={task} />}
         />
       </div>
     </BenchContext>
@@ -101,7 +146,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
 type PageProps = Omit<WorkspaceProps, keyof ExperimentData>
 
 function Stage({ title, code, summary, more, savedId }: PageProps) {
-  const { store, experiment } = useBench()
+  const { stores, experiment } = useBench()
   return (
     <div
       role="group"
@@ -115,7 +160,7 @@ function Stage({ title, code, summary, more, savedId }: PageProps) {
         </h1>
         <p className="max-w-[62ch] text-lesson text-fg-2">{summary}</p>
         <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Keeping store={store} property={experiment.property} savedId={savedId} />
+          <Keeping store={stores.a} experiment={experiment.id} savedId={savedId} />
           <Link href={more.path} className="text-accent underline underline-offset-4">
             {more.label}
           </Link>
@@ -129,8 +174,13 @@ function Stage({ title, code, summary, more, savedId }: PageProps) {
   )
 }
 
-function Inspector({ facts, teaching }: PageProps) {
-  const { properties } = useBench()
+function Inspector({
+  facts,
+  teaching,
+  lessonPair,
+  task,
+}: PageProps & { lessonPair: number; task: number }) {
+  const { properties, stores } = useBench()
   const mode = usePreferences((state) => state.mode)
   const xray = usePreferences((state) => state.xray)
   const measured = useExperiment((state) => state.measurement !== undefined)
@@ -139,6 +189,10 @@ function Inspector({ facts, teaching }: PageProps) {
   const main = first!
   return (
     <>
+      <Suspense>
+        {task > 0 && teaching?.lesson.practice && <Task key={task} {...teaching.lesson.practice} />}
+      </Suspense>
+      <Suspense>{stores.b && <Differences key={lessonPair} arrive={lessonPair > 0} />}</Suspense>
       <Section
         title={explorer && main.control.type === 'choice' ? 'Values to learn first' : 'Value'}
       >
@@ -148,27 +202,28 @@ function Inspector({ facts, teaching }: PageProps) {
       </Section>
       <Suspense>{measured && <Outcome />}</Suspense>
       <Suspense>{measured && xray && <Layers />}</Suspense>
-      {!explorer && (
-        <>
-          <Section title="Change it together with">
-            <ControlGroup>
-              <div className="flex flex-col gap-5">
-                {others.map((info) => (
-                  <PropertyControl key={info.property} info={info} />
-                ))}
-              </div>
-            </ControlGroup>
-          </Section>
-          <Section title="Type any value">
-            <ControlGroup>
-              <Suspense>
-                <TypedValue />
-              </Suspense>
-            </ControlGroup>
-          </Section>
-        </>
+      {/* A task can need any of these controls, so Explorer shows them while one is running. */}
+      {(!explorer || task > 0) && (
+        <Section title="Change it together with">
+          <ControlGroup>
+            <div className="flex flex-col gap-5">
+              {others.map((info) => (
+                <PropertyControl key={info.property} info={info} />
+              ))}
+            </div>
+          </ControlGroup>
+        </Section>
       )}
-      {teaching && <Teaching {...teaching} explorer={explorer} />}
+      {!explorer && (
+        <Section title="Type any value">
+          <ControlGroup>
+            <Suspense>
+              <TypedValue />
+            </Suspense>
+          </ControlGroup>
+        </Section>
+      )}
+      <Suspense>{teaching && <Teaching {...teaching} />}</Suspense>
       {main.requires.length > 0 && (
         <Section title="What it depends on">
           <ul className="flex flex-col gap-2 text-fg-2">
@@ -183,36 +238,6 @@ function Inspector({ facts, teaching }: PageProps) {
           <FactList rows={facts} />
         </Section>
       )}
-    </>
-  )
-}
-
-function Teaching({ lesson, related, explorer }: LessonParts & { explorer: boolean }): ReactNode {
-  useEffect(() => {
-    usePreferences.setState({ lastLesson: lessonPath(lesson) })
-  }, [lesson])
-  return (
-    <>
-      <Section title="Why it works this way">
-        <p className="text-fg-2">{lesson.why}</p>
-      </Section>
-      {!explorer && (
-        <Section title="Works together with">
-          <ul className="flex flex-col gap-2">
-            {related.map(({ name, path, note }) => (
-              <li key={path}>
-                <Link href={path} className="font-mono text-accent underline underline-offset-4">
-                  {name}
-                </Link>
-                <p className="text-fg-2">{note}</p>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-      <Section title="Common mistake">
-        <p className="text-fg-2">{lesson.mistake}</p>
-      </Section>
     </>
   )
 }

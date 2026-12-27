@@ -79,6 +79,24 @@ export const properties: PropertyInfo[] = [
     ],
   },
   {
+    property: 'border-width',
+    control: { type: 'length', units: [px(40, 4)], keywords: ['thin', 'medium', 'thick'] },
+    requires: [
+      {
+        id: 'needs-border-style',
+        kind: 'context',
+        when: {
+          type: 'computed',
+          property: 'border-style',
+          is: 'one-of',
+          values: ['none', 'hidden'],
+        },
+        explain: 'A border has no width until it has a style.',
+        fix: { property: 'border-style', value: 'solid' },
+      },
+    ],
+  },
+  {
     property: 'border-radius',
     control: { type: 'length', units: [px(120, 12), percent(50, 50)], keywords: [] },
     requires: [],
@@ -100,7 +118,15 @@ export const properties: PropertyInfo[] = [
         },
       ],
     },
-    requires: [],
+    requires: [
+      {
+        id: 'needs-padding-or-border',
+        kind: 'context',
+        when: { type: 'measured', what: 'padding-and-border', atMost: 0 },
+        explain:
+          'It needs padding or a border. Without them there is nothing to include, so both values give the same size.',
+      },
+    ],
   },
   {
     property: 'display',

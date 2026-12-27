@@ -11,13 +11,13 @@ export type ExperimentData = {
 }
 
 /** Everything the workspace needs. curriculum.ts has checked that every part exists. */
-export function experimentData(property: string): ExperimentData | undefined {
-  const experiment = experiments.find((one) => one.property === property)
+export function experimentData(id: string): ExperimentData | undefined {
+  const experiment = experiments.find((one) => one.id === id)
   if (!experiment) return
   return {
     experiment,
     scene: scenes.find(({ id }) => id === experiment.scene)!,
-    properties: [property, ...experiment.also].map((name) =>
+    properties: [experiment.property, ...experiment.also].map((name) =>
       properties.find((one) => one.property === name)!,
     ),
   }

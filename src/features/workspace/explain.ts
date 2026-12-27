@@ -89,6 +89,16 @@ export function explain(property: string, control: Control, measurement: Measure
         '.',
         ...(overflow.x > 0 ? [' Its content sticks out by ', px(overflow.x), '.'] : []),
       ]
+    case 'box-sizing':
+      return [
+        `${note ?? ''} On screen the box is `,
+        px(rect.width),
+        ' wide: ',
+        px(content.width),
+        ' of content and ',
+        ...around('width', 3, 1),
+        '.',
+      ]
     case 'height':
       return [
         'On screen it is ',

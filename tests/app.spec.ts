@@ -3,6 +3,8 @@ import { expect, test, type Page } from '@playwright/test'
 
 const LESSON = '/learn/flexbox/justify-content'
 const screens = [
+  '/learn/box-model/box-sizing',
+  '/lab/plan-picker',
   '/',
   '/welcome',
   '/learn',
@@ -80,7 +82,7 @@ for (const screen of screens) {
     // Links to specifications and MDN come from the data packages and are not requested here.
     const own = links.map((link) => new URL(link)).filter(({ origin }) => origin === baseURL)
     const paths = [...new Set(own.map(({ pathname }) => pathname))]
-    // The curriculum links to every feature: 935 facts pages, one lesson and 24 modules.
+    // The curriculum links to every feature: to its facts page or lesson, and to 24 modules.
     expect(paths.length).toBeGreaterThan(screen === '/learn' ? 960 : 0)
     // Plain fetch: Playwright's own requests are recorded in the trace, which takes far longer.
     const broken: string[] = []

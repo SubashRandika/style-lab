@@ -16,7 +16,7 @@ const condition = z.discriminatedUnion('type', [
   }),
   z.strictObject({
     type: z.literal('measured'),
-    what: z.literal('free-space'),
+    what: z.enum(['free-space', 'padding-and-border']),
     atMost: number,
   }),
 ])
@@ -73,7 +73,11 @@ export const sceneSchema = z.strictObject({
 })
 
 export const experimentSchema = z.strictObject({
-  /** The property it is about, which also names its address. */
+  /** Names its address and the work saved with it, so it never changes. */
+  id: z.string().regex(/^[a-z-]+$/),
+  /** Only for an experiment about more than one property. Otherwise the id is the property. */
+  title: text.optional(),
+  /** The property with the main control. */
   property,
   summary: text,
   scene: text,

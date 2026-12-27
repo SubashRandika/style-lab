@@ -63,10 +63,10 @@ export const entries: Entry[] = [
     words: module.summary,
     weight: 1.5,
   })),
-  ...experiments.map(({ property, summary }): Entry => ({
-    id: `experiment:${property}`,
-    path: experimentPath(property),
-    title: `Experiment with ${property}`,
+  ...experiments.map(({ id, title, summary }): Entry => ({
+    id: `experiment:${id}`,
+    path: experimentPath(id),
+    title: title ?? `Experiment with ${id}`,
     detail: 'Property Lab',
     words: summary,
     weight: 0.9,

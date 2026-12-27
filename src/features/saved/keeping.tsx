@@ -11,15 +11,15 @@ import { NameDialog } from './name-dialog'
 const DELAY = 300
 
 type State = 'loading' | 'ready' | 'missing' | 'unavailable'
-type Props = { store: ExperimentStore; property: string; savedId?: string }
+type Props = { store: ExperimentStore; experiment: string; savedId?: string }
 
 /** Brings back earlier work, then keeps every change on this device without being asked. */
-function useKeeping({ store, property, savedId }: Props) {
+function useKeeping({ store, experiment, savedId }: Props) {
   const [state, setState] = useState<State>('loading')
   const [name, setName] = useState<string | null>(null)
 
   useEffect(() => {
-    const id = savedId ?? currentId(property)
+    const id = savedId ?? currentId(experiment)
     let ready = false
     let opening = false
     let changed = false
@@ -30,7 +30,7 @@ function useKeeping({ store, property, savedId }: Props) {
       clearTimeout(timer)
       if (!ready || !changed) return
       changed = false
-      keep(id, property, store.getState().history.present).then(
+      keep(id, experiment, store.getState().history.present).then(
         (kept) => !kept && setState('missing'),
         () => setState('unavailable'),
       )
@@ -47,7 +47,7 @@ function useKeeping({ store, property, savedId }: Props) {
     loadSaved(id).then(
       (found) => {
         if (stopped) return
-        if (savedId && found?.property !== property) return setState('missing')
+        if (savedId && found?.property !== experiment) return setState('missing')
         // A change made while this was loading is newer than what was saved.
         if (found && !changed) {
           opening = true
@@ -72,13 +72,13 @@ function useKeeping({ store, property, savedId }: Props) {
       removeEventListener('pagehide', write)
       document.removeEventListener('visibilitychange', onHide)
     }
-  }, [store, property, savedId])
+  }, [store, experiment, savedId])
 
   return { state, name }
 }
 
 export function Keeping(props: Props) {
-  const { store, property } = props
+  const { store, experiment } = props
   const { state, name } = useKeeping(props)
   const [result, setResult] = useState<{ name: string } | 'failed'>()
 
@@ -88,9 +88,9 @@ export function Keeping(props: Props) {
         trigger="Save a copy"
         title="Save a copy"
         action="Save"
-        initial={`${property} experiment`}
+        initial={`${experiment} experiment`}
         onName={(chosen) =>
-          saveCopy(chosen, property, store.getState().history.present).then(
+          saveCopy(chosen, experiment, store.getState().history.present).then(
             () => setResult({ name: chosen }),
             () => setResult('failed'),
           )
@@ -106,7 +106,7 @@ export function Keeping(props: Props) {
           <>
             This saved copy is not on this device any more, so changes here are not kept.{' '}
             <Link
-              href={experimentPath(property)}
+              href={experimentPath(experiment)}
               className="text-accent underline underline-offset-4"
             >
               Open the experiment without it

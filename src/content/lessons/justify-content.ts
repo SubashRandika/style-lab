@@ -32,8 +32,12 @@ export const justifyContent: Lesson = {
       note: 'Works across the other axis: up and down in a row.',
     },
   ],
-  mistake:
-    'Using it to centre something vertically in a row. In a row the main axis runs sideways, so align-items is the property you need.',
+  mistakes: [
+    {
+      title: 'Using it to centre something vertically in a row',
+      text: 'In a row the main axis runs sideways, so align-items is the property you need.',
+    },
+  ],
   experiment: 'justify-content',
   keywords: ['flex', 'align', 'centre', 'spacing', 'main axis'],
   done: ['lesson', 'controls', 'example', 'tests'],

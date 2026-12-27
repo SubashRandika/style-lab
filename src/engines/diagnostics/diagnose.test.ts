@@ -39,6 +39,11 @@ const subjects: Subject[] = [
         when: { type: 'measured', what: 'free-space', atMost: 0 },
         explain: 'needs space',
       },
+      {
+        id: 'edges',
+        when: { type: 'measured', what: 'padding-and-border', atMost: 0 },
+        explain: 'needs padding or a border',
+      },
     ],
   },
 ]
@@ -90,6 +95,7 @@ test('each reason is found', () => {
   expect(ids('', measurement(box({}, { display: 'none' })))).toEqual(['hidden'])
   const full = box({ rect: { x: 10, y: 0, width: 240, height: 50 } })
   expect(ids('', measurement(full))).toEqual(['space'])
+  expect(ids('', measurement(box({ padding: [0, 0, 0, 0] })))).toEqual(['edges'])
   expect(ids('', measurement(box(), [{ name: 'gap', by: '#b' }]))).toEqual(['overridden:gap'])
 })
 

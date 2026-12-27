@@ -1,0 +1,132 @@
+'use client'
+
+import Link from 'next/link'
+import { useEffect, type ReactNode } from 'react'
+import { Accordion } from '@/components/ui/accordion'
+import { Button } from '@/components/ui/button'
+import { lessonPath, type Lesson } from '@/content/lessons'
+import { setXray, usePreferences } from '@/stores/preferences'
+import { useBench } from '../context'
+import { Section } from '../section'
+import { ShowButton } from './show-button'
+
+export type LessonParts = {
+  lesson: Lesson
+  related: { name: string; path: string; note: string }[]
+  examples: { title: string; path: string; note: string }[]
+}
+
+type Shown = Lesson['mistakes']
+const link = 'inline-block py-0.5 text-accent underline underline-offset-4'
+
+const List = ({ items }: { items: Shown }) => (
+  <ul className="flex flex-col gap-4">
+    {items.map(({ title, text, css }) => (
+      <li key={title} className="flex flex-col items-start gap-2">
+        <div>
+          <p className="font-medium text-fg">{title}</p>
+          <p>{text}</p>
+        </div>
+        {css && <ShowButton css={css} title={title} />}
+      </li>
+    ))}
+  </ul>
+)
+
+/** Everything a lesson says. The controls and the measurements above it are the playground. */
+export function Teaching({ lesson, related, examples }: LessonParts) {
+  const { compare, practice: running } = useBench()
+  const xray = usePreferences((state) => state.xray)
+  const explorer = usePreferences((state) => state.mode === 'explorer')
+  useEffect(() => {
+    usePreferences.setState({ lastLesson: lessonPath(lesson) })
+  }, [lesson])
+  const { visual, comparison, advanced, practice, remember } = lesson
+
+  const sections: { id: string; title: string; content: ReactNode }[] = []
+  const add = (id: string, title: string, content: ReactNode) =>
+    content && sections.push({ id, title, content })
+  add(
+    'examples',
+    'On real pages',
+    examples.length > 0 && (
+      <ul className="flex flex-col gap-3">
+        {examples.map(({ title, path, note }) => (
+          <li key={path}>
+            <Link href={path} className={link}>
+              {title}
+            </Link>
+            <p>{note}</p>
+          </li>
+        ))}
+      </ul>
+    ),
+  )
+  add(
+    'related',
+    'Works together with',
+    <ul className="flex flex-col gap-3">
+      {related.map(({ name, path, note }) => (
+        <li key={path}>
+          <Link href={path} className={`font-mono ${link}`}>
+            {name}
+          </Link>
+          <p>{note}</p>
+        </li>
+      ))}
+    </ul>,
+  )
+  add('mistakes', 'Common mistakes', <List items={lesson.mistakes} />)
+  add(
+    'comparison',
+    'Compare',
+    comparison && (
+      <div className="flex flex-col items-start gap-2">
+        <p>{comparison.text}</p>
+        <Button onPress={() => compare.start(comparison)}>Compare them in the preview</Button>
+      </div>
+    ),
+  )
+  add('advanced', 'Going further', advanced && <List items={advanced} />)
+  add(
+    'practice',
+    'Practice',
+    practice && (
+      <div className="flex flex-col items-start gap-2">
+        <p>{practice.task}</p>
+        <Button onPress={() => running.start(practice.css)}>Start the task</Button>
+      </div>
+    ),
+  )
+
+  return (
+    <>
+      {visual && (
+        <Section title="See it">
+          <p className="mb-2 text-fg-2">{visual}</p>
+          {!xray && <Button onPress={() => setXray(true)}>Turn on X-Ray</Button>}
+        </Section>
+      )}
+      <Section title="Why it works this way">
+        <p className="text-fg-2">{lesson.why}</p>
+      </Section>
+      {/* A beginner opens these when ready for them. A new key applies the choice for the new mode. */}
+      <div className="px-4">
+        <Accordion
+          key={String(explorer)}
+          items={sections}
+          defaultOpen={explorer ? [] : sections.map(({ id }) => id)}
+        />
+      </div>
+      {remember && (
+        <Section title="Remember">
+          <ul className="flex list-disc flex-col gap-1 pl-5 text-fg-2">
+            {remember.map((one) => (
+              <li key={one}>{one}</li>
+            ))}
+          </ul>
+        </Section>
+      )}
+    </>
+  )
+}

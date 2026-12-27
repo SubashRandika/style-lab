@@ -464,6 +464,123 @@ test('the X-Ray says in numbers what it draws, and how the size adds up', async 
   await expect(xray).toBeHidden()
 })
 
+// ---------------------------------------------------------------- a full lesson
+
+const BOX_SIZING = '/learn/box-model/box-sizing'
+const SECTIONS = [
+  'On real pages',
+  'Works together with',
+  'Common mistakes',
+  'Compare',
+  'Going further',
+  'Practice',
+]
+
+test('a full lesson has all its parts, and Explorer opens the later ones on request', async ({
+  page,
+}) => {
+  await open(page, BOX_SIZING, 'explorer')
+  for (const title of ['See it', 'Why it works this way', 'Remember'])
+    await expect(page.getByRole('heading', { name: title })).toBeVisible()
+  const part = (name: string) => page.getByRole('button', { name, exact: true })
+  for (const name of SECTIONS) await expect(part(name)).toHaveAttribute('aria-expanded', 'false')
+  await part('Common mistakes').click()
+  await page.getByRole('button', { name: /Show it in the preview for “Adding padding/ }).click()
+  const sticksOut = () =>
+    target(page).evaluate((card) => card.getBoundingClientRect().right > innerWidth)
+  await expect.poll(sticksOut).toBe(true)
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect.poll(() => computed(page, 'width')).toBe('240px')
+
+  await page.getByRole('button', { name: 'Turn on X-Ray' }).click()
+  await expect(section(page, 'X-Ray')).toBeVisible()
+
+  await page.getByRole('radio', { name: 'Experimenter' }).first().check()
+  for (const name of SECTIONS) await expect(part(name)).toHaveAttribute('aria-expanded', 'true')
+  await page.getByRole('link', { name: 'Three choices in one row' }).click()
+  await expect(page).toHaveURL('/lab/plan-picker')
+  await measured(page)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Three choices in one row')
+  await page.getByRole('link', { name: 'Open the lesson' }).click()
+  await expect(page).toHaveURL(BOX_SIZING)
+})
+
+test('two versions are compared under equal conditions and changed separately', async ({
+  page,
+}) => {
+  await open(page, BOX_SIZING)
+  await page.getByRole('button', { name: 'Compare them in the preview' }).click()
+  const differs = section(page, 'What differs')
+  await expect(differs.getByRole('heading')).toBeFocused()
+  await expect(differs.getByRole('row', { name: /^Size on screen/ })).toContainText('288 × ')
+  await expect(differs.getByRole('row', { name: /^box-sizing/ })).toHaveText(
+    'box-sizingcontent-boxborder-box',
+  )
+  const frame = (name: string) => page.locator(`iframe[title^="Preview ${name}:"]`)
+  const size = async (name: string) => {
+    const { width, height } = (await frame(name).boundingBox())!
+    return [width, height]
+  }
+  expect(await size('A')).toEqual(await size('B'))
+  const card = (name: string) => frame(name).contentFrame().locator('.card')
+  const width = (name: string) =>
+    card(name).evaluate((element) => element.getBoundingClientRect().width)
+  expect([await width('A'), await width('B')]).toEqual([288, 240])
+
+  // The controls change A, then B. Clicking in a preview switches to it.
+  await page.getByRole('radio', { name: 'border-box' }).check()
+  await expect(differs).toContainText('The browser measures the same for A and B.')
+  await card('B').click({ position: { x: 100, y: 40 } })
+  await expect(page.getByRole('radio', { name: 'B', exact: true })).toBeChecked()
+  await setNumber(page, 'width, exact value', '222')
+  await expect.poll(() => width('B')).toBe(222)
+  expect(await width('A')).toBe(240)
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect.poll(() => width('B')).toBe(240)
+
+  // Only A is the learner's own work.
+  const toggle = page.getByRole('switch', { name: 'Compare' })
+  await toggle.focus()
+  await page.keyboard.press('Space')
+  await expect(page.locator('iframe')).toHaveCount(1)
+  await kept(page)
+  await page.reload()
+  await measured(page)
+  await expect(page.getByRole('radio', { name: 'border-box' })).toBeChecked()
+  await toggle.focus()
+  await page.keyboard.press('Space')
+  await expect(page.getByRole('radio', { name: 'B', exact: true })).toBeChecked()
+  await expect(differs).toContainText('The browser measures the same for A and B.')
+})
+
+test('a task accepts every solution that works, also in Explorer', async ({ page }) => {
+  await open(page, BOX_SIZING, 'explorer')
+  await page.getByRole('button', { name: 'Practice', exact: true }).click()
+  await page.getByRole('button', { name: 'Start the task' }).click()
+  const task = section(page, 'Your task')
+  await expect(task.getByRole('heading')).toBeFocused()
+  await expect(task.getByRole('listitem')).toHaveText([
+    'Not yet: Width on screen: 300px. Now 324px',
+    'Not yet: Padding on every side: at least 24px. Now 8px',
+    'Done: Border on every side: 4px. Now 4px',
+  ])
+  const solved = task.getByText('Solved.')
+  await setNumber(page, 'padding, exact value', '24')
+  await expect(solved).toBeHidden()
+  // One way: let the width cover the whole box.
+  await page.getByRole('radio', { name: 'border-box' }).check()
+  await expect(solved).toBeVisible()
+  // The other: take padding and border off the width.
+  await page.getByRole('radio', { name: 'content-box' }).check()
+  await expect(solved).toBeHidden()
+  await setNumber(page, 'width, exact value', '244')
+  await expect(solved).toBeVisible()
+  await task.getByRole('button', { name: 'Start again' }).click()
+  await expect(solved).toBeHidden()
+  await task.getByRole('button', { name: 'Close the task' }).click()
+  await expect(task).toBeHidden()
+})
+
 // ---------------------------------------------------------------- saving
 
 test('work is kept across a reload, and shared by the lesson and the lab', async ({ page }) => {
@@ -553,6 +670,42 @@ test('without storage everything works, and it says that nothing is kept', async
   await expect(page.getByText('The copy could not be saved.')).toBeVisible()
   await page.goto('/lab')
   await expect(page.getByText('nothing can be saved here')).toBeVisible()
+})
+
+test('work saved by the first version still opens', async ({ page }) => {
+  await page.goto('/lab')
+  await page.evaluate(
+    () =>
+      new Promise<void>((done, fail) => {
+        const request = indexedDB.open('stylelab', 1)
+        request.onerror = () => fail(request.error)
+        request.onupgradeneeded = () =>
+          request.result.createObjectStore('experiments', { keyPath: 'id' })
+        request.onsuccess = () => {
+          const work = request.result.transaction('experiments', 'readwrite')
+          // Exactly what Phase 4 wrote. Do not change these records.
+          const record = {
+            version: 1,
+            property: 'width',
+            html: '<article class="card">Old</article>',
+            created: 1766800000000,
+            modified: 1766800000000,
+          }
+          const css = (width: number) => `.card {\n  width: ${width}px;\n}`
+          const store = work.objectStore('experiments')
+          store.put({ ...record, id: 'current:width', name: null, css: css(123) })
+          store.put({ ...record, id: 'copy:1766800000000', name: 'Old copy', css: css(234) })
+          work.oncomplete = () => (request.result.close(), done())
+        }
+      }),
+  )
+  await page.goto('/lab/width')
+  await kept(page)
+  await expect.poll(() => computed(page, 'width')).toBe('123px')
+  await page.goto('/lab')
+  await page.getByRole('link', { name: 'Old copy' }).click()
+  await expect(page.getByText('This is your copy “Old copy”')).toBeVisible()
+  await expect.poll(() => computed(page, 'width')).toBe('234px')
 })
 
 test('damaged saved work is ignored', async ({ page }) => {

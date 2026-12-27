@@ -142,10 +142,10 @@
     position: sticky;
     top: 3.5rem;
     z-index: 10;
-    height: 40dvh;
+    height: 45dvh;
   }
   /* Keeps a focused control out from under the preview and the bottom bar. */
   html:has(.bench) {
-    scroll-padding: calc(3.5rem + 40dvh + 0.5rem) 0 4rem;
+    scroll-padding: calc(3.5rem + 45dvh + 0.5rem) 0 4rem;
   }
 }

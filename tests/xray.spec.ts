@@ -141,32 +141,42 @@ async function row(page: Page, y: number, points: number[]) {
 }
 const hex = (colour: string) => [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)).join()
 
-test('every edge is drawn where it was measured, also after scrolling and against hostile styles', async ({
-  page,
-}) => {
-  await start(page)
-  // At x: margin 20, border 50, padding 60, content 80.
-  const css = `body { margin: 0; height: 2000px; background: #fff }
-    #target { margin: 40px 0 0 50px; width: 200px; height: 120px; padding: 20px; border: 10px solid #fff }
-    *, html > div, html > div * { opacity: 0.99; }
-    html > div, div[popover] { display: none !important; transform: scale(0) !important; inset: 90% !important }`
-  const html = '<p id="target"></p>'
-  const edges = [0, 50, 60, 80]
-  const drawn = ['#9a450a', '#6e5600', '#2c6620', '#1d5fa8'].map(hex)
-  const plain = async (y: number) => {
+const EDGES = [0, 50, 60, 80]
+const DRAWN = ['#9a450a', '#6e5600', '#2c6620', '#1d5fa8'].map(hex)
+// At x: margin 0, border 50, padding 60, content 80.
+const box = `body { margin: 0; height: 2000px; background: #fff }
+  #target { margin: 40px 0 0 50px; width: 200px; height: 120px; padding: 20px; border: 10px solid #fff }`
+const html = '<p id="target"></p>'
+const styles: [string, string][] = [
+  ['ordinary styles', ''],
+  ['an element above everything', '#target { position: relative; z-index: 2147483647 }'],
+  ['a see-through element', '#target { opacity: 0.99 }'],
+  ['a see-through page', 'html { opacity: 0.99 }'],
+  ['rules that hide every div', 'div, html > div, div[popover] { display: none !important }'],
+  [
+    'rules that move every div',
+    'div, div[popover] { transform: scale(0) !important; inset: 90% !important; opacity: 0 !important }',
+  ],
+]
+for (const [name, extra] of styles)
+  test(`every edge is drawn where it was measured, with ${name}`, async ({ page }) => {
+    await start(page)
+    const css = box + extra
     await show(page, { html, css })
-    const colours = await row(page, y, edges)
-    for (const colour of drawn) expect(colours).not.toContain(colour)
-  }
-  await plain(85)
-  await show(page, { html, css, xray: 'box' })
-  expect(await row(page, 85, edges)).toEqual(drawn)
+    const before = await row(page, 85, EDGES)
+    for (const colour of DRAWN) expect(before).not.toContain(colour)
+    await show(page, { html, css, xray: 'box' })
+    expect(await row(page, 85, EDGES)).toEqual(DRAWN)
+  })
 
+test('the X-Ray stays in place when the page scrolls', async ({ page }) => {
+  await start(page)
+  await show(page, { html, css: box, xray: 'box' })
   await bench(page)
     .locator('html')
     .evaluate(() => scrollTo(0, 30))
-  const scrolled = await show(page, { html, css, xray: 'box' })
-  expect(scrolled.target!.rect.y).toBe(10)
+  const { target } = await show(page, { html, css: box, xray: 'box' })
+  expect(target!.rect.y).toBe(10)
   // The top edge of the content was at 70 and is now at 40.
   expect(await row(page, 40, [100])).toEqual([hex('#1d5fa8')])
 })

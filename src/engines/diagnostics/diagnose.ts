@@ -10,7 +10,7 @@ import { measureFlow } from './flow'
 
 type Condition =
   | { type: 'computed'; property: string; is: 'one-of' | 'none-of'; values: string[] }
-  | { type: 'measured'; what: 'free-space'; atMost: number }
+  | { type: 'measured'; what: 'free-space' | 'padding-and-border'; atMost: number }
 type Rule = {
   id: string
   when: Condition
@@ -27,6 +27,8 @@ export type Problem = {
 
 const applies = (when: Condition, measurement: Measurement) => {
   const target = measurement.target!
+  if (when.type === 'measured' && when.what === 'padding-and-border')
+    return Math.max(...target.padding, ...target.border) <= when.atMost
   if (when.type === 'measured') {
     const flow = measureFlow(target)
     // Each line of a wrapping flex container has its own free space, and only the first is measured.

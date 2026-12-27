@@ -3,7 +3,21 @@ import { useStore } from 'zustand'
 import type { ExperimentData } from '@/content/experiments/data'
 import type { ExperimentStore } from '@/stores/experiment'
 
-type Bench = ExperimentData & { store: ExperimentStore }
+export type Side = 'a' | 'b'
+type Bench = ExperimentData & {
+  /** The experiment that the controls, the code and the measurements are about. */
+  store: ExperimentStore
+  /** A is the learner's work and is kept. B exists only while comparing. */
+  stores: { a: ExperimentStore; b?: ExperimentStore }
+  side: Side
+  setSide: (side: Side) => void
+  compare: {
+    /** With the CSS for both sides, or without it to start from two copies of the current work. */
+    start: (css?: { a: string; b: string }) => void
+    stop: () => void
+  }
+  practice: { start: (css: string) => void; stop: () => void }
+}
 
 export const BenchContext = createContext<Bench | null>(null)
 

@@ -87,6 +87,8 @@ export const setMode = (mode: Mode) =>
 export const setPanel = (panel: 'inspector' | 'code', change: Partial<PanelState>) =>
   set((state) => ({ [panel]: { ...state[panel], ...change } }))
 
+export const setXray = (xray: boolean) => set({ xray })
+
 export const resetLayout = () => set(layoutDefaults)
 
 export function clearPreferences() {

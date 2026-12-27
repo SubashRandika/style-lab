@@ -2,7 +2,7 @@
 
 Generated from the registry and the lessons by `npm run coverage:update`. Do not edit it by hand: a test fails if it is out of date.
 
-**0 of 608 stable features have a complete lesson (0%).** 1 more has a lesson in progress. Having a facts page does not count as coverage.
+**1 of 608 stable features have a complete lesson (0.2%).** 1 more has a lesson in progress. Having a facts page does not count as coverage.
 
 "Stable" means it works in every major browser and is neither deprecated nor vendor-specific. P19-AC02 is measured against that number.
 
@@ -15,7 +15,7 @@ Generated from the registry and the lessons by `npm run coverage:update`. Do not
 | Cascade and inheritance                | 4        | 4      | 0               | 0              | 4             |
 | Colours                                | 4        | 2      | 0               | 0              | 4             |
 | Units, values and functions            | 41       | 39     | 0               | 0              | 41            |
-| Box model and sizing                   | 47       | 36     | 0               | 0              | 47            |
+| Box model and sizing                   | 47       | 36     | 1               | 0              | 46            |
 | Typography and text                    | 108      | 74     | 0               | 0              | 108           |
 | Backgrounds                            | 14       | 14     | 0               | 0              | 14            |
 | Borders and outlines                   | 113      | 67     | 0               | 0              | 113           |
@@ -51,6 +51,7 @@ A lesson is complete when all five steps are done.
 
 | Feature           | Lesson | Controls | Example | Visualisation | Tests |
 | ----------------- | ------ | -------- | ------- | ------------- | ----- |
+| `box-sizing`      | Done   | Done     | Done    | Done          | Done  |
 | `justify-content` | Done   | Done     | Done    | Not yet       | Done  |
 
 ## Gaps in the sources

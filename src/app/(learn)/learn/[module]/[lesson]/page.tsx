@@ -32,6 +32,11 @@ export default async function LessonPage({ params }: Props) {
     const { name, path } = features.find((feature) => feature.id === id)!
     return { name, path, note }
   })
+  const examples = (lesson.examples ?? []).map(({ experiment: id, note }) => ({
+    title: experimentData(id)!.experiment.title ?? id,
+    path: experimentPath(id),
+    note,
+  }))
   return (
     <Workspace
       {...experimentData(lesson.experiment)!}
@@ -39,7 +44,7 @@ export default async function LessonPage({ params }: Props) {
       code={lesson.code}
       summary={lesson.summary}
       more={{ label: 'Open it in the Property Lab', path: experimentPath(lesson.experiment) }}
-      teaching={{ lesson, related }}
+      teaching={{ lesson, related, examples }}
       facts={factRows(factById.get(lesson.facts[0]!)!)}
     />
   )

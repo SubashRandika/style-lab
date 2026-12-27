@@ -12,7 +12,7 @@ type Copy = SavedExperiment & { name: string }
 
 const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
 
-export function SavedList() {
+export function SavedList({ titles }: { titles: Record<string, string> }) {
   const heading = useRef<HTMLHeadingElement>(null)
   const [copies, setCopies] = useState<Copy[] | 'unavailable'>()
   const [status, setStatus] = useState('')
@@ -66,7 +66,8 @@ export function SavedList() {
                   {name}
                 </Link>
                 <p className="text-fg-2">
-                  <code className="font-mono">{property}</code>, changed {date.format(modified)}
+                  {titles[property] ?? <code className="font-mono">{property}</code>}, changed{' '}
+                  {date.format(modified)}
                 </p>
               </div>
               <div className="flex gap-2">

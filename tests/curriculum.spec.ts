@@ -65,11 +65,12 @@ test('fast typing in the filter loses nothing, and other links reset it', async 
   await expect(field).toHaveValue('')
 })
 
-test('exactly one feature has a lesson, and impossible filters explain themselves', async ({
+test('features with a lesson can be listed, and impossible filters explain themselves', async ({
   page,
 }) => {
   await page.goto('/learn?lesson=yes')
-  await expect(total(page)).toHaveText('1 feature')
+  await expect(total(page)).toHaveText('2 features')
+  await expect(page.getByRole('main').getByText('Lesson complete')).toBeVisible()
   await expect(page.getByRole('main').getByText('Lesson started')).toBeVisible()
   await page.getByLabel('Kind').selectOption('Selectors')
   await expect(page.getByText('Nothing matches all of these filters')).toBeVisible()

@@ -9,6 +9,8 @@ export type Source = { html: string; css: string }
 export const MAX_SOURCE = 200_000
 
 type State = {
+  /** What Reset goes back to. */
+  initial: Source
   history: History<Source>
   /** Address of the element picked in the preview, or null for the one being changed. */
   selected: string | null
@@ -37,6 +39,7 @@ export function createExperiment(initial: Source, target: string) {
         return change(history, { html, css }, key)
       })
     return {
+      initial,
       history: startHistory(initial),
       selected: null,
       measurement: undefined,

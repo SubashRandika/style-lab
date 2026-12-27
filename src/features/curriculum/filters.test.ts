@@ -12,7 +12,7 @@ test('no filters show everything', () => {
 })
 
 test('filters combine', () => {
-  expect(names('lesson=yes')).toEqual(['justify-content'])
+  expect(names('lesson=yes')).toEqual(['box-sizing', 'justify-content'])
   expect(names('module=flexbox&q=WRAP')).toEqual(['flex-wrap'])
   expect(names('module=flexbox&kind=selector')).toEqual([])
   expect(names('support=deprecated&kind=property')).toContain('clip')

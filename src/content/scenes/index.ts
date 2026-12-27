@@ -91,4 +91,72 @@ p {
   border-top: 1px solid #aab4c2;
 }`,
   },
+  {
+    id: 'sign-up-form',
+    title: 'Sign-up form',
+    target: '.field',
+    html: `<form class="form">
+  <label for="email">Email</label>
+  <input class="field" id="email" type="email" placeholder="you@example.com">
+  <button>Send me the news</button>
+</form>`,
+    base: `${page}
+
+.form {
+  max-width: 280px;
+  padding: 16px;
+  background: #e6e9ee;
+}
+
+label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.field {
+  margin: 0 0 12px;
+  border-color: #55606f;
+  font: inherit;
+  color: inherit;
+  background: #ffffff;
+}
+
+button {
+  padding: 10px 14px;
+  border: 0;
+  font: inherit;
+  color: #ffffff;
+  background: #1c2430;
+}`,
+  },
+  {
+    id: 'plan-picker',
+    title: 'Plan picker',
+    target: '.plan',
+    html: `<div class="plans">
+  <button class="plan">Once</button>
+  <button class="plan">Monthly</button>
+  <button class="plan">Yearly</button>
+</div>
+<p>Change or stop whenever you like.</p>`,
+    base: `${page}
+
+.plans {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 420px;
+  background: #e6e9ee;
+}
+
+.plan {
+  border-color: #1c2430;
+  font: inherit;
+  color: inherit;
+  background: #ffffff;
+}
+
+p {
+  margin: 12px 0 0;
+}`,
+  },
 ]
