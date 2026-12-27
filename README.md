@@ -4,7 +4,7 @@ See it. Style it. Master it.
 
 An interactive environment for learning CSS by changing real styles and seeing what the browser does.
 
-**Status:** early development. The box model is complete: thirteen lessons with a live preview, measured explanations, an X-Ray, comparison and practice tasks. There are facts about 936 CSS features. The other modules and tools are not built yet.
+**Status:** early development. The box model and Flexbox are complete: 28 lessons with a live preview, measured explanations, an X-Ray, comparison and practice tasks. There are facts about 936 CSS features. The other modules and tools are not built yet.
 
 ## Run it
 

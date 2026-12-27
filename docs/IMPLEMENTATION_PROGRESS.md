@@ -2,13 +2,11 @@
 
 Read this first when starting a new session.
 
-**Now:** Phase 6 (Flexbox) is approved and in progress on the branch `phase-6-flexbox`. The plan is at the end of `IMPLEMENTATION_ROADMAP.md`.
+**Now:** Phase 6 (Flexbox) is finished on the branch `phase-6-flexbox`. The plan is at the end of `IMPLEMENTATION_ROADMAP.md`.
 
-**Done so far:** steps 1 to 3 of the plan: less repeated drawing, the Flexbox X-Ray, and the `flex-grow` lesson as the pattern, with two examples.
+**Waiting on the owner:** a review of Phase 6 and its pull request.
 
-**Waiting on the owner:** a review of the `flex-grow` lesson and the X-Ray.
-
-**Next, after that review:** step 4, the other lessons, examples and notes with a test for every claim. Then step 5: the choice on the welcome page, documents, all checks and the completion report.
+**Next, after that review:** a plan for Phase 7 (Grid). Do not start it without approval.
 
 | Phase                                  | Status              | Date       |
 | -------------------------------------- | ------------------- | ---------- |
@@ -18,13 +16,13 @@ Read this first when starting a new session.
 | 3 CSS registry and curriculum engine   | Approved, on `main` | 2026-12-27 |
 | 4 CSS experiment and preview engine    | Approved, on `main` | 2026-12-27 |
 | 5 Box model learning module            | Approved, on `main` | 2026-12-27 |
-| 6 Flexbox learning module              | In progress         | 2026-12-27 |
+| 6 Flexbox learning module              | Waiting for review  | 2026-12-27 |
 | 7 to 20                                | Not started         |            |
 
 ## Still open
 
 - **K-10:** ten properties were compared with their published specifications on 2026-12-27. 48 of 50 facts are the same. The other two list extra values from newer drafts, which the facts pages do not say yet.
-- `KNOWN_ISSUES.md` lists two new issues found in Phase 5 (K-17 and K-18).
+- `KNOWN_ISSUES.md` lists what is not solved. K-17 is the one that misses a target: 5% of changes take longer than 100 ms on a slow processor.
 
 ## Good to know
 
