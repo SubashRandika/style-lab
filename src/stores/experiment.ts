@@ -15,6 +15,8 @@ type State = {
   /** Address of the element picked in the preview, or null for the one being changed. */
   selected: string | null
   measurement: Measurement | undefined
+  /** What was on screen for that measurement. It is older than the history until the preview answers. */
+  measured: Source | undefined
   edit: (next: Partial<Source>, key?: string) => void
   /** Writes one declaration, or removes it when the value is null. */
   setValue: (property: string, value: string | null, key?: string) => void
@@ -43,6 +45,7 @@ export function createExperiment(initial: Source, target: string) {
       history: startHistory(initial),
       selected: null,
       measurement: undefined,
+      measured: undefined,
       edit,
       setValue: (property, value, key) =>
         set(({ history }) => {

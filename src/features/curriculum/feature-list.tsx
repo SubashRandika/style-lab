@@ -4,6 +4,7 @@ import { availabilityLabels } from '@/registry/labels'
 
 export const progressLabels: Record<Progress, string> = {
   none: 'No lesson yet',
+  note: 'Short note',
   started: 'Lesson started',
   complete: 'Lesson complete',
 }
@@ -27,7 +28,7 @@ export function FeatureList({ features }: { features: Feature[] }) {
             {feature.name}
           </Link>
           <span className="text-fg-2">{availabilityLabels[feature.availability]}</span>
-          <span className={feature.progress === 'none' ? 'text-fg-2' : 'font-medium'}>
+          <span className={/none|note/.test(feature.progress) ? 'text-fg-2' : 'font-medium'}>
             {progressLabels[feature.progress]}
           </span>
         </li>

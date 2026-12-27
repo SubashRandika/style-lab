@@ -100,7 +100,16 @@
     const { paddingLeft, paddingRight } = getComputedStyle(element)
     return round(element.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight))
   }
+  /** Where that width starts. */
+  const innerLeftOf = (/** @type {Element} */ element) =>
+    round(
+      rectOf(element).x + element.clientLeft + parseFloat(getComputedStyle(element).paddingLeft),
+    )
   const SIDES = ['top', 'right', 'bottom', 'left']
+  const marginOf = (/** @type {Element} */ element) => {
+    const style = getComputedStyle(element)
+    return SIDES.map((side) => round(parseFloat(style.getPropertyValue(`margin-${side}`)) || 0))
+  }
 
   /** Inline elements that have a size of their own, so margins above and below them count. */
   const REPLACED = /^(img|video|audio|canvas|svg|math|input|textarea|select|button)$/
@@ -184,16 +193,35 @@
           return display !== 'none' && position !== 'absolute' && position !== 'fixed'
         })
         .slice(0, MAX_ELEMENTS)
-        .map((child) => {
-          const style = getComputedStyle(child)
-          return {
-            ...rectOf(child),
-            margin: SIDES.map((which) =>
-              round(parseFloat(style.getPropertyValue(`margin-${which}`)) || 0),
-            ),
-          }
-        }),
+        .map((child) => ({ ...rectOf(child), margin: marginOf(child) })),
     }
+  }
+
+  /**
+   * What `read` returns while values are forced on an element. Nothing stays behind and no
+   * transition starts. A transition that is running is left alone: it reports again at its end.
+   * @template T
+   * @param {HTMLElement | SVGElement} element
+   * @param {[string, string][]} values
+   * @param {() => T} read
+   */
+  const whileForced = (element, values, read) => {
+    if (element.getAnimations().some((one) => one instanceof CSSTransition)) return undefined
+    const attribute = element.getAttribute('style')
+    const force = (/** @type {[string, string][]} */ list) =>
+      list.forEach(([name, value]) => element.style.setProperty(name, value, 'important'))
+    const putBack = () => {
+      // Chromium leaves an empty attribute behind unless it was set as text first.
+      element.setAttribute('style', attribute ?? '')
+      if (attribute === null) element.removeAttribute('style')
+    }
+    force([['transition', 'none'], ...values])
+    const result = read()
+    putBack()
+    force([['transition', 'none']])
+    rectOf(element)
+    putBack()
+    return result
   }
 
   /**
@@ -207,15 +235,37 @@
       const inline = element.style.getPropertyValue(one.name)
       if (rivals.length < 2 && !inline) return []
       const before = getComputedStyle(element).getPropertyValue(one.name)
-      const attribute = element.getAttribute('style')
-      element.style.setProperty(one.name, one.value, 'important')
-      const forced = getComputedStyle(element).getPropertyValue(one.name)
-      if (attribute === null) element.removeAttribute('style')
-      else element.setAttribute('style', attribute)
-      if (forced === before) return []
+      const forced = whileForced(element, [[one.name, one.value]], () =>
+        getComputedStyle(element).getPropertyValue(one.name),
+      )
+      if (forced === undefined || forced === before) return []
       const rival = rivals.findLast((rule) => rule.selectorText !== shown.target)
       return [{ name: one.name, by: inline ? 'style' : (rival?.selectorText ?? '') }]
     })
+  }
+
+  /**
+   * Whether a percentage height counts from nothing, because the parent has no height of its own.
+   * No property says so. The browser then treats every percentage as auto, however large.
+   */
+  const emptyPercentage = (/** @type {Element} */ element) => {
+    const asked = shown.declarations.some(
+      (/** @type {{name: string, value: string}} */ one) =>
+        one.name === 'height' && one.value.includes('%'),
+    )
+    if (!asked || !(element instanceof HTMLElement)) return false
+    const [share, own] = ['1000%', 'auto'].map((height) =>
+      whileForced(
+        element,
+        [
+          ['min-height', '0'],
+          ['max-height', 'none'],
+          ['height', height],
+        ],
+        () => rectOf(element).height,
+      ),
+    )
+    return share !== undefined && share === own
   }
 
   /** @returns {CSSStyleRule[]} */
@@ -324,6 +374,8 @@
     const target = query(shown.target)
     const selected = elementAt(shown.selected) ?? target
     const chosen = selected ? measure(selected) : null
+    const parent = target?.parentElement
+    const next = target?.nextElementSibling
     const all = [...document.body.querySelectorAll('*')].filter(
       (element) => element.localName !== 'style',
     )
@@ -341,10 +393,12 @@
         text: (element.childElementCount ? '' : (element.textContent ?? '')).trim().slice(0, 40),
       })),
       target: target === selected ? chosen : target ? measure(target) : null,
-      available: target?.parentElement ? innerWidthOf(target.parentElement) : 0,
-      next: target?.nextElementSibling ? rectOf(target.nextElementSibling) : null,
+      available: parent ? innerWidthOf(parent) : 0,
+      start: parent ? innerLeftOf(parent) : 0,
+      next: next ? { ...rectOf(next), margin: marginOf(next) } : null,
       selected: chosen,
       overridden: target ? overridden(target) : [],
+      emptyPercentage: target ? emptyPercentage(target) : false,
     })
     // Drawn last: a change between two measurements would make the browser lay out the page again.
     // Only numbers and names from this file go into this HTML.
@@ -410,6 +464,8 @@
     new ResizeObserver(report).observe(document.documentElement)
     addEventListener('scroll', report, { capture: true, passive: true })
     addEventListener('transitionend', report, true)
+    // Pictures get their size when they arrive. Their load event never reaches the window.
+    document.addEventListener('load', report, true)
     parent.postMessage('stylelab:ready', '*')
   })
 })()

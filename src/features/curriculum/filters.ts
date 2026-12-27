@@ -12,10 +12,12 @@ export const filterOptions = {
   },
   lesson: {
     label: 'Progress',
-    options: from({ yes: 'Has a lesson', no: 'No lesson yet' }),
+    options: from({ yes: 'Has a lesson', no: 'No lesson yet', note: 'Short note' }),
   },
   support: { label: 'Browser support', options: from(availabilityLabels) },
 } as const
+
+const lessonFilter = { none: 'no', note: 'note', started: 'yes', complete: 'yes' }
 
 export type FilterName = 'q' | 'module' | keyof typeof filterOptions
 
@@ -55,6 +57,6 @@ export function filterFeatures(features: Feature[], filters: Filters) {
       (!filters.module || feature.module === filters.module) &&
       (!filters.kind || feature.kind === filters.kind) &&
       (!filters.support || feature.availability === filters.support) &&
-      (!filters.lesson || (feature.progress === 'none') === (filters.lesson === 'no')),
+      (!filters.lesson || lessonFilter[feature.progress] === filters.lesson),
   )
 }

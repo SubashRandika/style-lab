@@ -3,13 +3,13 @@
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { frameIconClass } from '@/components/ui/button-class'
 import { usePreferences } from '@/stores/preferences'
-import { CurriculumList } from './curriculum-list'
+import { CurriculumList, type CurriculumProps } from './curriculum-list'
 
 /**
  * Hidden or shown by a data attribute on <html> rather than by React, so a saved choice is already
  * right in the first paint.
  */
-export function CurriculumSidebar() {
+export function CurriculumSidebar({ lessons }: CurriculumProps) {
   const open = usePreferences((state) => state.sidebarOpen)
   const label = open ? 'Hide curriculum' : 'Show curriculum'
   const Icon = open ? PanelLeftClose : PanelLeftOpen
@@ -31,7 +31,7 @@ export function CurriculumSidebar() {
         </button>
       </div>
       <div className="min-h-0 flex-1 overflow-auto sidebar-closed:hidden">
-        <CurriculumList />
+        <CurriculumList lessons={lessons} />
       </div>
     </nav>
   )

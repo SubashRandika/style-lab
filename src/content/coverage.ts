@@ -26,14 +26,22 @@ export function coverageReport() {
 
 Generated from the registry and the lessons by \`npm run coverage:update\`. Do not edit it by hand: a test fails if it is out of date.
 
-**${complete} of ${inScope.length} stable features have a complete lesson (${percent(complete, inScope.length)}).** ${started} more ${started === 1 ? 'has' : 'have'} a lesson in progress. Having a facts page does not count as coverage.
+**${complete} of ${inScope.length} stable features have a complete lesson (${percent(complete, inScope.length)}).** ${started} more ${started === 1 ? 'has' : 'have'} a lesson in progress. Having a facts page or a short note does not count as coverage.
 
 "Stable" means it works in every major browser and is neither deprecated nor vendor-specific. P19-AC02 is measured against that number.
 
 ## By module
 
 ${table(
-  ['Module', 'Features', 'Stable', 'Lesson complete', 'Lesson started', 'No lesson yet'],
+  [
+    'Module',
+    'Features',
+    'Stable',
+    'Lesson complete',
+    'Lesson started',
+    'Short note',
+    'No lesson yet',
+  ],
   modules.map(({ slug, title }) => {
     const own = features.filter((feature) => feature.module === slug)
     const at = (progress: string) => own.filter((feature) => feature.progress === progress).length
@@ -43,6 +51,7 @@ ${table(
       inScope.filter((feature) => feature.module === slug).length,
       at('complete'),
       at('started'),
+      at('note'),
       at('none'),
     ]
   }),

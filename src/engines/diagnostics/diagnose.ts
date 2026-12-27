@@ -5,12 +5,13 @@ import {
   readValue,
   type Accepts,
 } from '@/engines/css/source'
-import type { Measurement } from '@/engines/preview/messages'
+import type { Measured, Measurement } from '@/engines/preview/messages'
 import { measureFlow } from './flow'
 
 type Condition =
   | { type: 'computed'; property: string; is: 'one-of' | 'none-of'; values: string[] }
   | { type: 'measured'; what: 'free-space' | 'padding-and-border'; atMost: number }
+  | { type: 'found'; what: 'empty-percentage' | 'other-shape' }
 type Rule = {
   id: string
   when: Condition
@@ -25,8 +26,20 @@ export type Problem = {
   message: string
 }
 
+/** Whether aspect-ratio asks for one shape and the box has another. */
+function otherShape({ computed, rect, content }: Measured) {
+  const [, wide, tall = 1] =
+    /^([\d.]+)(?: \/ ([\d.]+))?$/.exec(computed['aspect-ratio'] ?? '') ?? []
+  const { width, height } = computed['box-sizing'] === 'border-box' ? rect : content
+  if (!wide || height === 0) return false
+  // Sizes are rounded to parts of a pixel, so a small box is never exactly in shape.
+  return Math.abs(width / height / (Number(wide) / Number(tall)) - 1) > 0.02
+}
+
 const applies = (when: Condition, measurement: Measurement) => {
   const target = measurement.target!
+  if (when.type === 'found')
+    return when.what === 'other-shape' ? otherShape(target) : measurement.emptyPercentage
   if (when.type === 'measured' && when.what === 'padding-and-border')
     return Math.max(...target.padding, ...target.border) <= when.atMost
   if (when.type === 'measured') {
@@ -106,7 +119,10 @@ export function diagnose(
         ? invalidValue(property, value, known.get(property) ?? [])
         : {
             id: `unknown:${property}`,
-            message: `This browser does not know a property called ${property}. It is misspelt, or too new for this browser.`,
+            // Everything with a control is a real property.
+            message: known.has(property)
+              ? `This browser does not have ${property}, so it ignores the declaration.`
+              : `This browser does not know a property called ${property}. It is misspelt, or too new for this browser.`,
           },
     )
   }

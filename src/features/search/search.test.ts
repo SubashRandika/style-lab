@@ -20,6 +20,11 @@ test.each([
   [':has', ':has()'],
   ['linear-gradient', '<gradient>'],
   ['settings', 'Settings'],
+  ['margins collapse', 'Margins that collapse'],
+  ['fit-content', 'Sizes that come from the content'],
+  ['min-width', 'min-width'],
+  ['margin', 'margin'],
+  ['rtl', 'Logical sizes and spacing'],
 ])('"%s" finds %s first', (query, title) => expect(titles(query)[0]).toBe(title))
 
 test('nonsense finds nothing', () => {

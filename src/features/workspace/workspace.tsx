@@ -28,6 +28,8 @@ const Teaching = lazy(() =>
   import('./lesson/teaching').then((file) => ({ default: file.Teaching })),
 )
 const Task = lazy(() => import('./lesson/task').then((file) => ({ default: file.Task })))
+const Predict = lazy(() => import('./lesson/predict').then((file) => ({ default: file.Predict })))
+const Support = lazy(() => import('./lesson/support').then((file) => ({ default: file.Support })))
 const Layers = lazy(() => import('./layers').then((file) => ({ default: file.Layers })))
 const TypedValue = lazy(() =>
   import('./typed-value').then((file) => ({ default: file.TypedValue })),
@@ -187,18 +189,27 @@ function Inspector({
   lessonPair,
   task,
 }: PageProps & { lessonPair: number; task: number }) {
-  const { properties, stores } = useBench()
+  const { experiment, properties, stores } = useBench()
   const mode = usePreferences((state) => state.mode)
   const xray = usePreferences((state) => state.xray)
+  const predict = usePreferences((state) => state.predict)
   const measured = useExperiment((state) => state.measurement !== undefined)
   const explorer = mode === 'explorer'
   const [first, ...others] = properties
   const main = first!
+  // A task can need any of these controls, so Explorer shows them while one is running.
+  const together =
+    explorer && task === 0
+      ? others.filter(({ property }) => experiment.basics?.includes(property))
+      : others
+  const question = teaching?.lesson.predict
   return (
     <>
+      <Suspense>{teaching?.support && <Support text={teaching.support} />}</Suspense>
       <Suspense>
         {task > 0 && teaching?.lesson.practice && <Task key={task} {...teaching.lesson.practice} />}
       </Suspense>
+      <Suspense>{predict && question && task === 0 && <Predict {...question} />}</Suspense>
       <Suspense>{stores.b && <Differences key={lessonPair} arrive={lessonPair > 0} />}</Suspense>
       <Section
         title={explorer && main.control.type === 'choice' ? 'Values to learn first' : 'Value'}
@@ -209,19 +220,18 @@ function Inspector({
       </Section>
       <Suspense>{measured && <Outcome />}</Suspense>
       <Suspense>{measured && xray && <Layers />}</Suspense>
-      {/* A task can need any of these controls, so Explorer shows them while one is running. */}
-      {(!explorer || task > 0) && (
+      {together.length > 0 && (
         <Section title="Change it together with">
           <ControlGroup>
             <div className="flex flex-col gap-5">
-              {others.map((info) => (
+              {together.map((info) => (
                 <PropertyControl key={info.property} info={info} />
               ))}
             </div>
           </ControlGroup>
         </Section>
       )}
-      {!explorer && (
+      {(!explorer || task > 0) && (
         <Section title="Type any value">
           <ControlGroup>
             <Suspense>

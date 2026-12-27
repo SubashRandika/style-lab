@@ -108,3 +108,36 @@ test('a misspelt value gets a suggestion only when one is close', () => {
     diagnose('.a { justify-content: centre }', '.a', subjects, undefined, accepts)[0]!.fix,
   ).toEqual({ property: 'justify-content', value: 'center' })
 })
+
+test('a control for a property that this browser lacks is not called a spelling mistake', () => {
+  const one: Subject = { property: 'widht', known: [], requires: [] }
+  const said = (list: Subject[]) =>
+    diagnose('.a { widht: 1px }', '.a', list, undefined, accepts).map(({ message }) => message)
+  expect(said([one])).toEqual(['This browser does not have widht, so it ignores the declaration.'])
+  expect(said(subjects)[0]).toContain('misspelt, or too new')
+})
+
+test('a percentage height with nothing to count from, and a shape the box did not get', () => {
+  const rule = (what: 'empty-percentage' | 'other-shape'): Subject[] => [
+    {
+      property: 'height',
+      known: [],
+      requires: [{ id: what, when: { type: 'found', what }, explain: '' }],
+    },
+  ]
+  const found = (what: 'empty-percentage' | 'other-shape', at: Measurement) =>
+    diagnose('', '.a', rule(what), at, accepts).length > 0
+  expect(found('empty-percentage', { ...measurement(box()), emptyPercentage: true })).toBe(true)
+  expect(found('empty-percentage', { ...measurement(box()), emptyPercentage: false })).toBe(false)
+
+  const shape = (ratio: string, sizing = 'content-box') =>
+    found('other-shape', measurement(box({}, { 'aspect-ratio': ratio, 'box-sizing': sizing })))
+  // The content area is 400 by 50, the whole box 420 by 50.
+  expect(shape('8 / 1')).toBe(false)
+  expect(shape('8')).toBe(false)
+  expect(shape('8 / 1', 'border-box')).toBe(true)
+  expect(shape('1 / 1')).toBe(true)
+  // A picture keeps its own shape with auto, so there is nothing to compare.
+  expect(shape('auto')).toBe(false)
+  expect(shape('auto 1 / 1')).toBe(false)
+})

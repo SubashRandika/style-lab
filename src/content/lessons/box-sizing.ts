@@ -1,11 +1,11 @@
+import { rule } from './css'
 import type { Lesson } from './schema'
 
-const card = (declarations: string) => `.card {
-  ${declarations.split('; ').join(';\n  ')};
-  border-width: 4px;
-  border-style: solid;
-  background-color: #dfe6f0;
-}`
+const card = (declarations: string) =>
+  rule(
+    '.card',
+    `${declarations}; border-width: 4px; border-style: solid; background-color: #dfe6f0`,
+  )
 
 export const boxSizing: Lesson = {
   module: 'box-model',
@@ -17,6 +17,12 @@ export const boxSizing: Lesson = {
   summary:
     'Decides what width and height measure: only the content, or everything up to the outer edge of the border.',
   why: 'Every box has content, then padding, then a border. A width has to stop somewhere, and CSS lets you choose where. It starts at the content, so padding and border come on top. With border-box it stops at the border, so padding and border come out of the width you set.',
+  predict: {
+    text: 'box-sizing changes from content-box to border-box. The width in the code stays 240px. What happens to the width on screen?',
+    css: card('box-sizing: border-box; width: 240px; padding: 20px'),
+    what: 'width',
+    why: 'The 240px now have to hold the padding and the border as well. Before, those 48px came on top.',
+  },
   visual:
     'Turn on X-Ray, then switch between the two values. With content-box the blue content area keeps the width from the CSS and the box grows around it. With border-box the outer edge keeps that width and the content area shrinks.',
   examples: [

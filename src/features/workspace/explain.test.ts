@@ -19,6 +19,8 @@ const measured = (target: Partial<Measured>, rest: Partial<Measurement> = {}): M
   removed: [],
   elements: [],
   available: 600,
+  start: 0,
+  emptyPercentage: false,
   next: null,
   selected: null,
   overridden: [],
@@ -125,10 +127,76 @@ test('margin reports the real distance to the next element', () => {
     rect: { x: 0, y: 10, width: 300, height: 100 },
     margin: [0, 0, 24, 0] as Measured['margin'],
   }
-  const next = { x: 0, y: 134, width: 300, height: 20 }
+  const next = box(0, 300, 134)
   expect(say('margin', measured(target, { next }))).toContain(
     'The next element starts 24px below this one.',
   )
+})
+
+test('margin names the second margin only when the two are smaller than their sum', () => {
+  const target = {
+    rect: { x: 0, y: 0, width: 300, height: 100 },
+    margin: [0, 0, 24, 0] as Measured['margin'],
+  }
+  const after = (y: number, above: number) =>
+    say(
+      'margin-bottom',
+      measured(target, { next: { ...box(0, 300, y), margin: [above, 0, 0, 0] } }),
+    )
+  expect(after(124, 16)).toBe(
+    'The margin below is 24px. The next element starts 24px below this one. That element has a margin of 16px above. The space is not the sum of the two, because they have collapsed into one margin.',
+  )
+  // A grid adds them up, and a floated neighbour can be anywhere.
+  for (const y of [140, 170]) expect(after(y, 16)).not.toContain('collapsed')
+  expect(after(124, 0)).not.toContain('collapsed')
+})
+
+test('limits say which of the two decides, and that the minimum wins', () => {
+  const at = (width: number, computed: Record<string, string>) =>
+    say(
+      'max-width',
+      measured({
+        rect: { x: 0, y: 0, width: width + 40, height: 50 },
+        content: { x: 20, y: 0, width, height: 50 },
+        computed: { display: 'block', 'box-sizing': 'content-box', ...computed },
+      }),
+    )
+  expect(at(360, { 'min-width': '200px', 'max-width': '360px' })).toBe(
+    'The content is 360px wide, the most that max-width allows. The whole box is 400px wide and 50px tall.',
+  )
+  expect(at(400, { 'min-width': '400px', 'max-width': '360px' })).toContain(
+    'the least that min-width allows. max-width asks for less, but the minimum wins.',
+  )
+  expect(at(300, { 'min-width': '200px', 'max-width': '360px' })).toContain(
+    'so it has not reached a limit.',
+  )
+  // Without a limit the browser reports words, and 0px is no limit either.
+  expect(at(0, { 'min-width': '0px', 'max-width': 'none' })).toContain('has not reached a limit')
+  expect(at(320, { 'max-width': '360px', 'box-sizing': 'border-box' })).toContain(
+    'The box is 360px wide, the most',
+  )
+})
+
+test('height says when the browser replaced a percentage with auto', () => {
+  expect(say('height', measured({}, { emptyPercentage: true }))).toContain(
+    'The browser used auto here.',
+  )
+  expect(say('height', measured({}))).not.toContain('auto')
+})
+
+test('the start of a line is found from direction and writing mode', () => {
+  const side = (direction: string, mode: string) =>
+    say(
+      'padding-inline-start',
+      measured({
+        padding: [1, 2, 3, 4],
+        computed: { display: 'block', direction, 'writing-mode': mode },
+      }),
+    )
+  expect(side('ltr', 'horizontal-tb')).toContain('on the left, so the start padding is there: 4px')
+  expect(side('rtl', 'horizontal-tb')).toContain('on the right, so the start padding is there: 2px')
+  expect(side('ltr', 'vertical-rl')).toContain('at the top, so the start padding is there: 1px')
+  expect(side('rtl', 'vertical-rl')).toContain('at the bottom, so the start padding is there: 3px')
 })
 
 test('an element that is not displayed takes no space, whatever is being changed', () => {

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import type { Measurement } from '../src/engines/preview/messages'
 
 type Content = {
@@ -7,6 +7,7 @@ type Content = {
   css?: string
   target?: string
   xray?: 'box' | null
+  declarations?: { name: string; value: string }[]
 }
 type Host = Window & { show: (content: Content) => Promise<Measurement> }
 
@@ -36,6 +37,7 @@ export async function start(page: Page) {
       css = '',
       target = '#target',
       xray = null,
+      declarations = [],
     }) =>
       new Promise((done) => {
         port.onmessage = ({ data }) => data.type === 'measured' && data.id === id && done(data)
@@ -49,10 +51,15 @@ export async function start(page: Page) {
           selected: null,
           xray,
           properties: ['color', 'width'],
-          declarations: [],
+          declarations,
         })
       })
   })
+}
+/** Makes the preview as wide as on another screen. */
+export async function resize(page: Page, width: number) {
+  await page.locator('#bench').evaluate((frame, to) => (frame.style.width = `${to}px`), width)
+  await expect.poll(async () => (await show(page, {})).width).toBe(width)
 }
 export const show = (page: Page, content: Content) =>
   page.evaluate((next) => (window as unknown as Host).show(next), content)

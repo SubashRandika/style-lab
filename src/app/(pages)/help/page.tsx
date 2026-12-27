@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { Page } from '@/components/layout/page'
 
 export const metadata: Metadata = { title: 'Help' }
@@ -19,6 +20,16 @@ const shortcuts = [
 export default function HelpPage() {
   return (
     <Page title="Help" summary="Everything in StyleLab works with the keyboard.">
+      <p className="mb-8 max-w-[70ch]">
+        New to code?{' '}
+        <Link
+          href="/learn/how-to-read-css"
+          className="inline-block py-0.5 text-accent underline underline-offset-4"
+        >
+          How to read a CSS rule
+        </Link>{' '}
+        explains the few signs you will see in every lesson.
+      </p>
       <h2 className="mb-3 text-section font-semibold">Keyboard shortcuts</h2>
       <dl>
         {shortcuts.map(([keys, action]) => (

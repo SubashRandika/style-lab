@@ -23,9 +23,11 @@ const good = {
   elements: [{ path: '0', tag: 'nav', className: 'a', text: '' }],
   target: box,
   available: 600,
+  start: 0,
   next: null,
   selected: null,
   overridden: [],
+  emptyPercentage: false,
 }
 
 test('complete messages are accepted', () => {

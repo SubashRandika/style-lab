@@ -7,10 +7,12 @@ import { properties } from './experiments/properties'
 import { lessons } from './lessons'
 import { steps } from './lessons/schema'
 import { modules } from './modules'
+import { notes } from './notes'
 import { scenes } from './scenes'
 
-const lesson = lessons[0]!
-const all = { lessons, scenes, experiments, properties }
+// Without links to other lessons, so that it can be checked on its own.
+const lesson = lessons.find(({ slug }) => slug === 'justify-content')!
+const all = { lessons, scenes, experiments, properties, notes }
 const check = (change: object) => () =>
   checkCurriculum({ ...all, lessons: [{ ...lesson, ...change }] })
 
@@ -41,12 +43,16 @@ test('a broken lesson is refused', () => {
   expect(check({ experiment: 'nothing' })).toThrow(/unknown experiment/)
   expect(check({ facts: ['property:justify-contents'] })).toThrow(/unknown feature/)
   expect(check({ related: [{ id: 'property:gapp', note: 'x' }] })).toThrow(/unknown feature/)
+  expect(check({ related: [{ id: 'lesson:box-model/gone', note: 'x' }] })).toThrow(
+    /unknown feature/,
+  )
+  expect(check({ facts: [notes[0]!.id] })).toThrow(/a lesson and a note/)
   expect(check({ examples: [{ experiment: 'nothing', note: 'x' }] })).toThrow(/unknown experiment/)
   expect(check({ comparison: { text: 'x', a: '.other {}', b: '.site-nav {}' } })).toThrow(
     /complete rule for its target/,
   )
-  expect(check({ done: [...steps] })).toThrow(/counts as complete but has no visual/)
-  expect(() => checkCurriculum({ ...all, lessons: [lesson, lesson] })).toThrow(/two lessons/)
+  expect(check({ done: [...steps] })).toThrow(/counts as complete but has no predict/)
+  expect(() => checkCurriculum({ ...all, lessons: [lesson, lesson] })).toThrow(/same address/)
   expect(() =>
     checkCurriculum({ ...all, lessons: [lesson, { ...lesson, slug: 'other' }] }),
   ).toThrow(/has two lessons/)
@@ -81,8 +87,17 @@ test('a lesson counts as complete only when every step is done', () => {
   expect(progressOf(undefined)).toBe('none')
   expect(progressOf({ ...lesson, done: steps.slice(1) })).toBe('started')
   expect(progressOf({ ...lesson, done: [...steps] })).toBe('complete')
-  expect(features.filter(({ progress }) => progress !== 'none').map(({ name }) => name)).toEqual([
-    'box-sizing',
-    'justify-content',
-  ])
+})
+
+test('every feature of a finished module has a complete lesson or a note', () => {
+  const left = features.filter(
+    ({ module, progress }) => module === 'box-model' && !['complete', 'note'].includes(progress),
+  )
+  expect(left).toEqual([])
+  expect(notes).toHaveLength(9)
+})
+
+test('a note about nothing is refused', () => {
+  const note = { id: 'property:sizes', text: 'x', instead: [] }
+  expect(() => checkCurriculum({ ...all, notes: [note] })).toThrow(/a note refers to unknown/)
 })

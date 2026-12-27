@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Accordion } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
-import type { Lesson } from '@/content/lessons'
+import type { Lesson, LessonLink } from '@/content/lessons'
 import { setXray, usePreferences } from '@/stores/preferences'
 import { useBench } from '../context'
 import { Section } from '../section'
@@ -12,8 +12,12 @@ import { ShowButton } from './show-button'
 
 export type LessonParts = {
   lesson: Lesson
-  related: { name: string; path: string; note: string }[]
+  related: { name: string; code: boolean; path: string; note: string }[]
   examples: { title: string; path: string; note: string }[]
+  /** Who has it, for a feature that only some browsers have. */
+  support?: string
+  /** The lesson after this one in the module. */
+  next?: LessonLink
 }
 
 type Shown = Lesson['mistakes']
@@ -34,7 +38,7 @@ const List = ({ items }: { items: Shown }) => (
 )
 
 /** Everything a lesson says. The controls and the measurements above it are the playground. */
-export function Teaching({ lesson, related, examples }: LessonParts) {
+export function Teaching({ lesson, related, examples, next }: LessonParts) {
   const { compare, practice: running } = useBench()
   const xray = usePreferences((state) => state.xray)
   const explorer = usePreferences((state) => state.mode === 'explorer')
@@ -63,9 +67,9 @@ export function Teaching({ lesson, related, examples }: LessonParts) {
     'related',
     'Works together with',
     <ul className="flex flex-col gap-3">
-      {related.map(({ name, path, note }) => (
+      {related.map(({ name, code, path, note }) => (
         <li key={path}>
-          <Link href={path} className={`font-mono ${link}`}>
+          <Link href={path} className={`${code ? 'font-mono' : ''} ${link}`}>
             {name}
           </Link>
           <p>{note}</p>
@@ -122,6 +126,13 @@ export function Teaching({ lesson, related, examples }: LessonParts) {
               <li key={one}>{one}</li>
             ))}
           </ul>
+        </Section>
+      )}
+      {next && (
+        <Section title="Next lesson">
+          <Link href={next.path} className={`${next.code ? 'font-mono' : ''} ${link}`}>
+            {next.title}
+          </Link>
         </Section>
       )}
     </>

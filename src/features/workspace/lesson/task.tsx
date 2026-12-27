@@ -10,8 +10,8 @@ import { Section } from '../section'
 /** A running practice task. It measures the page, so every solution that works is accepted. */
 export function Task({ task, css, goals, hint }: NonNullable<Lesson['practice']>) {
   const { store, practice } = useBench()
-  const target = useExperiment((state) => state.measurement?.target)
-  const results = target ? goals.map((goal) => checkGoal(goal, target)) : []
+  const measurement = useExperiment((state) => state.measurement)
+  const results = measurement?.target ? goals.map((goal) => checkGoal(goal, measurement)) : []
   const done = results.length > 0 && results.every(({ met }) => met)
   return (
     <Section title="Your task" arrive>

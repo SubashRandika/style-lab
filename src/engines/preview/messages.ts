@@ -53,10 +53,14 @@ export type Measurement = {
   target: Measured | null
   /** The width the target's parent offers it. */
   available: number
+  /** Where that width starts. */
+  start: number
   /** The element after the target. */
-  next: Rect | null
+  next: (Rect & { margin: Sides }) | null
   selected: Measured | null
   overridden: { name: string; by: string }[]
+  /** The target asks for a share of its parent's height, and the parent has none of its own. */
+  emptyPercentage: boolean
 }
 export type FrameMessage = Measurement | { type: 'picked'; path: string }
 
@@ -103,9 +107,11 @@ const isMeasurement = object({
   elements: list(object({ path, tag: text, className: text, text })),
   target: orNull(measured),
   available: number,
-  next: orNull(object(rect)),
+  start: number,
+  next: orNull(object({ ...rect, margin: sides })),
   selected: orNull(measured),
   overridden: list(object({ name: text, by: text })),
+  emptyPercentage: (value) => typeof value === 'boolean',
 })
 
 export function readFrameMessage(value: unknown): FrameMessage | undefined {

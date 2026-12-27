@@ -69,9 +69,19 @@ test('features with a lesson can be listed, and impossible filters explain thems
   page,
 }) => {
   await page.goto('/learn?lesson=yes')
-  await expect(total(page)).toHaveText('2 features')
-  await expect(page.getByRole('main').getByText('Lesson complete')).toBeVisible()
-  await expect(page.getByRole('main').getByText('Lesson started')).toBeVisible()
+  const main = page.getByRole('main')
+  await expect(main.getByText('Lesson started')).toBeVisible()
+  // Every feature of the box model is taught, or has a note about what to use instead.
+  const [taught] = (await total(page).innerText()).split(' ')
+  await page.goto('/learn/box-model')
+  await expect(main.getByText('No lesson yet')).toHaveCount(0)
+  await expect(main.getByText('Lesson complete')).toHaveCount(Number(taught) - 1)
+  await expect(main.getByText('Short note')).toHaveCount(9)
+  await page.getByRole('link', { name: 'max-size', exact: true }).click()
+  await expect(main).toContainText('No finished browser version has it yet')
+  await main.getByRole('link', { name: 'max-width' }).first().click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Minimum and maximum sizes')
+  await page.goto('/learn?lesson=yes')
   await page.getByLabel('Kind').selectOption('Selectors')
   await expect(page.getByText('Nothing matches all of these filters')).toBeVisible()
 })

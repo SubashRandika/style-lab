@@ -581,6 +581,134 @@ test('a task accepts every solution that works, also in Explorer', async ({ page
   await expect(task).toBeHidden()
 })
 
+test('Explorer asks what a change will do, and the browser gives the answer', async ({ page }) => {
+  await open(page, BOX_SIZING, 'explorer')
+  const question = section(page, 'What do you expect?')
+  const answer = question.getByRole('status')
+  // The question is about the experiment as it starts, whatever was changed before.
+  await page.getByRole('radio', { name: 'border-box' }).check()
+  await question.getByRole('button', { name: 'It gets wider' }).click()
+  await expect(answer).toContainText(
+    'You expected “It gets wider”. What happened: it gets narrower.',
+  )
+  await expect(answer).toContainText('288px before, 240px after.')
+  expect(await computed(page, 'box-sizing')).toBe('border-box')
+  await question.getByRole('button', { name: 'It gets narrower' }).click()
+  await expect(answer).toContainText('and that is what happened')
+  // Undo goes back through it like through any other change.
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect.poll(() => computed(page, 'box-sizing')).toBe('content-box')
+
+  await question.getByRole('link', { name: 'Settings' }).click()
+  const choice = page.getByRole('radiogroup', { name: 'Guess first' })
+  await expect(choice.getByRole('radio', { name: 'On' })).toBeChecked()
+  await choice.getByRole('radio', { name: 'Off' }).check()
+  await page.goBack()
+  await measured(page)
+  await expect(question).toBeHidden()
+  // Another mode sets it, and it can be turned on there as well.
+  await page.goto('/settings')
+  await page
+    .getByRole('main')
+    .getByRole('radiogroup', { name: 'Learning mode' })
+    .getByRole('radio', { name: 'Explorer' })
+    .check()
+  await expect(choice.getByRole('radio', { name: 'Off' })).toBeChecked()
+})
+
+test('a feature that some browsers lack says whether this one has it', async ({ page }) => {
+  for (const property of ['margin-trim', 'interpolate-size']) {
+    await page.goto(`/learn/box-model/${property}`)
+    const has = await page.evaluate((name) => CSS.supports(name, 'initial'), property)
+    await expect(section(page, 'Only in some browsers')).toContainText(
+      has
+        ? 'The browser you are using has it.'
+        : 'does not have it, so changing it here does nothing',
+    )
+    await expect(page.getByText('Size on screen')).toBeAttached()
+    const outcome = page.getByRole('heading', { name: has ? 'What happened' : /no effect|nothing/ })
+    await expect(outcome).toBeVisible()
+    // The control shows the value in the code, even if this browser drops it.
+    const chosen = property === 'margin-trim' ? 'none' : 'allow-keywords'
+    await expect(page.getByRole('radio', { name: chosen })).toBeChecked()
+    const reason = page.getByText(`This browser does not have ${property}`).first()
+    await expect(reason).toBeVisible({ visible: !has })
+  }
+})
+
+test('a percentage height without a parent to count from is explained', async ({ page }) => {
+  await open(page, '/learn/box-model/percentages', 'explorer')
+  await page.getByRole('button', { name: 'not set height' }).click()
+  await page.getByRole('option', { name: '%' }).click()
+  const why = page.getByText(/so the browser uses auto/).first()
+  await expect(why).toBeVisible()
+  // With a height on the parent there is something to count from.
+  await page.getByRole('radio', { name: 'Experimenter' }).first().check()
+  await write(page, 'CSS', '.track { height: 80px; } .bar { height: 50%; }')
+  await expect(why).toHaveCount(0)
+})
+
+test('lessons lead to the next one, and Explorer gets the controls a lesson is about', async ({
+  page,
+}) => {
+  await open(page, '/learn/box-model/the-box', 'explorer')
+  for (const name of ['border-width', 'padding', 'margin'])
+    await expect(field(page, `${name}, exact value`)).toBeVisible()
+  await section(page, 'Next lesson').getByRole('link').click()
+  await measured(page)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Width and height')
+})
+
+/** What each explanation has to say, worked out again from the page without the app's own code. */
+const claims: [string, (element: Element) => string[]][] = [
+  [
+    'margin-collapsing',
+    (intro) => {
+      const next = intro.nextElementSibling!
+      const gap = next.getBoundingClientRect().top - intro.getBoundingClientRect().bottom
+      return [
+        `The next element starts ${Math.round(gap)}px below this one.`,
+        `That element has a margin of ${getComputedStyle(next).marginTop} above.`,
+      ]
+    },
+  ],
+  [
+    'min-and-max',
+    (story) => {
+      const { width, maxWidth } = getComputedStyle(story)
+      return [
+        `The content is ${width} wide, `,
+        width === maxWidth ? 'the most that max-width allows' : 'it has not reached a limit',
+      ]
+    },
+  ],
+  [
+    'percentage-sizes',
+    (bar) => [
+      `Its parent offers ${parseFloat(getComputedStyle(bar.parentElement!).width)}px.`,
+      `${Math.round(parseFloat(getComputedStyle(bar).width) * 10) / 10}px of content`,
+    ],
+  ],
+  ['aspect-ratio', () => ['Its width is 1.78 times its height.']],
+  ['logical-spacing', () => ['Each line of text starts on the left', 'is there: 24px']],
+  [
+    'box-layers',
+    (card) => [
+      'The border takes 4px above',
+      `${parseFloat(getComputedStyle(card).width)}px of that width is content.`,
+    ],
+  ],
+]
+for (const [experiment, expected] of claims) {
+  test(`the explanation agrees with the page: ${experiment}`, async ({ page }) => {
+    await open(page, `/lab/${experiment}`)
+    const selector = (await code(page).innerText()).match(/^[^{]+/)![0].trim()
+    const said = section(page, 'What happened')
+    const parts = await preview(page).locator(selector).first().evaluate(expected)
+    for (const part of parts) await expect(said).toContainText(part)
+  })
+}
+
 // ---------------------------------------------------------------- saving
 
 test('work is kept across a reload, and shared by the lesson and the lab', async ({ page }) => {

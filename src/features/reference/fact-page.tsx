@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import type { ReactNode } from 'react'
-import { lessonByFact } from '@/content/curriculum'
+import { Fragment, type ReactNode } from 'react'
+import { lessonByFact, linkTo, noteByFact } from '@/content/curriculum'
 import { lessonPath } from '@/content/lessons/path'
 import { modules } from '@/content/modules'
 import { nameFont } from '@/features/curriculum/feature-list'
@@ -8,19 +8,9 @@ import { facts, sources } from '@/registry'
 import { factPath, kindLabels } from '@/registry/labels'
 import type { Fact } from '@/registry/schema'
 import { FactList } from './fact-list'
-import { availabilityText, factRows, supportText } from './fact-text'
+import { availabilityText, browserNames, factRows, supportText } from './fact-text'
 
 const link = 'text-accent underline underline-offset-4'
-
-const browserNames: Record<keyof Fact['support'], string> = {
-  chrome: 'Chrome',
-  edge: 'Edge',
-  firefox: 'Firefox',
-  safari: 'Safari',
-  chrome_android: 'Chrome on Android',
-  firefox_android: 'Firefox on Android',
-  safari_ios: 'Safari on iPhone and iPad',
-}
 
 const property = (name: string) => facts.find((fact) => fact.id === `property:${name}`)
 
@@ -50,6 +40,7 @@ function FactLinks({ items }: { items: Fact[] }) {
 export function FactPage({ fact }: { fact: Fact }) {
   const owner = modules.find((module) => module.slug === fact.module)!
   const lesson = lessonByFact.get(fact.id)
+  const note = noteByFact.get(fact.id)
   const rows = factRows(fact)
   const alias = fact.aliasOf ? property(fact.aliasOf) : undefined
   const longhands = (fact.longhands ?? []).flatMap((name) => property(name) ?? [])
@@ -75,6 +66,8 @@ export function FactPage({ fact }: { fact: Fact }) {
             <Link href={lessonPath(lesson)} className={link}>
               Open the lesson
             </Link>
+          ) : note ? (
+            note.text
           ) : (
             <>
               <strong className="font-medium">No lesson yet.</strong>{' '}
@@ -82,6 +75,23 @@ export function FactPage({ fact }: { fact: Fact }) {
             </>
           )}
         </p>
+        {note && (
+          <p>
+            Use{' '}
+            {note.instead.map((id, index) => {
+              const { name, path } = linkTo(id)
+              return (
+                <Fragment key={id}>
+                  {index > 0 && ' and '}
+                  <Link href={path} className={`${link} font-mono`}>
+                    {name}
+                  </Link>
+                </Fragment>
+              )
+            })}{' '}
+            instead.
+          </p>
+        )}
         {fact.deprecated && (
           <p>Deprecated. Avoid it in new work, because browsers may remove it.</p>
         )}

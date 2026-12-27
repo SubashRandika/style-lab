@@ -20,6 +20,11 @@ export const COMPUTED = [
   'box-sizing',
   'width',
   'height',
+  'min-width',
+  'max-width',
+  'min-height',
+  'max-height',
+  'aspect-ratio',
   'padding',
   'margin',
   'border-width',
@@ -37,6 +42,9 @@ export const COMPUTED = [
   'row-gap',
   'grid-template-columns',
   'overflow',
+  'object-fit',
+  'direction',
+  'writing-mode',
 ]
 
 export const elementName = ({ tag, className }: FrameElement) =>
@@ -83,7 +91,7 @@ function Frame({
   isActive: boolean
   onPick: () => void
 }) {
-  const { store, scene } = useBench()
+  const { store, scene, experiment } = useBench()
   const { html, css } = useSource()
   const selected = useExperiment((state) => state.selected)
   const measurement = useExperiment((state) => state.measurement)
@@ -95,9 +103,9 @@ function Frame({
 
   useEffect(() => {
     connection.current = connectPreview(frame.current!, {
-      onMeasured: (next) => {
+      onMeasured: (next, { html, css }) => {
         setLost(false)
-        store.setState({ measurement: next })
+        store.setState({ measurement: next, measured: { html, css } })
       },
       onPicked: (path) => {
         store.setState({ selected: path })
@@ -116,14 +124,14 @@ function Frame({
       target: scene.target,
       selected,
       xray: xray ? 'box' : null,
-      properties: COMPUTED,
+      properties: [...new Set([...COMPUTED, experiment.property])],
       declarations: declarationsFor(css, scene.target).map(({ property, value }) => ({
         name: property,
         value,
       })),
     }
     connection.current?.show(show)
-  }, [scene, html, css, selected, xray])
+  }, [scene, experiment, html, css, selected, xray])
 
   const { width = 0, height = 0, scroll = { x: 0, y: 0 } } = measurement ?? {}
   return (

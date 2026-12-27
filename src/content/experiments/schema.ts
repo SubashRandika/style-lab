@@ -19,6 +19,10 @@ const condition = z.discriminatedUnion('type', [
     what: z.enum(['free-space', 'padding-and-border']),
     atMost: number,
   }),
+  z.strictObject({
+    type: z.literal('found'),
+    what: z.enum(['empty-percentage', 'other-shape']),
+  }),
 ])
 
 /** Data, so that the lesson text, the live messages and the tests share one definition. */
@@ -84,6 +88,8 @@ export const experimentSchema = z.strictObject({
   css: text,
   /** Properties worth changing together with it. */
   also: z.array(property),
+  /** Those the experiment makes no sense without, so Explorer mode shows them as well. */
+  basics: z.array(property).optional(),
 })
 
 export type Rule = z.infer<typeof ruleSchema>

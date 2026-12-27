@@ -3,10 +3,10 @@
 import { Menu, X } from 'lucide-react'
 import { useRef } from 'react'
 import { frameIconClass } from '@/components/ui/button-class'
-import { CurriculumList } from './curriculum-list'
+import { CurriculumList, type CurriculumProps } from './curriculum-list'
 
 /** The curriculum on screens too narrow for a sidebar. */
-export function CurriculumMenu() {
+export function CurriculumMenu({ lessons }: CurriculumProps) {
   const drawer = useRef<HTMLDialogElement>(null)
   const close = () => drawer.current?.close()
   return (
@@ -42,7 +42,7 @@ export function CurriculumMenu() {
               <X size={16} aria-hidden />
             </button>
           </div>
-          <CurriculumList onNavigate={close} />
+          <CurriculumList lessons={lessons} onNavigate={close} />
         </div>
       </dialog>
     </div>
