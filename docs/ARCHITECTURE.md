@@ -1,6 +1,6 @@
 # Architecture
 
-Status: approved 2026-12-26. Built so far: the app shell, registry and curriculum (Phases 1 to 3), the preview, experiments, explanations and saving (Phase 4), and the box X-Ray, comparison and practice (Phase 5, in progress).
+Status: approved 2026-12-26. Built so far: the app shell, registry and curriculum (Phases 1 to 3), the preview, experiments, explanations and saving (Phase 4), and the box X-Ray, comparison, practice, questions and the box model lessons (Phase 5).
 
 ## Overview
 
@@ -45,6 +45,10 @@ After updating a data package, run `npm run registry` and `npm run coverage:upda
 A fact holds what the sources say and nothing else: syntax, initial value, inheritance, what it applies to, first supporting version per browser, Baseline status, and links. A missing value stays missing and is shown as "Not listed in our sources". The exact shape is `factSchema`.
 
 A lesson holds the teaching: its tier, the features it is responsible for, explanation, values, related features and common mistake. It names the experiment it uses. It also lists which of five steps are done, and only a lesson with all five counts as complete. The exact shape is `lessonSchema`. A Full lesson with all five steps must also have every section, or the build fails. CSS in a lesson is checked like an experiment's, and "Show it in the preview" applies it as a step that can be undone.
+
+A question (`predict`) holds a sentence, the CSS to apply and what to compare, such as the height. The app measures before and after, and the difference is the answer. A task (`practice`) holds goals in the same words, and any CSS that reaches them is right. Both use `src/engines/diagnostics/goals.ts`.
+
+A note (`src/content/notes.ts`) is for a feature that has no lesson because there is something better to use. The build fails if a feature has both.
 
 An experiment (`src/content/experiments`) has an id that never changes, because saved work uses it. The id is a property name, or a name of its own together with a title. It names a scene, starting CSS, and the properties that can be changed. Each property has a control, explanations of its values and its prerequisite rules, so a lesson and the Property Lab share them. The exact shapes are in `schema.ts` there. A control is one of:
 
@@ -95,8 +99,9 @@ The app CSP and the sanitiser are both needed. **Tested:** with the sandbox and 
 ### Bridge
 
 - The frame announces it is ready. The app checks that the message came from that exact frame with origin `null`, then hands over a private `MessagePort`. All later traffic uses the port, so other windows cannot inject messages.
-- `src/engines/preview/bridge.js` is the script inside the frame (3.9 KB gzip). `src/app/preview/route.ts` puts it into the page and allows it by its hash.
-- The app sends everything at once: page styles, HTML, CSS and what to measure. The frame works out what changed and answers with one measurement. Each request has a number, and answers to older ones are ignored.
+- `src/engines/preview/bridge.js` is the script inside the frame (7.2 KB gzip). `src/app/preview/route.ts` puts it into the page and allows it by its hash.
+- The app sends everything at once: page styles, HTML, CSS and what to measure. The frame works out what changed and answers with one measurement. Each request has a number, and answers to older ones are ignored. The frame measures again when it is resized or scrolled, when a transition ends and when a picture arrives.
+- Some questions have no property to read: does another rule win, does a percentage count from nothing? Then the frame forces a value for a moment, measures, and puts everything back (`whileForced`). No transition may start from this.
 - Messages from the frame are checked by hand-written guards in `messages.ts`, which cost far less than Zod. Measurements are never inserted as HTML.
 
 ### Prototype results (2026-12-26)
@@ -229,13 +234,22 @@ Reference conditions: Lighthouse mobile preset (simulated slow 4G, 4x CPU slowdo
 
 The JavaScript budgets come from a measured baseline. A throwaway build of the pinned versions produced 133.6 KB gzip for an empty page and 196.9 KB for a page with a slider, select, tabs and dialog. That leaves about 36 KB and 63 KB for our own code. CI fails when a route exceeds its budget. The other rows are targets until there is something to measure.
 
-After Phase 4, a workspace page needs 242 KB, a reading page 134 to 153 KB, the editor 1,070 KB and the bridge 3.9 KB.
+After Phase 5, a workspace page needs 244 KB, a reading page 134 to 153 KB, the editor 1,070 KB and the bridge 7.2 KB with the X-Ray.
 
-**Control change to painted preview,** measured on 2026-12-27 in headless Chromium on a quiet laptop (AMD Ryzen AI 7 350), 80 changes of `justify-content`:
+**Control change to painted preview,** measured after Phase 4 on 2026-12-27 in headless Chromium on a quiet laptop (AMD Ryzen AI 7 350), 80 changes of `justify-content`:
 
 | Processor      | Median | p95   |
 | -------------- | ------ | ----- |
 | Normal         | 15 ms  | 25 ms |
 | 4 times slower | 71 ms  | 90 ms |
+
+After Phase 5 the same change was measured again, four times slower and with a normal amount of other programs open. Phase 4 and Phase 5 took turns, 240 changes each:
+
+| Version | Median | p95    |
+| ------- | ------ | ------ |
+| Phase 4 | 74 ms  | 102 ms |
+| Phase 5 | 79 ms  | 106 ms |
+
+So the lessons cost about 5 ms, and the target of 100 ms is just missed (K-17).
 
 The margin is small. It was reached by letting each control listen to its own value only; a control that listens to the whole CSS text draws again on every change.

@@ -465,7 +465,14 @@
     addEventListener('scroll', report, { capture: true, passive: true })
     addEventListener('transitionend', report, true)
     // Pictures get their size when they arrive. Their load event never reaches the window.
-    document.addEventListener('load', report, true)
+    // A style element loads again whenever its text changes, and show() has reported that already.
+    document.addEventListener(
+      'load',
+      ({ target }) => {
+        if (!(target instanceof HTMLStyleElement)) report()
+      },
+      true,
+    )
     parent.postMessage('stylelab:ready', '*')
   })
 })()

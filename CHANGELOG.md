@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Phase 5, in progress: the X-Ray shows the measured layers of any box, comparison of two versions side by side, practice tasks checked by measuring, experiments with components from real pages, and the first complete lesson: `box-sizing`.
+- Phase 5: the box model. Thirteen lessons, from the four layers of a box to margins that collapse, with examples from real pages, common mistakes, a comparison and a task that is checked by measuring. An X-Ray that draws the measured layers of any box, two versions side by side, questions that ask what a change will do before it is made, short notes for features with a better alternative, and a page that explains how to read a CSS rule.
+- Changed: the first lesson is now "The box and its layers".
 - Fixed: on a busy page, a dragged panel edge jumped back to an earlier position when released.
 - Phase 4: the Property Lab. Eight experiments with a live, isolated preview; controls for choices, lengths, sides and colours; explanations with numbers measured in the browser, also for changes that do nothing; HTML and CSS editing; undo, redo and reset; work that is kept on the device, and named copies.
 - Fixed: opening a list stopped the page in production builds.

@@ -84,12 +84,12 @@ The four destinations are always in the main menu. Until its tools exist, a dest
 
 One workspace, three levels of disclosure. The experiment lives outside the mode, so switching never changes or loses it.
 
-|             | Explorer                                | Experimenter                                             | Engineer                                  |
-| ----------- | --------------------------------------- | -------------------------------------------------------- | ----------------------------------------- |
-| Controls    | Main property, recommended values       | Plus related properties, all values, and any typed value | The same                                  |
-| Code        | Closed                                  | Open. "Edit" makes HTML and CSS editable (D-35)          | The same                                  |
-| Explanation | What happened, and why nothing happened | Plus what it works together with                         | Plus specification facts                  |
-| Extras      | Prediction prompts (Phase 5)            | Comparison (Phase 5)                                     | Cascade and diagnostics detail (Phase 15) |
+|             | Explorer                                                               | Experimenter                                             | Engineer                                  |
+| ----------- | ---------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------- |
+| Controls    | Main property, recommended values, and what the lesson needs beside it | Plus related properties, all values, and any typed value | The same                                  |
+| Code        | Closed                                                                 | Open. "Edit" makes HTML and CSS editable (D-35)          | The same                                  |
+| Explanation | What happened, and why nothing happened                                | Plus what it works together with                         | Plus specification facts                  |
+| Extras      | A question before a change; comparison                                 | Comparison                                               | Cascade and diagnostics detail (Phase 15) |
 
 A value the controls do not offer is never overwritten. The control says "Set to … in the code" and keeps it until the learner chooses something else.
 

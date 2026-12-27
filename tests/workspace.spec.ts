@@ -1012,6 +1012,34 @@ test('on a phone the preview stays in view and never covers what has focus', asy
 
 // ---------------------------------------------------------------- speed
 
+test('one change is measured once', async ({ page }) => {
+  // Every answer makes the page work again, so extra ones cost time.
+  await page.addInitScript(() => {
+    if (self === top) return
+    const send = MessagePort.prototype.postMessage
+    MessagePort.prototype.postMessage = function (message, ...rest: []) {
+      document.documentElement.dataset.sent = `${Number(document.documentElement.dataset.sent ?? 0) + 1}`
+      return send.call(this, message, ...rest)
+    }
+  })
+  await open(page, LESSON)
+  const sent = () =>
+    preview(page)
+      .locator('html')
+      .evaluate((html) => Number(html.dataset.sent))
+  // The page has settled when nothing was sent for a while.
+  await expect(async () => {
+    const before = await sent()
+    await page.waitForTimeout(300)
+    expect(await sent()).toBe(before)
+  }).toPass()
+  const before = await sent()
+  await page.getByRole('radio', { name: 'center' }).check()
+  await expect(section(page, 'What happened')).toContainText('Half goes before the first item')
+  await page.waitForTimeout(300)
+  expect(await sent()).toBe(before + 1)
+})
+
 test('a change reaches the preview and the explanation quickly', async ({ page, browserName }) => {
   await open(page, LESSON)
   // From the click until the page shows numbers that were measured after the change.
