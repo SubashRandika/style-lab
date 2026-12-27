@@ -70,15 +70,18 @@ Status is one of Passed, Failed, Partial or Not Tested. Nothing is marked Passed
 
 ## Phase 5: Box Model Learning Module
 
-| ID      | Acceptance criterion                                                                 | Status     | Verification evidence |
-| ------- | ------------------------------------------------------------------------------------ | ---------- | --------------------- |
-| P5-AC01 | All planned box model lessons are interactive.                                       | Not Tested |                       |
-| P5-AC02 | X-Ray dimensions match measured DOM dimensions.                                      | Not Tested |                       |
-| P5-AC03 | Content-box and border-box differences are accurately explained.                     | Not Tested |                       |
-| P5-AC04 | Real-world examples are available.                                                   | Not Tested |                       |
-| P5-AC05 | Related properties are navigable.                                                    | Not Tested |                       |
-| P5-AC06 | Representative edge cases are tested.                                                | Not Tested |                       |
-| P5-AC07 | Explanations of visible behaviour agree with values measured in the browser. (added) | Not Tested |                       |
+| ID      | Acceptance criterion                                                                            | Status | Verification evidence                                                                                                                                                                                      |
+| ------- | ----------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P5-AC01 | All planned box model lessons are interactive.                                                  | Passed | All 13 lessons (11 Full, 2 Compact) open with a live preview, controls and measured explanations. For each Full lesson a browser test runs the question, the task and the comparison                       |
+| P5-AC02 | X-Ray dimensions match measured DOM dimensions.                                                 | Passed | A test measures the box again without the app's code and compares every number of the X-Ray. Fixtures for scrollbars, negative margins, fractions, right-to-left text and split boxes                      |
+| P5-AC03 | Content-box and border-box differences are accurately explained.                                | Passed | The `box-sizing` lesson, approved by the owner as the pattern. Tests check its sums, its mistakes and that both values give the sizes in the text                                                          |
+| P5-AC04 | Real-world examples are available.                                                              | Passed | Ten experiments use components from real pages, among them a button, a notice, a text column, a navigation, a portrait and a notice in Arabic and English. The build fails if a Full lesson has no example |
+| P5-AC05 | Related properties are navigable.                                                               | Passed | Each lesson links to related features and to the next lesson. The build fails on a link to nothing, and a browser test requests every link on 23 screens                                                   |
+| P5-AC06 | Representative edge cases are tested.                                                           | Passed | Percentage heights with and without a height on the parent, auto and negative margins, minimum against maximum, overflow, long words, right-to-left and vertical text, margins that leave their parent     |
+| P5-AC07 | Explanations of visible behaviour agree with values measured in the browser. (added)            | Passed | Every mistake, comparison, advanced point and answer in the lessons is checked by measuring (`box-model.spec.ts`). Six more tests compare the explanation on screen with the page                          |
+| P5-AC08 | The X-Ray has a text equivalent and does not rely on colour. (added)                            | Passed | Every layer has its own pattern and label, and the inspector repeats all of it as a table. Checked with axe and by test. Not checked with a screen reader                                                  |
+| P5-AC09 | Both previews of a comparison run under equal conditions and can be changed separately. (added) | Passed | Both previews have the same size and the same HTML. A test changes A and B in turn and checks that the other one stays as it is                                                                            |
+| P5-AC10 | Every feature of the module has a lesson or a reference note. (added)                           | Passed | 38 features have a complete lesson and 9 have a short note. The build fails if one has both, and a browser test finds no "No lesson yet" in the module                                                     |
 
 ## Phase 6: Flexbox Learning Module
 

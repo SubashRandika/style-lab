@@ -43,4 +43,31 @@ Following section 9 of the brief: introduction, visual explanation, playground, 
 | 13    | 01 Fundamentals, 02 Selectors, 03 Cascade, 04 Colours, 05 Units, 07 Typography, 08 Backgrounds, 09 Borders, 10 Display and flow, 11 Positioning. One at a time                                         |
 | 14    | 14 Multi-column, 15 Responsive, 16 Images, 17 Effects, 18 Transforms, 19 Motion, 20 Scrolling, 21 Interaction, 22 Modern CSS, 23 Internationalisation and accessibility, 24 Engineering. One at a time |
 
-Until Module 01 arrives in Phase 13, the MVP has no introduction to CSS syntax. Explorer mode needs no code, and Phase 5 will include a short "How to read a CSS rule" primer so beginners are not lost.
+Until Module 01 arrives in Phase 13, the page "How to read a CSS rule" (`/learn/how-to-read-css`) is the only introduction to CSS syntax. Explorer mode needs no code.
+
+## The box model lessons
+
+In the order in which they build on each other. All are Full, except the last two, which are Compact.
+
+1. The box and its layers
+2. Width and height
+3. `padding`
+4. `margin`
+5. Margins that collapse
+6. `box-sizing`
+7. Percentage sizes
+8. Minimum and maximum sizes
+9. Sizes that come from the content
+10. `aspect-ratio`
+11. Logical sizes and spacing
+12. `margin-trim`
+13. `interpolate-size`
+
+Together they cover 38 of the 47 features of the module. The other nine are Reference: a short note on their facts page says what to use instead.
+
+## Writing a new lesson
+
+`src/content/lessons/box-sizing.ts` is the pattern the owner approved. Write the text, then a test for every claim in it, and only then list "tests" as done. Two rules came out of the box model:
+
+- Whatever "See it" asks for must be possible with the controls that Explorer shows.
+- Check every example in a narrow and in a wide preview. A text that wraps on a phone may fit on one line on a large screen, and then there is nothing to see.

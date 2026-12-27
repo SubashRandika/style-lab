@@ -4,6 +4,7 @@ import { MAX_SOURCE, type Source } from './experiment'
 export type SavedExperiment = Source & {
   version: 1
   id: string
+  /** The id of the experiment. It has this name because every id was once a property. */
   property: string
   /** Null for work in progress, which is kept without being asked. */
   name: string | null

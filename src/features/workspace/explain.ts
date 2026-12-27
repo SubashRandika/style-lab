@@ -13,9 +13,9 @@ const same = (values: number[]) => Math.max(...values) - Math.min(...values) <= 
 
 /** What the last change did. Every number is measured, so the text cannot disagree with the page. */
 export function explain(property: string, control: Control, measurement: Measurement): Part[] {
-  const { target, available, next } = measurement
+  const { target, available, next, emptyPercentage } = measurement
   if (!target) return []
-  const { rect, margin, border, padding, overflow, computed, items } = target
+  const { rect, margin, border, padding, content, overflow, computed, items } = target
   const value = computed[property] ?? ''
   // Chromium reports flex-start as flow-start, and flex-end as flow-end.
   const written = value.replace(/^flow-/, 'flex-')
@@ -26,11 +26,30 @@ export function explain(property: string, control: Control, measurement: Measure
   const size: Part[] = [px(rect.width), ' wide and ', px(rect.height), ' tall']
   if (computed.display === 'none') return ['It takes up no space: it is ', ...size, '.']
 
-  const inner = (sides: number[], total: number, a: number, b: number) =>
-    total - sides[a]! - sides[b]!
-  const content = {
-    width: inner(padding, inner(border, rect.width, 1, 3), 1, 3),
-    height: inner(padding, inner(border, rect.height, 0, 2), 0, 2),
+  /** What surrounds the content. Whatever padding and border do not explain is a scrollbar. */
+  const around = (axis: 'width' | 'height', a: 0 | 3, b: 1 | 2): Part[] => {
+    const rest = rect[axis] - content[axis]
+    const bar = rest - padding[a] - padding[b] - border[a] - border[b] > 0.05
+    return [px(rest), bar ? ' of padding, border and scrollbar' : ' of padding and border']
+  }
+
+  const sticksOut: Part[] =
+    overflow.x > 0 ? [' Its content sticks out by ', px(overflow.x), '.'] : []
+
+  /** The space to the next element. The browser reports it, but not how two margins combine. */
+  const below = (): Part[] => {
+    if (!next) return []
+    const gap = next.y - rect.y - rect.height
+    const both = [margin[2], next.margin[0]] as const
+    const one = Math.max(...both) > 0 ? Math.max(...both) : Math.min(...both)
+    const base = [' The next element starts ', px(gap), ' below this one.']
+    if (both.includes(0) || !same([gap, one]) || same([gap, both[0] + both[1]])) return base
+    return [
+      ...base,
+      ' That element has a margin of ',
+      px(both[1]),
+      ' above. The space is not the sum of the two, because they have collapsed into one margin.',
+    ]
   }
 
   switch (property) {
@@ -83,11 +102,59 @@ export function explain(property: string, control: Control, measurement: Measure
         ' wide: ',
         px(content.width),
         ' of content and ',
-        px(rect.width - content.width),
-        ' of padding and border. Its parent offers ',
+        ...around('width', 3, 1),
+        '. Its parent offers ',
         px(available),
         '.',
-        ...(overflow.x > 0 ? [' Its content sticks out by ', px(overflow.x), '.'] : []),
+        ...sticksOut,
+      ]
+    case 'min-width':
+    case 'max-width':
+    case 'min-height':
+    case 'max-height': {
+      const axis = property.endsWith('width') ? 'width' : 'height'
+      const limit = (name: string) => {
+        const [, number] = /^([\d.]+)px$/.exec(computed[`${name}-${axis}`] ?? '') ?? []
+        return number === undefined ? undefined : Number(number)
+      }
+      const [low, high] = [limit('min'), limit('max')]
+      const whole = computed['box-sizing'] === 'border-box'
+      const now = (whole ? rect : content)[axis]
+      const at = (one?: number) => one !== undefined && one > 0 && same([now, one])
+      return [
+        `The ${whole ? 'box' : 'content'} is `,
+        px(now),
+        axis === 'width' ? ' wide' : ' tall',
+        at(low)
+          ? `, the least that min-${axis} allows.${high !== undefined && low! > high ? ` max-${axis} asks for less, but the minimum wins.` : ''}`
+          : at(high)
+            ? `, the most that max-${axis} allows.`
+            : ', so it has not reached a limit.',
+        ' The whole box is ',
+        ...size,
+        '.',
+        ...(overflow.y > 0 ? [' Its content sticks out by ', px(overflow.y), '.'] : sticksOut),
+      ]
+    }
+    case 'aspect-ratio': {
+      const box = computed['box-sizing'] === 'border-box' ? rect : content
+      return [
+        'On screen it is ',
+        ...size,
+        '. Its width is ',
+        raw(`${Math.round((box.width / box.height) * 100) / 100}`),
+        ' times its height.',
+      ]
+    }
+    case 'box-sizing':
+      return [
+        `${note ?? ''} On screen the box is `,
+        px(rect.width),
+        ' wide: ',
+        px(content.width),
+        ' of content and ',
+        ...around('width', 3, 1),
+        '.',
       ]
     case 'height':
       return [
@@ -96,11 +163,12 @@ export function explain(property: string, control: Control, measurement: Measure
         ' tall: ',
         px(content.height),
         ' of content area and ',
-        px(rect.height - content.height),
-        ' of padding and border.',
+        ...around('height', 0, 2),
+        '.',
         ...(overflow.y > 0
           ? [' The content does not fit and sticks out by ', px(overflow.y), '.']
           : [' The content fits.']),
+        ...(emptyPercentage ? [' The browser used auto here.'] : []),
       ]
     case 'padding':
       return [
@@ -131,13 +199,54 @@ export function explain(property: string, control: Control, measurement: Measure
         ' below and ',
         px(margin[3]),
         ' left.',
-        ...(next
-          ? [' The next element starts ', px(next.y - rect.y - rect.height), ' below this one.']
-          : []),
-        ' The box itself stays ',
+        ...below(),
+        ' The box itself is ',
         ...size,
         '.',
       ]
+    case 'margin-bottom':
+      return ['The margin below is ', px(margin[2]), '.', ...below()]
+    case 'margin-trim': {
+      const [first, last] = [items[0], items.at(-1)]
+      if (!first || !last) break
+      return [
+        'Inside the padding, the first child starts after ',
+        px(first.y - content.y),
+        ' and the last one ends ',
+        px(content.y + content.height - last.y - last.height),
+        ' before the end. The whole box is ',
+        ...size,
+        '.',
+      ]
+    }
+    case 'border-width':
+      return [
+        'The border takes ',
+        px(border[0]),
+        ' above, ',
+        px(border[1]),
+        ' right, ',
+        px(border[2]),
+        ' below and ',
+        px(border[3]),
+        ' left. The whole box is ',
+        ...size,
+        ', and ',
+        px(content.width),
+        ' of that width is content.',
+      ]
+    case 'padding-inline-start': {
+      const mode = computed['writing-mode'] ?? ''
+      const back = (computed.direction === 'rtl') !== (mode === 'sideways-lr')
+      const side = mode.startsWith('horizontal') ? (back ? 1 : 3) : back ? 2 : 0
+      return [
+        `Each line of text starts ${['at the top', 'on the right', 'at the bottom', 'on the left'][side]}, so the start padding is there: `,
+        px(padding[side]!),
+        '. The whole box is ',
+        ...size,
+        '.',
+      ]
+    }
     case 'border-radius':
       return [
         'The browser uses a radius of ',
@@ -173,9 +282,8 @@ export function explain(property: string, control: Control, measurement: Measure
           : []),
       ]
     }
-    default:
-      return ['The browser uses ', raw(value), '.']
   }
+  return value ? ['The browser uses ', raw(value), '. The box is ', ...size, '.'] : []
 }
 
 export const plainText = (parts: Part[]) =>

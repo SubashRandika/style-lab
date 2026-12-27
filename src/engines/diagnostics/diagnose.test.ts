@@ -11,6 +11,8 @@ const box = (change: Partial<Measured> = {}, computed = {}): Measured => ({
   margin: [0, 0, 0, 0],
   border: [0, 0, 0, 0],
   padding: [0, 10, 0, 10],
+  content: { x: 20, y: 0, width: 400, height: 50 },
+  undrawable: null,
   overflow: { x: 0, y: 0 },
   computed: { display: 'flex', 'flex-direction': 'row', 'column-gap': '20px', ...computed },
   items: [
@@ -36,6 +38,11 @@ const subjects: Subject[] = [
         id: 'space',
         when: { type: 'measured', what: 'free-space', atMost: 0 },
         explain: 'needs space',
+      },
+      {
+        id: 'edges',
+        when: { type: 'measured', what: 'padding-and-border', atMost: 0 },
+        explain: 'needs padding or a border',
       },
     ],
   },
@@ -88,6 +95,7 @@ test('each reason is found', () => {
   expect(ids('', measurement(box({}, { display: 'none' })))).toEqual(['hidden'])
   const full = box({ rect: { x: 10, y: 0, width: 240, height: 50 } })
   expect(ids('', measurement(full))).toEqual(['space'])
+  expect(ids('', measurement(box({ padding: [0, 0, 0, 0] })))).toEqual(['edges'])
   expect(ids('', measurement(box(), [{ name: 'gap', by: '#b' }]))).toEqual(['overridden:gap'])
 })
 
@@ -99,4 +107,37 @@ test('a misspelt value gets a suggestion only when one is close', () => {
   expect(
     diagnose('.a { justify-content: centre }', '.a', subjects, undefined, accepts)[0]!.fix,
   ).toEqual({ property: 'justify-content', value: 'center' })
+})
+
+test('a control for a property that this browser lacks is not called a spelling mistake', () => {
+  const one: Subject = { property: 'widht', known: [], requires: [] }
+  const said = (list: Subject[]) =>
+    diagnose('.a { widht: 1px }', '.a', list, undefined, accepts).map(({ message }) => message)
+  expect(said([one])).toEqual(['This browser does not have widht, so it ignores the declaration.'])
+  expect(said(subjects)[0]).toContain('misspelt, or too new')
+})
+
+test('a percentage height with nothing to count from, and a shape the box did not get', () => {
+  const rule = (what: 'empty-percentage' | 'other-shape'): Subject[] => [
+    {
+      property: 'height',
+      known: [],
+      requires: [{ id: what, when: { type: 'found', what }, explain: '' }],
+    },
+  ]
+  const found = (what: 'empty-percentage' | 'other-shape', at: Measurement) =>
+    diagnose('', '.a', rule(what), at, accepts).length > 0
+  expect(found('empty-percentage', { ...measurement(box()), emptyPercentage: true })).toBe(true)
+  expect(found('empty-percentage', { ...measurement(box()), emptyPercentage: false })).toBe(false)
+
+  const shape = (ratio: string, sizing = 'content-box') =>
+    found('other-shape', measurement(box({}, { 'aspect-ratio': ratio, 'box-sizing': sizing })))
+  // The content area is 400 by 50, the whole box 420 by 50.
+  expect(shape('8 / 1')).toBe(false)
+  expect(shape('8')).toBe(false)
+  expect(shape('8 / 1', 'border-box')).toBe(true)
+  expect(shape('1 / 1')).toBe(true)
+  // A picture keeps its own shape with auto, so there is nothing to compare.
+  expect(shape('auto')).toBe(false)
+  expect(shape('auto 1 / 1')).toBe(false)
 })

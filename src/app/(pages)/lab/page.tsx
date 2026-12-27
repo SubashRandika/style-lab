@@ -8,26 +8,31 @@ import { SavedList } from '@/features/saved/saved-list'
 
 export const metadata: Metadata = { title: areas.lab.title, description: areas.lab.summary }
 
+/** What saved work calls the experiments that are not named after a property. */
+const titles = Object.fromEntries(
+  experiments.flatMap(({ id, title }) => (title ? [[id, title]] : [])),
+)
+
 export default function LabPage() {
   return (
     <Overview area="lab">
       <section>
         <h2 className="mb-3 text-section font-semibold">Property Lab</h2>
         <ul className="grid gap-x-8 sm:grid-cols-2">
-          {experiments.map(({ property, summary }) => (
-            <li key={property} className="border-t border-line py-4">
+          {experiments.map(({ id, title, summary }) => (
+            <li key={id} className="border-t border-line py-4">
               <Link
-                href={experimentPath(property)}
-                className="font-mono text-accent underline underline-offset-4"
+                href={experimentPath(id)}
+                className={`${title ? 'font-medium' : 'font-mono'} text-accent underline underline-offset-4`}
               >
-                {property}
+                {title ?? id}
               </Link>
               <p className="text-fg-2">{summary}</p>
             </li>
           ))}
         </ul>
       </section>
-      <SavedList />
+      <SavedList titles={titles} />
     </Overview>
   )
 }

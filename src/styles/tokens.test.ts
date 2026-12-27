@@ -38,3 +38,8 @@ test.each(pairs)('$name on $on is at least $min:1 in both themes', ({ name, on, 
     expect(contrast(tokens[name]![theme], tokens[on]![theme]), theme).toBeGreaterThanOrEqual(min)
   }
 })
+
+test('the X-Ray in the preview uses the light layer colours, because example pages are light', () => {
+  const bridge = readFileSync('src/engines/preview/bridge.js', 'utf8')
+  for (const name of [...layers, 'accent']) expect(bridge).toContain(`'${tokens[name]!.light}'`)
+})

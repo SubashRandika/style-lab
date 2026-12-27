@@ -7,6 +7,8 @@ const box = {
   margin: [0, 0, 0, 0],
   border: [0, 0, 0, 0],
   padding: [0, 0, 0, 0],
+  content: { x: 0, y: 0, width: 10, height: 10 },
+  undrawable: null,
   overflow: { x: 0, y: 0 },
   computed: { display: 'flex' },
   items: [],
@@ -21,9 +23,11 @@ const good = {
   elements: [{ path: '0', tag: 'nav', className: 'a', text: '' }],
   target: box,
   available: 600,
+  start: 0,
   next: null,
   selected: null,
   overridden: [],
+  emptyPercentage: false,
 }
 
 test('complete messages are accepted', () => {
@@ -42,6 +46,7 @@ test.each([
   ['a number that is not finite', { ...good, width: Infinity }],
   ['text in place of a number', { ...good, available: '600' }],
   ['a side too few', { ...good, target: { ...box, margin: [0, 0, 0] } }],
+  ['an unknown reason', { ...good, target: { ...box, undrawable: '<b>' } }],
   ['a computed value that is not text', { ...good, target: { ...box, computed: { a: {} } } }],
   ['too many elements', { ...good, elements: Array(201).fill(good.elements[0]) }],
   ['very long text', { ...good, removed: ['x'.repeat(10_001)] }],

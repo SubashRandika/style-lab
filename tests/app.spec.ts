@@ -3,6 +3,12 @@ import { expect, test, type Page } from '@playwright/test'
 
 const LESSON = '/learn/flexbox/justify-content'
 const screens = [
+  '/learn/box-model/the-box',
+  '/learn/box-model/margin-collapsing',
+  '/learn/box-model/margin-trim',
+  '/learn/how-to-read-css',
+  '/reference/property/max-size',
+  '/lab/plan-picker',
   '/',
   '/welcome',
   '/learn',
@@ -45,12 +51,27 @@ test('a new visitor can choose a mode and reach the lesson, then continue later'
   await page.goto('/')
   await page.getByRole('link', { name: 'Get started' }).click()
   await page.getByRole('radio', { name: 'Engineer' }).check()
-  await page.getByRole('link', { name: 'Open the sample lesson' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'justify-content' })).toBeVisible()
+  await page.getByRole('link', { name: 'Open the first lesson' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The box and its layers')
   await expect(page.getByRole('heading', { name: 'Specification facts' })).toBeVisible()
   await page.goto('/')
   await page.getByRole('link', { name: 'Continue lesson' }).click()
-  await expect(page).toHaveURL(LESSON)
+  await expect(page).toHaveURL('/learn/box-model/the-box')
+})
+
+test('someone who has never seen CSS finds out how to read it first', async ({ page }) => {
+  for (const from of ['/welcome', '/']) {
+    await page.goto(from)
+    await page.getByRole('link', { name: 'Learn to read a rule first' }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('How to read a CSS rule')
+  }
+  // The example says what the two boxes are, and they really differ by the padding of the rule.
+  const [without, with_] = await page
+    .getByRole('figure')
+    .evaluateAll((all) => all.map((one) => one.querySelector('p')!.offsetHeight))
+  expect(with_! - without!).toBe(32)
+  await page.getByRole('link', { name: 'Open the first lesson' }).click()
+  await expect(page).toHaveURL('/learn/box-model/the-box')
 })
 
 test('the main navigation marks where you are', async ({ page }) => {
@@ -80,8 +101,9 @@ for (const screen of screens) {
     // Links to specifications and MDN come from the data packages and are not requested here.
     const own = links.map((link) => new URL(link)).filter(({ origin }) => origin === baseURL)
     const paths = [...new Set(own.map(({ pathname }) => pathname))]
-    // The curriculum links to every feature: 935 facts pages, one lesson and 24 modules.
-    expect(paths.length).toBeGreaterThan(screen === '/learn' ? 960 : 0)
+    // The curriculum links to every feature: to its facts page or lesson, and to 24 modules.
+    // Features taught together share a lesson.
+    expect(paths.length).toBeGreaterThan(screen === '/learn' ? 930 : 0)
     // Plain fetch: Playwright's own requests are recorded in the trace, which takes far longer.
     const broken: string[] = []
     while (paths.length > 0)
@@ -152,8 +174,9 @@ test('dragging a panel edge is remembered too', async ({ page }) => {
   await page.mouse.down()
   await page.mouse.move(box.x - 150, 400, { steps: 5 })
   await page.mouse.up()
-  const moved = (await edge.boundingBox())!.x
-  expect(moved).toBeLessThan(box.x - 100)
+  const position = async () => (await edge.boundingBox())!.x
+  await expect.poll(position).toBeLessThan(box.x - 140)
+  const moved = await position()
   await page.reload()
   await expect.poll(async () => Math.abs((await edge.boundingBox())!.x - moved)).toBeLessThan(12)
 })
@@ -247,7 +270,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
   for (const screen of [...screens, 'search']) {
     test(`no automated accessibility violations: ${screen}, ${colorScheme}`, async ({ page }) => {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
-      await save(page, { mode: 'engineer', code: { open: true, size: 35 } })
+      await save(page, { mode: 'engineer', code: { open: true, size: 35 }, xray: true })
       await page.goto(screen === 'search' ? '/lab' : screen)
       await ready(page)
       const axe = new AxeBuilder({ page }).withTags([
@@ -288,7 +311,7 @@ for (const width of [320, 375, 768, 1024, 1440]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 800 })
-    await save(page, { mode: 'engineer', code: { open: true, size: 35 } })
+    await save(page, { mode: 'engineer', code: { open: true, size: 35 }, xray: true })
     for (const screen of screens) {
       await page.goto(screen)
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)

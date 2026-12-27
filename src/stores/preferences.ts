@@ -13,6 +13,10 @@ export type Preferences = {
   sidebarOpen: boolean
   inspector: PanelState
   code: PanelState
+  /** Whether previews draw the layers of the selected box. */
+  xray: boolean
+  /** Whether lessons ask what a change will do before they show it. */
+  predict: boolean
   /** Path of the last lesson opened, or null. */
   lastLesson: string | null
 }
@@ -23,6 +27,8 @@ export const defaults: Preferences = {
   sidebarOpen: true,
   inspector: { open: true, size: 35 },
   code: { open: false, size: 35 },
+  xray: false,
+  predict: true,
   lastLesson: null,
 }
 
@@ -49,14 +55,17 @@ function cleanPanel(value: unknown, fallback: PanelState): PanelState {
 /** Saved data can be old, edited or damaged. Keep what is valid and use defaults for the rest. */
 export function cleanPreferences(saved: unknown): Preferences {
   if (!isObject(saved)) return defaults
-  const bool = (key: 'welcomeSeen' | 'sidebarOpen') =>
+  const bool = (key: 'welcomeSeen' | 'sidebarOpen' | 'xray') =>
     typeof saved[key] === 'boolean' ? saved[key] : defaults[key]
+  const mode = modes.find(({ value }) => value === saved.mode)?.value ?? defaults.mode
   return {
-    mode: modes.find(({ value }) => value === saved.mode)?.value ?? defaults.mode,
+    mode,
     welcomeSeen: bool('welcomeSeen'),
     sidebarOpen: bool('sidebarOpen'),
     inspector: cleanPanel(saved.inspector, defaults.inspector),
     code: cleanPanel(saved.code, defaults.code),
+    xray: bool('xray'),
+    predict: typeof saved.predict === 'boolean' ? saved.predict : mode === 'explorer',
     lastLesson:
       typeof saved.lastLesson === 'string' && saved.lastLesson.startsWith('/learn/')
         ? saved.lastLesson
@@ -76,12 +85,20 @@ export const usePreferences = create<Preferences>()(
 
 const set = usePreferences.setState
 
-/** Explorer starts with code hidden; the other modes show it. Panel sizes are kept. */
+/** Explorer hides the code and asks for predictions; the other modes do the opposite. */
 export const setMode = (mode: Mode) =>
-  set((state) => ({ mode, code: { ...state.code, open: mode !== 'explorer' } }))
+  set((state) => ({
+    mode,
+    code: { ...state.code, open: mode !== 'explorer' },
+    predict: mode === 'explorer',
+  }))
 
 export const setPanel = (panel: 'inspector' | 'code', change: Partial<PanelState>) =>
   set((state) => ({ [panel]: { ...state[panel], ...change } }))
+
+export const setXray = (xray: boolean) => set({ xray })
+
+export const setPredict = (predict: boolean) => set({ predict })
 
 export const resetLayout = () => set(layoutDefaults)
 

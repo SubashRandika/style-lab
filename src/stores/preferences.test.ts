@@ -6,6 +6,7 @@ import {
   resetLayout,
   setMode,
   setPanel,
+  setPredict,
   usePreferences,
 } from './preferences'
 import { PREFERENCES_KEY } from './keys'
@@ -39,6 +40,7 @@ test('valid parts survive next to damaged ones', () => {
     ...defaults,
     mode: 'engineer',
     inspector: { open: false, size: defaults.inspector.size },
+    predict: false,
   })
 })
 
@@ -48,7 +50,7 @@ test('storage that is not JSON does not stop the app', async () => {
 
 test('data from another version keeps what is still valid', async () => {
   const state = await store(JSON.stringify({ version: 0, state: { mode: 'engineer', old: 1 } }))
-  expect(state).toEqual({ ...defaults, mode: 'engineer' })
+  expect(state).toEqual({ ...defaults, mode: 'engineer', predict: false })
 })
 
 test('changing mode opens or closes code and keeps its size', () => {
@@ -67,4 +69,19 @@ test('resetting the layout keeps the mode', () => {
     mode: 'engineer',
     inspector: defaults.inspector,
   })
+})
+
+test('predictions follow the mode until they are chosen', async () => {
+  const predict = () => usePreferences.getState().predict
+  expect(predict()).toBe(true)
+  setMode('engineer')
+  expect(predict()).toBe(false)
+  setPredict(true)
+  expect(predict()).toBe(true)
+  // Saved before predictions existed: the mode decides.
+  const saved = async (state: object) =>
+    (await store(JSON.stringify({ version: 1, state }))).predict
+  expect(await saved({ mode: 'engineer' })).toBe(false)
+  expect(await saved({ mode: 'explorer' })).toBe(true)
+  expect(await saved({ mode: 'explorer', predict: false })).toBe(false)
 })

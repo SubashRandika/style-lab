@@ -3,6 +3,8 @@ import { features, lessonByFact } from '@/content/curriculum'
 import { experiments } from '@/content/experiments'
 import { experimentPath } from '@/content/experiments/path'
 import { properties } from '@/content/experiments/properties'
+import { lessons } from '@/content/lessons'
+import { lessonPath } from '@/content/lessons/path'
 import { modules } from '@/content/modules'
 import { phrases } from '@/content/phrases'
 import { factById } from '@/registry'
@@ -45,16 +47,30 @@ export const entries: Entry[] = [
       id: feature.id,
       path: feature.path,
       title: feature.name,
-      detail: lesson ? 'Lesson' : `${kindLabels[feature.kind].one}, no lesson yet`,
+      detail: lesson
+        ? 'Lesson'
+        : `${kindLabels[feature.kind].one}, ${feature.progress === 'note' ? 'short note' : 'no lesson yet'}`,
       words: [
         ...phrasesFor(feature.id),
         ...(fact.includes ?? []),
-        ...(lesson ? lesson.keywords : []),
+        // Its other features would only fill the results.
+        ...(lesson?.code && lesson.facts[0] === feature.id ? lesson.keywords : []),
         ...(control?.type === 'choice' ? control.options.map(({ value }) => value) : []),
       ].join(' '),
       weight: lesson ? 3 : old ? 0.3 : 1,
     }
   }),
+  // The others are found as the feature they are named after.
+  ...lessons
+    .filter(({ code }) => !code)
+    .map((lesson): Entry => ({
+      id: `lesson:${lessonPath(lesson)}`,
+      path: lessonPath(lesson),
+      title: lesson.title,
+      detail: 'Lesson',
+      words: lesson.keywords.join(' '),
+      weight: 3,
+    })),
   ...modules.map((module): Entry => ({
     id: `module:${module.slug}`,
     path: `/learn/${module.slug}`,
@@ -63,16 +79,21 @@ export const entries: Entry[] = [
     words: module.summary,
     weight: 1.5,
   })),
-  ...experiments.map(({ property, summary }): Entry => ({
-    id: `experiment:${property}`,
-    path: experimentPath(property),
-    title: `Experiment with ${property}`,
+  ...experiments.map(({ id, title, summary }): Entry => ({
+    id: `experiment:${id}`,
+    path: experimentPath(id),
+    title: title ?? `Experiment with ${id}`,
     detail: 'Property Lab',
     words: summary,
     weight: 0.9,
   })),
   ...navigation.map(({ path, title }) => page(path, title, path === '/' ? 'home start' : '')),
   page('/learn', 'Curriculum', 'all features modules explore'),
+  page(
+    '/learn/how-to-read-css',
+    'How to read a CSS rule',
+    'syntax selector property value declaration semicolon brace class basics beginner',
+  ),
   page('/settings', 'Settings', 'theme dark light mode reset delete data'),
   page('/help', 'Help', 'keyboard shortcuts'),
   page('/welcome', 'Welcome', 'start mode beginner'),

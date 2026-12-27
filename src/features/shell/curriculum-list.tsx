@@ -2,13 +2,18 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { lessonPath, lessons } from '@/content/lessons'
+import type { LessonLink } from '@/content/lessons'
 import { modules } from '@/content/modules'
 
 const item =
   'flex min-h-8 items-center rounded-control px-2 py-1 text-fg-2 -outline-offset-2 hover:bg-surface-2 hover:text-fg aria-[current]:bg-surface-2 aria-[current]:text-fg pointer-coarse:min-h-11'
 
-export function CurriculumList({ onNavigate }: { onNavigate?: () => void }) {
+export type CurriculumProps = { lessons: LessonLink[] }
+
+export function CurriculumList({
+  lessons,
+  onNavigate,
+}: CurriculumProps & { onNavigate?: () => void }) {
   const pathname = usePathname()
   const link = (path: string) => ({
     href: path,
@@ -31,9 +36,9 @@ export function CurriculumList({ onNavigate }: { onNavigate?: () => void }) {
             {lessons
               .filter((lesson) => lesson.module === module.slug)
               .map((lesson) => (
-                <li key={lesson.slug}>
+                <li key={lesson.path}>
                   <Link
-                    {...link(lessonPath(lesson))}
+                    {...link(lesson.path)}
                     className={`${item} ${lesson.code ? 'font-mono' : ''}`}
                   >
                     {lesson.title}

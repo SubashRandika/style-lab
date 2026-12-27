@@ -11,9 +11,14 @@ const nav = `.site-nav {
   justify-content: space-between;
 }`
 
+const rule = (selector: string, ...declarations: string[]) =>
+  `${selector} {\n${declarations.map((one) => `  ${one};\n`).join('')}}`
+const blue = 'background-color: #dfe6f0'
+
 /** Checked in curriculum.ts, which every page that shows an experiment is built from. */
 export const experiments: Experiment[] = [
   {
+    id: 'background-color',
     property: 'background-color',
     summary: 'Fills the area behind an element, out to the edge of its border.',
     scene: 'product-card',
@@ -21,14 +26,17 @@ export const experiments: Experiment[] = [
     also: ['color', 'padding', 'border-radius'],
   },
   {
+    id: 'width',
     property: 'width',
     summary:
       'Sets how wide the content is. Padding and border are added to it, unless you say otherwise.',
     scene: 'product-card',
     css: card,
-    also: ['box-sizing', 'padding', 'display'],
+    also: ['height', 'box-sizing', 'padding', 'display'],
+    basics: ['height'],
   },
   {
+    id: 'height',
     property: 'height',
     summary: 'Sets how tall the content area is, whether or not the content fits in it.',
     scene: 'product-card',
@@ -36,6 +44,7 @@ export const experiments: Experiment[] = [
     also: ['box-sizing', 'padding', 'display'],
   },
   {
+    id: 'padding',
     property: 'padding',
     summary: 'Makes room inside an element, between its edge and its content.',
     scene: 'product-card',
@@ -43,6 +52,7 @@ export const experiments: Experiment[] = [
     also: ['box-sizing', 'width', 'display'],
   },
   {
+    id: 'margin',
     property: 'margin',
     summary: 'Makes room outside an element, between it and its neighbours.',
     scene: 'product-card',
@@ -50,6 +60,54 @@ export const experiments: Experiment[] = [
     also: ['width', 'display'],
   },
   {
+    id: 'box-sizing',
+    property: 'box-sizing',
+    summary:
+      'Decides what width and height measure: only the content, or everything up to the outer edge of the border.',
+    scene: 'product-card',
+    css: `.card {
+  box-sizing: content-box;
+  width: 240px;
+  padding: 20px;
+  border-width: 4px;
+  border-style: solid;
+  background-color: #dfe6f0;
+}`,
+    also: ['width', 'padding', 'border-width'],
+  },
+  {
+    id: 'form-field',
+    title: 'A field that fills its form',
+    property: 'box-sizing',
+    summary: 'The field is 100% wide and has padding. Which box-sizing keeps it inside the form?',
+    scene: 'sign-up-form',
+    css: `.field {
+  box-sizing: content-box;
+  width: 100%;
+  padding: 10px 14px;
+  border-width: 2px;
+  border-style: solid;
+}`,
+    also: ['width', 'padding', 'border-width'],
+  },
+  {
+    id: 'plan-picker',
+    title: 'Three choices in one row',
+    property: 'box-sizing',
+    summary:
+      'Each choice is a third of the row. They fit side by side only when padding and border are part of that third.',
+    scene: 'plan-picker',
+    css: `.plan {
+  box-sizing: content-box;
+  width: 33.33%;
+  padding: 12px;
+  border-width: 2px;
+  border-style: solid;
+}`,
+    also: ['width', 'padding', 'border-width'],
+  },
+  {
+    id: 'border-radius',
     property: 'border-radius',
     summary: 'Rounds the corners of an element. Its size and its neighbours stay where they are.',
     scene: 'product-card',
@@ -57,6 +115,7 @@ export const experiments: Experiment[] = [
     also: ['width', 'height', 'padding'],
   },
   {
+    id: 'display',
     property: 'display',
     summary: 'Decides how an element joins the page around it, and how its children are laid out.',
     scene: 'site-nav',
@@ -64,11 +123,210 @@ export const experiments: Experiment[] = [
     also: ['gap', 'flex-direction', 'justify-content'],
   },
   {
+    id: 'justify-content',
     property: 'justify-content',
     summary:
       'Decides where the leftover space goes along the main axis. If nothing is left over, it has nothing to do.',
     scene: 'site-nav',
     css: nav,
     also: ['gap', 'display', 'flex-direction', 'align-items', 'width', 'height'],
+  },
+  {
+    id: 'box-layers',
+    title: 'The layers of a card',
+    property: 'border-width',
+    summary:
+      'Change the border, the padding and the margin, and see which of them makes the box bigger.',
+    scene: 'product-card',
+    css: rule(
+      '.card',
+      'width: 240px',
+      'padding: 20px',
+      'border-width: 4px',
+      'border-style: solid',
+      'margin: 16px',
+      blue,
+    ),
+    also: ['padding', 'margin', 'width'],
+    basics: ['padding', 'margin'],
+  },
+  {
+    id: 'easy-button',
+    title: 'A button that is easy to press',
+    property: 'padding',
+    summary:
+      'This button is only as big as its words. Give it padding until it is 44px tall, a comfortable size for a thumb.',
+    scene: 'buy-button',
+    css: rule('.buy', 'padding: 2px 4px'),
+    also: ['border-radius', 'width'],
+  },
+  {
+    id: 'notice-height',
+    title: 'A notice with a longer text',
+    property: 'height',
+    summary:
+      'The notice was designed for one short sentence, and its height is fixed. What does it need instead?',
+    scene: 'notice',
+    css: rule('.notice', 'width: 260px', 'height: 48px', 'padding: 12px', blue),
+    also: ['min-height', 'width', 'padding', 'box-sizing'],
+    basics: ['min-height'],
+  },
+  {
+    id: 'centred-column',
+    title: 'A column in the middle of the page',
+    property: 'max-width',
+    summary:
+      'The column is as wide as the page allows, up to a limit. Auto margins share out the space that is left.',
+    scene: 'article',
+    css: rule('.story', 'max-width: 360px', 'padding: 16px', 'margin: 0 auto', blue),
+    also: ['margin', 'padding', 'box-sizing'],
+  },
+  {
+    id: 'far-end',
+    title: 'One link at the far end',
+    property: 'margin',
+    summary: 'An auto margin on the left takes all the free space, and pushes the link to the end.',
+    scene: 'nav-bag',
+    css: rule('.bag', 'margin: 0 0 0 auto'),
+    also: [],
+  },
+  {
+    id: 'margin-collapsing',
+    title: 'Two margins that become one',
+    property: 'margin-bottom',
+    summary:
+      'The paragraph after this introduction has a margin of 16px above. Change the margin below the introduction and watch the space between them.',
+    scene: 'paragraphs',
+    css: rule('.intro', 'margin-bottom: 8px', blue),
+    also: ['padding', 'display'],
+  },
+  {
+    id: 'escaping-margin',
+    title: 'A margin that leaves its box',
+    property: 'display',
+    summary:
+      'The heading has 16px of space above it, but that space ends up above the coloured box. flow-root, padding or a border keeps it inside.',
+    scene: 'tip',
+    css: rule('.tip', 'display: block', blue),
+    also: ['padding', 'border-width'],
+    basics: ['padding'],
+  },
+  {
+    id: 'percentage-sizes',
+    title: 'A bar that takes a share',
+    property: 'width',
+    summary: 'The bar fills a share of the white track around it, however wide the track is.',
+    scene: 'repair',
+    css: rule('.bar', 'width: 60%', 'padding: 4px 8px', 'background-color: #aab4c2'),
+    also: ['height', 'padding', 'box-sizing'],
+    basics: ['height'],
+  },
+  {
+    id: 'min-and-max',
+    title: 'Room to move, within limits',
+    property: 'max-width',
+    summary:
+      'The article wants 90% of the page, but never less than 200px and never more than 360px.',
+    scene: 'article',
+    css: rule(
+      '.story',
+      'width: 90%',
+      'min-width: 200px',
+      'max-width: 360px',
+      'padding: 16px',
+      blue,
+    ),
+    also: ['min-width', 'width', 'min-height', 'max-height', 'box-sizing'],
+    basics: ['min-width', 'width'],
+  },
+  {
+    id: 'intrinsic-sizes',
+    title: 'A notice as wide as its words',
+    property: 'width',
+    summary: 'min-content, max-content and fit-content take the width from the text.',
+    scene: 'notice',
+    css: rule('.notice', 'width: fit-content', 'padding: 12px', blue),
+    also: ['max-width', 'margin', 'padding'],
+  },
+  {
+    id: 'status-label',
+    title: 'A label as wide as its word',
+    property: 'width',
+    summary:
+      'A paragraph fills its row. With fit-content the coloured label is only as wide as the word in it.',
+    scene: 'status',
+    css: rule('.tag', 'width: fit-content', 'padding: 2px 10px', blue),
+    also: ['padding', 'border-radius'],
+  },
+  {
+    id: 'aspect-ratio',
+    property: 'aspect-ratio',
+    summary: 'Gives a box a shape. You set one size, and the browser works out the other.',
+    scene: 'image-card',
+    css: rule('.photo', 'width: 100%', 'aspect-ratio: 16 / 9', 'object-fit: cover'),
+    also: ['width', 'height', 'object-fit'],
+    basics: ['width', 'height'],
+  },
+  {
+    id: 'round-portrait',
+    title: 'A round portrait',
+    property: 'aspect-ratio',
+    summary:
+      'The photo is wider than it is tall. A square box and a radius of 50% make it a circle.',
+    scene: 'review',
+    css: rule(
+      '.face',
+      'width: 80px',
+      'aspect-ratio: 1 / 1',
+      'border-radius: 50%',
+      'object-fit: cover',
+    ),
+    also: ['width', 'object-fit', 'border-radius'],
+  },
+  {
+    id: 'logical-spacing',
+    title: 'Space that follows the text',
+    property: 'padding-inline-start',
+    summary:
+      'The padding belongs to the side where lines start. Change the direction and it moves along.',
+    scene: 'quote',
+    css: rule('.quote', 'direction: ltr', 'inline-size: 240px', 'padding-inline-start: 24px', blue),
+    also: ['direction', 'writing-mode', 'inline-size', 'padding-inline-end'],
+    basics: ['direction', 'writing-mode'],
+  },
+  {
+    id: 'two-languages',
+    title: 'One rule for two languages',
+    property: 'padding-inline-start',
+    summary:
+      'The same rule styles an Arabic and an English notice. Each has its space where its lines start.',
+    scene: 'two-languages',
+    css: rule('.note', 'padding-inline-start: 24px', 'padding-inline-end: 8px', blue),
+    also: ['padding-inline-end', 'inline-size'],
+  },
+  {
+    id: 'margin-trim',
+    property: 'margin-trim',
+    summary:
+      'Takes away the margins of the first and last child where they meet the padding of their box.',
+    scene: 'tip',
+    css: rule('.tip', 'margin-trim: none', 'padding: 16px', blue),
+    also: ['padding'],
+  },
+  {
+    id: 'interpolate-size',
+    property: 'interpolate-size',
+    summary: 'Lets a height or a width move smoothly to and from auto.',
+    scene: 'answer',
+    css: rule(
+      '.answer',
+      'interpolate-size: allow-keywords',
+      'height: 24px',
+      'overflow: hidden',
+      'transition: height 400ms',
+      blue,
+    ),
+    also: ['height'],
+    basics: ['height'],
   },
 ]

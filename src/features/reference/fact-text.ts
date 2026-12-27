@@ -24,6 +24,16 @@ export function factRows(fact: Fact): FactRow[] {
   ]
 }
 
+export const browserNames: Record<keyof Fact['support'], string> = {
+  chrome: 'Chrome',
+  edge: 'Edge',
+  firefox: 'Firefox',
+  safari: 'Safari',
+  chrome_android: 'Chrome on Android',
+  firefox_android: 'Firefox on Android',
+  safari_ios: 'Safari on iPhone and iPad',
+}
+
 const notes = {
   partial: 'partly',
   prefix: 'with a vendor prefix',
@@ -37,6 +47,14 @@ export function supportText({ since, note }: Fact['support']['chrome']) {
   if (note === 'preview') return 'Preview versions only'
   const version = since.startsWith('≤') ? `${since.slice(1)} or earlier` : since
   return note ? `${version}, ${notes[note]}` : version
+}
+
+/** For a feature that only some browsers have in a finished version: which ones. */
+export function limitedSupport({ support }: Fact) {
+  const have = (Object.keys(browserNames) as (keyof Fact['support'])[])
+    .filter((browser) => support[browser].since && !support[browser].note)
+    .map((browser) => `${browserNames[browser]} ${support[browser].since}`)
+  return `Browsers that have it, with their first version: ${new Intl.ListFormat('en-GB').format(have)}.`
 }
 
 const month = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })

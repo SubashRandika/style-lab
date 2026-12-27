@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { features } from '@/content/curriculum'
+import { linkTo } from '@/content/curriculum'
 import { experimentData } from '@/content/experiments/data'
 import { experimentPath } from '@/content/experiments/path'
-import { lessons } from '@/content/lessons'
-import { factRows } from '@/features/reference/fact-text'
+import { lessonLinks, lessons } from '@/content/lessons'
+import { factRows, limitedSupport } from '@/features/reference/fact-text'
 import { Workspace } from '@/features/workspace/workspace'
 import { factById } from '@/registry'
 
@@ -28,19 +28,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function LessonPage({ params }: Props) {
   const lesson = await find(params)
   // curriculum.ts has checked that every one of these exists.
-  const related = lesson.related.map(({ id, note }) => {
-    const { name, path } = features.find((feature) => feature.id === id)!
-    return { name, path, note }
-  })
+  const related = lesson.related.map(({ id, note }) => ({ ...linkTo(id), note }))
+  const examples = (lesson.examples ?? []).map(({ experiment: id, note }) => ({
+    title: experimentData(id)!.experiment.title ?? id,
+    path: experimentPath(id),
+    note,
+  }))
+  const next = lessonLinks[lessons.indexOf(lesson) + 1]
+  const data = experimentData(lesson.experiment)!
+  const fact = factById.get(lesson.facts[0] ?? `property:${data.experiment.property}`)!
   return (
     <Workspace
-      {...experimentData(lesson.experiment)!}
+      {...data}
       title={lesson.title}
       code={lesson.code}
       summary={lesson.summary}
       more={{ label: 'Open it in the Property Lab', path: experimentPath(lesson.experiment) }}
-      teaching={{ lesson, related }}
-      facts={factRows(factById.get(lesson.facts[0]!)!)}
+      teaching={{
+        lesson,
+        related,
+        examples,
+        support: fact.baseline === 'limited' ? limitedSupport(fact) : undefined,
+        next: next?.module === lesson.module ? next : undefined,
+      }}
+      facts={factRows(fact)}
     />
   )
 }

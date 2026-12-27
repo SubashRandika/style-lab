@@ -65,7 +65,7 @@ Global     Search (Ctrl K), learning mode, theme, settings, help
 | Facts                      | `/reference/[kind]/[name]`        | Facts and support for one CSS feature                                | 3               |
 | Lesson                     | `/learn/[module]/[lesson]`        | Guided lesson around the workspace                                   | 3 shell, 4 live |
 | Property Lab index         | `/lab`                            | Find an experiment or a saved copy                                   | 4               |
-| Property Lab               | `/lab/[property]`                 | Same workspace without the lesson; eight properties so far           | 4               |
+| Property Lab               | `/lab/[experiment]`               | Same workspace without the lesson; one page for each experiment      | 4               |
 | Real-World Studio          | `/studio`, `/studio/[component]`  | Inspect and edit real components                                     | 8               |
 | Comparison Arena           | `/compare`                        | Two isolated previews under equal conditions                         | 9               |
 | X-Ray gallery              | `/x-ray`                          | Curated scenes for each overlay                                      | 10              |
@@ -84,12 +84,12 @@ The four destinations are always in the main menu. Until its tools exist, a dest
 
 One workspace, three levels of disclosure. The experiment lives outside the mode, so switching never changes or loses it.
 
-|             | Explorer                                | Experimenter                                             | Engineer                                  |
-| ----------- | --------------------------------------- | -------------------------------------------------------- | ----------------------------------------- |
-| Controls    | Main property, recommended values       | Plus related properties, all values, and any typed value | The same                                  |
-| Code        | Closed                                  | Open. "Edit" makes HTML and CSS editable (D-35)          | The same                                  |
-| Explanation | What happened, and why nothing happened | Plus what it works together with                         | Plus specification facts                  |
-| Extras      | Prediction prompts (Phase 5)            | Comparison (Phase 5)                                     | Cascade and diagnostics detail (Phase 15) |
+|             | Explorer                                                               | Experimenter                                             | Engineer                                  |
+| ----------- | ---------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------- |
+| Controls    | Main property, recommended values, and what the lesson needs beside it | Plus related properties, all values, and any typed value | The same                                  |
+| Code        | Closed                                                                 | Open. "Edit" makes HTML and CSS editable (D-35)          | The same                                  |
+| Explanation | What happened, and why nothing happened                                | Plus what it works together with                         | Plus specification facts                  |
+| Extras      | A question before a change; comparison                                 | Comparison                                               | Cascade and diagnostics detail (Phase 15) |
 
 A value the controls do not offer is never overwritten. The control says "Set to … in the code" and keeps it until the learner chooses something else.
 

@@ -154,6 +154,13 @@ The home page shows no statistics. Its first element is whatever the learner was
 - Numbers in explanations are measured. An explanation must agree with the overlay beside it. The first draft of the mockup said "every gap is the same" while the overlay showed 47.5 and 55.5, because the 8px `gap` is added between items but not at the edges. That kind of mismatch is treated as a bug, and it is tested.
 - Errors say what is wrong and what to do: "`justify-content: middle` is not a valid value. Did you mean `center`?"
 - An empty screen offers the next action.
+- Text breaks its lines so that no single word is left on the last one (`text-wrap: pretty`).
+
+## A lesson in the inspector
+
+The question comes first, because it is worth nothing after the answer. Then the control, what happened, and the teaching. A warning that a feature works only in some browsers stands above everything else. Explorer shows "See it", "Why it works this way" and "Remember"; the other parts are closed until they are opened.
+
+An example that shows a mistake must look wrong at a glance. If it does not, choose another size or text.
 
 ## Accessibility rules for every component
 

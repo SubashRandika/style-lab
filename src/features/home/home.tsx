@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { features } from '@/content/curriculum'
-import { lessons } from '@/content/lessons'
+import { lessonLinks, lessons } from '@/content/lessons'
 import { modules } from '@/content/modules'
 import { HomeLead } from './home-lead'
 
@@ -9,14 +9,16 @@ const link = 'text-accent underline underline-offset-4'
 export function Home() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-      <HomeLead />
+      <HomeLead
+        lessons={lessonLinks.map((link, index) => ({ ...link, summary: lessons[index]!.summary }))}
+      />
       <section aria-labelledby="modules" className="border-t border-line pt-8">
         <h2 id="modules" className="text-section font-semibold">
           All modules
         </h2>
         <p className="mb-5 max-w-[70ch] text-fg-2">
-          One sample lesson is open so far. Every module already lists its CSS features and their
-          facts, or you can{' '}
+          The lessons about the box model are ready, and the other modules follow one by one. Every
+          module already lists its CSS features and their facts, or you can{' '}
           <Link href="/learn" className={link}>
             search and filter all {features.length} features
           </Link>

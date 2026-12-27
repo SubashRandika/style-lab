@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Wordmark } from '@/components/layout/wordmark'
 import { frameIconClass } from '@/components/ui/button-class'
+import { lessonLinks } from '@/content/lessons'
 import { SearchButton } from '@/features/search/search-button'
 import { CurriculumMenu } from './curriculum-menu'
 import { CurriculumSidebar } from './curriculum-sidebar'
@@ -27,7 +28,7 @@ export function AppShell({
         Skip to content
       </a>
       <header className="sticky top-0 z-20 flex h-14 items-center gap-1 border-b border-line bg-bg px-2 sm:px-4">
-        {curriculum && <CurriculumMenu />}
+        {curriculum && <CurriculumMenu lessons={lessonLinks} />}
         <Link href="/" className="rounded-control px-1">
           <Wordmark />
         </Link>
@@ -52,7 +53,7 @@ export function AppShell({
         </div>
       </header>
       <div className="flex max-md:pb-14">
-        {curriculum && <CurriculumSidebar />}
+        {curriculum && <CurriculumSidebar lessons={lessonLinks} />}
         <main id="main" tabIndex={-1} className="min-w-0 flex-1 outline-none">
           {children}
         </main>

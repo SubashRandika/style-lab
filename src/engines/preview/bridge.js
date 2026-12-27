@@ -10,6 +10,13 @@
   const MAX_ELEMENTS = 200
   /** The accent colour of the light theme, because example pages are light. */
   const OUTLINE = '#4f46e5'
+  /** The layers of a box, from the outside in: colour and pattern. A test compares them with the tokens. */
+  const LAYERS = /** @type {const} */ ([
+    ['margin', '#9a450a', 'repeating-linear-gradient(45deg,#9a450a99 0 1px,transparent 1px 7px)'],
+    ['border', '#6e5600', 'linear-gradient(#6e560099,#6e560099)'],
+    ['padding', '#2c6620', 'repeating-linear-gradient(-45deg,#2c662099 0 1px,transparent 1px 7px)'],
+  ])
+  const CONTENT = '#1d5fa8'
 
   /** @type {MessagePort | undefined} */
   let port
@@ -21,15 +28,14 @@
   const styles = { base: document.createElement('style'), learner: document.createElement('style') }
   document.head.append(styles.base, styles.learner)
 
-  // The selection outline sits in the top layer and in a closed shadow root, and its own styles are
-  // inline and important, so learner CSS can neither move nor restyle it.
+  // The selection outline and the X-Ray sit in the top layer and in a closed shadow root, and its own styles are
+  // inline and important, so learner CSS can neither move nor restyle them.
   const host = document.createElement('div')
   host.setAttribute('aria-hidden', 'true')
   host.popover = 'manual'
   host.style.cssText =
     'all:initial!important;position:fixed!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;pointer-events:none!important;overflow:hidden!important;background:none!important;border:0!important'
-  const outline = document.createElement('div')
-  host.attachShadow({ mode: 'closed' }).append(outline)
+  const overlay = host.attachShadow({ mode: 'closed' })
 
   /** @param {Element} element */
   const removeUnsafe = (element) => {
@@ -94,7 +100,52 @@
     const { paddingLeft, paddingRight } = getComputedStyle(element)
     return round(element.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight))
   }
+  /** Where that width starts. */
+  const innerLeftOf = (/** @type {Element} */ element) =>
+    round(
+      rectOf(element).x + element.clientLeft + parseFloat(getComputedStyle(element).paddingLeft),
+    )
   const SIDES = ['top', 'right', 'bottom', 'left']
+  const marginOf = (/** @type {Element} */ element) => {
+    const style = getComputedStyle(element)
+    return SIDES.map((side) => round(parseFloat(style.getPropertyValue(`margin-${side}`)) || 0))
+  }
+
+  /** Inline elements that have a size of their own, so margins above and below them count. */
+  const REPLACED = /^(img|video|audio|canvas|svg|math|input|textarea|select|button)$/
+
+  /** Why the layers of a box cannot be drawn as rectangles, or null when they can. */
+  const undrawable = (/** @type {Element} */ element) => {
+    const { display, borderCollapse } = getComputedStyle(element)
+    const pieces = element.getClientRects().length
+    if (pieces === 0) return 'none'
+    if (pieces > 1) return 'split'
+    if (
+      /^table-(?!caption)/.test(display) ||
+      (display === 'table' && borderCollapse === 'collapse')
+    )
+      return 'table'
+    for (let at = /** @type {Element | null} */ (element); at; at = at.parentElement) {
+      const { transform, rotate, scale, offsetPath, zoom } = getComputedStyle(at)
+      // Moving a box is fine. Turning or scaling it makes its measured size differ from its styles.
+      const moved = transform === 'none' || /^matrix\(1, 0, 0, 1,/.test(transform)
+      const still = [rotate, scale, offsetPath].every((value) => !value || value === 'none')
+      if (!moved || !still || (zoom && Number(zoom) !== 1)) return 'turned'
+    }
+    return null
+  }
+
+  /** Space that scrollbars take between the border and the padding: left, right and bottom. */
+  const scrollbars = (/** @type {Element} */ element, /** @type {number[]} */ border) => {
+    if (!(element instanceof HTMLElement) || getComputedStyle(element).display === 'inline')
+      return [0, 0, 0]
+    // These DOM sizes are whole numbers, so a small difference is only rounding.
+    const real = (/** @type {number} */ size) => (size < 3 ? 0 : Math.round(size))
+    const both = real(element.offsetWidth - element.clientWidth - border[1] - border[3])
+    const left = Math.min(both, real(element.clientLeft - border[3]))
+    const bottom = real(element.offsetHeight - element.clientHeight - border[0] - border[2])
+    return [left, both - left, bottom]
+  }
 
   /** @param {Element} element */
   const measure = (element) => {
@@ -103,12 +154,28 @@
       SIDES.map((which) =>
         round(parseFloat(computed.getPropertyValue(`${name}-${which}${end}`)) || 0),
       )
+    const rect = rectOf(element)
+    const margin = side('margin')
+    // The browser reports these margins but does not use them.
+    if (computed.display === 'inline' && !REPLACED.test(element.localName))
+      margin[0] = margin[2] = 0
+    const border = side('border', '-width')
+    const padding = side('padding')
+    const [left, right, bottom] = scrollbars(element, border)
+    const within = (/** @type {number} */ size) => Math.max(0, round(size))
     return {
       path: pathOf(element),
-      rect: rectOf(element),
-      margin: side('margin'),
-      border: side('border', '-width'),
-      padding: side('padding'),
+      rect,
+      margin,
+      border,
+      padding,
+      content: {
+        x: round(rect.x + border[3] + left + padding[3]),
+        y: round(rect.y + border[0] + padding[0]),
+        width: within(rect.width - border[1] - border[3] - left - right - padding[1] - padding[3]),
+        height: within(rect.height - border[0] - border[2] - bottom - padding[0] - padding[2]),
+      },
+      undrawable: undrawable(element),
       // How far the content sticks out of the box.
       overflow: {
         x: Math.max(0, element.scrollWidth - element.clientWidth),
@@ -126,16 +193,35 @@
           return display !== 'none' && position !== 'absolute' && position !== 'fixed'
         })
         .slice(0, MAX_ELEMENTS)
-        .map((child) => {
-          const style = getComputedStyle(child)
-          return {
-            ...rectOf(child),
-            margin: SIDES.map((which) =>
-              round(parseFloat(style.getPropertyValue(`margin-${which}`)) || 0),
-            ),
-          }
-        }),
+        .map((child) => ({ ...rectOf(child), margin: marginOf(child) })),
     }
+  }
+
+  /**
+   * What `read` returns while values are forced on an element. Nothing stays behind and no
+   * transition starts. A transition that is running is left alone: it reports again at its end.
+   * @template T
+   * @param {HTMLElement | SVGElement} element
+   * @param {[string, string][]} values
+   * @param {() => T} read
+   */
+  const whileForced = (element, values, read) => {
+    if (element.getAnimations().some((one) => one instanceof CSSTransition)) return undefined
+    const attribute = element.getAttribute('style')
+    const force = (/** @type {[string, string][]} */ list) =>
+      list.forEach(([name, value]) => element.style.setProperty(name, value, 'important'))
+    const putBack = () => {
+      // Chromium leaves an empty attribute behind unless it was set as text first.
+      element.setAttribute('style', attribute ?? '')
+      if (attribute === null) element.removeAttribute('style')
+    }
+    force([['transition', 'none'], ...values])
+    const result = read()
+    putBack()
+    force([['transition', 'none']])
+    rectOf(element)
+    putBack()
+    return result
   }
 
   /**
@@ -149,15 +235,37 @@
       const inline = element.style.getPropertyValue(one.name)
       if (rivals.length < 2 && !inline) return []
       const before = getComputedStyle(element).getPropertyValue(one.name)
-      const attribute = element.getAttribute('style')
-      element.style.setProperty(one.name, one.value, 'important')
-      const forced = getComputedStyle(element).getPropertyValue(one.name)
-      if (attribute === null) element.removeAttribute('style')
-      else element.setAttribute('style', attribute)
-      if (forced === before) return []
+      const forced = whileForced(element, [[one.name, one.value]], () =>
+        getComputedStyle(element).getPropertyValue(one.name),
+      )
+      if (forced === undefined || forced === before) return []
       const rival = rivals.findLast((rule) => rule.selectorText !== shown.target)
       return [{ name: one.name, by: inline ? 'style' : (rival?.selectorText ?? '') }]
     })
+  }
+
+  /**
+   * Whether a percentage height counts from nothing, because the parent has no height of its own.
+   * No property says so. The browser then treats every percentage as auto, however large.
+   */
+  const emptyPercentage = (/** @type {Element} */ element) => {
+    const asked = shown.declarations.some(
+      (/** @type {{name: string, value: string}} */ one) =>
+        one.name === 'height' && one.value.includes('%'),
+    )
+    if (!asked || !(element instanceof HTMLElement)) return false
+    const [share, own] = ['1000%', 'auto'].map((height) =>
+      whileForced(
+        element,
+        [
+          ['min-height', '0'],
+          ['max-height', 'none'],
+          ['height', height],
+        ],
+        () => rectOf(element).height,
+      ),
+    )
+    return share !== undefined && share === own
   }
 
   /** @returns {CSSStyleRule[]} */
@@ -176,15 +284,98 @@
     return found
   }
 
+  /** @typedef {{x: number, y: number, width: number, height: number}} Box */
+  /** The box around another one, given the size of each side. */
+  const around = (/** @type {Box} */ box, /** @type {number[]} */ sides) => ({
+    x: box.x - sides[3],
+    y: box.y - sides[0],
+    width: box.width + sides[1] + sides[3],
+    height: box.height + sides[0] + sides[2],
+  })
+  const at = (/** @type {Box} */ { x, y, width, height }) =>
+    `position:absolute;box-sizing:border-box;left:${x}px;top:${y}px;width:${Math.max(0, width)}px;height:${Math.max(0, height)}px;`
+  const label = (
+    /** @type {number} */ x,
+    /** @type {number} */ y,
+    /** @type {string} */ color,
+    /** @type {string} */ text,
+  ) =>
+    `<div style="position:absolute;left:${x}px;top:${y}px;transform:translate(-50%,-50%);padding:0 3px;border-radius:2px;font:600 11px/13px ui-monospace,Consolas,monospace;white-space:nowrap;background:#ffffffe6;color:${color}">${text}</div>`
+  const widthOf = (/** @type {string} */ text) => text.length * 7 + 6
+
+  /** One layer: its pattern, its edge, and the size of every side that has room for a number. */
+  const layer = (
+    /** @type {typeof LAYERS[number]} */ [name, color, pattern],
+    /** @type {Box} */ inner,
+    /** @type {number[]} */ sides,
+  ) => {
+    if (sides.every((size) => size === 0)) return ''
+    const outer = around(inner, sides)
+    // A negative margin takes space away, so there is no area to fill, only an edge inside the box.
+    const filled = around(
+      inner,
+      sides.map((size) => Math.max(0, size)),
+    )
+    const [x, y] = [inner.x - filled.x, inner.y - filled.y]
+    const hole = `M0 0H${filled.width}V${filled.height}H0ZM${x} ${y}h${inner.width}v${inner.height}h${-inner.width}Z`
+    const middle = [outer.x + outer.width / 2, outer.y + outer.height / 2]
+    let named = false
+    const labels = sides.map((size, side) => {
+      const flat = side % 2 === 0
+      // The first side above or below with enough room also carries the name.
+      const long = `${name} ${size}`
+      const text = flat && !named && widthOf(long) < outer.width ? long : `${size}`
+      if (size === 0 || Math.abs(size) < (flat ? 13 : widthOf(text))) return ''
+      named ||= text === long
+      const edge = [inner.y, inner.x + inner.width, inner.y + inner.height, inner.x][side]
+      const centre = edge + ((side === 1 || side === 2 ? 1 : -1) * size) / 2
+      return flat ? label(middle[0], centre, color, text) : label(centre, middle[1], color, text)
+    })
+    return `<div style="${at(filled)}background:${pattern};clip-path:path(evenodd,'${hole}')"></div><div style="${at(outer)}border:1px solid ${color}"></div>${labels.join('')}`
+  }
+
+  /** Every line is where the browser says the edge is, so all of them are solid. */
+  const xray = (
+    /** @type {ReturnType<typeof measure>} */ { rect, margin, border, padding, content },
+  ) => {
+    const inner = around(
+      rect,
+      border.map((size) => -size),
+    )
+    const text = `content ${content.width} × ${content.height}`
+    const width = widthOf(text)
+    // In the corner, where it covers the least of the content.
+    const fits = content.width > width && content.height > 13
+    return [
+      layer(LAYERS[0], rect, margin),
+      layer(LAYERS[1], inner, border),
+      layer(
+        LAYERS[2],
+        around(
+          inner,
+          padding.map((size) => -size),
+        ),
+        padding,
+      ),
+      `<div style="${at(content)}border:1px solid ${CONTENT};background:#1d5fa81a"></div>`,
+      fits
+        ? label(
+            content.x + content.width - width / 2,
+            content.y + content.height - 7,
+            CONTENT,
+            text,
+          )
+        : '',
+    ].join('')
+  }
+
   const report = () => {
     if (!port || !shown) return
     const target = query(shown.target)
     const selected = elementAt(shown.selected) ?? target
-    // An element without a box, as with display: none, has nothing to draw around.
-    const box = selected?.getClientRects().length ? selected.getBoundingClientRect() : undefined
-    outline.style.cssText = box
-      ? `position:absolute;box-sizing:border-box;border:1.5px dashed ${OUTLINE};left:${box.left - 4}px;top:${box.top - 4}px;width:${box.width + 8}px;height:${box.height + 8}px`
-      : 'display:none'
+    const chosen = selected ? measure(selected) : null
+    const parent = target?.parentElement
+    const next = target?.nextElementSibling
     const all = [...document.body.querySelectorAll('*')].filter(
       (element) => element.localName !== 'style',
     )
@@ -201,12 +392,23 @@
         className: (element.getAttribute('class') ?? '').slice(0, 80),
         text: (element.childElementCount ? '' : (element.textContent ?? '')).trim().slice(0, 40),
       })),
-      target: target ? measure(target) : null,
-      available: target?.parentElement ? innerWidthOf(target.parentElement) : 0,
-      next: target?.nextElementSibling ? rectOf(target.nextElementSibling) : null,
-      selected: selected ? measure(selected) : null,
+      target: target === selected ? chosen : target ? measure(target) : null,
+      available: parent ? innerWidthOf(parent) : 0,
+      start: parent ? innerLeftOf(parent) : 0,
+      next: next ? { ...rectOf(next), margin: marginOf(next) } : null,
+      selected: chosen,
       overridden: target ? overridden(target) : [],
+      emptyPercentage: target ? emptyPercentage(target) : false,
     })
+    // Drawn last: a change between two measurements would make the browser lay out the page again.
+    // Only numbers and names from this file go into this HTML.
+    // An element without a box, as with display: none, has nothing to draw around.
+    overlay.innerHTML =
+      !chosen || chosen.undrawable === 'none'
+        ? ''
+        : shown.xray === 'box' && !chosen.undrawable
+          ? xray(chosen)
+          : `<div style="${at(around(chosen.rect, [4, 4, 4, 4]))}border:1.5px dashed ${OUTLINE}"></div>`
   }
 
   const isText = (/** @type {unknown} */ value) => typeof value === 'string'
@@ -214,6 +416,7 @@
     message?.type === 'show' &&
     Number.isInteger(message.id) &&
     [message.base, message.html, message.css, message.target].every(isText) &&
+    (message.xray === null || message.xray === 'box') &&
     Array.isArray(message.properties) &&
     message.properties.every(isText) &&
     Array.isArray(message.declarations) &&
@@ -261,6 +464,15 @@
     new ResizeObserver(report).observe(document.documentElement)
     addEventListener('scroll', report, { capture: true, passive: true })
     addEventListener('transitionend', report, true)
+    // Pictures get their size when they arrive. Their load event never reaches the window.
+    // A style element loads again whenever its text changes, and show() has reported that already.
+    document.addEventListener(
+      'load',
+      ({ target }) => {
+        if (!(target instanceof HTMLStyleElement)) report()
+      },
+      true,
+    )
     parent.postMessage('stylelab:ready', '*')
   })
 })()

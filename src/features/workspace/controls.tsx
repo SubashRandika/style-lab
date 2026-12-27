@@ -267,8 +267,10 @@ function Color({ property, value }: ControlProps<'color'>) {
 export function PropertyControl({ info, main }: { info: PropertyInfo; main?: boolean }) {
   const { scene } = useBench()
   const { property, control } = info
-  // Rendered on the server as well, where no browser can say what is valid.
-  const accepts = typeof CSS === 'undefined' ? () => true : browserAccepts
+  // Rendered on the server as well, where no browser can say what is valid. A browser that does not
+  // have the property accepts nothing, but the control still shows what the code says.
+  const accepts =
+    typeof CSS === 'undefined' || !browserAccepts(property, 'initial') ? () => true : browserAccepts
   // Only its own value, so that changing one property does not draw every control again.
   const value = useExperiment(({ history }) =>
     readValue(history.present.css, scene.target, property, accepts),

@@ -1,6 +1,7 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { expect, test, type Page } from '@playwright/test'
+import { bench, show, start } from './bench'
 
 // Attacks on the preview frame. A real server counts every request that gets out, because browsers
 // differ in whether they report blocked ones.
@@ -19,49 +20,6 @@ test.beforeAll(async () => {
 test.afterAll(() => outside.close())
 test.beforeEach(() => void (hits = []))
 
-type Content = { html?: string; css?: string }
-type Host = Window & { show: (content: Content) => Promise<Record<string, unknown>> }
-
-/** The smallest possible host, so these tests check the frame and the headers, not the workspace. */
-async function start(page: Page) {
-  await page.goto('/help')
-  await page.evaluate(async () => {
-    const frame = document.createElement('iframe')
-    frame.id = 'bench'
-    frame.setAttribute('sandbox', 'allow-scripts')
-    frame.style.cssText = 'position:fixed;inset:0;width:600px;height:400px;z-index:9;border:0'
-    const ready = new Promise<MessagePort>((done) =>
-      addEventListener('message', (event) => {
-        if (event.source !== frame.contentWindow || event.data !== 'stylelab:ready') return
-        const { port1, port2 } = new MessageChannel()
-        frame.contentWindow!.postMessage('stylelab:port', '*', [port2])
-        done(port1)
-      }),
-    )
-    frame.src = '/preview'
-    document.body.append(frame)
-    const port = await ready
-    let id = 0
-    ;(window as unknown as Host).show = ({ html = '', css = '' }) =>
-      new Promise((done) => {
-        port.onmessage = ({ data }) => data.type === 'measured' && data.id === id && done(data)
-        port.postMessage({
-          type: 'show',
-          id: ++id,
-          base: '',
-          html,
-          css,
-          target: '#target',
-          selected: null,
-          properties: ['color', 'width'],
-          declarations: [],
-        })
-      })
-  })
-}
-const show = (page: Page, content: Content) =>
-  page.evaluate((next) => (window as unknown as Host).show(next), content)
-const bench = (page: Page) => page.frameLocator('#bench')
 /** Long enough for an attack to run and for a request to arrive. */
 const settle = (page: Page) => page.waitForTimeout(400)
 
@@ -226,7 +184,7 @@ test('messages from anywhere but the app are ignored', async ({ page }) => {
     // A second port and a direct message must both be refused.
     target.postMessage('stylelab:port', '*', [port2])
     const message = { type: 'show', id: 1, base: '', html: 'stolen', css: '', target: 'p' }
-    port1.postMessage({ ...message, selected: null, properties: [], declarations: [] })
+    port1.postMessage({ ...message, selected: null, xray: null, properties: [], declarations: [] })
     target.postMessage(message, '*')
   })
   await settle(page)

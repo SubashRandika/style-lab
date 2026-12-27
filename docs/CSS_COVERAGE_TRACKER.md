@@ -2,38 +2,38 @@
 
 Generated from the registry and the lessons by `npm run coverage:update`. Do not edit it by hand: a test fails if it is out of date.
 
-**0 of 608 stable features have a complete lesson (0%).** 1 more has a lesson in progress. Having a facts page does not count as coverage.
+**36 of 608 stable features have a complete lesson (5.9%).** 1 more has a lesson in progress. Having a facts page or a short note does not count as coverage.
 
 "Stable" means it works in every major browser and is neither deprecated nor vendor-specific. P19-AC02 is measured against that number.
 
 ## By module
 
-| Module                                 | Features | Stable | Lesson complete | Lesson started | No lesson yet |
-| -------------------------------------- | -------- | ------ | --------------- | -------------- | ------------- |
-| CSS fundamentals                       | 3        | 3      | 0               | 0              | 3             |
-| Selectors                              | 48       | 37     | 0               | 0              | 48            |
-| Cascade and inheritance                | 4        | 4      | 0               | 0              | 4             |
-| Colours                                | 4        | 2      | 0               | 0              | 4             |
-| Units, values and functions            | 41       | 39     | 0               | 0              | 41            |
-| Box model and sizing                   | 47       | 36     | 0               | 0              | 47            |
-| Typography and text                    | 108      | 74     | 0               | 0              | 108           |
-| Backgrounds                            | 14       | 14     | 0               | 0              | 14            |
-| Borders and outlines                   | 113      | 67     | 0               | 0              | 113           |
-| Display and document flow              | 5        | 4      | 0               | 0              | 5             |
-| Positioning and stacking               | 26       | 25     | 0               | 0              | 26            |
-| Flexbox                                | 25       | 16     | 0               | 1              | 24            |
-| CSS Grid                               | 21       | 20     | 0               | 0              | 21            |
-| Multi-column and fragmentation         | 63       | 12     | 0               | 0              | 63            |
-| Responsive design                      | 6        | 5      | 0               | 0              | 6             |
-| Images and replaced elements           | 9        | 5      | 0               | 0              | 9             |
-| Visual effects                         | 34       | 19     | 0               | 0              | 34            |
-| Transforms and perspective             | 23       | 18     | 0               | 0              | 23            |
-| Transitions and animations             | 56       | 40     | 0               | 0              | 56            |
-| Scrolling and overflow                 | 64       | 36     | 0               | 0              | 64            |
-| Interaction and UI states              | 98       | 46     | 0               | 0              | 98            |
-| Modern CSS language features           | 27       | 14     | 0               | 0              | 27            |
-| Internationalisation and accessibility | 22       | 10     | 0               | 0              | 22            |
-| Advanced CSS engineering               | 75       | 62     | 0               | 0              | 75            |
+| Module                                 | Features | Stable | Lesson complete | Lesson started | Short note | No lesson yet |
+| -------------------------------------- | -------- | ------ | --------------- | -------------- | ---------- | ------------- |
+| CSS fundamentals                       | 3        | 3      | 0               | 0              | 0          | 3             |
+| Selectors                              | 48       | 37     | 0               | 0              | 0          | 48            |
+| Cascade and inheritance                | 4        | 4      | 0               | 0              | 0          | 4             |
+| Colours                                | 4        | 2      | 0               | 0              | 0          | 4             |
+| Units, values and functions            | 41       | 39     | 0               | 0              | 0          | 41            |
+| Box model and sizing                   | 47       | 36     | 38              | 0              | 9          | 0             |
+| Typography and text                    | 108      | 74     | 0               | 0              | 0          | 108           |
+| Backgrounds                            | 14       | 14     | 0               | 0              | 0          | 14            |
+| Borders and outlines                   | 113      | 67     | 0               | 0              | 0          | 113           |
+| Display and document flow              | 5        | 4      | 0               | 0              | 0          | 5             |
+| Positioning and stacking               | 26       | 25     | 0               | 0              | 0          | 26            |
+| Flexbox                                | 25       | 16     | 0               | 1              | 0          | 24            |
+| CSS Grid                               | 21       | 20     | 0               | 0              | 0          | 21            |
+| Multi-column and fragmentation         | 63       | 12     | 0               | 0              | 0          | 63            |
+| Responsive design                      | 6        | 5      | 0               | 0              | 0          | 6             |
+| Images and replaced elements           | 9        | 5      | 0               | 0              | 0          | 9             |
+| Visual effects                         | 34       | 19     | 0               | 0              | 0          | 34            |
+| Transforms and perspective             | 23       | 18     | 0               | 0              | 0          | 23            |
+| Transitions and animations             | 56       | 40     | 0               | 0              | 0          | 56            |
+| Scrolling and overflow                 | 64       | 36     | 0               | 0              | 0          | 64            |
+| Interaction and UI states              | 98       | 46     | 0               | 0              | 0          | 98            |
+| Modern CSS language features           | 27       | 14     | 0               | 0              | 0          | 27            |
+| Internationalisation and accessibility | 22       | 10     | 0               | 0              | 0          | 22            |
+| Advanced CSS engineering               | 75       | 62     | 0               | 0              | 0          | 75            |
 
 ## By kind and browser support
 
@@ -49,9 +49,47 @@ Generated from the registry and the lessons by `npm run coverage:update`. Do not
 
 A lesson is complete when all five steps are done.
 
-| Feature           | Lesson | Controls | Example | Visualisation | Tests |
-| ----------------- | ------ | -------- | ------- | ------------- | ----- |
-| `justify-content` | Done   | Done     | Done    | Not yet       | Done  |
+| Feature                | Lesson | Controls | Example | Visualisation | Tests |
+| ---------------------- | ------ | -------- | ------- | ------------- | ----- |
+| `aspect-ratio`         | Done   | Done     | Done    | Done          | Done  |
+| `block-size`           | Done   | Done     | Done    | Done          | Done  |
+| `box-sizing`           | Done   | Done     | Done    | Done          | Done  |
+| `height`               | Done   | Done     | Done    | Done          | Done  |
+| `inline-size`          | Done   | Done     | Done    | Done          | Done  |
+| `interpolate-size`     | Done   | Done     | Done    | Done          | Done  |
+| `justify-content`      | Done   | Done     | Done    | Not yet       | Done  |
+| `margin`               | Done   | Done     | Done    | Done          | Done  |
+| `margin-block`         | Done   | Done     | Done    | Done          | Done  |
+| `margin-block-end`     | Done   | Done     | Done    | Done          | Done  |
+| `margin-block-start`   | Done   | Done     | Done    | Done          | Done  |
+| `margin-bottom`        | Done   | Done     | Done    | Done          | Done  |
+| `margin-inline`        | Done   | Done     | Done    | Done          | Done  |
+| `margin-inline-end`    | Done   | Done     | Done    | Done          | Done  |
+| `margin-inline-start`  | Done   | Done     | Done    | Done          | Done  |
+| `margin-left`          | Done   | Done     | Done    | Done          | Done  |
+| `margin-right`         | Done   | Done     | Done    | Done          | Done  |
+| `margin-top`           | Done   | Done     | Done    | Done          | Done  |
+| `margin-trim`          | Done   | Done     | Done    | Done          | Done  |
+| `max-block-size`       | Done   | Done     | Done    | Done          | Done  |
+| `max-height`           | Done   | Done     | Done    | Done          | Done  |
+| `max-inline-size`      | Done   | Done     | Done    | Done          | Done  |
+| `max-width`            | Done   | Done     | Done    | Done          | Done  |
+| `min-block-size`       | Done   | Done     | Done    | Done          | Done  |
+| `min-height`           | Done   | Done     | Done    | Done          | Done  |
+| `min-inline-size`      | Done   | Done     | Done    | Done          | Done  |
+| `min-width`            | Done   | Done     | Done    | Done          | Done  |
+| `padding`              | Done   | Done     | Done    | Done          | Done  |
+| `padding-block`        | Done   | Done     | Done    | Done          | Done  |
+| `padding-block-end`    | Done   | Done     | Done    | Done          | Done  |
+| `padding-block-start`  | Done   | Done     | Done    | Done          | Done  |
+| `padding-bottom`       | Done   | Done     | Done    | Done          | Done  |
+| `padding-inline`       | Done   | Done     | Done    | Done          | Done  |
+| `padding-inline-end`   | Done   | Done     | Done    | Done          | Done  |
+| `padding-inline-start` | Done   | Done     | Done    | Done          | Done  |
+| `padding-left`         | Done   | Done     | Done    | Done          | Done  |
+| `padding-right`        | Done   | Done     | Done    | Done          | Done  |
+| `padding-top`          | Done   | Done     | Done    | Done          | Done  |
+| `width`                | Done   | Done     | Done    | Done          | Done  |
 
 ## Gaps in the sources
 

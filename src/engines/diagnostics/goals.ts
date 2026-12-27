@@ -1,0 +1,78 @@
+import type { Measurement } from '@/engines/preview/messages'
+
+/** What a task or a prediction can be about: its name, and how to read it from a measurement. */
+const MEASURES = {
+  width: ['Width on screen', ({ target }) => [target.rect.width]],
+  height: ['Height on screen', ({ target }) => [target.rect.height]],
+  'content-width': ['Width of the content', ({ target }) => [target.content.width]],
+  padding: ['Padding on every side', ({ target }) => target.padding],
+  'padding-left': ['Padding on the left', ({ target }) => [target.padding[3]]],
+  'padding-right': ['Padding on the right', ({ target }) => [target.padding[1]]],
+  border: ['Border on every side', ({ target }) => target.border],
+  margin: ['Margin on every side', ({ target }) => target.margin],
+  gap: [
+    'Space before the next element',
+    ({ target: { rect }, next }) => (next ? [next.y - rect.y - rect.height] : []),
+  ],
+  overflow: [
+    'Content that sticks out',
+    ({ target: { overflow } }) => [Math.max(overflow.x, overflow.y)],
+  ],
+  'off-centre': [
+    'Distance from the middle',
+    ({ target: { rect }, start, available }) => [
+      Math.abs(rect.x + rect.width / 2 - start - available / 2),
+    ],
+  ],
+  share: [
+    'Share of the parent’s width',
+    ({ target, available }) => [(target.rect.width / available) * 100],
+  ],
+} satisfies Record<string, [string, (measurement: Found) => number[]]>
+
+type Found = Measurement & { target: NonNullable<Measurement['target']> }
+export type Measure = keyof typeof MEASURES
+export const measures = Object.keys(MEASURES) as Measure[]
+export const measureName = (what: Measure) => MEASURES[what][0]
+
+const UNITS: Partial<Record<Measure, string>> = { share: '%' }
+export const withUnit = (what: Measure, size: number) =>
+  `${Math.round(size * 10) / 10}${UNITS[what] ?? 'px'}`
+
+/** The measured sizes, or none when there is nothing to measure. */
+export const sizesOf = (what: Measure, measurement: Measurement): number[] =>
+  measurement.target ? MEASURES[what][1](measurement as Found) : []
+
+export type Goal = { what: Measure; is: 'exactly' | 'at-least' | 'at-most'; value: number }
+
+export const goalText = ({ what, is, value }: Goal) =>
+  `${measureName(what)}: ${is === 'exactly' ? '' : `${is.replace('-', ' ')} `}${withUnit(what, value)}`
+
+/** Browsers round sizes to parts of a pixel. */
+const CLOSE = 0.5
+
+/** Checks the result on screen, never the code, so every way of getting there counts. */
+export function checkGoal({ what, is, value }: Goal, measurement: Measurement) {
+  const sizes = sizesOf(what, measurement)
+  const met =
+    sizes.length > 0 &&
+    sizes.every((size) =>
+      is === 'exactly'
+        ? Math.abs(size - value) <= CLOSE
+        : is === 'at-least'
+          ? size >= value - CLOSE
+          : size <= value + CLOSE,
+    )
+  return { met, now: [...new Set(sizes.map((size) => withUnit(what, size)))].join(', ') }
+}
+
+export type Change = 'more' | 'same' | 'less'
+
+/** What a change did to one size. Undefined when it could not be measured both times. */
+export function changeOf(what: Measure, before: Measurement, after: Measurement) {
+  const [from] = sizesOf(what, before)
+  const [to] = sizesOf(what, after)
+  if (from === undefined || to === undefined) return
+  const change: Change = Math.abs(to - from) <= CLOSE ? 'same' : to > from ? 'more' : 'less'
+  return { from, to, change }
+}

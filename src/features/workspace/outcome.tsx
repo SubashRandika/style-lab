@@ -33,6 +33,7 @@ export function Outcome() {
     'no-target',
     'hidden',
     `invalid:${main.property}`,
+    `unknown:${main.property}`,
     `overridden:${main.property}`,
     ...main.requires.map((rule) => rule.id),
   ]

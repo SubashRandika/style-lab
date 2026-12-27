@@ -1,13 +1,13 @@
 'use client'
 
+import Link from 'next/link'
 import { Wordmark } from '@/components/layout/wordmark'
 import { ButtonLink } from '@/components/ui/button-link'
-import { lessonPath, lessons } from '@/content/lessons'
 import { modes } from '@/content/modes'
 import { ModeSelect } from '@/features/shell/mode-select'
 import { usePreferences } from '@/stores/preferences'
 
-export function Welcome() {
+export function Welcome({ firstLesson }: { firstLesson: string }) {
   const mode = usePreferences((state) => state.mode)
   const done = () => usePreferences.setState({ welcomeSeen: true })
   return (
@@ -26,13 +26,24 @@ export function Welcome() {
         </p>
       </div>
       <div className="flex flex-wrap gap-3">
-        <ButtonLink variant="primary" href={lessonPath(lessons[0]!)} onClick={done}>
-          Open the sample lesson
+        <ButtonLink variant="primary" href={firstLesson} onClick={done}>
+          Open the first lesson
         </ButtonLink>
         <ButtonLink href="/" onClick={done}>
           Skip to the home page
         </ButtonLink>
       </div>
+      <p className="text-fg-2">
+        Never written any CSS?{' '}
+        <Link
+          href="/learn/how-to-read-css"
+          onClick={done}
+          className="inline-block py-0.5 text-accent underline underline-offset-4"
+        >
+          Learn to read a rule first
+        </Link>
+        . It takes one short page.
+      </p>
     </main>
   )
 }

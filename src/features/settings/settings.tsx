@@ -6,9 +6,10 @@ import { ThemeSwitch } from '@/components/layout/theme-switch'
 import { Button } from '@/components/ui/button'
 import { ButtonLink } from '@/components/ui/button-link'
 import { Dialog } from '@/components/ui/dialog'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { modes } from '@/content/modes'
 import { ModeSelect } from '@/features/shell/mode-select'
-import { clearPreferences, resetLayout, usePreferences } from '@/stores/preferences'
+import { clearPreferences, resetLayout, setPredict, usePreferences } from '@/stores/preferences'
 import { clearSaved } from '@/stores/saved'
 
 function Row({ title, text, children }: { title: string; text: string; children: ReactNode }) {
@@ -25,6 +26,7 @@ function Row({ title, text, children }: { title: string; text: string; children:
 
 export function Settings() {
   const mode = usePreferences((state) => state.mode)
+  const predict = usePreferences((state) => state.predict)
   const [status, setStatus] = useState('')
   return (
     <>
@@ -33,6 +35,20 @@ export function Settings() {
       </Row>
       <Row title="Learning mode" text={modes.find(({ value }) => value === mode)!.description}>
         <ModeSelect />
+      </Row>
+      <Row
+        title="Guess first"
+        text="Lessons ask what a change will do before they make it. Choosing a learning mode sets this: on for Explorer, off for the others."
+      >
+        <SegmentedControl
+          label="Guess first"
+          value={predict ? 'on' : 'off'}
+          options={[
+            { value: 'on', label: 'On' },
+            { value: 'off', label: 'Off' },
+          ]}
+          onChange={(value) => setPredict(value === 'on')}
+        />
       </Row>
       <Row title="Layout" text="Bring back the original size and position of every panel.">
         <Button

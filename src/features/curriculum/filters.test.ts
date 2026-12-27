@@ -12,7 +12,9 @@ test('no filters show everything', () => {
 })
 
 test('filters combine', () => {
-  expect(names('lesson=yes')).toEqual(['justify-content'])
+  expect(names('lesson=yes&module=flexbox')).toEqual(['justify-content'])
+  expect(names('lesson=note&q=min-size')).toEqual(['min-size'])
+  expect(names('lesson=no&module=box-model')).toEqual([])
   expect(names('module=flexbox&q=WRAP')).toEqual(['flex-wrap'])
   expect(names('module=flexbox&kind=selector')).toEqual([])
   expect(names('support=deprecated&kind=property')).toContain('clip')

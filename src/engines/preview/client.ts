@@ -8,7 +8,8 @@ const PATIENCE = 2000
 const ATTEMPTS = 2
 
 type Handlers = {
-  onMeasured: (measurement: Measurement) => void
+  /** Also says what was on screen when it was measured. */
+  onMeasured: (measurement: Measurement, shown: Show) => void
   onPicked: (path: string) => void
   /** The frame keeps failing to answer. restart() tries again. */
   onLost: () => void
@@ -52,7 +53,7 @@ export function connectPreview(frame: HTMLIFrameElement, handlers: Handlers) {
     if (message.id !== id) return
     clearTimeout(timer)
     failures = 0
-    handlers.onMeasured(message)
+    handlers.onMeasured(message, state!)
   }
 
   function onReady(event: MessageEvent) {
