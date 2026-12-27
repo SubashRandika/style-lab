@@ -24,7 +24,10 @@ const layers = [
   ['Margin', 'border-box-margin text-box-margin'],
   ['Border', 'border-box-border text-box-border'],
   ['Padding', 'border-box-padding text-box-padding'],
-  ['Content', 'border-box-content text-box-content'],
+  ['Content, or an item', 'border-box-content text-box-content'],
+  ['Line of items', 'border-flex-line text-flex-line'],
+  ['Free space', 'border-flex-free text-flex-free'],
+  ['Gap', 'border-flex-gap text-flex-gap'],
 ] as const
 
 const type = [

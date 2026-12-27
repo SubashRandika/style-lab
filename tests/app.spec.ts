@@ -51,7 +51,10 @@ test('a new visitor can choose a mode and reach the lesson, then continue later'
   await page.goto('/')
   await page.getByRole('link', { name: 'Get started' }).click()
   await page.getByRole('radio', { name: 'Engineer' }).check()
-  await page.getByRole('link', { name: 'Open the first lesson' }).click()
+  await page.getByRole('link', { name: 'Start with Flexbox' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Flex containers and items')
+  await page.goto('/welcome')
+  await page.getByRole('link', { name: 'Start with the box model' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('The box and its layers')
   await expect(page.getByRole('heading', { name: 'Specification facts' })).toBeVisible()
   await page.goto('/')
@@ -273,6 +276,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await save(page, { mode: 'engineer', code: { open: true, size: 35 }, xray: true })
       await page.goto(screen === 'search' ? '/lab' : screen)
       await ready(page)
+      // Until the preview reports, this list is disabled and half transparent.
+      const waiting = page.getByRole('button', { name: /Selected element/, disabled: true })
+      await expect(waiting).toHaveCount(0)
       const axe = new AxeBuilder({ page }).withTags([
         'wcag2a',
         'wcag2aa',

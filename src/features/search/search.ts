@@ -23,7 +23,9 @@ export function createSearch(entries: Entry[]) {
     // Prefer entries with every word. If there are none, any word will do.
     const all = index.search(query, { ...options, combineWith: 'AND' })
     const results = all.length ? all : index.search(query, options)
-    const exact = (entry: Entry) => Number(plain(entry.title) === plain(query.trim()))
+    const asked = plain(query.trim())
+    const exact = ({ title, best }: Entry) =>
+      plain(title) === asked ? 2 : best?.some((phrase) => asked.includes(phrase)) ? 1 : 0
     return results
       .map((result) => byId.get(result.id as string)!)
       .sort((a, b) => exact(b) - exact(a))

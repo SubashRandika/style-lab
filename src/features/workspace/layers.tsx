@@ -4,7 +4,9 @@ import { readValue } from '@/engines/css/source'
 import type { Measured, Undrawable } from '@/engines/preview/messages'
 import { useBench, useExperiment, useSource } from './context'
 import { elementName } from './preview'
+import { FlexLayers } from './flex-layers'
 import { Section } from './section'
+import { Swatch, Value } from './xray-parts'
 
 // The X-Ray in words and numbers: everything it draws can be read here as well.
 
@@ -33,19 +35,15 @@ const LAYERS = [
   ],
 ] as const
 
-const Swatch = ({ color, pattern }: { color: string; pattern?: string }) => (
-  <span
-    aria-hidden
-    className={`mr-2 inline-block size-3 border border-current align-[-1px] ${color}`}
-    style={{ backgroundImage: pattern }}
-  />
-)
 const round = (value: number) => Math.round(value * 100) / 100
-const Value = ({ children }: { children: string | number }) => (
-  <span className="font-mono text-measure">{children}</span>
-)
 
-export function Layers() {
+export function XRay() {
+  const { view } = useBench()
+  const container = useExperiment((state) => state.measurement?.container)
+  return view === 'flex' && typeof container === 'string' ? <FlexLayers /> : <Layers />
+}
+
+function Layers() {
   const measurement = useExperiment((state) => state.measurement)
   const box = measurement?.selected
   if (!box) return null

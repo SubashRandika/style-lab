@@ -10,7 +10,7 @@ import { Keeping } from '@/features/saved/keeping'
 import { ModeSelect } from '@/features/shell/mode-select'
 import { createExperiment, type ExperimentStore } from '@/stores/experiment'
 import { setPanel, usePreferences } from '@/stores/preferences'
-import { BenchContext, useBench, useExperiment, type Side } from './context'
+import { BenchContext, useBench, useExperiment, type Side, type View } from './context'
 import { ControlGroup, PropertyControl } from './controls'
 import type { LessonParts } from './lesson/teaching'
 import { Preview } from './preview'
@@ -30,7 +30,7 @@ const Teaching = lazy(() =>
 const Task = lazy(() => import('./lesson/task').then((file) => ({ default: file.Task })))
 const Predict = lazy(() => import('./lesson/predict').then((file) => ({ default: file.Predict })))
 const Support = lazy(() => import('./lesson/support').then((file) => ({ default: file.Support })))
-const Layers = lazy(() => import('./layers').then((file) => ({ default: file.Layers })))
+const XRay = lazy(() => import('./layers').then((file) => ({ default: file.XRay })))
 const TypedValue = lazy(() =>
   import('./typed-value').then((file) => ({ default: file.TypedValue })),
 )
@@ -54,6 +54,10 @@ const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   target.matches('textarea, [contenteditable], input:not([type=radio], [type=range], [type=color])')
 
+/** Experiments that start with the Flexbox X-Ray. The others start with the layers of the box. */
+const aboutFlex = (property: string) =>
+  /^(flex|order$|justify-|align-|place-|(margin-left|min-width)$)|gap$/.test(property)
+
 export function Workspace({ experiment, scene, properties, ...page }: WorkspaceProps) {
   const inspector = usePreferences((state) => state.inspector)
   const code = usePreferences((state) => state.code)
@@ -62,6 +66,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
   )
   const [b, setB] = useState<ExperimentStore>()
   const [side, setSide] = useState<Side>('a')
+  const [view, setView] = useState<View>(aboutFlex(experiment.property) ? 'flex' : 'box')
   // Counted, so that starting one again brings it back into view.
   const [lessonPair, setLessonPair] = useState(0)
   const [task, setTask] = useState(0)
@@ -75,6 +80,8 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
       stores: { a, b },
       side,
       setSide,
+      view,
+      setView,
       compare: {
         start(css?: { a: string; b: string }) {
           if (css) a.getState().edit({ css: css.a })
@@ -97,7 +104,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
         stop: () => setTask(0),
       },
     }),
-    [experiment, scene, properties, store, a, b, side],
+    [experiment, scene, properties, store, a, b, side, view],
   )
 
   // Not in the lesson text, which loads later: someone may leave before that.
@@ -219,7 +226,7 @@ function Inspector({
         </ControlGroup>
       </Section>
       <Suspense>{measured && <Outcome />}</Suspense>
-      <Suspense>{measured && xray && <Layers />}</Suspense>
+      <Suspense>{measured && xray && <XRay />}</Suspense>
       {together.length > 0 && (
         <Section title="Change it together with">
           <ControlGroup>

@@ -60,6 +60,14 @@ These follow the familiar browser developer tools colours, so what learners see 
 | Padding | `#8CCB7E` | `#2C6620` |
 | Content | `#7DB4F0` | `#1D5FA8` |
 
+The Flexbox X-Ray uses the content colour for items and the margin colour for margins, and adds three. Each has its own pattern or label. The axes are dashed lines in the text colour.
+
+| Part          | Dark      | Light     | Drawn as         |
+| ------------- | --------- | --------- | ---------------- |
+| Line of items | `#D9A4EA` | `#7A2E8E` | Outline, "line"  |
+| Free space    | `#6FD0C8` | `#0B6B66` | Dots             |
+| Gap           | `#F59AC0` | `#A3195B` | Horizontal lines |
+
 ## Type
 
 - **Geist** for the interface, weights 400, 500 and 600.

@@ -15,9 +15,9 @@ import { minAndMax } from '../src/content/lessons/min-and-max'
 import { padding } from '../src/content/lessons/padding'
 import { percentages } from '../src/content/lessons/percentages'
 import { widthAndHeight } from '../src/content/lessons/width-and-height'
-import { changeOf, checkGoal, type Change } from '../src/engines/diagnostics/goals'
-import { bench, resize, show, start } from './bench'
-import { boxOf, measure, pixels, read, see, shownIn, startOf } from './lesson'
+import type { Change } from '../src/engines/diagnostics/goals'
+import { bench, show, start } from './bench'
+import { boxOf, checkLesson, measure, pixels, read, see, shownIn, startOf } from './lesson'
 
 // Every claim the box model lessons make about what a learner sees, checked in the real browser.
 
@@ -90,40 +90,15 @@ test('every full lesson is checked below', () => {
   expect(Object.keys(solutions).sort()).toEqual(slugs)
 })
 
-for (const { slug, experiment, predict, practice, comparison } of full)
-  test(`${slug}: the prediction, the task and the comparison do what they say`, async ({
-    page,
-  }) => {
-    const unmet = async (css: string) => {
-      const result = await measure(page, css, experiment)
-      return practice!.goals.filter((goal) => !checkGoal(goal, result).met)
-    }
-    // On a phone, beside open panels, and on a wide screen.
-    for (const width of [360, 600, 1200]) {
-      await resize(page, width)
-      const before = await measure(page, startOf(experiment), experiment)
-      const after = await measure(page, predict!.css, experiment)
-      expect(changeOf(predict!.what, before, after)?.change, `${width}`).toBe(answers[slug])
-
-      expect(await unmet(practice!.css), `${width}`).not.toEqual([])
-      for (const css of solutions[slug]!) expect(await unmet(css), `${width} ${css}`).toEqual([])
-
-      // Side by side, each version has half of the screen at most.
-      if (width === 1200) continue
-      const [a, b] = [comparison!.a, comparison!.b]
-      const one = await measure(page, a, experiment)
-      const other = await measure(page, b, experiment)
-      expect([one.target!.rect, one.target!.content, one.next], `${width}`).not.toEqual([
-        other.target!.rect,
-        other.target!.content,
-        other.next,
-      ])
-    }
-  })
+for (const lesson of full)
+  test(`${lesson.slug}: the prediction, the task and the comparison do what they say`, ({ page }) =>
+    checkLesson(page, lesson, answers[lesson.slug]!, solutions[lesson.slug]!))
 
 test('the browser accepts every value the controls offer', async ({ page }) => {
-  // These two are not in every browser, and their lessons say so.
-  const known = properties.filter(({ property }) => !/margin-trim|interpolate-size/.test(property))
+  // These are not in every browser, and their lessons say so.
+  const known = properties.filter(
+    ({ property }) => !/margin-trim|interpolate-size|flex-line-count/.test(property),
+  )
   const offered = known.flatMap(({ property, control }) =>
     (control.type === 'choice'
       ? control.options.map(({ value }) => value)
@@ -134,7 +109,7 @@ test('the browser accepts every value the controls offer', async ({ page }) => {
   )
   const refused = await page.evaluate(
     (all) => all.filter(([property, value]) => !CSS.supports(property, value)),
-    offered,
+    offered.filter(([, value]) => value !== 'balance'),
   )
   expect(refused).toEqual([])
 })

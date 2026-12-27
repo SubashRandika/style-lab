@@ -1,5 +1,6 @@
 import type { Control } from '@/content/experiments/schema'
-import { linesOf, measureFlow } from '@/engines/diagnostics/flow'
+import { besides, changeIn, findItem, isLevel, leftOver, sizeOf } from '@/engines/diagnostics/flex'
+import { linesOf, measureAcross, measureFlow } from '@/engines/diagnostics/flow'
 import type { Measurement } from '@/engines/preview/messages'
 
 /** Plain text is ours. An object holds something the browser measured, and is shown differently. */
@@ -9,7 +10,14 @@ const px = (value: number): Part => ({ measured: `${Math.round(value * 10) / 10}
 const raw = (value: string): Part => ({ measured: value })
 const count = (value: number, one: string, many = `${one}s`) =>
   `${value} ${value === 1 ? one : many}`
+const round = (value: number) => Math.round(value * 100) / 100
 const same = (values: number[]) => Math.max(...values) - Math.min(...values) <= 0.2
+/** One size, or the smallest and the largest. */
+const range = (values: number[]): Part[] =>
+  same(values)
+    ? [px(values[0]!)]
+    : ['from ', px(Math.min(...values)), ' to ', px(Math.max(...values))]
+const inOrder = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true })
 
 /** What the last change did. Every number is measured, so the text cannot disagree with the page. */
 export function explain(property: string, control: Control, measurement: Measurement): Part[] {
@@ -95,6 +103,202 @@ export function explain(property: string, control: Control, measurement: Measure
           : []),
       ]
     }
+    case 'flex-grow': {
+      const found = findItem(measurement.around, target.path)
+      if (!found) return []
+      const { flex, line, item } = found
+      const [now, change] = [sizeOf(flex, item), changeIn(flex, item)]
+      const size = isLevel(flex) ? 'wide' : 'tall'
+      const left = leftOver(flex, line)
+      if (line.room === null || left === null) return ['On screen it is ', px(now), ` ${size}.`]
+      if (line.room <= 0)
+        return ['Nothing is left over on its line. The item is ', px(now), ` ${size}.`]
+      const over: Part[] = [px(line.room), ' was left over on its line. ']
+      if (item.grow === 0)
+        return [...over, 'With 0 the item takes none of it and stays ', px(now), ` ${size}.`]
+      const all = line.items.reduce((sum, { grow }) => sum + grow, 0)
+      return [
+        ...over,
+        'The item started at ',
+        px(item.base),
+        ', took ',
+        px(change),
+        ' of that and is now ',
+        px(now),
+        ` ${size}.`,
+        ...(all === item.grow
+          ? [
+              ' It is the only item that grows.',
+              all < 1
+                ? ' Below 1 it takes only that part of the space.'
+                : ' Any number from 1 up gives the same result.',
+            ]
+          : [' Its share is ', raw(`${item.grow}`), ' of ', raw(`${round(all)}`), '.']),
+        ...(item.held === 'max'
+          ? [' It cannot get any larger, so it took less than its share.']
+          : []),
+        ...(item.held === 'min'
+          ? [' Its share alone would be too small for it, so it has its smallest size.']
+          : []),
+        ...(left > 0.05 ? [' Still free: ', px(left), '.'] : []),
+      ]
+    }
+    case 'flex-shrink':
+    case 'flex-basis':
+    case 'flex': {
+      const found = findItem(measurement.around, target.path)
+      if (!found) return []
+      const { flex, line, item } = found
+      const change = changeIn(flex, item)
+      const size = isLevel(flex) ? 'wide' : 'tall'
+      const all = line.items.reduce((sum, one) => sum + Math.min(0, changeIn(flex, one)), 0)
+      return [
+        ...(line.room === null
+          ? []
+          : line.room < 0
+            ? ['The items on its line need ', px(-line.room), ' more than there is. ']
+            : [px(line.room), ' was left over on its line. ']),
+        'The item started at ',
+        px(item.base),
+        change === 0 ? ' and stayed ' : change > 0 ? ', grew by ' : ', gave up ',
+        ...(change === 0 ? [] : [px(Math.abs(change)), ' and is now ']),
+        px(sizeOf(flex, item)),
+        ` ${size}.`,
+        ...(change < 0 && all < change ? [' All items together gave up ', px(-all), '.'] : []),
+        ...(item.held === 'min' ? [' It cannot get any smaller.'] : []),
+        ...(item.held === 'max' ? [' It cannot get any larger.'] : []),
+      ]
+    }
+    case 'align-self': {
+      const found = findItem(measurement.around, target.path)
+      if (!found?.line.across) return []
+      const { flex, line, item } = found
+      const [before, after] = besides(flex, item, line.across!)
+      const level = isLevel(flex)
+      return [
+        `${note ?? ''} Its line is `,
+        px(line.across!.size),
+        ` ${level ? 'tall' : 'wide'} and the item is `,
+        px(item.rect[level ? 'height' : 'width']),
+        `. You see `,
+        px(before!),
+        ' before it and ',
+        px(after!),
+        ' after it, across the line.',
+      ]
+    }
+    case 'order': {
+      const flex = measurement.around
+      const placed = flex?.lines.flatMap(({ items }) => items.map(({ path }) => path)) ?? []
+      if (placed.length === 0) return []
+      const now = placed.indexOf(target.path) + 1
+      const written = [...placed].sort(inOrder).indexOf(target.path) + 1
+      return [
+        'In the HTML it is item ',
+        raw(`${written}`),
+        ' of ',
+        raw(`${placed.length}`),
+        '. The browser places it as number ',
+        raw(`${now}`),
+        now === written ? '.' : '. Keyboards and screen readers still follow the HTML.',
+      ]
+    }
+    case 'margin-left': {
+      const found = findItem(measurement.around, target.path)
+      return [
+        'The margin on the left is ',
+        px(margin[3]),
+        '.',
+        ...(found && found.item.auto > 0
+          ? [' Auto margins of this item took ', px(found.item.auto), ' of the free space.']
+          : []),
+        ' The box itself is ',
+        ...size,
+        '.',
+      ]
+    }
+    case 'flex-direction': {
+      const flow = measureFlow(target)
+      if (!flow || !/flex/.test(computed.display ?? '')) return []
+      return [
+        `${note ?? ''} `,
+        ...(flow.apart.length > 0
+          ? ['Between the items you see ', ...range(flow.apart), '. ']
+          : []),
+        'The container is ',
+        ...size,
+        '.',
+      ]
+    }
+    case 'gap': {
+      const flow = measureFlow(target)
+      if (!flow || flow.between.length === 0) break
+      const lines = measureAcross(target)?.between ?? []
+      return [
+        'Between the items you see ',
+        ...range(flow.apart),
+        ...(lines.length > 0 ? [', and between the lines ', ...range(lines)] : []),
+        '. The gap itself is ',
+        px(flow.gap),
+        '.',
+        ...(Math.max(...flow.between) - flow.gap > 0.2
+          ? [' The rest is free space that was shared out between the items.']
+          : []),
+        ...sticksOut,
+      ]
+    }
+    case 'flex-wrap':
+    case 'flex-line-count': {
+      const flow = measureFlow(target)
+      if (!flow) return []
+      return [
+        `The ${count(items.length, 'item')} sit on `,
+        raw(count(flow.lines, 'line')),
+        '. The container is ',
+        ...size,
+        '.',
+        ...(overflow.x > 0 ? sticksOut : [' Nothing sticks out.']),
+      ]
+    }
+    case 'align-items': {
+      const across = measureAcross(target)
+      if (!across) break
+      if (!across.beside)
+        return [
+          `${note ?? ''} The items sit on `,
+          raw(count(across.between.length + 1, 'line')),
+          ', and each line does this on its own.',
+        ]
+      const row = across.axis === 'y'
+      return [
+        `${note ?? ''} The line is `,
+        px(across.size),
+        row ? ' tall. Above the items you see ' : ' wide. On the left of the items you see ',
+        ...range(across.beside.map(([before]) => before)),
+        row ? ', and below them ' : ', and on the right ',
+        ...range(across.beside.map(([, after]) => after)),
+        '.',
+      ]
+    }
+    case 'align-content': {
+      const across = measureAcross(target)
+      if (!across) return [`${note ?? ''} The box is `, ...size, '.']
+      if (computed['flex-wrap'] === 'nowrap')
+        return ['There is one line, and it fills the container: ', px(across.size), '.']
+      const row = across.axis === 'y'
+      const { before, between, after } = across
+      return [
+        `${note ?? ''} The items sit on `,
+        raw(count(between.length + 1, 'line')),
+        '. You see ',
+        px(before),
+        row ? ' above the items' : ' on their left',
+        ...(between.length > 0 ? [', ', ...range(between), ' between the lines'] : []),
+        ' and ',
+        px(after),
+        row ? ' below them.' : ' on their right.',
+      ]
+    }
     case 'width':
       return [
         'On screen it is ',
@@ -121,6 +325,13 @@ export function explain(property: string, control: Control, measurement: Measure
       const whole = computed['box-sizing'] === 'border-box'
       const now = (whole ? rect : content)[axis]
       const at = (one?: number) => one !== undefined && one > 0 && same([now, one])
+      // An item of a flex container has a smallest size, even when nobody set one.
+      const found = findItem(measurement.around, target.path)
+      const own =
+        axis === 'width' &&
+        found?.item.held === 'min' &&
+        isLevel(found.flex) &&
+        computed['min-width'] === 'auto'
       return [
         `The ${whole ? 'box' : 'content'} is `,
         px(now),
@@ -129,7 +340,9 @@ export function explain(property: string, control: Control, measurement: Measure
           ? `, the least that min-${axis} allows.${high !== undefined && low! > high ? ` max-${axis} asks for less, but the minimum wins.` : ''}`
           : at(high)
             ? `, the most that max-${axis} allows.`
-            : ', so it has not reached a limit.',
+            : own
+              ? '. With auto, an item does not get smaller than its content needs.'
+              : ', so it has not reached a limit.',
         ' The whole box is ',
         ...size,
         '.',

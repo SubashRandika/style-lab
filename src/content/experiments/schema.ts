@@ -16,12 +16,12 @@ const condition = z.discriminatedUnion('type', [
   }),
   z.strictObject({
     type: z.literal('measured'),
-    what: z.enum(['free-space', 'padding-and-border']),
+    what: z.enum(['free-space', 'padding-and-border', 'room']),
     atMost: number,
   }),
   z.strictObject({
     type: z.literal('found'),
-    what: z.enum(['empty-percentage', 'other-shape']),
+    what: z.enum(['empty-percentage', 'other-shape', 'no-flex-parent', 'fits', 'one-line']),
   }),
 ])
 
@@ -57,6 +57,8 @@ export const controlSchema = z.discriminatedUnion('type', [
   }),
   z.strictObject({ type: z.literal('length'), units, keywords: z.array(text) }),
   z.strictObject({ type: z.literal('sides'), ...range }),
+  /** A plain number, with the value the browser uses when it is not set. */
+  z.strictObject({ type: z.literal('number'), ...range, initial: number }),
   z.strictObject({ type: z.literal('color') }),
 ])
 

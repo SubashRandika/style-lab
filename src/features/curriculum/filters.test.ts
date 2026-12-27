@@ -12,7 +12,7 @@ test('no filters show everything', () => {
 })
 
 test('filters combine', () => {
-  expect(names('lesson=yes&module=flexbox')).toEqual(['justify-content'])
+  expect(names('lesson=yes&module=flexbox&q=justify')).toEqual(['justify-content'])
   expect(names('lesson=note&q=min-size')).toEqual(['min-size'])
   expect(names('lesson=no&module=box-model')).toEqual([])
   expect(names('module=flexbox&q=WRAP')).toEqual(['flex-wrap'])

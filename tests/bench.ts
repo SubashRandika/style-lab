@@ -6,7 +6,8 @@ type Content = {
   base?: string
   css?: string
   target?: string
-  xray?: 'box' | null
+  xray?: 'box' | 'flex' | null
+  around?: boolean
   declarations?: { name: string; value: string }[]
 }
 type Host = Window & { show: (content: Content) => Promise<Measurement> }
@@ -37,6 +38,7 @@ export async function start(page: Page) {
       css = '',
       target = '#target',
       xray = null,
+      around = false,
       declarations = [],
     }) =>
       new Promise((done) => {
@@ -50,7 +52,18 @@ export async function start(page: Page) {
           target,
           selected: null,
           xray,
-          properties: ['color', 'width'],
+          around,
+          properties: [
+            'color',
+            'width',
+            'display',
+            'min-width',
+            'writing-mode',
+            'flex-direction',
+            'flex-wrap',
+            'row-gap',
+            'column-gap',
+          ],
           declarations,
         })
       })

@@ -85,14 +85,18 @@ Status is one of Passed, Failed, Partial or Not Tested. Nothing is marked Passed
 
 ## Phase 6: Flexbox Learning Module
 
-| ID      | Acceptance criterion                                       | Status     | Verification evidence |
-| ------- | ---------------------------------------------------------- | ---------- | --------------------- |
-| P6-AC01 | All registered stable Flexbox properties have lessons.     | Not Tested |                       |
-| P6-AC02 | Main and cross axes update correctly.                      | Not Tested |                       |
-| P6-AC03 | Flex direction changes affect explanations and overlays.   | Not Tested |                       |
-| P6-AC04 | Growth and shrinkage examples use native browser behavior. | Not Tested |                       |
-| P6-AC05 | Wrapping and alignment examples work.                      | Not Tested |                       |
-| P6-AC06 | Real-world Flexbox examples are functional.                | Not Tested |                       |
+| ID      | Acceptance criterion                                                          | Status | Verification evidence                                                                                                                                                                                                |
+| ------- | ----------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P6-AC01 | All registered stable Flexbox properties have lessons.                        | Passed | All 16 stable properties belong to a complete Full lesson, and `flex-line-count` to a Compact one. A unit test fails when a feature of the module has neither a complete lesson nor a note                           |
+| P6-AC02 | Main and cross axes update correctly.                                         | Passed | `flex-xray.spec.ts` compares both arrows with where the items really go, in twelve combinations of direction, wrapping and writing mode                                                                              |
+| P6-AC03 | Flex direction changes affect explanations and overlays.                      | Passed | Changing `flex-direction` changes the explanation, the arrows and the headings of the tables. Tests cover row, column, both reverse values and right-to-left text                                                    |
+| P6-AC04 | Growth and shrinkage examples use native browser behavior.                    | Passed | Every example is laid out by the browser. The lesson tests read the sizes from the page itself, at three widths and in three engines                                                                                 |
+| P6-AC05 | Wrapping and alignment examples work.                                         | Passed | Tests for `flex-wrap`, `align-items`, `align-self`, `align-content`, `place-content` and `gap` measure where items and lines are, before and after each change                                                       |
+| P6-AC06 | Real-world Flexbox examples are functional.                                   | Passed | Twelve examples, among them a navigation, a toolbar, a row of cards, a form row, a customer review with a portrait, buttons under a question and an empty bag. Tests check the problem and the solution of each      |
+| P6-AC07 | The X-Ray has a text equivalent and does not rely on colour. (added)          | Passed | Everything the X-Ray draws is also in the inspector as text and tables. Free space, gaps and margins have their own patterns, and lines have a label. Checked with axe and by test. Not checked with a screen reader |
+| P6-AC08 | Growth and shrinkage amounts are measured, never calculated by us. (added)    | Passed | The preview turns growing and shrinking off for a moment and measures the difference. Fifteen layouts, worked out by hand from the rules of CSS, give the same numbers in three engines                              |
+| P6-AC09 | Every Flexbox feature has a lesson or a note. (added)                         | Passed | 17 features have a complete lesson and 8 have a short note. The build fails if one has both, and a browser test finds no "No lesson yet" in the module                                                               |
+| P6-AC10 | 95% of changes appear within 100 ms on a processor slowed four times. (added) | Failed | 109 to 118 ms in four runs on mains power. Phase 5 took 134 to 170 ms in turn with them, so it is about a quarter faster but not at the target (K-17)                                                                |
 
 ## Phase 7: CSS Grid Learning Module
 

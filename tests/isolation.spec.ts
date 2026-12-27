@@ -184,7 +184,14 @@ test('messages from anywhere but the app are ignored', async ({ page }) => {
     // A second port and a direct message must both be refused.
     target.postMessage('stylelab:port', '*', [port2])
     const message = { type: 'show', id: 1, base: '', html: 'stolen', css: '', target: 'p' }
-    port1.postMessage({ ...message, selected: null, xray: null, properties: [], declarations: [] })
+    port1.postMessage({
+      ...message,
+      selected: null,
+      xray: null,
+      around: false,
+      properties: [],
+      declarations: [],
+    })
     target.postMessage(message, '*')
   })
   await settle(page)

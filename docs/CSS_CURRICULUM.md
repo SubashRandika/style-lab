@@ -65,9 +65,32 @@ In the order in which they build on each other. All are Full, except the last tw
 
 Together they cover 38 of the 47 features of the module. The other nine are Reference: a short note on their facts page says what to use instead.
 
+## The Flexbox lessons
+
+First the container, then the items. All are Full, except the last one, which is Compact.
+
+1. Flex containers and items
+2. `flex-direction`
+3. `justify-content`
+4. Aligning across the line: `align-items` and `align-self`
+5. `gap`, with `row-gap` and `column-gap`
+6. Wrapping onto new lines: `flex-wrap` and `flex-flow`
+7. Aligning whole lines: `align-content` and `place-content`
+8. `flex-grow`
+9. `flex-shrink`
+10. `flex-basis`
+11. The `flex` shorthand
+12. Items that refuse to shrink
+13. Auto margins
+14. `order`
+15. `flex-line-count`
+
+Together they cover 17 of the 25 features of the module: all 16 stable ones, and `flex-line-count`, which only new versions of Chrome and Edge have. The other eight are the `box-*` properties of the first Flexbox from 2009. Each has a short note that says what to use instead.
+
 ## Writing a new lesson
 
-`src/content/lessons/box-sizing.ts` is the pattern the owner approved. Write the text, then a test for every claim in it, and only then list "tests" as done. Two rules came out of the box model:
+`src/content/lessons/box-sizing.ts` is the pattern the owner approved. Write the text, then a test for every claim in it, and only then list "tests" as done. `flex-grow.ts` is the pattern for a property of an item. Three rules came out of these modules:
 
 - Whatever "See it" asks for must be possible with the controls that Explorer shows.
 - Check every example in a narrow and in a wide preview. A text that wraps on a phone may fit on one line on a large screen, and then there is nothing to see.
+- Leave the property room to show what it does. An item that is already at its smallest size cannot show how shrinking is shared out.

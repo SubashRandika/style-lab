@@ -1,9 +1,10 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { experiments } from '../src/content/experiments'
 import type { Lesson } from '../src/content/lessons'
 import { scenes } from '../src/content/scenes'
 import { declarationsFor } from '../src/engines/css/source'
-import { bench, show } from './bench'
+import { changeOf, checkGoal, type Change } from '../src/engines/diagnostics/goals'
+import { bench, resize, show } from './bench'
 
 const sceneOf = (experiment: string) => {
   const { scene } = experiments.find(({ id }) => id === experiment)!
@@ -17,7 +18,43 @@ export async function measure(page: Page, css: string, experiment: string) {
     name: property,
     value,
   }))
-  return show(page, { html, base, css, target, declarations })
+  return show(page, { html, base, css, target, declarations, around: true })
+}
+
+/** Checks the parts of a lesson that ask something, in every width a learner may see them. */
+export async function checkLesson(
+  page: Page,
+  { experiment, predict, practice, comparison }: Lesson,
+  answer: Change,
+  solutions: string[],
+) {
+  const unmet = async (css: string) => {
+    const result = await measure(page, css, experiment)
+    return practice!.goals.filter((goal) => !checkGoal(goal, result).met)
+  }
+  // On a phone, beside open panels, and on a wide screen.
+  for (const width of [360, 600, 1200]) {
+    await resize(page, width)
+    const before = await measure(page, startOf(experiment), experiment)
+    const after = await measure(page, predict!.css, experiment)
+    expect(changeOf(predict!.what, before, after)?.change, `${width}`).toBe(answer)
+
+    expect(await unmet(practice!.css), `${width}`).not.toEqual([])
+    for (const css of solutions) expect(await unmet(css), `${width} ${css}`).toEqual([])
+
+    // Side by side, each version has half of the screen at most.
+    if (width === 1200) continue
+    const one = await measure(page, comparison!.a, experiment)
+    const other = await measure(page, comparison!.b, experiment)
+    const shown = ({ target, next, around }: typeof one) => [
+      target!.rect,
+      target!.content,
+      target!.items,
+      next,
+      around?.lines.map(({ items }) => items.map(({ rect }) => rect)),
+    ]
+    expect(shown(one), `${width}`).not.toEqual(shown(other))
+  }
 }
 
 /** The same, reduced to what most claims are about. */

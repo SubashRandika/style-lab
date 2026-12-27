@@ -8,8 +8,13 @@ export type Show = {
   target: string
   /** Address of the selected element, or null for the target. */
   selected: string | null
-  /** What to draw over the selected element, instead of an outline. */
-  xray: 'box' | null
+  /**
+   * What to draw over the selected element, instead of an outline: its layers, or how the flex
+   * container it belongs to arranges its items. Without such a container, its layers.
+   */
+  xray: 'box' | 'flex' | null
+  /** Whether to measure the flex container that the target is an item of. */
+  around: boolean
   /** Computed values to read. */
   properties: string[]
   /** The learner's declarations on the target, checked for being overridden. */
@@ -40,6 +45,44 @@ export type Measured = {
   /** Children that take part in the layout. */
   items: (Rect & { margin: Sides })[]
 }
+export type FlexItem = {
+  path: string
+  rect: Rect
+  margin: Sides
+  /** The size along the main axis before growing or shrinking. */
+  base: number
+  /** The limit that stopped it from growing or shrinking further. */
+  held: 'min' | 'max' | null
+  grow: number
+  shrink: number
+  /** Space along the main axis that auto margins took. */
+  auto: number
+}
+export type FlexLine = {
+  /** In the order they are laid out. */
+  items: FlexItem[]
+  /** What is left along the main axis before items grow or shrink. Negative when they do not fit. */
+  room: number | null
+  /** Where the line is across. */
+  across: { start: number; size: number } | null
+}
+const ways = ['right', 'left', 'down', 'up'] as const
+export type Way = (typeof ways)[number]
+/** How a flex container arranges its items. Directions follow from the CSS; the rest is measured. */
+export type Flex = {
+  path: string
+  rect: Rect
+  content: Rect
+  main: Way
+  cross: Way
+  wraps: boolean
+  /** Between items and between lines. Null when the CSS mixes units. */
+  gap: number | null
+  lineGap: number | null
+  /** Text or ::before directly inside is an item as well, but cannot be measured. */
+  loose: boolean
+  lines: FlexLine[]
+}
 export type FrameElement = { path: string; tag: string; className: string; text: string }
 export type Measurement = {
   type: 'measured'
@@ -61,6 +104,14 @@ export type Measurement = {
   overridden: { name: string; by: string }[]
   /** The target asks for a share of its parent's height, and the parent has none of its own. */
   emptyPercentage: boolean
+  /** Address of the flex container that the selected element is, or is an item of. */
+  container: string | null
+  /** That container, when the X-Ray shows it and it can be measured. */
+  flex: Flex | null
+  /** Address of the flex container that the target is an item of. */
+  itemOf: string | null
+  /** That container, when asked for and when it can be measured. */
+  around: Flex | null
 }
 export type FrameMessage = Measurement | { type: 'picked'; path: string }
 
@@ -98,6 +149,37 @@ const measured = object({
   computed: (value) => object({})(value) && list(text)(Object.values(value as object)),
   items: list(object({ ...rect, margin: sides })),
 })
+const flag: Check = (value) => typeof value === 'boolean'
+const way: Check = (value) => ways.includes(value as Way)
+const flex = object({
+  path,
+  rect: object(rect),
+  content: object(rect),
+  main: way,
+  cross: way,
+  wraps: flag,
+  gap: orNull(number),
+  lineGap: orNull(number),
+  loose: flag,
+  lines: list(
+    object({
+      items: list(
+        object({
+          path,
+          rect: object(rect),
+          margin: sides,
+          base: number,
+          held: orNull((value) => value === 'min' || value === 'max'),
+          grow: number,
+          shrink: number,
+          auto: number,
+        }),
+      ),
+      room: orNull(number),
+      across: orNull(object({ start: number, size: number })),
+    }),
+  ),
+})
 const isMeasurement = object({
   id: number,
   width: number,
@@ -111,7 +193,11 @@ const isMeasurement = object({
   next: orNull(object({ ...rect, margin: sides })),
   selected: orNull(measured),
   overridden: list(object({ name: text, by: text })),
-  emptyPercentage: (value) => typeof value === 'boolean',
+  emptyPercentage: flag,
+  container: orNull(path),
+  flex: orNull(flex),
+  itemOf: orNull(path),
+  around: orNull(flex),
 })
 
 export function readFrameMessage(value: unknown): FrameMessage | undefined {

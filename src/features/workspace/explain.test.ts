@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { properties } from '@/content/experiments/properties'
-import type { Measured, Measurement } from '@/engines/preview/messages'
+import type { Flex, Measured, Measurement } from '@/engines/preview/messages'
 import { explain, plainText } from './explain'
 
 const box = (x: number, width: number, y = 0) => ({
@@ -24,6 +24,10 @@ const measured = (target: Partial<Measured>, rest: Partial<Measurement> = {}): M
   next: null,
   selected: null,
   overridden: [],
+  container: null,
+  flex: null,
+  itemOf: null,
+  around: null,
   ...rest,
   target: {
     path: '0',
@@ -203,4 +207,154 @@ test('an element that is not displayed takes no space, whatever is being changed
   const gone = { rect: { x: 0, y: 0, width: 0, height: 0 }, computed: { display: 'none' } }
   for (const property of ['display', 'width', 'padding'])
     expect(say(property, measured(gone))).toBe('It takes up no space: it is 0px wide and 0px tall.')
+})
+
+test('flex-grow says what the item started with and took, and never adds up a wrong share', () => {
+  type Item = Flex['lines'][number]['items'][number]
+  const item = (path: string, change: Partial<Item>): Item => ({
+    path,
+    rect: { x: 0, y: 0, width: 100, height: 20 },
+    margin: [0, 0, 0, 0],
+    base: 100,
+    held: null,
+    grow: 0,
+    shrink: 1,
+    auto: 0,
+    ...change,
+  })
+  const line = (room: number | null, ...items: Item[]) =>
+    say(
+      'flex-grow',
+      measured(
+        { path: '0.0' },
+        {
+          around: {
+            path: '0',
+            rect: { x: 0, y: 0, width: 400, height: 20 },
+            content: { x: 0, y: 0, width: 400, height: 20 },
+            main: 'right',
+            cross: 'down',
+            wraps: false,
+            gap: 0,
+            lineGap: 0,
+            loose: room === null,
+            lines: [{ items, room, across: null }],
+          },
+        },
+      ),
+    )
+  const wide = (width: number) => ({ rect: { x: 0, y: 0, width, height: 20 } })
+  expect(line(200, item('0.0', { ...wide(300), grow: 1 }))).toBe(
+    '200px was left over on its line. The item started at 100px, took 200px of that and is now 300px wide. It is the only item that grows. Any number from 1 up gives the same result.',
+  )
+  expect(line(200, item('0.0', { ...wide(200), grow: 0.5 }))).toContain(
+    'Below 1 it takes only that part of the space. Still free: 100px.',
+  )
+  expect(
+    line(200, item('0.0', { ...wide(250), grow: 3 }), item('0.1', { ...wide(150), grow: 1 })),
+  ).toContain('Its share is 3 of 4.')
+  expect(line(200, item('0.0', {}))).toContain('With 0 the item takes none of it and stays 100px')
+  expect(line(0, item('0.0', { grow: 1 }))).toBe(
+    'Nothing is left over on its line. The item is 100px wide.',
+  )
+  expect(line(null, item('0.0', { grow: 1 }))).toBe('On screen it is 100px wide.')
+  expect(
+    line(200, item('0.0', { ...wide(120), grow: 1, held: 'max' }), item('0.1', { grow: 1 })),
+  ).toContain('cannot get any larger')
+  expect(say('flex-grow', measured({}))).toBe('')
+})
+
+// ---------------------------------------------------------------- Flexbox
+
+const within = (y: number, height: number) => ({ ...box(0, 50, y), height })
+const rowOf = (items: Partial<Measured['items'][number]>[], more = {}) =>
+  measured({
+    rect: { x: 0, y: 0, width: 300, height: 100 },
+    content: { x: 0, y: 0, width: 300, height: 100 },
+    computed: flex('normal', { 'flex-wrap': 'nowrap', ...more }),
+    items: items.map((item, index) => ({ ...box(index * 60, 50), ...item })),
+  })
+
+test('align-items names the space on both sides, and one line stays one line', () => {
+  // The two do not overlap, but without wrapping they are on the same line.
+  const text = say('align-items', rowOf([within(0, 20), within(80, 20)]))
+  expect(text).toContain(
+    'The line is 100px tall. Above the items you see from 0px to 80px, and below them from 0px to 80px.',
+  )
+  expect(
+    say('align-items', rowOf([within(0, 20), within(80, 20)], { 'flex-wrap': 'wrap' })),
+  ).toContain('sit on 2 lines, and each line does this on its own')
+})
+
+test('align-content and gap describe the lines', () => {
+  const lines = rowOf([{ x: 0 }, { x: 60 }, { x: 0, y: 70 }], { 'flex-wrap': 'wrap' })
+  expect(say('align-content', lines)).toContain(
+    'sit on 2 lines. You see 0px above the items, 50px between the lines and 10px below them.',
+  )
+  expect(say('gap', lines)).toBe(
+    'Between the items you see 10px, and between the lines 50px. The gap itself is 10px.',
+  )
+  expect(say('flex-wrap', lines)).toContain('The 3 items sit on 2 lines.')
+})
+
+const itemIn = (item: object, room: number | null, computed = {}) =>
+  measured(
+    {
+      path: '0.1',
+      rect: { x: 0, y: 0, width: 40, height: 20 },
+      computed: { display: 'block', ...computed },
+    },
+    {
+      around: {
+        main: 'right',
+        cross: 'down',
+        lines: [
+          {
+            room,
+            across: { start: 0, size: 60 },
+            items: [
+              { path: '0.1', base: 64, held: null, grow: 0, shrink: 1, auto: 0, ...item },
+              { path: '0.0', base: 200, held: null, grow: 0, shrink: 1, auto: 0 },
+            ].map((one) => ({
+              rect: { x: 0, y: 0, width: one.path === '0.1' ? 40 : 160, height: 20 },
+              margin: [0, 0, 0, 0],
+              ...one,
+            })),
+          },
+        ],
+      } as unknown as Measurement['around'],
+    },
+  )
+
+test('shrinking says what an item gave up, and what stopped it', () => {
+  expect(say('flex-shrink', itemIn({}, -64))).toBe(
+    'The items on its line need 64px more than there is. The item started at 64px, gave up 24px and is now 40px wide. All items together gave up 64px.',
+  )
+  expect(say('flex-shrink', itemIn({ held: 'min' }, -80))).toContain('It cannot get any smaller.')
+  expect(say('flex-basis', itemIn({ base: 40 }, null))).toContain(
+    'The item started at 40px and stayed 40px wide.',
+  )
+})
+
+test('an item held by its content is not said to be free of limits', () => {
+  const own = { 'min-width': 'auto', 'box-sizing': 'content-box' }
+  expect(say('min-width', itemIn({ held: 'min' }, -80, own))).toContain(
+    'With auto, an item does not get smaller than its content needs.',
+  )
+  expect(say('min-width', itemIn({}, -80, own))).toContain('it has not reached a limit')
+})
+
+test('order compares the HTML with the screen', () => {
+  expect(say('order', itemIn({}, 0))).toBe(
+    'In the HTML it is item 2 of 2. The browser places it as number 1. Keyboards and screen readers still follow the HTML.',
+  )
+})
+
+test('align-self and an auto margin say where the space went', () => {
+  expect(say('align-self', itemIn({}, 0, { 'align-self': 'flex-start' }))).toContain(
+    'Its line is 60px tall and the item is 20px. You see 0px before it and 40px after it',
+  )
+  expect(say('margin-left', itemIn({ auto: 90 }, 90))).toContain(
+    'Auto margins of this item took 90px of the free space.',
+  )
 })

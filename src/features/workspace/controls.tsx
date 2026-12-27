@@ -178,6 +178,36 @@ function Length({ property, control, value, main }: ControlProps<'length'> & { m
   )
 }
 
+function Plain({ property, control, value }: ControlProps<'number'>) {
+  const { min, max, step } = control
+  // A shorthand can have set it as well, so the browser says what it uses.
+  const used = useExperiment(({ measurement }) => measurement?.target?.computed[property])
+  const initial = used && Number.isFinite(Number(used)) ? Number(used) : control.initial
+  // Something like calc() or a variable. The slider would replace it, so say what it is.
+  const other = value !== undefined && !/^-?[\d.]+$/.test(value)
+  return (
+    <div>
+      <Range
+        property={property}
+        unit=""
+        value={value === undefined || other ? initial : Number(value)}
+        {...{ min, max, step }}
+      />
+      {(value === undefined || other) && (
+        <p className="text-fg-2">
+          {other ? (
+            <>
+              Set to <code className="font-mono">{value}</code> in the code.
+            </>
+          ) : (
+            `Not set${initial === control.initial ? '' : ' on its own'}, so the browser uses ${initial}.`
+          )}
+        </p>
+      )}
+    </div>
+  )
+}
+
 const sideNames = ['top', 'right', 'bottom', 'left'] as const
 
 function Sides({ property, control, value }: ControlProps<'sides'>) {
@@ -283,6 +313,8 @@ export function PropertyControl({ info, main }: { info: PropertyInfo; main?: boo
     }
     case 'length':
       return <Length {...props} control={control} main={main} />
+    case 'number':
+      return <Plain {...props} control={control} />
     case 'sides':
       return <Sides {...props} control={control} />
     case 'color':

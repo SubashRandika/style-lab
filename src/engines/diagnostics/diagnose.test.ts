@@ -56,6 +56,7 @@ test('free space is what the items and gaps leave over', () => {
     free: 180,
     before: 0,
     between: [200],
+    apart: [200],
     after: 0,
     gap: 20,
     lines: 1,
@@ -75,6 +76,60 @@ test('a column is measured downwards, and wrapped lines are counted', () => {
   )
   expect(column).toMatchObject({ axis: 'y', free: 0, between: [10], lines: 1 })
   expect(measureFlow(box({ items: stacked }))!.lines).toBe(2)
+})
+
+test('a row runs down the page when the text does', () => {
+  const upright = { 'writing-mode': 'vertical-rl', 'row-gap': '5px' }
+  expect(measureFlow(box({}, upright))).toMatchObject({ axis: 'y', gap: 20 })
+  const column = { ...upright, 'flex-direction': 'column' }
+  expect(measureFlow(box({}, column))).toMatchObject({ axis: 'x', gap: 5 })
+})
+
+test('an item property needs a flex container around the item, and space on its line', () => {
+  const grow = (when: Subject['requires'][number]['when'], at: Partial<Measurement>) =>
+    diagnose(
+      '',
+      '.a',
+      [{ property: 'flex-grow', known: [], requires: [{ id: 'x', when, explain: '' }] }],
+      { ...measurement(box()), ...at },
+      accepts,
+    ).length > 0
+  const parent = { type: 'found', what: 'no-flex-parent' } as const
+  expect(grow(parent, { itemOf: null })).toBe(true)
+  expect(grow(parent, { itemOf: '' })).toBe(false)
+  const room = { type: 'measured', what: 'room', atMost: 0 } as const
+  const around = (left: number | null) =>
+    ({ lines: [{ items: [{ path: '0' }], room: left }] }) as unknown as Measurement['around']
+  expect(grow(room, { around: around(0) })).toBe(true)
+  expect(grow(room, { around: around(20) })).toBe(false)
+  // Unknown is not the same as nothing.
+  expect(grow(room, { around: around(null) })).toBe(false)
+  expect(grow(room, { around: null })).toBe(false)
+})
+
+test('shrinking needs too little space, and align-content needs a second line', () => {
+  const found = (what: 'fits' | 'one-line', at: Partial<Measurement>, computed = {}) =>
+    diagnose(
+      '',
+      '.a',
+      [
+        {
+          property: 'flex-shrink',
+          known: [],
+          requires: [{ id: 'x', when: { type: 'found', what }, explain: '' }],
+        },
+      ],
+      { ...measurement(box({}, computed)), ...at },
+      accepts,
+    ).length > 0
+  const around = (room: number | null) =>
+    ({ lines: [{ items: [{ path: '0' }], room }] }) as unknown as Measurement['around']
+  expect(found('fits', { around: around(0) })).toBe(true)
+  expect(found('fits', { around: around(-1) })).toBe(false)
+  expect(found('fits', { around: around(null) })).toBe(false)
+  expect(found('one-line', {}, { 'flex-wrap': 'nowrap' })).toBe(true)
+  expect(found('one-line', {}, { 'flex-wrap': 'wrap' })).toBe(false)
+  expect(found('one-line', {}, { 'flex-wrap': 'nowrap', display: 'block' })).toBe(false)
 })
 
 test('grid space is measured from its columns', () => {

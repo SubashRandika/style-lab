@@ -17,6 +17,20 @@
     ['padding', '#2c6620', 'repeating-linear-gradient(-45deg,#2c662099 0 1px,transparent 1px 7px)'],
   ])
   const CONTENT = '#1d5fa8'
+  const LINE = '#7a2e8e'
+  /** Space inside a flex container: colour and pattern. */
+  const FREE = /** @type {const} */ ([
+    'free',
+    '#0b6b66',
+    'radial-gradient(#0b6b66 1px,transparent 1.4px) 0 0/6px 6px',
+  ])
+  const GAP = /** @type {const} */ ([
+    'gap',
+    '#a3195b',
+    'repeating-linear-gradient(#a3195b99 0 1px,transparent 1px 4px)',
+  ])
+  /** For what we explain, not measure. Always dashed. */
+  const AXIS = '#131a26'
 
   /** @type {MessagePort | undefined} */
   let port
@@ -187,41 +201,280 @@
           computed.getPropertyValue(name),
         ]),
       ),
-      items: children(element)
-        .filter((child) => {
-          const { display, position } = getComputedStyle(child)
-          return display !== 'none' && position !== 'absolute' && position !== 'fixed'
-        })
-        .slice(0, MAX_ELEMENTS)
-        .map((child) => ({ ...rectOf(child), margin: marginOf(child) })),
+      items: itemsOf(element).map((child) => ({ ...rectOf(child), margin: marginOf(child) })),
     }
   }
 
   /**
-   * What `read` returns while values are forced on an element. Nothing stays behind and no
-   * transition starts. A transition that is running is left alone: it reports again at its end.
+   * Children that take part in the layout. One with display: contents has no box, so its own
+   * children take its place.
+   * @param {Element} element
+   * @returns {Element[]}
+   */
+  const itemsOf = (element) =>
+    children(element)
+      .flatMap((child) => {
+        const { display, position } = getComputedStyle(child)
+        if (display === 'contents') return itemsOf(child)
+        const outside = display === 'none' || position === 'absolute' || position === 'fixed'
+        return outside ? [] : [child]
+      })
+      .slice(0, MAX_ELEMENTS)
+
+  const hasStyle = (/** @type {Element} */ element) =>
+    element instanceof HTMLElement || element instanceof SVGElement
+
+  /** Where something was scrolled to before a measurement moved it and put it back. */
+  const restored = /** @type {Map<EventTarget | null, number[]>} */ (new Map())
+
+  /**
+   * What `read` returns for each set of values, while they are forced on some elements. Nothing
+   * stays behind and no transition starts. A transition that is running is left alone: it reports
+   * again at its end.
    * @template T
-   * @param {HTMLElement | SVGElement} element
-   * @param {[string, string][]} values
+   * @param {(HTMLElement | SVGElement)[]} elements
+   * @param {[string, string][][]} sets
    * @param {() => T} read
    */
-  const whileForced = (element, values, read) => {
-    if (element.getAnimations().some((one) => one instanceof CSSTransition)) return undefined
-    const attribute = element.getAttribute('style')
-    const force = (/** @type {[string, string][]} */ list) =>
-      list.forEach(([name, value]) => element.style.setProperty(name, value, 'important'))
-    const putBack = () => {
+  const whileForced = (elements, sets, read) => {
+    if (elements.some((one) => one.getAnimations().some((run) => run instanceof CSSTransition)))
+      return undefined
+    const saved = elements.map((element) => element.getAttribute('style'))
+    // A smaller page cannot stay scrolled as far.
+    const scrolled = /** @type {[Element, number, number][]} */ ([])
+    for (let at = /** @type {Element | null} */ (elements[0] ?? null); at; at = at.parentElement)
+      scrolled.push([at, at.scrollLeft, at.scrollTop])
+    const force = (/** @type {[string, string][]} */ values) =>
+      elements.forEach((element, index) => {
+        element.setAttribute('style', saved[index] ?? '')
+        for (const [name, value] of [['transition', 'none'], ...values])
+          element.style.setProperty(name, value, 'important')
+      })
+    const results = sets.map((values) => {
+      force(values)
+      return read()
+    })
+    force([])
+    if (elements[0]) rectOf(elements[0])
+    elements.forEach((element, index) => {
       // Chromium leaves an empty attribute behind unless it was set as text first.
-      element.setAttribute('style', attribute ?? '')
-      if (attribute === null) element.removeAttribute('style')
+      element.setAttribute('style', saved[index] ?? '')
+      if (saved[index] === null) element.removeAttribute('style')
+    })
+    for (const [at, left, top] of scrolled)
+      if (at.scrollLeft !== left || at.scrollTop !== top) {
+        at.scrollTo({ left, top, behavior: 'instant' })
+        restored.set(at, [at.scrollLeft, at.scrollTop])
+      }
+    return results
+  }
+
+  const isFlex = (/** @type {Element} */ element) => /flex/.test(getComputedStyle(element).display)
+  /** The flex container an element is an item of. */
+  const flexParentOf = (/** @type {Element} */ element) => {
+    let at = element.parentElement
+    while (at && getComputedStyle(at).display === 'contents') at = at.parentElement
+    return at && isFlex(at) && itemsOf(at).includes(element) ? at : undefined
+  }
+
+  /** @typedef {'right' | 'left' | 'down' | 'up'} Way */
+  const BACK = /** @type {const} */ ({ right: 'left', left: 'right', down: 'up', up: 'down' })
+  /**
+   * Which way the main axis and the cross axis run on screen.
+   * @param {CSSStyleDeclaration} style
+   * @returns {[Way, Way]}
+   */
+  const axesOf = ({ writingMode, direction, flexDirection, flexWrap }) => {
+    const level = writingMode.startsWith('horizontal')
+    const inline = level ? 'right' : writingMode === 'sideways-lr' ? 'up' : 'down'
+    const block = level ? 'down' : writingMode.endsWith('rl') ? 'left' : 'right'
+    const text = direction === 'rtl' ? BACK[inline] : inline
+    const [main, cross] = flexDirection.startsWith('row') ? [text, block] : [block, text]
+    return [
+      flexDirection.endsWith('reverse') ? BACK[main] : main,
+      flexWrap === 'wrap-reverse' ? BACK[cross] : cross,
+    ]
+  }
+
+  /**
+   * How a flex container shares out its space, or null when that cannot be measured. The browser
+   * does not say how big an item was before it grew, so growing is turned off for a moment.
+   * @param {Element} container
+   */
+  const flexOf = (container) => {
+    const style = getComputedStyle(container)
+    const items = itemsOf(container)
+      .filter(hasStyle)
+      .map((element) => ({ element, order: Number(getComputedStyle(element).order) || 0 }))
+      .sort((a, b) => a.order - b.order)
+      .map(({ element }) => /** @type {HTMLElement | SVGElement} */ (element))
+    const box = measure(container)
+    if (box.undrawable || items.length === 0) return null
+    const [main, cross] = axesOf(style)
+    const level = main === 'right' || main === 'left'
+    const size = level ? 'width' : 'height'
+    const [first, last] = level ? [3, 1] : [0, 2]
+    const wraps = style.flexWrap !== 'nowrap'
+    /** @type {(basis?: string) => [string, string][]} */
+    const still = (basis) => [
+      ['flex-grow', '0'],
+      ['flex-shrink', '0'],
+      ...(basis ? [/** @type {[string, string]} */ (['flex-basis', basis])] : []),
+    ]
+    /** @type {[string, string][]} */
+    const free = [
+      [`min-${size}`, '0'],
+      [`max-${size}`, 'none'],
+    ]
+    const HUGE = 100_000
+    // Every state below makes the browser lay out the page again, so only the ones that can matter.
+    const limited = items.some(
+      (item) => getComputedStyle(item)[level ? 'maxWidth' : 'maxHeight'] !== 'none',
+    )
+    const spaced = items.some((item) => marginOf(item)[first] || marginOf(item)[last])
+    const forced = whileForced(
+      items,
+      [
+        // The size each item starts from, and the smallest and largest its limits allow.
+        [...still(), ...free],
+        still('0px'),
+        ...(limited ? [still(`${HUGE}px`)] : []),
+        // Nothing is left over now, so an auto margin is 0 and only the other margins remain.
+        .../** @type {[string, string][][]} */ (spaced ? [[...still(`${HUGE}px`), ...free]] : []),
+        // Shows where each line starts and ends across.
+        ...(wraps ? [[['align-self', 'flex-start']], [['align-self', 'flex-end']]] : []),
+      ],
+      () => items.map((item) => ({ rect: rectOf(item), margin: marginOf(item) })),
+    )
+    if (!forced) return null
+    const [base, least, ...rest] = forced
+    const most = limited ? rest.shift() : undefined
+    const plain = spaced ? rest.shift() : undefined
+    const [starts, ends] = rest
+    // Without the last one every margin is 0, also an auto margin that has nothing to take.
+    const ownMargin = (/** @type {number} */ index) => plain?.[index].margin ?? [0, 0, 0, 0]
+
+    /** The edge of an item's margin on one side, given which way that side is. */
+    const edge = (
+      /** @type {{rect: Box, margin: number[]}} */ { rect, margin },
+      /** @type {Way} */ way,
+    ) => {
+      const { x, y, width, height } = around(rect, margin)
+      return { left: x, right: x + width, up: y, down: y + height }[way]
     }
-    force([['transition', 'none'], ...values])
-    const result = read()
-    putBack()
-    force([['transition', 'none']])
-    rectOf(element)
-    putBack()
-    return result
+    const all = items.map((item, index) => {
+      const { flexGrow, flexShrink } = getComputedStyle(item)
+      const margin = marginOf(item)
+      const own = ownMargin(index)
+      return {
+        path: pathOf(item),
+        rect: rectOf(item),
+        margin,
+        /** @type {number} */
+        base: base[index].rect[size],
+        /** @type {'min' | 'max' | null} */
+        held: null,
+        grow: Number(flexGrow),
+        shrink: Number(flexShrink),
+        // What an auto margin took along the main axis.
+        auto: round(margin[first] + margin[last] - own[first] - own[last]),
+      }
+    })
+
+    // An item whose line starts somewhere else across is on another line.
+    const groups = /** @type {number[][]} */ ([])
+    items.forEach((_, index) => {
+      const before = groups.at(-1)
+      const same =
+        before &&
+        (!starts ||
+          Math.abs(edge(starts[index], BACK[cross]) - edge(starts[before[0]], BACK[cross])) < 0.5)
+      if (same) before.push(index)
+      else groups.push([index])
+    })
+    // Items on one baseline can make a line taller, and that ends while they are moved.
+    const baseline = items.some((item) => {
+      const { alignSelf } = getComputedStyle(item)
+      return /baseline/.test(alignSelf === 'auto' ? style.alignItems : alignSelf)
+    })
+    const gapOf = (/** @type {'x' | 'y'} */ axis) => {
+      const [value, within] = axis === 'x' ? [style.columnGap, 'width'] : [style.rowGap, 'height']
+      if (value === 'normal') return 0
+      const [, number, unit] = /^([\d.]+)(px|%)$/.exec(value) ?? []
+      if (!unit) return null
+      const whole = box.content[/** @type {'width' | 'height'} */ (within)]
+      return round(unit === '%' ? (Number(number) / 100) * whole : Number(number))
+    }
+    const gap = gapOf(level ? 'x' : 'y')
+    const close = (/** @type {number} */ a, /** @type {number} */ b) => Math.abs(a - b) < 0.05
+    for (const group of groups) {
+      /** What the line needs along the main axis, for these sizes of its items. */
+      const taken = (/** @type {(index: number) => number} */ sizeOf) =>
+        group.reduce(
+          (sum, index) => sum + sizeOf(index) + ownMargin(index)[first] + ownMargin(index)[last],
+          (gap ?? 0) * (group.length - 1),
+        )
+      const min = (/** @type {number} */ index) => least[index].rect[size]
+      const max = (/** @type {number} */ index) => most?.[index].rect[size] ?? Infinity
+      const start = (/** @type {number} */ index) => base[index].rect[size]
+      // As in the specification: whether a line grows or shrinks depends on the sizes within their
+      // limits. An item whose limit works against that direction starts at the limit.
+      const over = box.content[size] - taken((i) => Math.max(min(i), Math.min(max(i), start(i))))
+      for (const index of group) {
+        const item = all[index]
+        const [low, high] = [start(index) < min(index) - 0.05, start(index) > max(index) + 0.05]
+        const now = item.rect[size]
+        if (over > 0.05) {
+          item.base = Math.min(start(index), max(index))
+          if (close(now, max(index)) && (high || item.grow > 0)) item.held = 'max'
+          else if (close(now, min(index)) && low) item.held = 'min'
+        } else if (over < -0.05) {
+          item.base = Math.max(start(index), min(index))
+          if (close(now, min(index)) && (low || item.shrink > 0)) item.held = 'min'
+          else if (close(now, max(index)) && high) item.held = 'max'
+        }
+      }
+    }
+    // Loose text and ::before are items too, but no element could be measured for them.
+    const loose =
+      [...container.childNodes].some(
+        (node) => node instanceof Text && (node.textContent ?? '').trim() !== '',
+      ) ||
+      ['::before', '::after'].some((name) => {
+        const { content, display, position } = getComputedStyle(container, name)
+        const box = content !== 'none' && content !== 'normal' && display !== 'none'
+        return box && position !== 'absolute' && position !== 'fixed'
+      })
+    return {
+      path: box.path,
+      rect: box.rect,
+      content: box.content,
+      main,
+      cross,
+      wraps,
+      gap,
+      lineGap: gapOf(level ? 'y' : 'x'),
+      loose,
+      lines: groups.map((group) => {
+        const used = group.reduce(
+          (sum, index) => sum + all[index].base + ownMargin(index)[first] + ownMargin(index)[last],
+          (gap ?? 0) * (group.length - 1),
+        )
+        const [from, to] = starts
+          ? [edge(starts[group[0]], BACK[cross]), edge(ends[group[0]], cross)]
+          : level
+            ? [box.content.y, box.content.y + box.content.height]
+            : [box.content.x, box.content.x + box.content.width]
+        return {
+          items: group.map((index) => all[index]),
+          room: loose || gap === null ? null : round(box.content[size] - used),
+          across:
+            starts && baseline
+              ? null
+              : { start: round(Math.min(from, to)), size: round(Math.abs(to - from)) },
+        }
+      }),
+    }
   }
 
   /**
@@ -229,15 +482,17 @@
    * moment, and a different result means it was not winning before.
    */
   const overridden = (/** @type {Element} */ element) => {
-    if (!(element instanceof HTMLElement || element instanceof SVGElement)) return []
+    if (!hasStyle(element)) return []
+    const styled = /** @type {HTMLElement | SVGElement} */ (element)
     return shown.declarations.flatMap((/** @type {{name: string, value: string}} */ one) => {
       const rivals = rulesFor(element).filter((rule) => rule.style.getPropertyValue(one.name))
-      const inline = element.style.getPropertyValue(one.name)
+      const inline = styled.style.getPropertyValue(one.name)
       if (rivals.length < 2 && !inline) return []
       const before = getComputedStyle(element).getPropertyValue(one.name)
-      const forced = whileForced(element, [[one.name, one.value]], () =>
-        getComputedStyle(element).getPropertyValue(one.name),
-      )
+      const [forced] =
+        whileForced([styled], [[[one.name, one.value]]], () =>
+          getComputedStyle(element).getPropertyValue(one.name),
+        ) ?? []
       if (forced === undefined || forced === before) return []
       const rival = rivals.findLast((rule) => rule.selectorText !== shown.target)
       return [{ name: one.name, by: inline ? 'style' : (rival?.selectorText ?? '') }]
@@ -254,17 +509,16 @@
         one.name === 'height' && one.value.includes('%'),
     )
     if (!asked || !(element instanceof HTMLElement)) return false
-    const [share, own] = ['1000%', 'auto'].map((height) =>
+    const [share, own] =
       whileForced(
-        element,
-        [
+        [element],
+        ['1000%', 'auto'].map((height) => [
           ['min-height', '0'],
           ['max-height', 'none'],
           ['height', height],
-        ],
+        ]),
         () => rectOf(element).height,
-      ),
-    )
+      ) ?? []
     return share !== undefined && share === own
   }
 
@@ -299,8 +553,9 @@
     /** @type {number} */ y,
     /** @type {string} */ color,
     /** @type {string} */ text,
+    style = '',
   ) =>
-    `<div style="position:absolute;left:${x}px;top:${y}px;transform:translate(-50%,-50%);padding:0 3px;border-radius:2px;font:600 11px/13px ui-monospace,Consolas,monospace;white-space:nowrap;background:#ffffffe6;color:${color}">${text}</div>`
+    `<div style="${style}position:absolute;left:${x}px;top:${y}px;transform:translate(-50%,-50%);padding:0 3px;border-radius:2px;font:600 11px/13px ui-monospace,Consolas,monospace;white-space:nowrap;background:#ffffffe6;color:${color}">${text}</div>`
   const widthOf = (/** @type {string} */ text) => text.length * 7 + 6
 
   /** One layer: its pattern, its edge, and the size of every side that has room for a number. */
@@ -369,11 +624,142 @@
     ].join('')
   }
 
+  const short = (/** @type {number} */ size) => Math.round(size * 10) / 10
+  /** One stretch of empty space, with its size where there is room for it. */
+  const space = (
+    /** @type {typeof FREE | typeof GAP} */ [name, color, pattern],
+    /** @type {Box} */ box,
+    /** @type {number} */ size,
+  ) => {
+    if (box.width < 0.5 || box.height < 0.5) return ''
+    const long = `${name} ${short(size)}`
+    const text = widthOf(long) < box.width ? long : `${short(size)}`
+    const fits = widthOf(text) < box.width && box.height > 13
+    return `<div style="${at(box)}background:${pattern}"></div>${fits ? label(box.x + box.width / 2, box.y + box.height / 2, color, text) : ''}`
+  }
+
+  /**
+   * The space around boxes that follow one another: first the gap, in the middle of the space
+   * between two of them, then whatever is left over on both sides of it.
+   */
+  const spread = (
+    /** @type {{start: number, end: number}[]} */ boxes,
+    /** @type {number} */ start,
+    /** @type {number} */ end,
+    /** @type {number} */ gap,
+    /** @type {(start: number, size: number) => Box} */ area,
+  ) => {
+    const sorted = [...boxes].sort((a, b) => a.start - b.start)
+    const stops = [{ start, end: start }, ...sorted, { start: end, end }]
+    return stops
+      .slice(1)
+      .map((stop, index) => {
+        const from = stops[index].end
+        const size = stop.start - from
+        const outside = index === 0 || index === sorted.length
+        const fixed = outside ? 0 : Math.min(gap, size)
+        const free = size - fixed
+        if (free < 0.5) return space(GAP, area(from, fixed), fixed)
+        if (fixed < 0.5) return space(FREE, area(from, size), size)
+        return [
+          space(FREE, area(from, free / 2), free / 2),
+          space(GAP, area(from + free / 2, fixed), fixed),
+          space(FREE, area(from + free / 2 + fixed, free / 2), free / 2),
+        ].join('')
+      })
+      .join('')
+  }
+
+  /** Dashed, because the direction follows from the CSS and is not something we measured. */
+  const arrow = (
+    /** @type {Way} */ way,
+    /** @type {string} */ name,
+    /** @type {Box} */ { x, y, width, height },
+  ) => {
+    const level = way === 'left' || way === 'right'
+    // Just outside the container, or on its edge when it touches the edge of the page.
+    const beside = Math.max(8, (level ? y : x) - 9)
+    const [from, to] = level ? [x, x + width] : [y, y + height]
+    const forwards = way === 'right' || way === 'down'
+    const [tail, tip] = forwards ? [from, to] : [to, from]
+    const back = forwards ? -7 : 7
+    const point = (/** @type {number} */ along, /** @type {number} */ side) =>
+      level ? `${along} ${beside + side}` : `${beside + side} ${along}`
+    const middle = (from + to) / 2
+    const text = widthOf(name) + 24 < to - from ? name : ''
+    return `<svg style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible"><path d="M${point(tail, 0)}L${point(tip, 0)}" stroke="${AXIS}" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M${point(tip, 0)}L${point(tip + back, -4)}L${point(tip + back, 4)}Z" fill="${AXIS}"/></svg>${text && label(level ? middle : beside, level ? beside : middle, AXIS, text, level ? '' : 'writing-mode:vertical-rl;')}`
+  }
+
+  /** Measured edges are solid. Only the axes are dashed. */
+  const flexRay = (/** @type {NonNullable<ReturnType<typeof flexOf>>} */ flex) => {
+    const { content, lines, main, cross, gap, lineGap, loose } = flex
+    const level = main === 'right' || main === 'left'
+    const [along, length, side, depth] = /** @type {const} */ (
+      level ? ['x', 'width', 'y', 'height'] : ['y', 'height', 'x', 'width']
+    )
+    const place = (
+      /** @type {number} */ from,
+      /** @type {number} */ size,
+      /** @type {number} */ start,
+      /** @type {number} */ deep,
+    ) => /** @type {any} */ ({ [along]: from, [length]: size, [side]: start, [depth]: deep })
+    const bands = lines.map(({ items, across }) => {
+      if (across) return { start: across.start, end: across.start + across.size }
+      const boxes = items.map(({ rect, margin }) => around(rect, margin))
+      return {
+        start: Math.min(...boxes.map((box) => box[side])),
+        end: Math.max(...boxes.map((box) => box[side] + box[depth])),
+      }
+    })
+    const drawn = lines.map(({ items, across }, index) => {
+      const { start, end } = bands[index]
+      const boxes = items.map(({ rect, margin }) => {
+        const outer = around(rect, margin)
+        return { start: outer[along], end: outer[along] + outer[length] }
+      })
+      const whole = place(content[along], content[length], start, end - start)
+      const known = gap !== null && !loose
+      return [
+        known
+          ? spread(boxes, content[along], content[along] + content[length], gap, (from, size) =>
+              place(from, size, start, end - start),
+            )
+          : '',
+        across ? `<div style="${at(whole)}border:1px solid ${LINE}"></div>` : '',
+        ...items.map(({ rect, margin, base }) => {
+          const change = round(rect[length] - base)
+          // One decimal is enough here. The table beside the preview has the exact sizes.
+          const text = `${short(rect[length])}${change ? ` (${change > 0 ? '+' : ''}${short(change)})` : ''}`
+          const fits = widthOf(text) < rect.width
+          return `${layer(LAYERS[0], rect, margin)}<div style="${at(rect)}border:1.5px solid ${CONTENT}"></div>${fits ? label(rect.x + rect.width / 2, rect.y + rect.height, CONTENT, text) : ''}`
+        }),
+        across && lines.length > 1
+          ? label(whole.x + whole.width - 24, whole.y, LINE, `line ${index + 1}`)
+          : '',
+      ].join('')
+    })
+    const between =
+      lineGap === null || lines.some(({ across }) => !across)
+        ? ''
+        : spread(bands, content[side], content[side] + content[depth], lineGap, (from, size) =>
+            place(content[along], content[length], from, size),
+          )
+    return [
+      between,
+      ...drawn,
+      arrow(main, 'main axis', flex.rect),
+      arrow(cross, 'cross axis', flex.rect),
+    ].join('')
+  }
+
   const report = () => {
     if (!port || !shown) return
     const target = query(shown.target)
     const selected = elementAt(shown.selected) ?? target
     const chosen = selected ? measure(selected) : null
+    const container = selected && (isFlex(selected) ? selected : flexParentOf(selected))
+    const flex = container && shown.xray === 'flex' ? flexOf(container) : null
+    const itemOf = target && flexParentOf(target)
     const parent = target?.parentElement
     const next = target?.nextElementSibling
     const all = [...document.body.querySelectorAll('*')].filter(
@@ -399,6 +785,11 @@
       selected: chosen,
       overridden: target ? overridden(target) : [],
       emptyPercentage: target ? emptyPercentage(target) : false,
+      container: container ? pathOf(container) : null,
+      flex,
+      itemOf: itemOf ? pathOf(itemOf) : null,
+      around:
+        !itemOf || !shown.around ? null : itemOf === container && flex ? flex : flexOf(itemOf),
     })
     // Drawn last: a change between two measurements would make the browser lay out the page again.
     // Only numbers and names from this file go into this HTML.
@@ -406,9 +797,11 @@
     overlay.innerHTML =
       !chosen || chosen.undrawable === 'none'
         ? ''
-        : shown.xray === 'box' && !chosen.undrawable
-          ? xray(chosen)
-          : `<div style="${at(around(chosen.rect, [4, 4, 4, 4]))}border:1.5px dashed ${OUTLINE}"></div>`
+        : flex
+          ? flexRay(flex)
+          : shown.xray && (shown.xray === 'box' || !container) && !chosen.undrawable
+            ? xray(chosen)
+            : `<div style="${at(around(chosen.rect, [4, 4, 4, 4]))}border:1.5px dashed ${OUTLINE}"></div>`
   }
 
   const isText = (/** @type {unknown} */ value) => typeof value === 'string'
@@ -416,7 +809,8 @@
     message?.type === 'show' &&
     Number.isInteger(message.id) &&
     [message.base, message.html, message.css, message.target].every(isText) &&
-    (message.xray === null || message.xray === 'box') &&
+    [null, 'box', 'flex'].includes(message.xray) &&
+    typeof message.around === 'boolean' &&
     Array.isArray(message.properties) &&
     message.properties.every(isText) &&
     Array.isArray(message.declarations) &&
@@ -462,7 +856,17 @@
     document.documentElement.append(host)
     host.showPopover()
     new ResizeObserver(report).observe(document.documentElement)
-    addEventListener('scroll', report, { capture: true, passive: true })
+    addEventListener(
+      'scroll',
+      ({ target }) => {
+        const at = target === document ? document.documentElement : target
+        const [left, top] = restored.get(at) ?? []
+        restored.delete(at)
+        const still = at instanceof Element && at.scrollLeft === left && at.scrollTop === top
+        if (!still) report()
+      },
+      { capture: true, passive: true },
+    )
     addEventListener('transitionend', report, true)
     // Pictures get their size when they arrive. Their load event never reaches the window.
     // A style element loads again whenever its text changes, and show() has reported that already.

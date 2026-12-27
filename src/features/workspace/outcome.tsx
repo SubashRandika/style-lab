@@ -13,12 +13,14 @@ const QUIET = 600
 
 export function Outcome() {
   const { store, scene, properties } = useBench()
-  // Shown only once there is a measurement, so both parts describe the same moment.
+  // Shown only once there is a measurement, with the CSS it was made from, so that everything here
+  // describes the same moment and is drawn once for each change.
   const measurement = useExperiment((state) => state.measurement)!
-  const { past, present, future } = useExperiment((state) => state.history)
+  const css = useExperiment((state) => state.measured!.css)
+  const changed = useExperiment(({ history }) => history.past.length + history.future.length > 0)
   const main = properties[0]!
   const problems = diagnose(
-    present.css,
+    css,
     scene.target,
     properties.map(({ property, requires, control }) => ({
       property,
@@ -40,7 +42,6 @@ export function Outcome() {
   const stopped = parts.length === 0 || problems.some(({ id }) => stopping.includes(id))
   const { removed } = measurement
 
-  const changed = past.length + future.length > 0
   const text = changed
     ? [...problems.map(({ message }) => message), plainText(parts)].join(' ').trim()
     : ''

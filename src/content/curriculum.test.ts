@@ -4,14 +4,20 @@ import { factSchema } from '@/registry/schema'
 import { checkCurriculum, features, progressOf } from './curriculum'
 import { experiments } from './experiments'
 import { properties } from './experiments/properties'
-import { lessons } from './lessons'
+import { lessons, type Lesson } from './lessons'
 import { steps } from './lessons/schema'
 import { modules } from './modules'
 import { notes } from './notes'
 import { scenes } from './scenes'
 
-// Without links to other lessons, so that it can be checked on its own.
-const lesson = lessons.find(({ slug }) => slug === 'justify-content')!
+const found = lessons.find(({ slug }) => slug === 'justify-content')!
+// Without links to other lessons, so that it can be checked on its own, and not finished.
+const lesson: Lesson = {
+  ...found,
+  related: found.related.filter(({ id }) => id.startsWith('property:')),
+  predict: undefined,
+  done: ['lesson'],
+}
 const all = { lessons, scenes, experiments, properties, notes }
 const check = (change: object) => () =>
   checkCurriculum({ ...all, lessons: [{ ...lesson, ...change }] })
@@ -91,10 +97,11 @@ test('a lesson counts as complete only when every step is done', () => {
 
 test('every feature of a finished module has a complete lesson or a note', () => {
   const left = features.filter(
-    ({ module, progress }) => module === 'box-model' && !['complete', 'note'].includes(progress),
+    ({ module, progress }) =>
+      ['box-model', 'flexbox'].includes(module) && !['complete', 'note'].includes(progress),
   )
   expect(left).toEqual([])
-  expect(notes).toHaveLength(9)
+  expect(notes).toHaveLength(17)
 })
 
 test('a note about nothing is refused', () => {

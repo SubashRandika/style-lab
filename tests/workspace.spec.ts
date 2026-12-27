@@ -1,6 +1,7 @@
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { expect, test, type Page, type Request } from '@playwright/test'
+import { lessons } from '../src/content/lessons'
 
 const LESSON = '/learn/flexbox/justify-content'
 type Mode = 'explorer' | 'experimenter' | 'engineer'
@@ -34,7 +35,8 @@ async function measured(page: Page) {
 }
 
 const preview = (page: Page) => page.frameLocator('iframe')
-const target = (page: Page) => preview(page).locator('.site-nav, .card').first()
+const target = (page: Page) =>
+  preview(page).locator('.site-nav, .card, .search, .photo, .done').first()
 /** Chromium reports flex-start as flow-start, and flex-end as flow-end. */
 const computed = async (page: Page, property: string) =>
   (
@@ -462,6 +464,95 @@ test('the X-Ray says in numbers what it draws, and how the size adds up', async 
   await toggle.focus()
   await page.keyboard.press('Space')
   await expect(xray).toBeHidden()
+})
+
+test('the X-Ray of a flex container says in numbers what it draws', async ({ page }) => {
+  await open(page, '/learn/flexbox/flex-grow')
+  await page.getByRole('switch', { name: 'X-Ray' }).focus()
+  await page.keyboard.press('Space')
+  const xray = section(page, 'X-Ray')
+  // The field is selected, and what matters is the container it is in.
+  await expect(xray).toContainText('How form.bar arranges its items')
+  await expect(xray).toContainText('Main axisleft to right')
+  const tables = xray.getByRole('table')
+  await expect(tables).toHaveCount(2)
+  const row = (table: number, name: string) => tables.nth(table).getByRole('row', { name })
+  const width = async () => Math.round((await target(page).boundingBox())!.width * 100) / 100
+  const cells = async () =>
+    (await row(0, 'input.search').getByRole('cell').allTextContents()).map(Number)
+  const [start, change, size] = await cells()
+  expect(start).toBe(90)
+  expect(size).toBeCloseTo(await width(), 1)
+  expect(start! + change!).toBeCloseTo(size!, 1)
+  await expect(xray).toContainText('Still free: 0px')
+
+  await setNumber(page, 'flex-grow, exact value', '0')
+  await expect.poll(cells).toEqual([90, 0, 90])
+  await expect(xray).not.toContainText('Still free: 0px')
+
+  await write(page, 'CSS', '.search { flex-grow: 1 } .bar { flex-direction: row-reverse }')
+  await expect(xray).toContainText('Main axisright to left')
+  await write(page, 'CSS', '.search { flex-grow: 1 } .bar { flex-flow: column wrap }')
+  await expect(xray).toContainText('Main axistop to bottom')
+  await expect(tables.first()).toContainText('Height, along the main axis')
+
+  // The same element also has a box, and an element outside any flex container has only that.
+  await page.getByRole('radio', { name: 'Box' }).check()
+  await expect(xray).toContainText('The layers of input.search')
+  await page.getByRole('radio', { name: 'Flex' }).check()
+  await write(page, 'CSS', '.search { flex-grow: 1 } .bar { display: block }')
+  await expect(xray).toContainText('The layers of input.search')
+  await expect(page.getByRole('radio', { name: 'Flex' })).toBeHidden()
+  await expect(section(page, 'Why nothing happened')).toContainText('needs display: flex')
+})
+
+test('flex-grow can be set without dragging, and other values are left alone', async ({ page }) => {
+  await open(page, '/learn/flexbox/flex-grow', 'explorer')
+  const happened = section(page, 'What happened')
+  await expect(happened).toContainText('is the only item that grows')
+  await setNumber(page, 'flex-grow, exact value', '2.5')
+  await expect.poll(() => computed(page, 'flex-grow')).toBe('2.5')
+  await page.getByRole('radio', { name: 'Experimenter' }).first().check()
+  await write(page, 'CSS', '.search { flex-grow: calc(1 + 1) }')
+  await expect(section(page, 'Value')).toContainText('Set to calc(1 + 1) in the code')
+  expect(await computed(page, 'flex-grow')).toBe('2')
+  await write(page, 'CSS', '.search { }')
+  await expect(section(page, 'Value')).toContainText('Not set, so the browser uses 0')
+  // The flex shorthand sets it too.
+  await write(page, 'CSS', '.search { flex: 3 }')
+  await expect(section(page, 'Value')).toContainText('Not set on its own, so the browser uses 3')
+})
+
+test('order takes negative numbers, and a margin takes auto', async ({ page }) => {
+  await open(page, '/learn/flexbox/order', 'explorer')
+  const happened = section(page, 'What happened')
+  await expect(happened).toContainText('The browser places it as number 3.')
+  await setNumber(page, 'order, exact value', '-1')
+  await expect.poll(() => computed(page, 'order')).toBe('-1')
+  await expect(section(page, 'Value')).not.toContainText('Set to')
+  await expect(happened).toContainText('The browser places it as number 1.')
+
+  await open(page, '/lab/toolbar-end', 'explorer')
+  const right = async () => {
+    const box = (await target(page).boundingBox())!
+    return box.x + box.width
+  }
+  const before = await right()
+  await page.getByRole('button', { name: /margin-left, unit or keyword/ }).click()
+  await page.getByRole('option', { name: 'auto', exact: true }).click()
+  await expect.poll(right).toBeGreaterThan(before + 20)
+  await expect(happened).toContainText('Auto margins of this item took')
+})
+
+test('every Flexbox lesson works in the workspace without an error', async ({ page }) => {
+  test.slow()
+  const list = lessons.filter(({ module }) => module === 'flexbox')
+  expect(list).toHaveLength(15)
+  for (const { slug, title } of list) {
+    await open(page, `/learn/flexbox/${slug}`, 'explorer')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
+    await expect(section(page, 'What happened')).toContainText(/\d/)
+  }
 })
 
 // ---------------------------------------------------------------- a full lesson

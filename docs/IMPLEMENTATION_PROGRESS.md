@@ -2,13 +2,11 @@
 
 Read this first when starting a new session.
 
-**Now:** Phase 5 (box model) is finished on the branch `phase-5-box-model` and waits for the owner's review. The completion report was given on 2026-12-27.
+**Now:** Phase 6 (Flexbox) is finished on the branch `phase-6-flexbox`. The plan is at the end of `IMPLEMENTATION_ROADMAP.md`.
 
-**Next:** the owner reviews it and merges the pull request. Then present the plan for Phase 6 (Flexbox). Do not start Phase 6 before it is approved, and check first that Phase 5 is on `main`.
+**Waiting on the owner:** a review of Phase 6 and its pull request.
 
-**In Phase 5:** 13 box model lessons, 9 short notes, the X-Ray, comparison, practice tasks, questions before a change, and the page "How to read a CSS rule". The owner approved the box sizing lesson as the pattern on 2026-12-27.
-
-**Waiting on the owner:** the review of Phase 5, and the pull request.
+**Next, after that review:** a plan for Phase 7 (Grid). Do not start it without approval.
 
 | Phase                                  | Status              | Date       |
 | -------------------------------------- | ------------------- | ---------- |
@@ -17,13 +15,14 @@ Read this first when starting a new session.
 | 2 Application shell and navigation     | Approved, on `main` | 2026-12-26 |
 | 3 CSS registry and curriculum engine   | Approved, on `main` | 2026-12-27 |
 | 4 CSS experiment and preview engine    | Approved, on `main` | 2026-12-27 |
-| 5 Box model learning module            | Waiting for review  | 2026-12-27 |
-| 6 to 20                                | Not started         |            |
+| 5 Box model learning module            | Approved, on `main` | 2026-12-27 |
+| 6 Flexbox learning module              | Waiting for review  | 2026-12-27 |
+| 7 to 20                                | Not started         |            |
 
 ## Still open
 
 - **K-10:** ten properties were compared with their published specifications on 2026-12-27. 48 of 50 facts are the same. The other two list extra values from newer drafts, which the facts pages do not say yet.
-- `KNOWN_ISSUES.md` lists two new issues found in Phase 5 (K-17 and K-18).
+- `KNOWN_ISSUES.md` lists what is not solved. K-17 is the one that misses a target: 5% of changes take longer than 100 ms on a slow processor.
 
 ## Good to know
 
@@ -32,5 +31,5 @@ Read this first when starting a new session.
 - `npx playwright test workspace` runs everything, because the folder "My Workspace" matches. Use `workspace.spec`.
 - WebKit runs only in CI, so push the phase branch to test it. Its test profile has two image pixels for each CSS pixel.
 - Never merge into `main`. Push the finished branch and give the owner the pull request link (D-42).
-- Every claim in a lesson has a test in `tests/box-model.spec.ts`. The box sizing lesson is the pattern for new ones; `tests/lesson.ts` has the helpers.
+- Every claim in a lesson has a test in `tests/box-model.spec.ts` or `tests/flexbox.spec.ts`. The box sizing and `flex-grow` lessons are the patterns for new ones; `tests/lesson.ts` has the helpers.
 - To compare the speed of two versions, build both and measure them in turn. The numbers of one run alone say little on this computer.

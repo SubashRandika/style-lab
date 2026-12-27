@@ -268,3 +268,35 @@ Approved and delivered 2026-12-27. Kept as the record of what was agreed.
 **Acceptance criteria:** P5-AC01 to P5-AC07, plus three additions: P5-AC08 the X-Ray has a text equivalent and does not rely on colour; P5-AC09 both previews of a comparison run under equal conditions and can be changed separately; P5-AC10 every feature of the module has a lesson or a reference note.
 
 **Not in this phase:** full border lessons (Phase 13), the Comparison Arena (Phase 9), positioning, stacking and other X-Rays (Phases 6, 7 and 10), export and import (Phase 17).
+
+---
+
+# PHASE 6: IMPLEMENTATION PLAN
+
+Approved 2026-12-27.
+
+**Objective:** A complete Flexbox laboratory. A learner can see both axes and the free space, and find out why each item has the size it has.
+
+**Current state:** 25 features: 16 stable, 8 old `box-*` ones, and `flex-line-count`, which only Chrome and Edge have. One unfinished lesson, `justify-content`. The X-Ray draws boxes only.
+
+**Planned functionality:**
+
+- **Lessons, Full (14), in this order:** flex containers and items (nested ones too); `flex-direction`; `justify-content`; aligning across the line (`align-items`, `align-self`); `gap`; wrapping (`flex-wrap`, `flex-flow`); aligning the lines (`align-content`, `place-content`); `flex-grow`; `flex-shrink`; `flex-basis`; the `flex` shorthand; items that refuse to shrink; auto margins; `order`.
+- **Lesson, Compact (1):** `flex-line-count`, labelled as limited support.
+- **Short notes (8):** the old `box-*` properties.
+- **Flexbox X-Ray:** both axes with their direction, lines, gaps, free space, alignment edges, and how much each item grew or shrank. A table repeats it.
+- **Real examples:** navigation bar, toolbar, card row, form row, media object.
+- **Common problems,** also findable through search: centring, an item that won't shrink, a stretched last row, buttons at different heights.
+- **Welcome** also asks where to start: box model or Flexbox.
+
+**Technical approach, in this order:**
+
+1. Speed: less work in the inspector for each change, because the overlay adds more (K-17).
+2. The Flexbox X-Ray, tested in three engines. Browsers do not report how much an item grew, so the preview turns growing and shrinking off for a moment and measures the difference. Measured edges are solid; axis arrows explain, and have a line style of their own.
+3. **`flex-grow` as the pattern lesson**, with the new X-Ray. The owner reviews it before the others are written.
+4. The remaining lessons, examples and notes, with a test for each claim.
+5. The choice on the welcome screen, documents, all checks and the completion report.
+
+**Acceptance criteria:** P6-AC01 to P6-AC06, plus four additions: P6-AC07 the X-Ray has a text equivalent and does not rely on colour; P6-AC08 growth and shrinkage amounts are measured, never calculated by us; P6-AC09 every Flexbox feature has a lesson or a note; P6-AC10 95% of changes appear within 100 ms on a processor slowed four times.
+
+**Not in this phase:** Grid (Phase 7), a full comparison of Flexbox and Grid (Phase 9), the relationship map, export and import (Phase 17).
