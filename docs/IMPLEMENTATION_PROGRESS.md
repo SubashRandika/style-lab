@@ -2,20 +2,20 @@
 
 Read this first when starting a new session.
 
-**Now:** Phase 4 (CSS experiment and preview engine) is built on the branch `phase-4-preview-engine` and waits for the owner's review.
+**Now:** Phase 4 is approved and on `main`. The plan for Phase 5 (box model) is presented and waits for approval.
 
-**Next:** after approval, merge it into `main` and present the plan for Phase 5. Do not start Phase 5 before that plan is approved.
+**Next:** after approval, start Phase 5 on the branch `phase-5-box-model`. The plan is at the end of `IMPLEMENTATION_ROADMAP.md`. Do not start before.
 
-**Waiting on the owner:** review of Phase 4, and permission to merge it.
+**Waiting on the owner:** approval of the Phase 5 plan.
 
-| Phase                                  | Status                     | Date       |
-| -------------------------------------- | -------------------------- | ---------- |
-| 0 Product discovery and architecture   | Approved                   | 2026-12-26 |
-| 1 Project foundation and design system | Approved, on `main`        | 2026-12-26 |
-| 2 Application shell and navigation     | Approved, on `main`        | 2026-12-26 |
-| 3 CSS registry and curriculum engine   | Approved, on `main`        | 2026-12-27 |
-| 4 CSS experiment and preview engine    | Finished, not yet reviewed | 2026-12-27 |
-| 5 to 20                                | Not started                |            |
+| Phase                                  | Status              | Date       |
+| -------------------------------------- | ------------------- | ---------- |
+| 0 Product discovery and architecture   | Approved            | 2026-12-26 |
+| 1 Project foundation and design system | Approved, on `main` | 2026-12-26 |
+| 2 Application shell and navigation     | Approved, on `main` | 2026-12-26 |
+| 3 CSS registry and curriculum engine   | Approved, on `main` | 2026-12-27 |
+| 4 CSS experiment and preview engine    | Approved, on `main` | 2026-12-27 |
+| 5 to 20                                | Not started         |            |
 
 ## Still open
 

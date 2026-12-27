@@ -233,3 +233,38 @@ Approved 2026-12-27.
 - Editing works in every mode after choosing "Edit" (D-35).
 - "Not supported in this browser" is not separate from "not a valid value". The message says that this browser does not accept it.
 - Ten properties were compared with their published specifications: syntax, initial value, inheritance, what they apply to and computed value. 48 of 50 facts are the same; `display` and `position` list extra values from newer drafts (K-10). The data package is itself made from these specifications, so this shows that nothing was lost on the way, not that the specifications are right.
+
+---
+
+# PHASE 5: IMPLEMENTATION PLAN
+
+Proposed 2026-12-27. Not approved yet.
+
+**Objective:** The first complete learning module. A learner can see every layer of a box, change it, and explain its size.
+
+**Current state:** The lab has experiments for width, height, padding and margin, with measured explanations. The preview draws only a dashed outline. There is one lesson (`justify-content`), and no overlay, comparison, prediction or practice task.
+
+**Planned functionality:**
+
+- **Lessons, Full (11):** the box and its layers; width and height; padding; margin; box sizing; minimum and maximum sizes; aspect ratio; intrinsic sizing (`min-content`, `max-content`, `fit-content`); percentage sizing; margin collapsing; logical sizes and spacing.
+- **Lessons, Compact (2):** `margin-trim` and `interpolate-size`, labelled as limited support.
+- **Reference notes (9):** six `-webkit-` properties, `size`, `min-size` and `max-size`: what to use instead. Together this covers all 47 features of the module.
+- **X-Ray:** content, padding, border and margin drawn on the real page, with sizes; declared against rendered size.
+- **Size calculation:** the sum behind the rendered size, for `content-box` and `border-box`.
+- **Comparison:** two previews, same page and width, different CSS, with a measured list of what differs.
+- **Predict before reveal:** optional, on by default in Explorer mode only.
+- **Practice:** one task in each Full lesson, checked by measuring the result.
+- **Primer:** "How to read a CSS rule", one short page.
+- **Scenes:** product card, form field, button row, article, image card.
+
+**Technical approach, in this order:**
+
+1. Overlay core in the preview frame (D-03), then the box X-Ray, tested in three engines before anything depends on it.
+2. Experiments and lessons get their own names, because several lessons are not about one property. Work saved in Phase 4 must still open.
+3. **Box sizing as the pattern lesson**, with all ten sections. The owner reviews it before the others are written.
+4. Comparison, prediction and practice, loaded only when used.
+5. The remaining lessons, scenes, primer and reference notes.
+
+**Acceptance criteria:** P5-AC01 to P5-AC07, plus three additions: P5-AC08 the X-Ray has a text equivalent and does not rely on colour; P5-AC09 both previews of a comparison run under equal conditions and can be changed separately; P5-AC10 every feature of the module has a lesson or a reference note.
+
+**Not in this phase:** full border lessons (Phase 13), the Comparison Arena (Phase 9), positioning, stacking and other X-Rays (Phases 6, 7 and 10), export and import (Phase 17).
