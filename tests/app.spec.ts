@@ -7,6 +7,9 @@ const screens = [
   '/learn/box-model/margin-collapsing',
   '/learn/box-model/margin-trim',
   '/learn/grid/columns-and-rows',
+  '/learn/grid/named-areas',
+  '/learn/grid/subgrid',
+  '/lab/dashboard-chart',
   '/learn/how-to-read-css',
   '/reference/property/max-size',
   '/lab/plan-picker',
@@ -54,6 +57,9 @@ test('a new visitor can choose a mode and reach the lesson, then continue later'
   await page.getByRole('radio', { name: 'Engineer' }).check()
   await page.getByRole('link', { name: 'Start with Flexbox' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Flex containers and items')
+  await page.goto('/welcome')
+  await page.getByRole('link', { name: 'Start with Grid' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Grid containers and items')
   await page.goto('/welcome')
   await page.getByRole('link', { name: 'Start with the box model' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('The box and its layers')

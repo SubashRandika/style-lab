@@ -29,6 +29,11 @@ test.each([
   ['min-width', 'min-width'],
   ['margin', 'margin'],
   ['rtl', 'Logical sizes and spacing'],
+  ['my grid overflows', 'Columns sized by their content'],
+  ['columns not equal', 'Columns sized by their content'],
+  ['auto-fit does nothing', 'auto-fit and auto-fill'],
+  ['extra row', 'grid-auto-rows'],
+  ['subgrid', 'subgrid'],
 ])('"%s" finds %s first', (query, title) => expect(titles(query)[0]).toBe(title))
 
 test('nonsense finds nothing', () => {

@@ -27,7 +27,11 @@ export function AppShell({
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-20 flex h-14 items-center gap-1 border-b border-line bg-bg px-2 sm:px-4">
+      {/* Named, like main below, because the page in a preview can have both as well. */}
+      <header
+        aria-label="StyleLab"
+        className="sticky top-0 z-20 flex h-14 items-center gap-1 border-b border-line bg-bg px-2 sm:px-4"
+      >
         {curriculum && <CurriculumMenu lessons={lessonLinks} />}
         <Link href="/" className="rounded-control px-1">
           <Wordmark />
@@ -54,7 +58,7 @@ export function AppShell({
       </header>
       <div className="flex max-md:pb-14">
         {curriculum && <CurriculumSidebar lessons={lessonLinks} />}
-        <main id="main" tabIndex={-1} className="min-w-0 flex-1 outline-none">
+        <main id="main" aria-label="StyleLab" tabIndex={-1} className="min-w-0 flex-1 outline-none">
           {children}
         </main>
       </div>

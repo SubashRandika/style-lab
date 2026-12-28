@@ -48,12 +48,12 @@ export const frUnit: Lesson = {
   mistakes: [
     {
       title: 'Expecting 1fr to be equal, whatever is inside',
-      text: 'A column of 1fr does not get narrower than its content. The first product is 160px wide here, so its column is too, and the other two share what is left.',
-      css: `${grid('1fr 1fr 1fr', '; width: 280px')}\n\n${rule('li:first-child', 'box-sizing: border-box; width: 160px')}`,
+      text: 'A column of 1fr does not get narrower than its content. The first product is 120px wide here, so its column is too, and the other two share what is left.',
+      css: `${grid('1fr 1fr 1fr', '; width: 280px')}\n\n${rule('li:first-child', 'box-sizing: border-box; width: 120px')}`,
     },
     {
       title: 'Sharing a height that is not there',
-      text: 'Rows can use fr as well, but this list is only as tall as its content. There is nothing left to share, so the second row is as tall as it needs to be and not three times the first. Give the list a height and it works.',
+      text: 'Rows can use fr as well, but this list has no height of its own, so there is nothing to divide. The browser works the other way round: the second row gets what its content needs for one share, and the first gets three times that. Most of it is empty. Use auto for rows that should follow their content.',
       css: grid('1fr 1fr 1fr', '; grid-template-rows: 3fr 1fr'),
     },
   ],
@@ -65,8 +65,8 @@ export const frUnit: Lesson = {
   advanced: [
     {
       title: 'Rows that share a height',
-      text: 'The list is 200px tall now, so there is space to share. The first row gets three times as much of it as the second.',
-      css: grid('1fr 1fr 1fr', '; height: 200px; grid-template-rows: 3fr 1fr'),
+      text: 'The list is 240px tall now, so the rows divide exactly that. The first row gets three times as much of it as the second.',
+      css: grid('1fr 1fr 1fr', '; height: 240px; grid-template-rows: 3fr 1fr'),
     },
     {
       title: 'Less than one share',

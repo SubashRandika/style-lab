@@ -1,7 +1,6 @@
 'use client'
 
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react'
-import { useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { IconButton } from '@/components/ui/icon-button'
 import { Select } from '@/components/ui/select'
@@ -9,6 +8,7 @@ import { Slider } from '@/components/ui/slider'
 import type { Control } from '@/content/experiments/schema'
 import { splitValue } from '@/engines/css/source'
 import { useWrite } from './controls'
+import { useNextFocus } from './next-focus'
 
 type Props = {
   property: string
@@ -23,20 +23,7 @@ const MOST = 12
  */
 export function TrackEditor({ property, control, value }: Props) {
   const { write, drag, settle } = useWrite(property)
-  const box = useRef<HTMLDivElement>(null)
-  /** Labels of buttons, the first of which that can be used gets the focus after a change. */
-  const wanted = useRef<string[]>([])
-  useEffect(() => {
-    for (const label of wanted.current) {
-      const button = [...(box.current?.querySelectorAll('button') ?? [])].find(
-        (one) => (one.getAttribute('aria-label') ?? one.textContent) === label && !one.disabled,
-      )
-      if (!button) continue
-      button.focus()
-      break
-    }
-    wanted.current = []
-  })
+  const { box, focusNext } = useNextFocus()
 
   const noun = property.endsWith('rows') ? 'row' : 'column'
   const add = `Add a ${noun}`
@@ -50,7 +37,7 @@ export function TrackEditor({ property, control, value }: Props) {
     const [a, b] = [at[from]!, at[from + by]!]
     const place = from + by + 1
     const ways = by < 0 ? ['up', 'down'] : ['down', 'up']
-    wanted.current = ways.map((way) => `Move ${noun} ${place} ${way}`)
+    focusNext(...ways.map((way) => `Move ${noun} ${place} ${way}`))
     write(
       parts.map((part, one) => (one === a ? parts[b]! : one === b ? parts[a]! : part)).join(' '),
     )
@@ -123,9 +110,7 @@ export function TrackEditor({ property, control, value }: Props) {
                   icon={Trash2}
                   label={`Remove ${noun} ${place}`}
                   onPress={() => {
-                    wanted.current = [place, place - 1]
-                      .map((one) => `Remove ${noun} ${one}`)
-                      .concat(add)
+                    focusNext(`Remove ${noun} ${place}`, `Remove ${noun} ${place - 1}`, add)
                     write(
                       at.length === 1 ? null : parts.filter((_, one) => one !== index).join(' '),
                     )
@@ -139,7 +124,10 @@ export function TrackEditor({ property, control, value }: Props) {
       <div>
         <Button
           isDisabled={at.length >= MOST}
-          onPress={() => write([...parts, control.added].join(' '))}
+          onPress={() => {
+            focusNext(add, `Remove ${noun} ${at.length + 1}`)
+            write([...parts, control.added].join(' '))
+          }}
         >
           {add}
         </Button>

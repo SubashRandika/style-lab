@@ -5,6 +5,7 @@ import { lessons } from '../src/content/lessons'
 
 const LESSON = '/learn/flexbox/justify-content'
 const COLUMNS = 'grid-template-columns'
+const AREAS = 'grid-template-areas'
 type Mode = 'explorer' | 'experimenter' | 'engineer'
 
 let errors: string[] = []
@@ -37,7 +38,7 @@ async function measured(page: Page) {
 
 const preview = (page: Page) => page.frameLocator('iframe')
 const target = (page: Page) =>
-  preview(page).locator('.site-nav, .card, .search, .photo, .done, .products').first()
+  preview(page).locator('.site-nav, .card, .search, .photo, .done, .products, .page').first()
 /** Chromium reports flex-start as flow-start, and flex-end as flow-end. */
 const computed = async (page: Page, property: string) =>
   (
@@ -560,7 +561,11 @@ test('the columns of a grid can be edited one by one with the keyboard', async (
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect.poll(template).toContain(`${COLUMNS}: 64px 64px 120px 1fr;`)
 
-  for (const place of [4, 3, 2, 1]) await press(`Remove column ${place}`)
+  // The button that has the focus stops working at the limit, so the focus goes to another.
+  for (let columns = 4; columns < 12; columns++) await press('Add a column')
+  await expect(button('Add a column')).toBeDisabled()
+  await expect(button('Remove column 12')).toBeFocused()
+  for (let place = 12; place > 0; place--) await press(`Remove column ${place}`)
   await expect(button('Add a column')).toBeFocused()
   await expect(controls.getByText('The template has no columns')).toBeVisible()
   await expect.poll(template).not.toContain(COLUMNS)
@@ -584,6 +589,62 @@ test('the track editor changes units, and leaves names and functions as they are
   await expect.poll(template).toMatch(/^\[start] 96px \[middle] .+ \[end]$/)
   await controls.getByRole('button', { name: 'Move column 1 down' }).click()
   await expect.poll(template).toMatch(/^\[start] [\d.]+px [\d.]+px \[middle] 96px \[end]$/)
+})
+
+test('the map of areas can be edited with the keyboard alone', async ({ page }) => {
+  await open(page, `/lab/${AREAS}`)
+  const areas = () => target(page).evaluate((one) => getComputedStyle(one).gridTemplateAreas)
+  const controls = section(page, 'Layouts to try')
+  const button = (name: string) => controls.getByRole('button', { name, exact: true })
+  const press = async (name: string) => {
+    await button(name).focus()
+    await page.keyboard.press('Enter')
+  }
+  const choose = (name: string) => controls.getByRole('radio', { name, exact: true }).press('Space')
+
+  // Halfway a change the map can be impossible, and it says why.
+  await choose('menu')
+  await press('Row 1, column 2: header')
+  await expect(controls.getByRole('status')).toContainText('The cells of menu do not form')
+  await choose('header')
+  await expect(controls.getByRole('radio', { name: 'header', exact: true })).toBeChecked()
+  await press('Row 1, column 2: menu')
+  await expect.poll(areas).toBe('"header header" "menu content" "footer footer"')
+  await expect(controls.getByRole('status')).toBeEmpty()
+
+  await choose('menu')
+  await press('Row 1, column 1: header')
+  await expect(button('Row 1, column 1: menu')).toBeFocused()
+  await press('Row 3, column 1: footer')
+  await expect.poll(areas).toBe('"menu header" "menu content" "menu footer"')
+  await expect(code(page)).toContainText('"menu header"\n    "menu content"\n    "menu footer"', {
+    useInnerText: true,
+  })
+  await expect(section(page, 'What happened')).toContainText('The map has 4 areas')
+  // The page follows: the menu is as tall as all three rows.
+  const heights = await target(page).evaluate((one) =>
+    [one, one.querySelector('nav')!].map((at) => at.getBoundingClientRect().height),
+  )
+  expect(heights[1]).toBeCloseTo(heights[0]!, 0)
+
+  await choose('empty')
+  await press('Row 3, column 2: footer')
+  await expect(controls.getByRole('status')).toContainText('Not in the map: footer')
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect.poll(areas).toBe('"menu header" "menu content" "menu footer"')
+
+  await press('Add a column')
+  await expect.poll(areas).toBe('"menu header header" "menu content content" "menu footer footer"')
+  await press('Remove the last column')
+  for (const row of [3, 2, 1]) {
+    await expect(button(`Row ${row}, column 1: menu`)).toBeVisible()
+    await press('Remove the last row')
+  }
+  await expect.poll(areas).toBe('none')
+  await expect(button('Add a row')).toBeFocused()
+  for (let row = 0; row < 8; row++) await press('Add a row')
+  await expect(button('Add a row')).toBeDisabled()
+  await expect(button('Remove the last row')).toBeFocused()
 })
 
 test('Explorer starts with whole layouts, and loads the editor when it is asked for', async ({
@@ -646,16 +707,17 @@ test('order takes negative numbers, and a margin takes auto', async ({ page }) =
   await expect(happened).toContainText('Auto margins of this item took')
 })
 
-test('every Flexbox lesson works in the workspace without an error', async ({ page }) => {
-  test.slow()
-  const list = lessons.filter(({ module }) => module === 'flexbox')
-  expect(list).toHaveLength(15)
-  for (const { slug, title } of list) {
-    await open(page, `/learn/flexbox/${slug}`, 'explorer')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
-    await expect(section(page, 'What happened')).toContainText(/\d/)
-  }
-})
+for (const course of ['flexbox', 'grid'])
+  test(`every ${course} lesson works in the workspace without an error`, async ({ page }) => {
+    test.slow()
+    const list = lessons.filter((one) => one.module === course)
+    expect(list).toHaveLength(15)
+    for (const { slug, title } of list) {
+      await open(page, `/learn/${course}/${slug}`, 'explorer')
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
+      await expect(section(page, 'What happened')).toContainText(/\d/)
+    }
+  })
 
 // ---------------------------------------------------------------- a full lesson
 
@@ -906,6 +968,41 @@ const claims: [string, (element: Element) => string[]][] = [
       'Without a template, the browser makes what the items need. The 4 items are in 4 rows.',
     ],
   ],
+  [
+    'grid-column',
+    (item) => {
+      const { width, height } = item.getBoundingClientRect()
+      const px = (size: number) => `${Math.round(size * 10) / 10}px`
+      return [
+        'It covers 2 columns, from line 2 to 4, and 1 row, from line 1 to 2.',
+        `On screen it is ${px(width)} wide and ${px(height)} tall.`,
+      ]
+    },
+  ],
+  ['grid-area', () => ['It covers 1 column, from line 1 to 2, and 1 row, from line 2 to 3.']],
+  ['grid-template-areas', () => ['The map has 4 areas: header, menu, content and footer.']],
+  ['grid-auto-rows', () => ['The browser added 2 rows, each 64px.']],
+  ['grid-auto-flow', () => ['The 5 items are in 3 columns and 3 rows. 3 cells are empty.']],
+  [
+    'justify-items',
+    (list) => {
+      const { width } = list.firstElementChild!.getBoundingClientRect()
+      const wide = `${Math.round(width * 10) / 10}px by 80px`
+      return [`The first cell is ${wide}, and the item is ${wide}. You see 0px on its left`]
+    },
+  ],
+  [
+    'aligning-the-grid',
+    (list) => {
+      const free = `${Math.round((parseFloat(getComputedStyle(list).width) - 208) * 10) / 10}px`
+      return [
+        `leave ${free}.`,
+        `You see 0px on the left, 8px between the columns and ${free} on the right.`,
+      ]
+    },
+  ],
+  ['grid', () => ['It has 2 rows, each 64px.']],
+  ['subgrid', () => ['It has 3 rows: ', 'They belong to the grid around it.']],
 ]
 for (const [experiment, expected] of claims) {
   test(`the explanation agrees with the page: ${experiment}`, async ({ page }) => {

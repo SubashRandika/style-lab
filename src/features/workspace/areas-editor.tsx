@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { browserAccepts, splitValue } from '@/engines/css/source'
 import { useBench } from './context'
 import { useWrite } from './controls'
+import { useNextFocus } from './next-focus'
 
 const EMPTY = '.'
 const MOST = { columns: 6, rows: 8 }
@@ -42,6 +43,7 @@ export function brokenArea(map: string[][]) {
 export function AreasEditor({ property, value }: { property: string; value: string | undefined }) {
   const { scene } = useBench()
   const { write } = useWrite(property)
+  const { box, focusNext } = useNextFocus()
   const map = readMap(value)
   const width = Math.max(0, ...map.map((row) => row.length))
   const full = map.map((row) => Array.from({ length: width }, (_, x) => row[x] ?? EMPTY))
@@ -55,9 +57,36 @@ export function AreasEditor({ property, value }: { property: string; value: stri
   const broken = brokenArea(full)
   const missing = asked.filter((name) => name !== 'auto' && !full.flat().includes(name))
   const label = (name: string) => (name === EMPTY ? 'empty' : name)
+  const resizes = [
+    {
+      name: 'Add a row',
+      other: 'Remove the last row',
+      off: map.length >= MOST.rows,
+      change: () => [...full, Array<string>(Math.max(1, width)).fill(brush)],
+    },
+    {
+      name: 'Remove the last row',
+      other: 'Add a row',
+      off: map.length === 0,
+      change: () => full.slice(0, -1),
+    },
+    {
+      name: 'Add a column',
+      other: 'Remove the last column',
+      off: map.length === 0 || width >= MOST.columns,
+      change: () => full.map((row) => [...row, row.at(-1)!]),
+    },
+    {
+      name: 'Remove the last column',
+      // Without its last column the map is gone, and only a row can be added.
+      other: 'Add a row',
+      off: width === 0,
+      change: () => full.map((row) => row.slice(0, -1)),
+    },
+  ]
 
   return (
-    <div className="flex flex-col gap-3">
+    <div ref={box} className="flex flex-col gap-3">
       <fieldset>
         <legend className="mb-1">Name to place</legend>
         <div className="flex flex-wrap gap-1">
@@ -121,27 +150,18 @@ export function AreasEditor({ property, value }: { property: string; value: stri
         )}
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button
-          isDisabled={map.length >= MOST.rows}
-          onPress={() => write(writeMap([...full, Array(Math.max(1, width)).fill(brush)]))}
-        >
-          Add a row
-        </Button>
-        <Button isDisabled={map.length === 0} onPress={() => write(writeMap(full.slice(0, -1)))}>
-          Remove the last row
-        </Button>
-        <Button
-          isDisabled={map.length === 0 || width >= MOST.columns}
-          onPress={() => write(writeMap(full.map((row) => [...row, row.at(-1)!])))}
-        >
-          Add a column
-        </Button>
-        <Button
-          isDisabled={width === 0}
-          onPress={() => write(writeMap(full.map((row) => row.slice(0, -1))))}
-        >
-          Remove the last column
-        </Button>
+        {resizes.map(({ name, other, off, change }) => (
+          <Button
+            key={name}
+            isDisabled={off}
+            onPress={() => {
+              focusNext(name, other)
+              write(writeMap(change()))
+            }}
+          >
+            {name}
+          </Button>
+        ))}
       </div>
     </div>
   )

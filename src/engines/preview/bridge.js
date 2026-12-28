@@ -529,9 +529,14 @@
     const { writingMode, direction } = style
     const ways = axesOf({ writingMode, direction, flexDirection: 'row', flexWrap: 'nowrap' })
     const reported = TRACKS.map((name) => {
-      const tracks = readTracks(style.getPropertyValue(name))
-      // Chromium reports none for a subgrid without a parent grid, which then has one track.
-      return tracks.count || !items.length ? tracks : { ...tracks, names: [[], []], count: 1 }
+      const read = () => readTracks(style.getPropertyValue(name))
+      const tracks = read()
+      if (tracks.count || !items.length) return tracks
+      // Chromium reports none for a subgrid without a parent grid, and then treats it as none.
+      return (
+        whileForced([/** @type {HTMLElement} */ (container)], [[[name, 'none']]], read)?.[0] ??
+        tracks
+      )
     })
     if (reported.some(({ count }) => count > MAX_TRACKS)) return null
 

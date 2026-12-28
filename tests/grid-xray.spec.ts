@@ -288,8 +288,12 @@ test('a subgrid has the tracks of its parent, inside its own padding', async ({ 
     ['1/2', '2/3'],
   ])
 
-  const alone = await look(page, 'grid-template-columns: subgrid', nothing(2))
+  // Without a grid around it, it has the tracks that its items need.
+  const alone = await look(page, 'grid-template: subgrid / subgrid', nothing(3))
   expect(sizes(alone.columns)).toEqual([500])
+  expect(sizes(alone.rows)).toEqual([40, 40, 40])
+  expect(alone.rows.explicit).toBe(0)
+  expect(places(alone).map(([, row]) => row)).toEqual(['1/2', '2/3', '3/4'])
 })
 
 test('it says when text takes a cell, and what cannot be measured', async ({ page }) => {

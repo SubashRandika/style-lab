@@ -1518,6 +1518,7 @@ li {
   <img src="${face}" alt="">
   <img class="wide" src="${hill}" alt="">
   <img src="${face}" alt="">
+  <img src="${hill}" alt="">
 </div>`,
     base: `${page}
 
@@ -1614,7 +1615,7 @@ button {
     <b>€24</b>
   </article>
   <article class="card">
-    <h2>Cuffs and collar</h2>
+    <h2>Cuffs, collar and hem</h2>
     <p>Cut to match.</p>
     <b>€30</b>
   </article>

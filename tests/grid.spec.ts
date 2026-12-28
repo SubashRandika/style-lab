@@ -334,20 +334,20 @@ test('a column of 1fr keeps the width of its content, and the others share the r
 }) => {
   const claim = claimIn('fr-unit', 'fr-unit')
   const { columns } = await claim(page, 'Expecting 1fr to be equal, whatever is inside')
-  expect(columns[0]).toBe(160)
+  expect(columns[0]).toBe(120)
   close(columns[1]!, columns[2]!)
-  close(columns[1]!, (280 - 16 - 160) / 2)
+  close(columns[1]!, (280 - 16 - 120) / 2)
 })
 
-test('rows share a height only when there is one', async ({ page }) => {
+test('rows of fr divide a height, and make one when there is none', async ({ page }) => {
   const claim = claimIn('fr-unit', 'fr-unit')
   const without = await claim(page, 'Sharing a height that is not there')
-  expect(without.rows[0]! / without.rows[1]!).toBeLessThan(3.05)
   const natural = await gridOf(page, startOf('fr-unit'), 'fr-unit')
-  console.log(without.rows, natural.rows)
+  close(without.rows[1]!, natural.rows[1]!)
+  close(without.rows[0]!, natural.rows[1]! * 3)
   const { rows } = await claim(page, 'Rows that share a height')
   close(rows[0]! / rows[1]!, 3)
-  close(rows[0]! + rows[1]!, 192)
+  close(rows[0]! + rows[1]!, 232)
 })
 
 test('percentages ignore the gaps, and fr does not', async ({ page }) => {
@@ -676,7 +676,7 @@ test('dense fills the holes, and column needs rows', async ({ page }) => {
     '.gallery { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-auto-flow: dense; gap: 8px }',
     'gallery-without-holes',
   )
-  expect(emptyCells(filled.grid)).toBeLessThan(emptyCells(start.grid))
+  expect(emptyCells(filled.grid)).toBe(0)
 })
 
 // ---------------------------------------------------------------- aligning
