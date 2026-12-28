@@ -39,6 +39,9 @@
   let port
   /** @type {any} */
   let shown
+  /** The second script, once a view has needed it. */
+  /** @type {Record<string, (element: Element) => {data: object, html: string}> | undefined} */
+  let lens
   /** @type {string[]} */
   let removed = []
   /** Addresses of the elements to number, because they differ from the page this one is compared with. */
@@ -1169,6 +1172,19 @@
       .join('')
   }
 
+  /** The policy of this page runs the text only if it is exactly the file that it knows. */
+  const install = (/** @type {unknown} */ code) => {
+    if (lens || !isText(code)) return
+    const script = document.createElement('script')
+    script.textContent = /** @type {string} */ (code)
+    document.head.append(script)
+    script.remove()
+    const start = /** @type {any} */ (window).stylelabLens
+    if (typeof start !== 'function') return
+    lens = start({ window })
+    report()
+  }
+
   const report = () => {
     if (!port || !shown) return
     const selected = elementAt(shown.selected) ?? query(shown.target)
@@ -1187,6 +1203,7 @@
     const all = [...document.body.querySelectorAll('*')].filter(
       (element) => element.localName !== 'style',
     )
+    const seen = (selected && shown.xray && lens?.[shown.xray]?.(selected)) || null
     port.postMessage({
       type: 'measured',
       id: shown.id,
@@ -1211,6 +1228,7 @@
       layout: container ? (isGrid(container) ? 'grid' : 'flex') : null,
       flex,
       grid,
+      lens: seen && { ...seen.data, view: shown.xray },
       targetGrid:
         !cells || !shown.around ? null : cells === container && grid ? grid : gridOf(cells),
       itemOf: itemOf ? pathOf(itemOf) : null,
@@ -1257,7 +1275,7 @@
     message?.type === 'show' &&
     Number.isInteger(message.id) &&
     [message.base, message.html, message.css, message.target].every(isText) &&
-    [null, 'box', 'items'].includes(message.xray) &&
+    (message.xray === null || isText(message.xray)) &&
     [undefined, 'select', 'use'].includes(message.clicks) &&
     typeof message.around === 'boolean' &&
     Array.isArray(message.properties) &&
@@ -1330,6 +1348,7 @@
       if (data?.type === 'hover') hover(elementAt(data.path))
       else if (data?.type === 'play') play(data)
       else if (data?.type === 'scroll') scroll(data)
+      else if (data?.type === 'lens') install(data.code)
       else if (data?.type === 'differing' && Array.isArray(data.paths)) {
         differing = data.paths
         number()

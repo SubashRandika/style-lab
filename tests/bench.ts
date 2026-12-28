@@ -1,17 +1,20 @@
 import { expect, type Page } from '@playwright/test'
-import type { Measurement } from '../src/engines/preview/messages'
+import type { Measurement, View } from '../src/engines/preview/messages'
 
 type Content = {
   html?: string
   base?: string
   css?: string
   target?: string
-  xray?: 'box' | 'items' | null
+  xray?: View | null
   around?: boolean
   all?: boolean
   declarations?: { name: string; value: string }[]
 }
-type Host = Window & { show: (content: Content) => Promise<Measurement> }
+type Host = Window & {
+  show: (content: Content) => Promise<Measurement>
+  install: (code: string) => void
+}
 
 /** The smallest possible host, so these tests check the frame and the headers, not the workspace. */
 export async function start(page: Page) {
@@ -32,6 +35,7 @@ export async function start(page: Page) {
     frame.src = '/preview'
     document.body.append(frame)
     const port = await ready
+    ;(window as unknown as Host).install = (code) => port.postMessage({ type: 'lens', code })
     let id = 0
     ;(window as unknown as Host).show = ({
       html = '',
@@ -79,6 +83,12 @@ export async function resize(page: Page, width: number) {
 }
 export const show = (page: Page, content: Content) =>
   page.evaluate((next) => (window as unknown as Host).show(next), content)
+/** Hands over the second script, as the app does, or a text that somebody else wrote. */
+export const install = (page: Page, code?: string) =>
+  page.evaluate(async (own) => {
+    const text = own ?? (await (await fetch('/preview/lens')).text())
+    ;(window as unknown as Host).install(text)
+  }, code)
 export const bench = (page: Page) => page.frameLocator('#bench')
 
 /** Writes straight into the database of the browser, like an earlier version or a stranger. */

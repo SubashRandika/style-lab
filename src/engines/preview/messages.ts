@@ -1,3 +1,8 @@
+/** The views of the second script, which is loaded with the first of them. */
+export const lenses = ['position', 'stacking', 'cascade', 'overflow', 'responsive'] as const
+export type Lens = (typeof lenses)[number]
+export type View = 'box' | 'items' | Lens
+
 /** Everything the preview should show. The frame works out what changed. */
 export type Show = {
   /** The page's own styles, which the learner does not edit. */
@@ -12,7 +17,7 @@ export type Show = {
    * What to draw over the selected element, instead of an outline: its layers, or how the flex or
    * grid container it belongs to arranges its items. Without such a container, its layers.
    */
-  xray: 'box' | 'items' | null
+  xray: View | null
   /** Whether to measure the flex container that the target is an item of, or the grid it is or is in. */
   around: boolean
   /** Computed values to read. */
@@ -164,6 +169,8 @@ export type Measurement = {
   /** That container, when the X-Ray shows it and it can be measured. */
   flex: Flex | null
   grid: Grid | null
+  /** What the open view of the second script found. */
+  lens?: { view: Lens } | null
   /** The grid that the target is or is an item of, when asked for and when it can be measured. */
   targetGrid: Grid | null
   /** Address of the flex container that the target is an item of. */

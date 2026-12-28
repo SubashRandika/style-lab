@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { expect, test, type Page } from '@playwright/test'
-import { bench, show, start, store } from './bench'
+import { bench, install, show, start, store } from './bench'
 
 // Attacks on the preview frame. A real server counts every request that gets out, because browsers
 // differ in whether they report blocked ones.
@@ -256,4 +256,30 @@ test('hostile saved work stays inside every preview of a comparison', async ({ p
   expect(await page.evaluate(() => 'hacked' in window)).toBe(false)
   await expect(page).toHaveURL(/flexbox-or-grid/)
   expect(hits).toEqual([])
+})
+
+test('the second script runs only as we wrote it', async ({ page }) => {
+  const own = await (await page.request.get('/preview/lens')).text()
+  await start(page)
+  // An element with the name of the script's own function is not mistaken for it.
+  const html = `<p id="target">before</p><form id="stylelabLens" name="stylelabLens"></form>`
+  await show(page, { html, xray: 'responsive' })
+  for (const code of [
+    `document.body.innerHTML = 'hacked'`,
+    `${own} `,
+    `${own}\ndocument.body.innerHTML = 'hacked'`,
+    `</script><script>document.body.innerHTML = 'hacked'</script>`,
+  ]) {
+    await install(page, code)
+    expect((await show(page, { html, xray: 'responsive' })).lens).toBeNull()
+  }
+  await expect(bench(page).locator('#target')).toHaveText('before')
+  await install(page)
+  expect((await show(page, { html, xray: 'responsive' })).lens).toMatchObject({
+    view: 'responsive',
+  })
+  // Our own script in learner HTML is still a script, and is taken out.
+  const { removed } = await show(page, { html: `${html}<script>${own}</script>` })
+  expect(removed).toContain('script')
+  await expect(bench(page).locator('script')).toHaveCount(1)
 })
