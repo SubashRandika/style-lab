@@ -138,6 +138,65 @@ export const properties: PropertyInfo[] = [
     },
     requires: [],
   },
+  {
+    property: 'z-index',
+    control: { type: 'number', min: -3, max: 10, step: 1, initial: 0 },
+    requires: [
+      {
+        id: 'z-index-place',
+        kind: 'context',
+        when: { type: 'found', what: 'not-positioned' },
+        explain:
+          'z-index does nothing on an element with position: static, unless it is an item of a flex or grid container.',
+        fix: { property: 'position', value: 'relative' },
+      },
+    ],
+  },
+  {
+    property: 'isolation',
+    control: {
+      type: 'choice',
+      options: [
+        { value: 'auto', note: 'Only other properties can make it a stacking context.' },
+        {
+          value: 'isolate',
+          note: 'Makes it a stacking context, and changes nothing else. What is inside no longer mixes with what is outside.',
+          recommended: true,
+        },
+      ],
+    },
+    requires: [],
+  },
+  {
+    property: 'overflow',
+    control: {
+      type: 'choice',
+      options: [
+        { value: 'visible', note: 'What does not fit is drawn over whatever is next to the box.' },
+        {
+          value: 'auto',
+          note: 'The box scrolls, but only when something does not fit.',
+          recommended: true,
+        },
+        {
+          value: 'hidden',
+          note: 'Cuts off what does not fit, and gives nobody a way to scroll there.',
+          recommended: true,
+        },
+        {
+          value: 'clip',
+          note: 'Cuts off what does not fit, and never scrolls, not even by script.',
+        },
+        { value: 'scroll', note: 'Keeps a scrollbar in sight, also when everything fits.' },
+      ],
+    },
+    requires: [notInline('overflow-inline', 'overflow does nothing on an inline element.')],
+  },
+  {
+    property: 'opacity',
+    control: { type: 'number', min: 0, max: 1, step: 0.05, initial: 1 },
+    requires: [],
+  },
   offset('top'),
   offset('right'),
   offset('bottom'),

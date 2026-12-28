@@ -34,26 +34,31 @@ const Computed = lazy(() =>
 
 type Props = {
   /** Brings the Property Lab the same work. */
-  address: string
+  address?: string
   places: Record<string, Places>
   /** The property to start with. */
   first?: string
+  /** What an example of the X-Ray is about. The X-Ray then comes before the controls as well. */
+  before?: ReactNode
 }
 
 /** The selected element, the properties that matter for it, and what they do. */
-export function StudioInspector({ address, places, first }: Props) {
+export function StudioInspector({ address, places, first, before }: Props) {
   const mode = usePreferences((state) => state.mode)
-  const xray = usePreferences((state) => state.xray)
+  const { xray } = useBench()
   const measured = useExperiment((state) => state.measurement !== undefined)
   // Here, so that it stays open while the second side of a comparison is measured.
   const [active, setActive] = useState(first)
   if (!measured) return null
   return (
     <>
+      {before}
+      {before && <Suspense>{xray && <XRay />}</Suspense>}
       <Section title="Elements">
         <ElementTree />
       </Section>
       <Selected />
+      {!before && <Suspense>{xray && <XRay />}</Suspense>}
       <Properties
         address={address}
         places={places}
@@ -61,7 +66,6 @@ export function StudioInspector({ address, places, first }: Props) {
         active={active}
         setActive={setActive}
       />
-      <Suspense>{xray && <XRay />}</Suspense>
       {mode === 'engineer' && (
         <>
           <Rules />
@@ -148,7 +152,7 @@ export function Properties({
   setActive,
   why = 'You came here for this one.',
   Around,
-}: Omit<Props, 'address'> & { address?: string } & Shown) {
+}: Props & Shown) {
   const bench = useBench()
   const mode = usePreferences((state) => state.mode)
   const measurement = useExperiment((state) => state.measurement!)

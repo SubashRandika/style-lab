@@ -4,6 +4,8 @@ import { comparisons } from '@/content/comparisons'
 import { comparisonPath } from '@/content/comparisons/path'
 import { componentsWith } from '@/content/components'
 import { linkTo } from '@/content/curriculum'
+import { examples as answers } from '@/content/examples'
+import { examplePath } from '@/content/examples/path'
 import { experimentData } from '@/content/experiments/data'
 import { experimentPath } from '@/content/experiments/path'
 import { lessonLinks, lessons } from '@/content/lessons'
@@ -54,6 +56,9 @@ export default async function LessonPage({ params }: Props) {
         arena: comparisons
           .filter(({ related }) => related.includes(`lesson:${lesson.module}/${lesson.slug}`))
           .map(({ id, title }) => ({ title, path: comparisonPath(id) })),
+        questions: answers
+          .filter(({ related }) => related.some((id) => lesson.facts.includes(id)))
+          .map(({ id, title }) => ({ title, path: examplePath(id) })),
         components: componentsWith(data.experiment.property),
         support: fact.baseline === 'limited' ? limitedSupport(fact) : undefined,
         next: next?.module === lesson.module ? next : undefined,

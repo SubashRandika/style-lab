@@ -28,6 +28,7 @@ const condition = z.discriminatedUnion('type', [
       'no-grid-parent',
       'fits',
       'one-line',
+      'not-positioned',
     ]),
   }),
 ])

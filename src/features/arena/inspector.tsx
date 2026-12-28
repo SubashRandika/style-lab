@@ -9,6 +9,7 @@ import type { Places } from '@/content/curriculum'
 import { Properties, Rules, Selected } from '@/features/studio/inspector'
 import { BenchContext, useBench, usePick } from '@/features/workspace/context'
 import { differencesOf, Rows } from '@/features/workspace/differences'
+import { XRay } from '@/features/workspace/layers'
 import { isChanged } from '@/features/workspace/preview'
 import { Section } from '@/features/workspace/section'
 import { usePreferences } from '@/stores/preferences'
@@ -27,7 +28,7 @@ type Props = {
 }
 
 export function ArenaInspector({ places, about }: Props) {
-  const { stores } = useBench()
+  const { stores, xray } = useBench()
   const mode = usePreferences((state) => state.mode)
   const a = useStore(stores.a, (state) => state.measurement !== undefined)
   const b = useStore(stores.b!, (state) => state.measurement !== undefined)
@@ -38,6 +39,7 @@ export function ArenaInspector({ places, about }: Props) {
       {about?.play && <LessMotion />}
       {about && <Why {...about} />}
       {mode !== 'explorer' && <Change places={places} tries={about?.tries ?? []} />}
+      {xray && <XRay />}
       {mode !== 'explorer' && <Widths />}
       {mode === 'engineer' && <Everything />}
       {about && (

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { bench, install, see, start } from './bench'
+import { pixels } from './lesson'
 
 // The Stacking view works out from the rules of CSS what is a stacking context. Here the browser is
 // asked every time: something with z-index: -1 goes behind the background of the element around the
@@ -127,14 +128,19 @@ test('z-index: 999 stays behind when the context around it is lower', async ({ p
 
 test('the order of the page decides between equals, and order can change it', async ({ page }) => {
   const markup = `<div id="row"><div id="target"></div><div id="b"></div></div>`
-  const css = `#row{display:flex} #target,#b{width:80px;height:80px;z-index:1} #b{margin-left:-40px}`
+  const css = `body{margin:0} #row{display:flex} #target,#b{width:80px;height:80px;z-index:1}
+    #target{background:#f00} #b{margin-left:-40px;background:#00f}`
   const first = await see(page, 'stacking', { html: markup, css })
   expect(first.nodes.map(({ path }) => path)).toEqual([null, '0.0', '0.1'])
   expect(first.rival).toMatchObject({ path: '0.1', front: true, agrees: true })
   const turned = `${css} #target{order:1;margin-left:-40px} #b{margin:0}`
   const after = await see(page, 'stacking', { html: markup, css: turned })
   expect(after.nodes.map(({ path }) => path)).toEqual([null, '0.1', '0.0'])
-  expect(after.rival).toMatchObject({ path: '0.1', front: false, agrees: true })
+  // Safari puts the boxes elsewhere, but paints them in the order of the HTML. Then the view says that
+  // the rules lead to something else.
+  const [row] = await pixels(page, { x: 60, y: 20, width: 1, height: 1 })
+  const front = row![0] === '0,0,255'
+  expect(after.rival).toMatchObject({ path: '0.1', front, agrees: !front })
 })
 
 test('negative, plain and positive are painted in this order', async ({ page }) => {

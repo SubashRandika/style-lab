@@ -1,0 +1,60 @@
+'use client'
+
+import Link from 'next/link'
+import { Button } from '@/components/ui/button'
+import type { Example } from '@/content/examples/schema'
+import { useExperiment, usePick } from '@/features/workspace/context'
+import { Section } from '@/features/workspace/section'
+import { isChanged } from '@/features/workspace/preview'
+
+export type About = Pick<Example, 'answer' | 'tries'> & {
+  related: { name: string; code: boolean; path: string }[]
+}
+
+/** The answer to the question of an example, and what to do to see it. */
+export function AboutExample({ answer, tries, related }: About) {
+  const pick = usePick()
+  const elements = useExperiment((state) => state.measurement!.elements)
+  const changed = useExperiment(isChanged)
+  const find = (on: string) =>
+    elements.find(({ className }) => className.split(/\s+/).includes(on.slice(1)))
+  return (
+    <>
+      <Section title="The answer">
+        {changed && <p className="mb-2">This is about the example as it starts.</p>}
+        <p className="text-fg-2">{answer}</p>
+      </Section>
+      <Section title="Try it">
+        <ol className="flex list-decimal flex-col gap-3 pl-5 marker:text-fg-2">
+          {tries.map(({ text, on }) => {
+            const element = on && find(on)
+            return (
+              <li key={text}>
+                <p className="mb-1">{text}</p>
+                {element && (
+                  <Button onPress={() => pick(element.path)}>
+                    <span>
+                      Select <span className="font-mono">{on}</span>
+                    </span>
+                  </Button>
+                )}
+              </li>
+            )
+          })}
+        </ol>
+        <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
+          {related.map(({ name, code, path }) => (
+            <Link
+              key={path}
+              href={path}
+              prefetch={false}
+              className={`${code ? 'font-mono' : ''} inline-block py-0.5 text-accent underline underline-offset-4`}
+            >
+              {name}
+            </Link>
+          ))}
+        </p>
+      </Section>
+    </>
+  )
+}

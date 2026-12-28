@@ -4,6 +4,7 @@ import { freeSpace, isImplicit, isLevel, linesOf } from '@/engines/diagnostics/g
 import type { Grid, GridAxis, GridItem, Tracks } from '@/engines/preview/messages'
 import { useExperiment } from './context'
 import { Section } from './section'
+import { Legend } from './views/legend'
 import { FREE, GAP, Swatch, Table, useNames, Value, WAYS } from './xray-parts'
 
 // The Grid X-Ray in words and numbers: everything it draws can be read here as well.
@@ -59,6 +60,7 @@ export function GridLayers() {
           cell too, but there is no element to measure, so it is not in the list.
         </p>
       )}
+      <Legend of="grid" />
     </Section>
   )
 }

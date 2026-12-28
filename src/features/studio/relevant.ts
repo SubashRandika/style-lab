@@ -64,13 +64,13 @@ export function relevant(measurement: Measurement, mode: Mode): Group[] {
     inside === 'flex',
     'It is an item of a flex container. These decide its share and its place.',
     ['flex-grow'],
-    ['flex-shrink', 'flex-basis', 'align-self', 'order'],
+    ['flex-shrink', 'flex-basis', 'align-self', 'order', 'z-index'],
   )
   add(
     inside === 'grid',
     'It is an item of a grid. These decide its place.',
     ['grid-column'],
-    ['grid-row', 'justify-self', 'align-self', 'order'],
+    ['grid-row', 'justify-self', 'align-self', 'order', 'z-index'],
   )
   add(
     tag !== 'svg',
@@ -87,13 +87,19 @@ export function relevant(measurement: Measurement, mode: Mode): Group[] {
     ['max-width'],
     ['width', 'height', 'min-height', 'box-sizing'],
   )
-  add(!table, 'What kind of box it is.', [], ['display', 'position'])
+  add(
+    !table,
+    'What kind of box it is.',
+    [],
+    ['display', 'position', ...(inline ? [] : ['overflow'])],
+  )
   add(
     /relative|absolute|fixed|sticky/.test(computed.position ?? ''),
     'It has a position of its own. These move it.',
     [],
-    ['top', 'right', 'bottom', 'left'],
+    ['top', 'right', 'bottom', 'left', 'z-index'],
   )
+  add(true, 'These decide how it is painted with the others.', [], ['opacity', 'isolation'])
 
   // A property is listed once, where it matters most.
   const seen = new Set<string>()

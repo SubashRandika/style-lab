@@ -11,7 +11,7 @@ import { FactList, type FactRow } from '@/features/reference/fact-list'
 import { Keeping } from '@/features/saved/keeping'
 import { ModeSelect } from '@/features/shell/mode-select'
 import { createExperiment, redoable, undoable, type ExperimentStore } from '@/stores/experiment'
-import { setPanel, usePreferences } from '@/stores/preferences'
+import { setPanel, setXray, usePreferences } from '@/stores/preferences'
 import { BenchContext, useBench, useExperiment, type Clicks, type Side, type View } from './context'
 import { ControlGroup, PropertyControl } from './controls'
 import type { LessonParts } from './lesson/teaching'
@@ -51,6 +51,10 @@ export type WorkspaceProps = ExperimentData & {
   savedId?: string
   /** For a component: the controls change whatever is selected, starting with this element. */
   component?: { at?: string }
+  /** Opens with the X-Ray on and this view, whatever was chosen elsewhere. */
+  show?: View
+  /** The property that the Cascade view starts with. */
+  focus?: string
   /** In place of the controls for one property. */
   inspector?: ReactNode
   arena?: Arena
@@ -97,7 +101,14 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
   })
   const [side, setSide] = useState<Side>(arena?.main ?? 'a')
   const [both, setBoth] = useState(false)
-  const [view, setView] = useState<View>(aboutItems(experiment.property) ? 'items' : 'box')
+  const [view, setView] = useState<View>(
+    page.show ?? (aboutItems(experiment.property) ? 'items' : 'box'),
+  )
+  const [focus, setFocus] = useState(page.focus ?? experiment.property)
+  const preferred = usePreferences((state) => state.xray)
+  // A page that is about a view shows it without changing what somebody prefers on the others.
+  const [own, setOwn] = useState(page.show && true)
+  const xray = own ?? preferred
   // Counted, so that starting one again brings it back into view.
   const [lessonPair, setLessonPair] = useState(0)
   const [task, setTask] = useState(0)
@@ -115,8 +126,12 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
       writes: both && b ? [a, b] : [store],
       steps: names && b ? [a, b] : [store],
       arena: names && { names, both, setBoth },
+      xray,
+      setXray: page.show ? setOwn : setXray,
       view,
       setView,
+      focus,
+      setFocus,
       clicks,
       setClicks,
       compare: {
@@ -144,7 +159,22 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
         stop: () => setTask(0),
       },
     }),
-    [experiment, scene, properties, store, a, b, side, both, names, view, clicks],
+    [
+      experiment,
+      scene,
+      properties,
+      store,
+      a,
+      b,
+      side,
+      both,
+      names,
+      xray,
+      page.show,
+      view,
+      focus,
+      clicks,
+    ],
   )
 
   // Not in the lesson text, which loads later: someone may leave before that.
@@ -294,9 +324,8 @@ function Inspector({
   lessonPair,
   task,
 }: PageProps & { lessonPair: number; task: number }) {
-  const { experiment, properties, stores } = useBench()
+  const { experiment, properties, stores, xray } = useBench()
   const mode = usePreferences((state) => state.mode)
-  const xray = usePreferences((state) => state.xray)
   const predict = usePreferences((state) => state.predict)
   const measured = useExperiment((state) => state.measurement !== undefined)
   const explorer = mode === 'explorer'

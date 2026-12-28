@@ -30,6 +30,8 @@ type State = {
   measurement: Measurement | undefined
   /** What was on screen for that measurement. It is older than the history until the preview answers. */
   measured: Source | undefined
+  /** The file for some of the X-Ray views did not arrive. */
+  incomplete: boolean
   /** The preview that shows it, while there is one. */
   frame: Connection | undefined
   /** Where somebody scrolled its page to. */
@@ -74,6 +76,7 @@ export function createExperiment(initial: Source, target: string) {
       hovered: null,
       measurement: undefined,
       measured: undefined,
+      incomplete: false,
       frame: undefined,
       scrolled: undefined,
       edit,

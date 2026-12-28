@@ -364,3 +364,23 @@ test('align-self and an auto margin say where the space went', () => {
     'Auto margins of this item took 90px of the free space.',
   )
 })
+
+test('z-index names its level only when it has one, and never as a global depth', () => {
+  const at = (position: string, inside: Measurement['inside'] = null, value = '999') =>
+    say('z-index', measured({ computed: { position, 'z-index': value } }, { inside }))
+  expect(at('relative')).toMatch(/^Its level is 999, and it only counts among its neighbours/)
+  expect(at('static', 'flex')).toMatch(/^Its level is 999/)
+  expect(at('static')).toMatch(/^It has position: static .* so it has no level\.$/)
+  expect(at('relative', null, 'auto')).toMatch(/^It has no level of its own/)
+})
+
+test('overflow and opacity say what happens to the content and the box', () => {
+  const overflow = (x: number) =>
+    say('overflow', measured({ computed: { overflow: 'hidden' }, overflow: { x, y: 0 } }))
+  expect(overflow(0)).toContain('Everything in it fits.')
+  expect(overflow(40)).toContain('40px')
+  expect(overflow(40)).not.toContain('fits.')
+  const opacity = (value: string) => say('opacity', measured({ computed: { opacity: value } }))
+  expect(opacity('0.55')).toMatch(/drawn at 55%.*stacking context/)
+  expect(opacity('1')).not.toContain('stacking context')
+})

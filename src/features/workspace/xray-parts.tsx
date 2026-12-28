@@ -12,12 +12,14 @@ export const WAYS: Record<Way, string> = {
 export const FREE = 'radial-gradient(currentColor 1px, transparent 1.4px) 0 0 / 4px 4px'
 export const GAP = 'repeating-linear-gradient(currentColor 0 1px, transparent 1px 3px)'
 
+/** In place of a pattern, for lines that are explained and not measured. */
+export const DASHED = 'dashed'
 /** A sample of a pattern in the preview, so that nobody has to tell the parts apart by colour. */
 export const Swatch = ({ color, pattern }: { color: string; pattern?: string }) => (
   <span
     aria-hidden
-    className={`mr-2 inline-block size-3 border border-current align-[-1px] ${color}`}
-    style={{ background: pattern }}
+    className={`mr-2 inline-block size-3 shrink-0 border border-current ${pattern === DASHED ? 'border-dashed' : ''} align-[-1px] ${color}`}
+    style={{ background: pattern === DASHED ? undefined : pattern }}
   />
 )
 

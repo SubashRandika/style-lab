@@ -21,6 +21,8 @@ type Props<T extends string> = {
   /** Hide the visible label only when what is chosen already makes it clear. */
   hideLabel?: boolean
   isDisabled?: boolean
+  /** The label stands before it, as in a bar. */
+  inline?: boolean
 }
 
 export function Select<T extends string>({
@@ -31,6 +33,7 @@ export function Select<T extends string>({
   code,
   hideLabel,
   isDisabled,
+  inline,
 }: Props<T>) {
   const font = code ? 'font-mono' : ''
   return (
@@ -39,7 +42,7 @@ export function Select<T extends string>({
       onChange={(next) => onChange(next as T)}
       isDisabled={isDisabled}
       aria-label={hideLabel ? label : undefined}
-      className="flex min-w-0 flex-col gap-1 data-disabled:opacity-50"
+      className={`flex min-w-0 data-disabled:opacity-50 ${inline ? 'items-center gap-2' : 'flex-col gap-1'}`}
     >
       {!hideLabel && <Label className={font}>{label}</Label>}
       <Button className="flex min-h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-control border border-control bg-bg px-2.5 text-left data-hovered:border-fg-2 data-disabled:cursor-not-allowed pointer-coarse:min-h-11">

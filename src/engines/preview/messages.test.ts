@@ -137,3 +137,44 @@ test.each([
 ])('a message with %s is ignored', (_, message) => {
   expect(readFrameMessage(message)).toBeUndefined()
 })
+
+const layer = { path: null, inside: null, why: ['root element'], z: null, top: false }
+const stacking = {
+  view: 'stacking',
+  nodes: [
+    { ...layer, rect: box.rect },
+    { ...layer, path: '0', inside: 0, z: 2, rect: box.rect },
+  ],
+  own: 1,
+  rival: { path: '1', front: true, common: 0, mine: 1, theirs: null, agrees: null },
+}
+const list = { names: ['color'], now: ['red'], plain: null, entries: [], from: null, moves: false }
+const cascade = { view: 'cascade', name: 'color', now: 'red', lists: [list], layers: [['a']] }
+
+test('what a view of the X-Ray found is accepted', () => {
+  for (const lens of [null, stacking, { ...cascade, declared: ['color'] }]) {
+    const message = { ...good, lens }
+    expect(readFrameMessage(message)).toBe(message)
+  }
+})
+
+test.each([
+  ['of an unknown view', { ...stacking, view: 'depth' }],
+  ['with the name of a built-in', { ...stacking, view: 'constructor' }],
+  ['without its parts', { view: 'position' }],
+  ['about another view', { ...stacking, view: 'overflow' }],
+  ['with a layer that does not exist', { ...stacking, own: 2 }],
+  [
+    'compared in a layer that does not exist',
+    { ...stacking, rival: { ...stacking.rival, mine: 9 } },
+  ],
+  [
+    'with layers in a circle',
+    { ...stacking, nodes: stacking.nodes.map((node) => ({ ...node, inside: 1 })) },
+  ],
+  ['without any layer', { ...stacking, nodes: [], own: 0, rival: null }],
+  ['with values that are not text', { ...cascade, declared: [{}] }],
+  ['with a missing list', cascade],
+])('an X-Ray answer %s is ignored', (_, lens) => {
+  expect(readFrameMessage({ ...good, lens })).toBeUndefined()
+})

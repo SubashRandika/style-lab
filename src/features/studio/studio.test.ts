@@ -49,6 +49,17 @@ test('what is listed depends on what the browser made of the element', () => {
   expect(list(measure('div', { display: 'none' }), 'engineer')).toEqual(['display'])
 })
 
+test('z-index is listed only where it does something', () => {
+  const z = (position: string, inside: Measurement['inside']) =>
+    list(measure('p', { display: 'block', position }, { inside }), 'experimenter').includes(
+      'z-index',
+    )
+  expect(z('static', null)).toBe(false)
+  expect(z('relative', null)).toBe(true)
+  expect(z('static', 'flex')).toBe(true)
+  expect(z('static', 'grid')).toBe(true)
+})
+
 test('Explorer lists fewer, and nothing is listed twice', () => {
   const one = measure('p', { display: 'grid' }, { inside: 'flex', hasText: true }, [1, 1, 1, 1])
   const few = list(one, 'explorer')

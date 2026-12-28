@@ -22,6 +22,7 @@ type Condition =
         | 'no-grid-parent'
         | 'fits'
         | 'one-line'
+        | 'not-positioned'
     }
 type Rule = {
   id: string
@@ -59,6 +60,7 @@ const applies = (when: Condition, measurement: Measurement) => {
       'no-flex-parent': () => measurement.itemOf === null && !inGrid,
       'no-grid-parent': () => !inGrid && targetGrid?.path !== target.path,
       fits: () => (findItem(measurement.around, target.path)?.line.room ?? -1) >= 0,
+      'not-positioned': () => target.computed.position === 'static' && measurement.inside === null,
       'one-line': () =>
         /flex/.test(target.computed.display ?? '') && target.computed['flex-wrap'] === 'nowrap',
     }[when.what]()

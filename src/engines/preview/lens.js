@@ -65,8 +65,8 @@ var stylelabLens = (/** @type {any} */ tools) => {
   /**
    * Browsers do not agree about these declarations, so the one in use is asked: a box gets the
    * declaration, and something inside it goes behind everything and to the corner. If it is still
-   * in front of the box, the box is a stacking context. If it is at the corner of the box, the box is
-   * what it is positioned against.
+   * in front of what is around the box, the box is a stacking context. If it is at the corner of the
+   * box, the box is what it is positioned against.
    */
   const ask = (/** @type {string} */ declaration) => {
     const known = asked.get(declaration)
@@ -77,16 +77,17 @@ var stylelabLens = (/** @type {any} */ tools) => {
       return parent.appendChild(div)
     }
     const page = make(root, 'position:fixed;inset:0;z-index:2147483647')
-    const box = make(page, `margin:9px;width:9px;height:9px;${declaration}`)
+    const around = make(page, 'margin:9px;width:9px;height:9px')
+    const box = make(around, `width:9px;height:9px;${declaration}`)
     const inside = make(box, 'position:absolute;left:0;top:0;width:30px;height:30px;z-index:-1')
     const order = document.elementsFromPoint(13, 13)
     const answer = {
-      context: order.indexOf(inside) < order.indexOf(box),
+      context: order.indexOf(inside) < order.indexOf(around),
       block: rectOf(inside).x > 5,
     }
     page.remove()
     // Behind an open dialog nothing can be hit, so there is no answer now.
-    if (order.includes(inside) && order.includes(box)) asked.set(declaration, answer)
+    if (order.includes(inside) && order.includes(around)) asked.set(declaration, answer)
     return answer
   }
 
@@ -134,16 +135,7 @@ var stylelabLens = (/** @type {any} */ tools) => {
     ])
       for (const declaration of isOn(name, off)) {
         // Text-level boxes ignore most of these.
-        const counts = isBox
-          ? declaration
-          : name === 'will-change'
-            ? declaration.replace(
-                /\b(transform|translate|rotate|scale|perspective|offset)[\w-]*/g,
-                'top',
-              )
-            : name === 'view-transition-name' && declaration
-        if (!counts) continue
-        const answer = ask(counts)
+        const answer = ask(isBox ? declaration : `display:inline;${declaration}`)
         if (answer.context) context.push(declaration)
         if (answer.block) block.push(declaration)
       }
@@ -353,6 +345,7 @@ var stylelabLens = (/** @type {any} */ tools) => {
           .join('')
     const moved = home && (Math.abs(home.x - rect.x) >= 0.5 || Math.abs(home.y - rect.y) >= 0.5)
     const html =
+      outline(rect, `1.5px solid ${CONTENT}`) +
       (block
         ? part(
             'block',
@@ -365,8 +358,7 @@ var stylelabLens = (/** @type {any} */ tools) => {
             `<div style="${at(home)}border:1.5px dotted ${AXIS};background:${FREE[2]}"></div>${tag(home, AXIS, outside ? 'without position' : 'its own place')}`,
           )
         : '') +
-      part('offsets', lines) +
-      outline(rect, `1.5px solid ${CONTENT}`)
+      part('offsets', lines)
     return { data, html }
   }
   const SIDES = ['top', 'right', 'bottom', 'left']
@@ -548,6 +540,7 @@ var stylelabLens = (/** @type {any} */ tools) => {
         (mine.includes(node) || node.inside === last.inside || node.inside === last),
     )
     const html =
+      outline(rectOf(selected), `1.5px solid ${AXIS}`) +
       part(
         'contexts',
         near
@@ -573,8 +566,7 @@ var stylelabLens = (/** @type {any} */ tools) => {
                 true,
               ),
           )
-        : '') +
-      outline(rectOf(selected), `1.5px solid ${AXIS}`)
+        : '')
     return { data, html }
   }
 
@@ -612,7 +604,7 @@ var stylelabLens = (/** @type {any} */ tools) => {
     const left = back ? element.scrollLeft + most.x : element.scrollLeft
     const room = [element.scrollTop, most.x - left, most.y - element.scrollTop, left].map(
       (size, side) =>
-        isInline || !scrolls(side % 2 ? style.overflowX : style.overflowY)
+        isInline || !/auto|scroll/.test(side % 2 ? style.overflowX : style.overflowY)
           ? 0
           : Math.max(0, round(size)),
     )
@@ -1090,6 +1082,7 @@ var stylelabLens = (/** @type {any} */ tools) => {
     }
     const page = `${innerWidth}px wide`
     const html =
+      outline(rectOf(element), `1.5px solid ${CONTENT}`) +
       part(
         'breakpoints',
         breakpoints
@@ -1111,8 +1104,7 @@ var stylelabLens = (/** @type {any} */ tools) => {
           )
           .join(''),
       ) +
-      part('page', label(innerWidth - widthOf(page) / 2, 9, CONTENT, page)) +
-      outline(rectOf(element), `1.5px solid ${CONTENT}`)
+      part('page', label(innerWidth - widthOf(page) / 2, 9, CONTENT, page))
     return { data, html }
   }
 

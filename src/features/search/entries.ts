@@ -4,6 +4,8 @@ import { comparisonPath } from '@/content/comparisons/path'
 import { components, studio } from '@/content/components'
 import { componentPath } from '@/content/components/path'
 import { features, lessonByFact } from '@/content/curriculum'
+import { examples, gallery } from '@/content/examples'
+import { examplePath } from '@/content/examples/path'
 import { experiments } from '@/content/experiments'
 import { experimentPath } from '@/content/experiments/path'
 import { properties } from '@/content/experiments/properties'
@@ -116,6 +118,15 @@ export const entries: Entry[] = [
     // Nobody types this for anything else.
     best: [`${a.name} vs ${b.name}`, `${b.name} vs ${a.name}`].map((one) => one.toLowerCase()),
   })),
+  ...examples.map((one): Entry => ({
+    id: `example:${one.id}`,
+    path: examplePath(one.id),
+    title: one.title,
+    detail: gallery.title,
+    words: `${one.keywords} ${one.summary} x-ray ${one.view}`,
+    weight: 1.2,
+  })),
+  page('/studios/x-ray', gallery.title, 'xray inspect debug devtools stacking context cascade why'),
   page('/studios/compare', arena.title, 'compare versus vs difference between side by side'),
   page('/studios/components', studio.title, 'components library examples'),
   ...navigation.map(({ path, title }) => page(path, title, path === '/' ? 'home start' : '')),

@@ -4,6 +4,7 @@ import { besides, changeIn, isLevel, leftOver, sizeOf } from '@/engines/diagnost
 import type { Flex, FlexLine } from '@/engines/preview/messages'
 import { useExperiment } from './context'
 import { Section } from './section'
+import { Legend } from './views/legend'
 import { FREE, GAP, Swatch, Table, useNames, Value, WAYS } from './xray-parts'
 
 // The Flexbox X-Ray in words and numbers: everything it draws can be read here as well.
@@ -43,6 +44,7 @@ export function FlexLayers() {
             />
           ))}
           <Gaps flex={flex} />
+          <Legend of="flex" />
         </>
       ) : (
         <p>

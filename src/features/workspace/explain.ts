@@ -501,6 +501,38 @@ export function explain(property: string, control: Control, measurement: Measure
         px(rect.height),
         ', padding included.',
       ]
+    case 'z-index':
+      if (computed.position === 'static' && !measurement.inside)
+        return [
+          'It has position: static and no flex or grid container around it, so it has no level.',
+        ]
+      return value === 'auto'
+        ? ['It has no level of its own. The X-Ray for stacking shows what it is painted with.']
+        : [
+            'Its level is ',
+            raw(value),
+            ', and it only counts among its neighbours in the same stacking context. The X-Ray for stacking shows them.',
+          ]
+    case 'isolation':
+      return [note ?? '', ' Nothing has moved: the box is ', ...size, '.']
+    case 'opacity':
+      return Number(value) < 1
+        ? [
+            'The element and everything in it are drawn at ',
+            raw(`${Math.round(Number(value) * 100)}%`),
+            '. Below 100% it is a stacking context, so what is inside stays together. The box is still ',
+            ...size,
+            '.',
+          ]
+        : ['It hides nothing of what is behind it through transparency. The box is ', ...size, '.']
+    case 'overflow':
+      return [
+        note ?? '',
+        ...(sticksOut.length ? sticksOut : [' Everything in it fits.']),
+        ' The box is ',
+        ...size,
+        '.',
+      ]
     case 'position':
       return [
         `${note ?? ''} The box is `,
