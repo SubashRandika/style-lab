@@ -2,9 +2,9 @@
 
 Read this first when starting a new session.
 
-**Now:** Phase 7 (Grid) is finished on the branch `phase-7-grid`. It completes the first usable version (MVP).
+**Now:** Phase 7 (Grid) is approved and on `main`, which completes the first usable version (MVP). Two changes the owner asked for afterwards are finished on the branch `phase-7-follow-ups`: topics that open and close in the curriculum, and coloured code in the code panel.
 
-**Waiting for:** the owner's review of Phase 7, and the pull request from `phase-7-grid` into `main`. Phase 8 (Real-World Studio) needs a plan and approval first.
+**Waiting for:** the pull request from `phase-7-follow-ups` into `main`, and the owner's approval of the Phase 8 plan (Real-World Studio).
 
 | Phase                                  | Status              | Date       |
 | -------------------------------------- | ------------------- | ---------- |
@@ -15,7 +15,7 @@ Read this first when starting a new session.
 | 4 CSS experiment and preview engine    | Approved, on `main` | 2026-12-27 |
 | 5 Box model learning module            | Approved, on `main` | 2026-12-27 |
 | 6 Flexbox learning module              | Approved, on `main` | 2026-12-27 |
-| 7 Grid learning module                 | Finished, in review | 2026-12-28 |
+| 7 Grid learning module                 | Approved, on `main` | 2026-12-28 |
 | 8 to 20                                | Not started         |            |
 
 ## Still open

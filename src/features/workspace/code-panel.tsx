@@ -1,11 +1,12 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Tabs } from '@/components/ui/tabs'
 import { isComplete, readValue, rulesFor } from '@/engines/css/source'
 import { useBench, useExperiment, useSource } from './context'
 import { CodeEditor } from './editor/code-editor'
+import { Highlighted } from './highlighted'
 import { COMPUTED, elementName } from './preview'
 
 export function CodePanel() {
@@ -52,14 +53,22 @@ function Source({ language }: { language: 'css' | 'html' }) {
       {editing ? (
         <CodeEditor language={language} />
       ) : (
-        <pre className={block}>{language === 'css' ? <Marked css={source} /> : source}</pre>
+        <pre className={block}>
+          {language === 'css' ? (
+            <Marked css={source} />
+          ) : (
+            <Highlighted code={source} language="html" />
+          )}
+        </pre>
       )}
       {language === 'css' && (
         <details>
           <summary className="cursor-pointer text-fg-2 pointer-coarse:min-h-11">
             Styles of the page around it
           </summary>
-          <pre className={`${block} mt-2 text-fg-2`}>{scene.base}</pre>
+          <pre className={`${block} mt-2`}>
+            <Highlighted code={scene.base} language="css" />
+          </pre>
         </details>
       )}
     </div>
@@ -67,22 +76,14 @@ function Source({ language }: { language: 'css' | 'html' }) {
 }
 
 /** Marks the declaration the experiment is about. */
-function Marked({ css }: { css: string }): ReactNode {
+function Marked({ css }: { css: string }) {
   const { scene, properties } = useBench()
   const { property } = properties[0]!
-  if (!isComplete(css)) return css
   const value = readValue(css, scene.target, property, () => true)
   const found = rulesFor(css, scene.target)
     .flatMap((rule) => rule.declarations)
     .findLast((one) => one.property === property && one.value === value)
-  if (!found) return css
-  return (
-    <>
-      {css.slice(0, found.start)}
-      <mark className="bg-transparent text-accent">{css.slice(found.start, found.end)}</mark>
-      {css.slice(found.end)}
-    </>
-  )
+  return <Highlighted code={css} language="css" marked={isComplete(css) ? found : undefined} />
 }
 
 function Computed() {

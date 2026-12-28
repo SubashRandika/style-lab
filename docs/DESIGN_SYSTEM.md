@@ -49,6 +49,19 @@ The dark values you supplied are unchanged. I added `bench`, `on-accent`, `contr
 
 **Contrast, calculated for each token on `bg`, `surface-1` and `surface-2`:** the lowest text result is 4.69:1 (`measure`, light) against a 4.5:1 requirement. The lowest control border is 3.15:1 against 3:1. `line` is below 3:1 in both themes, so it must never be the only sign that something is a control.
 
+### Code
+
+The code panel and the editor use the same four colours. Comments and punctuation use `fg-2`, everything else `fg`. They are tokens of their own, so they can change without changing an X-Ray layer.
+
+| Token           | Dark      | Light     | Use                              |
+| --------------- | --------- | --------- | -------------------------------- |
+| `code-name`     | `#D9A4EA` | `#7A2E8E` | Selectors, at-rules and tags     |
+| `code-property` | `#7DB4F0` | `#1D5FA8` | Properties and attributes        |
+| `code-value`    | `#F0A46B` | `#9A450A` | Values in CSS                    |
+| `code-string`   | `#8CCB7E` | `#2C6620` | Quoted text and attribute values |
+
+The declaration a lesson is about is bold on `surface-2`, so it does not depend on colour.
+
 ### Box model layers
 
 These follow the familiar browser developer tools colours, so what learners see here carries over to real debugging. Layers also carry a text label.
