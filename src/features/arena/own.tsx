@@ -31,7 +31,7 @@ export function OwnComparison({ work, savedId, at, places }: Props) {
   return (
     <Arena
       title={`${title}, before and after`}
-      summary="Before is the original. After is your own work, and what you change in it here is kept as your work there too."
+      summary="Before starts as the original. After is your own work, and what you change in it here is kept as your work there too."
       data={{ ...data, properties }}
       b={data.experiment.css}
       names={names}

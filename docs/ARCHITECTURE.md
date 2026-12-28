@@ -176,7 +176,7 @@ Each layer has a pattern of its own, a solid edge, and numbers where there is ro
 ## Persistence
 
 - IndexedDB through `idb` for experiments, history and progress. `localStorage` for theme, mode and panel sizes.
-- Work in progress is kept 300 ms after each change, one record per property, shared by the lesson and the lab. A named copy is a record of its own (`src/stores/saved.ts`).
+- Work in progress is kept 300 ms after each change, one record per property, shared by the lesson and the lab. A named copy is a record of its own (`src/stores/saved.ts`). A comparison keeps its second side in the same record (`other`). The field may be missing, so older records open without a new version.
 - A closing page cannot wait for IndexedDB. So each change is first written to `localStorage`, and removed when IndexedDB has it. What is left over is saved on the next visit.
 - Every record carries a schema version and is checked when it is read. Damaged records are ignored. There is one version so far; later migrations are pure functions tested against stored records of each old version.
 - Imported files (Phase 17) are size-limited, validated, and rejected as a whole with a reason if invalid.
@@ -301,5 +301,19 @@ After Phase 7, four times slower but **on battery**, so compare rows of this tab
 | The same, X-Ray shown                       | 2    | 227 to 264 ms | 267 to 320 ms |
 
 The 150 ms is the first run. The other three stayed at or below 109 ms. So the same change is as fast as before. A Grid layout with the track editor open is much slower: the preview needs about 19 ms of it, and most of the rest is the editor, which draws every column again. With the editor closed the median was 85 to 123 ms, from one run of 25 changes for each mode (K-19).
+
+After Phase 9, four times slower, on mains power and on a quiet computer. The versions took turns, with 20 changes in each run:
+
+| Version                                     | Runs | Median        | p95           |
+| ------------------------------------------- | ---- | ------------- | ------------- |
+| Phase 8                                     | 3    | 62 to 66 ms   | 76 to 88 ms   |
+| Phase 9                                     | 3    | 53 to 58 ms   | 64 to 73 ms   |
+| Phase 8, a Grid layout with the editor open | 3    | 104 to 161 ms | 113 to 267 ms |
+| Phase 9, a Grid layout with the editor open | 3    | 94 to 145 ms  | 101 to 198 ms |
+| Phase 8, in the Studio                      | 6    | 119 to 127 ms | 131 to 148 ms |
+| Phase 9, in the Studio                      | 6    | 122 to 134 ms | 132 to 160 ms |
+| Phase 9, on both sides of a comparison      | 3    | 116 to 122 ms | 140 to 157 ms |
+
+Nothing was made faster on purpose, so read the small differences as noise. The Studio had not been measured before, and misses the target (K-25).
 
 The margin is small. It was reached by letting each control listen to its own value only; a control that listens to the whole CSS text draws again on every change.
