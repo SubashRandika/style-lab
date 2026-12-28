@@ -59,11 +59,13 @@
   host.style.cssText =
     'all:initial!important;position:fixed!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;pointer-events:none!important;overflow:hidden!important;background:none!important;border:0!important'
   const shadow = host.attachShadow({ mode: 'closed' })
+  /** Leaves out the parts of a drawing that somebody turned off. */
+  const hiding = document.createElement('style')
   const overlay = document.createElement('div')
   /** The element under the pointer, before it is selected. */
   const hovered = document.createElement('div')
   const numbered = document.createElement('div')
-  shadow.append(numbered, overlay, hovered)
+  shadow.append(hiding, numbered, overlay, hovered)
 
   /** @param {Element} element */
   const removeUnsafe = (element) => {
@@ -843,6 +845,9 @@
   ) =>
     `<div style="position:absolute;left:${x}px;top:${y}px;transform:translate(-50%,-50%);padding:0 3px;border-radius:2px;font:600 11px/13px ui-monospace,Consolas,monospace;white-space:nowrap;background:#ffffffe6;color:${color};${style}">${text}</div>`
   const widthOf = (/** @type {string} */ text) => text.length * 7 + 6
+  /** A piece of a drawing that can be turned off by its name. */
+  const part = (/** @type {string} */ name, /** @type {string} */ html) =>
+    `<div data-part="${name}">${html}</div>`
 
   /** One layer: its pattern, its edge, and the size of every side that has room for a number. */
   const layer = (
@@ -872,7 +877,10 @@
       const centre = edge + ((side === 1 || side === 2 ? 1 : -1) * size) / 2
       return flat ? label(middle[0], centre, color, text) : label(centre, middle[1], color, text)
     })
-    return `<div style="${at(filled)}background:${pattern};clip-path:path(evenodd,'${hole}')"></div><div style="${at(outer)}border:1px solid ${color}"></div>${labels.join('')}`
+    return part(
+      name,
+      `<div style="${at(filled)}background:${pattern};clip-path:path(evenodd,'${hole}')"></div><div style="${at(outer)}border:1px solid ${color}"></div>${labels.join('')}`,
+    )
   }
 
   /** Every line is where the browser says the edge is, so all of them are solid. */
@@ -898,15 +906,10 @@
         ),
         padding,
       ),
-      `<div style="${at(content)}border:1px solid ${CONTENT};background:#1d5fa81a"></div>`,
-      fits
-        ? label(
-            content.x + content.width - width / 2,
-            content.y + content.height - 7,
-            CONTENT,
-            text,
-          )
-        : '',
+      part(
+        'content',
+        `<div style="${at(content)}border:1px solid ${CONTENT};background:#1d5fa81a"></div>${fits ? label(content.x + content.width - width / 2, content.y + content.height - 7, CONTENT, text) : ''}`,
+      ),
     ].join('')
   }
 
@@ -921,7 +924,10 @@
     const long = `${name} ${short(size)}`
     const text = widthOf(long) < box.width ? long : `${short(size)}`
     const fits = widthOf(text) < box.width && box.height > 13
-    return `<div style="${at(box)}background:${pattern}"></div>${fits ? label(box.x + box.width / 2, box.y + box.height / 2, color, text) : ''}`
+    return part(
+      name,
+      `<div style="${at(box)}background:${pattern}"></div>${fits ? label(box.x + box.width / 2, box.y + box.height / 2, color, text) : ''}`,
+    )
   }
 
   /**
@@ -973,7 +979,10 @@
       level ? `${along} ${beside + side}` : `${beside + side} ${along}`
     const middle = (from + to) / 2
     const text = widthOf(name) + 24 < to - from ? name : ''
-    return `<svg style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible"><path d="M${point(tail, 0)}L${point(tip, 0)}" stroke="${AXIS}" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M${point(tip, 0)}L${point(tip + back, -4)}L${point(tip + back, 4)}Z" fill="${AXIS}"/></svg>${text && label(level ? middle : beside, level ? beside : middle, AXIS, text, level ? '' : 'writing-mode:vertical-rl;')}`
+    return part(
+      'axes',
+      `<svg style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible"><path d="M${point(tail, 0)}L${point(tip, 0)}" stroke="${AXIS}" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M${point(tip, 0)}L${point(tip + back, -4)}L${point(tip + back, 4)}Z" fill="${AXIS}"/></svg>${text && label(level ? middle : beside, level ? beside : middle, AXIS, text, level ? '' : 'writing-mode:vertical-rl;')}`,
+    )
   }
 
   /** Measured edges are solid. Only the axes are dashed. */
@@ -1011,16 +1020,16 @@
               place(from, size, start, end - start),
             )
           : '',
-        across ? `<div style="${at(whole)}border:1px solid ${LINE}"></div>` : '',
+        across ? part('lines', `<div style="${at(whole)}border:1px solid ${LINE}"></div>`) : '',
         ...items.map(({ rect, margin, base }) => {
           const change = round(rect[length] - base)
           // One decimal is enough here. The table beside the preview has the exact sizes.
           const text = `${short(rect[length])}${change ? ` (${change > 0 ? '+' : ''}${short(change)})` : ''}`
           const fits = widthOf(text) < rect.width
-          return `${layer(LAYERS[0], rect, margin)}<div style="${at(rect)}border:1.5px solid ${CONTENT}"></div>${fits ? label(rect.x + rect.width / 2, rect.y + rect.height, CONTENT, text) : ''}`
+          return `${layer(LAYERS[0], rect, margin)}<div style="${at(rect)}border:1.5px solid ${CONTENT}"></div>${fits ? part('sizes', label(rect.x + rect.width / 2, rect.y + rect.height, CONTENT, text)) : ''}`
         }),
         across && lines.length > 1
-          ? label(whole.x + whole.width - 24, whole.y, LINE, `line ${index + 1}`)
+          ? part('lines', label(whole.x + whole.width - 24, whole.y, LINE, `line ${index + 1}`))
           : '',
       ].join('')
     })
@@ -1090,7 +1099,7 @@
         const sides = across ? '0 1px' : '1px 0'
         return `<div style="${at(area(track.start, track.size))}border:solid ${LINE};border-width:${sides};background:${asked ? 'none' : IMPLICIT}"></div>`
       })
-      return spaces + edges.join('')
+      return spaces + part('tracks', edges.join(''))
     }
     /** The numbers of the lines on one side of the grid, and the sizes of the tracks on the other. */
     const marks = (/** @type {Axis} */ axis) => {
@@ -1123,7 +1132,7 @@
           ? label(middle, rect.y + rect.height + 9, CONTENT, text)
           : label(right, middle, CONTENT, text)
       })
-      return [...numbers, ...sizes].join('')
+      return part('numbers', [...numbers, ...sizes].join(''))
     }
     const boxOf = (/** @type {{columns: number[], rows: number[]}} */ one) =>
       place(
@@ -1145,7 +1154,10 @@
         const box = boxOf(area)
         const text = area.name.slice(0, 30)
         const fits = widthOf(text) < box.width
-        return `<div style="${at(box)}border:2.5px solid ${LINE}"></div>${fits ? label(box.x + widthOf(text) / 2 + 3, box.y + 9, LINE, escape(text)) : ''}`
+        return part(
+          'areas',
+          `<div style="${at(box)}border:2.5px solid ${LINE}"></div>${fits ? label(box.x + widthOf(text) / 2 + 3, box.y + 9, LINE, escape(text)) : ''}`,
+        )
       }),
       marks(h),
       marks(v),
@@ -1181,7 +1193,22 @@
     script.remove()
     const start = /** @type {any} */ (window).stylelabLens
     if (typeof start !== 'function') return
-    lens = start({ window })
+    lens = start({
+      ...{
+        rectOf,
+        pathOf,
+        measure,
+        containerOf,
+        isFlex,
+        isGrid,
+        whileForced,
+        axesOf,
+        round,
+        styles,
+      },
+      ...{ at, around, label, widthOf, part, escape, LINE, CONTENT, FREE, AXIS },
+      shown: () => shown,
+    })
     report()
   }
 
@@ -1247,7 +1274,7 @@
     })
     number()
     // Drawn last: a change between two measurements would make the browser lay out the page again.
-    // Only numbers, names from this file and escaped names go into this HTML.
+    // Only numbers, names from our two files and escaped names go into this HTML.
     // An element without a box, as with display: none, has nothing to draw around.
     overlay.innerHTML =
       !chosen || chosen.undrawable === 'none'
@@ -1256,9 +1283,10 @@
           ? flexRay(flex)
           : grid
             ? gridRay(grid)
-            : shown.xray && (shown.xray === 'box' || !container) && !chosen.undrawable
+            : (shown.xray === 'box' || (shown.xray === 'items' && !container)) && !chosen.undrawable
               ? xray(chosen)
-              : `<div style="${at(around(chosen.rect, [4, 4, 4, 4]))}border:1.5px dashed ${OUTLINE}"></div>`
+              : seen?.html ||
+                `<div style="${at(around(chosen.rect, [4, 4, 4, 4]))}border:1.5px dashed ${OUTLINE}"></div>`
   }
 
   const hover = (/** @type {Element | undefined} */ element) => {
@@ -1278,6 +1306,8 @@
     (message.xray === null || isText(message.xray)) &&
     [undefined, 'select', 'use'].includes(message.clicks) &&
     typeof message.around === 'boolean' &&
+    (message.hidden === undefined ||
+      (Array.isArray(message.hidden) && message.hidden.every(isText))) &&
     Array.isArray(message.properties) &&
     message.properties.every(isText) &&
     Array.isArray(message.declarations) &&
@@ -1289,6 +1319,9 @@
     if (!isShow(message)) return
     const previous = shown
     shown = message
+    hiding.textContent = (message.hidden ?? [])
+      .map((/** @type {string} */ name) => `[data-part="${CSS.escape(name)}"]{display:none}`)
+      .join('')
     if (styles.base.textContent !== message.base) styles.base.textContent = message.base
     hover(undefined)
     if (previous?.html !== message.html) setHtml(message.html)

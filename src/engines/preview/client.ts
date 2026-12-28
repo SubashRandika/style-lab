@@ -1,4 +1,4 @@
-import { readFrameMessage, type Measurement, type Show } from './messages'
+import { lenses, readFrameMessage, type Measurement, type Show } from './messages'
 
 /** Never add allow-same-origin: with allow-scripts it would let the content leave its sandbox. */
 export const SANDBOX = 'allow-scripts'
@@ -7,11 +7,26 @@ export const PREVIEW_PATH = '/preview'
 const PATIENCE = 2000
 const ATTEMPTS = 2
 
+/** The second script, kept once it is here. After a failure the next view asks again. */
+let loading: Promise<string> | undefined
+const loadLens = () =>
+  (loading ??= fetch('/preview/lens')
+    .then((response) => {
+      if (!response.ok) throw new Error(`The X-Ray script answered ${response.status}.`)
+      return response.text()
+    })
+    .catch((error: unknown) => {
+      loading = undefined
+      throw error
+    }))
+
 type Handlers = {
   /** Also says what was on screen when it was measured. */
   onMeasured: (measurement: Measurement, shown: Show) => void
   onPicked: (path: string) => void
   onScrolled?: (x: number, y: number) => void
+  /** The view that was asked for needs a file that did not arrive. */
+  onMissing?: () => void
   /** The frame keeps failing to answer. restart() tries again. */
   onLost: () => void
 }
@@ -23,6 +38,8 @@ export function connectPreview(frame: HTMLIFrameElement, handlers: Handlers) {
   let port: MessagePort | undefined
   let state: Show | undefined
   let id = 0
+  /** The port whose frame has the second script. */
+  let equipped: MessagePort | undefined
   let failures = 0
   let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -46,6 +63,19 @@ export function connectPreview(frame: HTMLIFrameElement, handlers: Handlers) {
     if (!port || !state) return
     port.postMessage({ type: 'show', id: ++id, ...state })
     wait()
+    if (lenses.some((view) => view === state!.xray)) void equip(port)
+  }
+
+  /** The page is shown at once. The frame reports again when it has the script. */
+  async function equip(to: MessagePort) {
+    if (equipped === to) return
+    equipped = to
+    try {
+      to.postMessage({ type: 'lens', code: await loadLens() })
+    } catch {
+      equipped = undefined
+      handlers.onMissing?.()
+    }
   }
 
   function receive({ data }: MessageEvent) {

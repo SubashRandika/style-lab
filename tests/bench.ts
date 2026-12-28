@@ -1,12 +1,16 @@
 import { expect, type Page } from '@playwright/test'
-import type { Measurement, View } from '../src/engines/preview/messages'
+import { readFrameMessage } from '../src/engines/preview/messages'
+import type { Lens, Measurement, Seen, View } from '../src/engines/preview/messages'
 
 type Content = {
   html?: string
   base?: string
   css?: string
   target?: string
+  selected?: string
   xray?: View | null
+  focus?: string
+  hidden?: string[]
   around?: boolean
   all?: boolean
   declarations?: { name: string; value: string }[]
@@ -42,7 +46,10 @@ export async function start(page: Page) {
       base = '',
       css = '',
       target = '#target',
+      selected = null,
       xray = null,
+      focus,
+      hidden,
       around = false,
       all = false,
       declarations = [],
@@ -56,8 +63,10 @@ export async function start(page: Page) {
           html,
           css,
           target,
-          selected: null,
+          selected,
           xray,
+          focus,
+          hidden,
           around,
           all,
           properties: [
@@ -89,6 +98,13 @@ export const install = (page: Page, code?: string) =>
     const text = own ?? (await (await fetch('/preview/lens')).text())
     ;(window as unknown as Host).install(text)
   }, code)
+/** What one view of the second script says about an element, after the check that the app makes. */
+export async function see<V extends Lens>(page: Page, view: V, content: Omit<Content, 'xray'>) {
+  const answer = await show(page, { ...content, xray: view })
+  const message = readFrameMessage(answer) as Measurement | undefined
+  expect(message, 'the app accepts the answer').toBeDefined()
+  return message!.lens as Extract<Seen, { view: V }>
+}
 export const bench = (page: Page) => page.frameLocator('#bench')
 
 /** Writes straight into the database of the browser, like an earlier version or a stranger. */

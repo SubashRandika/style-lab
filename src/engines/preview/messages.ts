@@ -18,6 +18,10 @@ export type Show = {
    * grid container it belongs to arranges its items. Without such a container, its layers.
    */
   xray: View | null
+  /** For the Cascade view: the property it is about. */
+  focus?: string
+  /** Names of the parts of the drawing that are turned off. */
+  hidden?: string[]
   /** Whether to measure the flex container that the target is an item of, or the grid it is or is in. */
   around: boolean
   /** Computed values to read. */
@@ -142,6 +146,148 @@ export type Grid = {
   loose: boolean
   items: GridItem[]
 }
+/** What an element is positioned against, and where it would be without that. */
+export type Position = {
+  view: 'position'
+  kind: string
+  /** Whether it floats. */
+  float: boolean
+  rect: Rect
+  /** The box it is positioned against, as measured. Null when that cannot be found out. */
+  block: Rect | null
+  /** Whose box that is, and the declaration that makes it so. Follows from the CSS. */
+  owner: {
+    path: string | null
+    why: string
+    to: 'element' | 'window' | 'page' | 'flow'
+    /** Whether the measured box is the one of this element. */
+    agrees: boolean
+  }
+  /** Where it is with position: static. */
+  home: Rect | null
+  /** From the edges of the box to its margin edges. */
+  offsets: Sides | null
+  sticky: {
+    /** What has to scroll. Null for the page. */
+    to: string | null
+    sides: string[]
+    scrolls: boolean
+    travel: { x: number; y: number }
+  } | null
+  /** Other elements that are out of the flow. */
+  others: { path: string; kind: string }[]
+}
+/** One stacking context, or one positioned element without a context of its own. */
+export type Layer = {
+  /** Null for the root element. */
+  path: string | null
+  /** Index of the stacking context it is painted in. */
+  inside: number | null
+  /** Why it is a stacking context. Empty when it is not one. */
+  why: string[]
+  /** The z-index that counts, or null for auto. */
+  z: number | null
+  top: boolean
+  rect: Rect
+}
+export type Stacking = {
+  view: 'stacking'
+  /** Each one before what is in it, and all in it from the back to the front. */
+  nodes: Layer[]
+  /** The one the selected element is painted in or with. */
+  own: number
+  /** Something that lies over or under the selected element, as the browser paints them. */
+  rival: {
+    path: string
+    /** Whether it is in front of the selected element. */
+    front: boolean
+    /** The context where the two are compared, and what is compared there. */
+    common: number
+    mine: number | null
+    theirs: number | null
+    /** Whether the CSS rules lead to the same order. Null when they do not decide it alone. */
+    agrees: boolean | null
+  } | null
+}
+/** One declaration of a property for an element. */
+export type Declared = {
+  selector: string
+  /** The selectors of the list that match, without nesting. */
+  parts: string[]
+  layer: string[]
+  /** How many steps up the root of its @scope is, or null without one. */
+  near: number | null
+  within: string
+  own: boolean
+  /** Place in the code. */
+  order: number
+  inline: boolean
+  /** As written, for all the names together. */
+  value: string
+  important: boolean
+  /** What the browser uses for each name when it has to take this one. Null when it cannot be asked. */
+  gives: string[] | null
+}
+export type CascadeList = {
+  /** The properties this is true for: one, or parts of a shorthand. */
+  names: string[]
+  /** What the browser uses, for each name. */
+  now: string[]
+  /** The same without any of these rules. */
+  plain: string[] | null
+  entries: Declared[]
+  /** The element around it that the value is inherited from. */
+  from: { path: string; now: string[]; entries: Declared[] } | null
+  /** Whether an animation or a transition sets it at the moment. */
+  moves: boolean
+}
+export type Cascade = {
+  view: 'cascade'
+  name: string
+  now: string
+  lists: CascadeList[]
+  /** In the order in which the code names them. */
+  layers: string[][]
+  declared: string[]
+}
+export type Overflow = {
+  view: 'overflow'
+  x: string
+  y: string
+  cuts: [x: boolean, y: boolean]
+  rect: Rect
+  /** Where things are cut off: inside the borders. */
+  box: Rect
+  /** Everything inside, also what is out of sight. */
+  size: { width: number; height: number }
+  /** How far it can scroll to each side from here. */
+  room: Sides
+  out: { path: string; by: Sides }[]
+  more: number
+  /** The first element around it that hides a part of it. */
+  cut: { path: string; by: Sides; scrolls: boolean } | null
+  /** Whether it is its own text that sticks out. */
+  text: boolean
+  /** How far the whole page is larger than the window. */
+  page: { x: number; y: number }
+}
+export type Responsive = {
+  view: 'responsive'
+  width: number
+  height: number
+  breakpoints: number[]
+  conditions: { kind: 'media' | 'container'; text: string; on: boolean; rules: number }[]
+  containers: {
+    path: string
+    type: string
+    name: string
+    width: number
+    height: number
+    /** Whether it is the closest one around the selected element. */
+    nearest: boolean
+  }[]
+}
+export type Seen = Position | Stacking | Cascade | Overflow | Responsive
 export type FrameElement = { path: string; tag: string; className: string; text: string }
 export type Measurement = {
   type: 'measured'
@@ -170,7 +316,7 @@ export type Measurement = {
   flex: Flex | null
   grid: Grid | null
   /** What the open view of the second script found. */
-  lens?: { view: Lens } | null
+  lens?: Seen | null
   /** The grid that the target is or is an item of, when asked for and when it can be measured. */
   targetGrid: Grid | null
   /** Address of the flex container that the target is an item of. */
@@ -290,6 +436,118 @@ const grid = object({
     }),
   ),
 })
+const index = (value: unknown) => Number.isInteger(value) && (value as number) >= 0
+const size = object({ width: number, height: number })
+const two = object({ x: number, y: number })
+const entries = list(
+  object({
+    selector: text,
+    parts: list(text),
+    layer: list(text),
+    near: orNull(number),
+    within: text,
+    own: flag,
+    order: number,
+    inline: flag,
+    value: text,
+    important: flag,
+    gives: orNull(list(text)),
+  }),
+)
+const seen: Record<Lens, Check> = {
+  position: object({
+    kind: text,
+    float: flag,
+    rect: object(rect),
+    block: orNull(object(rect)),
+    owner: object({
+      path: orNull(path),
+      why: text,
+      to: (value) => ['element', 'window', 'page', 'flow'].includes(value as string),
+      agrees: flag,
+    }),
+    home: orNull(object(rect)),
+    offsets: orNull(sides),
+    sticky: orNull(object({ to: orNull(path), sides: list(text), scrolls: flag, travel: two })),
+    others: list(object({ path, kind: text })),
+  }),
+  // More than there are elements, because the root element is one of them.
+  stacking: (value) =>
+    object({
+      nodes: list(
+        object({
+          path: orNull(path),
+          inside: orNull(index),
+          why: list(text),
+          z: orNull(number),
+          top: flag,
+          rect: object(rect),
+        }),
+        300,
+      ),
+      own: index,
+      rival: orNull(
+        object({
+          path,
+          front: flag,
+          common: index,
+          mine: orNull(index),
+          theirs: orNull(index),
+          agrees: orNull(flag),
+        }),
+      ),
+    })(value) && fitsTogether(value as Stacking),
+  cascade: object({
+    name: text,
+    now: text,
+    lists: list(
+      object({
+        names: list(text),
+        now: list(text),
+        plain: orNull(list(text)),
+        entries,
+        from: orNull(object({ path, now: list(text), entries })),
+        moves: flag,
+      }),
+    ),
+    layers: list(list(text)),
+    declared: list(text),
+  }),
+  overflow: object({
+    x: text,
+    y: text,
+    cuts: pair(flag),
+    rect: object(rect),
+    box: object(rect),
+    size,
+    room: sides,
+    out: list(object({ path, by: sides })),
+    more: number,
+    cut: orNull(object({ path, by: sides, scrolls: flag })),
+    text: flag,
+    page: two,
+  }),
+  responsive: object({
+    width: number,
+    height: number,
+    breakpoints: list(number),
+    conditions: list(
+      object({
+        kind: (value) => value === 'media' || value === 'container',
+        text,
+        on: flag,
+        rules: number,
+      }),
+    ),
+    containers: list(
+      object({ path, type: text, name: text, width: number, height: number, nearest: flag }),
+    ),
+  }),
+}
+/** Every index points at a layer, and what a layer is inside comes before it, so there is no circle. */
+const fitsTogether = ({ nodes, own, rival }: Stacking) =>
+  nodes.every(({ inside }, at) => (at === 0 ? inside === null : inside !== null && inside < at)) &&
+  [own, rival?.common, rival?.mine, rival?.theirs].every((at) => at == null || at < nodes.length)
 const isMeasurement = object({
   id: number,
   width: number,
@@ -308,6 +566,11 @@ const isMeasurement = object({
   layout: orNull((value) => value === 'flex' || value === 'grid'),
   flex: orNull(flex),
   grid: orNull(grid),
+  lens: (value) =>
+    value === undefined ||
+    value === null ||
+    (object({ view: (view) => lenses.includes(view as Lens) })(value) &&
+      seen[(value as Seen).view](value)),
   targetGrid: orNull(grid),
   itemOf: orNull(path),
   around: orNull(flex),
