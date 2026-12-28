@@ -132,11 +132,18 @@ function readBlock(css: string, from: number, inside: boolean): Block {
 
 const tidy = (selector: string) => plain(selector).replace(/\s*([>+~,])\s*/g, '$1')
 
+let last: { css: string; block: Block } | undefined
+/** Every control asks about the same text after each change, so the last answer is kept. */
+function read(css: string) {
+  if (last?.css !== css) last = { css, block: readBlock(css, 0, false) }
+  return last.block
+}
+
 /** Whether every bracket, quote and comment is closed. The browser guesses when one is not. */
-export const isComplete = (css: string) => readBlock(css, 0, false).complete
+export const isComplete = (css: string) => read(css).complete
 
 /** Every rule outside @media and similar blocks, and those blocks themselves. */
-export const rulesOf = (css: string) => readBlock(css, 0, false).rules
+export const rulesOf = (css: string) => read(css).rules
 
 /** Rules for exactly this selector, outside @media and similar blocks. */
 export const rulesFor = (css: string, selector: string) =>

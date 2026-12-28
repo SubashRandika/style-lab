@@ -522,12 +522,20 @@ test('the X-Ray of a flex container says in numbers what it draws', async ({ pag
   await expect(tables.first()).toContainText('Height, along the main axis')
 
   // The same element also has a box, and an element outside any flex container has only that.
-  await page.getByRole('radio', { name: 'Box' }).check()
+  const view = page.getByRole('button', { name: /Show$/ })
+  const choose = async (name: string) => {
+    await view.click()
+    await page.getByRole('option', { name, exact: true }).click()
+  }
+  await choose('Box')
   await expect(xray).toContainText('The layers of input.search')
-  await page.getByRole('radio', { name: 'Flex' }).check()
+  await choose('Flex')
   await write(page, 'CSS', '.search { flex-grow: 1 } .bar { display: block }')
   await expect(xray).toContainText('The layers of input.search')
-  await expect(page.getByRole('radio', { name: 'Flex' })).toBeHidden()
+  await view.click()
+  await expect(page.getByRole('option', { name: 'Position' })).toBeVisible()
+  await expect(page.getByRole('option', { name: 'Flex' })).toBeHidden()
+  await page.keyboard.press('Escape')
   await expect(section(page, 'Why nothing happened')).toContainText('needs display: flex')
 })
 

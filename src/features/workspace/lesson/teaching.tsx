@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { Accordion } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
 import type { Lesson, LessonLink } from '@/content/lessons'
-import { setXray, usePreferences } from '@/stores/preferences'
+import { usePreferences } from '@/stores/preferences'
 import { useBench } from '../context'
 import { Section } from '../section'
 import { ShowButton } from './show-button'
@@ -16,6 +16,8 @@ export type LessonParts = {
   examples: { title: string; path: string; note: string }[]
   /** Comparisons about the same thing. */
   arena: { title: string; path: string }[]
+  /** Questions that the X-Ray answers about the same thing. */
+  questions: { title: string; path: string }[]
   /** Components that use the property. */
   components: { title: string; path: string }[]
   /** Who has it, for a feature that only some browsers have. */
@@ -42,9 +44,16 @@ const List = ({ items }: { items: Shown }) => (
 )
 
 /** Everything a lesson says. The controls and the measurements above it are the playground. */
-export function Teaching({ lesson, related, examples, arena, components, next }: LessonParts) {
-  const { compare, practice: running } = useBench()
-  const xray = usePreferences((state) => state.xray)
+export function Teaching({
+  lesson,
+  related,
+  examples,
+  arena,
+  questions,
+  components,
+  next,
+}: LessonParts) {
+  const { compare, practice: running, xray, setXray } = useBench()
   const explorer = usePreferences((state) => state.mode === 'explorer')
   const { visual, comparison, advanced, practice, remember } = lesson
 
@@ -100,6 +109,21 @@ export function Teaching({ lesson, related, examples, arena, components, next }:
     </ul>,
   )
   add('mistakes', 'Common mistakes', <List items={lesson.mistakes} />)
+  add(
+    'xray',
+    'In the CSS X-Ray',
+    questions.length > 0 && (
+      <ul className="flex flex-col gap-1">
+        {questions.map(({ title, path }) => (
+          <li key={path}>
+            <Link href={path} prefetch={false} className={link}>
+              {title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    ),
+  )
   add(
     'comparison',
     'Compare',

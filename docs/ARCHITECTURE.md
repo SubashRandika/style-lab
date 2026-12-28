@@ -61,6 +61,8 @@ An experiment (`src/content/experiments`) has an id that never changes, because 
 
 A component (`src/content/components`) is HTML and CSS with a category, words to find it by, and the element that is selected first. It becomes experiment data like any other, with every property that has a control. Its work is saved under `component:` and its id, so the Studio and the Property Lab open the same work. The build fails for a component without a rule for its first element or with an open bracket.
 
+An example of the X-Ray (`src/content/examples`) is HTML and CSS with a question, the view that answers it, the answer, and steps to try. It becomes experiment data like a component, and its work is saved under `xray:` and its id. The build fails when a step names an element or a property without a control that does not exist, or when a view has no example.
+
 A comparison (`src/content/comparisons`) is one HTML, CSS that both sides share, and CSS for each side, so the conditions are equal by construction. It also has why the sides differ, when each one suits, what to try, and sometimes how to start a movement. It becomes experiment data too. The build fails when it names a class, a property or a feature that does not exist, or when a kind has no comparison.
 
 Tracks, gradient, transform and easing are added in the phase that first needs them.
@@ -171,7 +173,28 @@ The Grid X-Ray (`gridOf` and `gridRay`) does the same for a grid. The browser re
 
 Each layer has a pattern of its own, a solid edge, and numbers where there is room. The inspector repeats all of it as a table (`layers.tsx` and `flex-layers.tsx`). A box that is turned, scaled, split over lines or part of a table is not drawn as layers, and the inspector says why.
 
-3D is limited to an optional stacking view in Phase 10, loaded only on request. We will try CSS 3D transforms before adding Three.js.
+### Five more views (Phase 10)
+
+Position, Stacking, Cascade, Overflow and Responsive are in a second script, `lens.js`, because the first one had 1.4 KB left. The app fetches it once, when a view first needs it, and hands it to the frame as text. The policy of the frame lists the hash of exactly that file, so another text does not run, not even the same one with a space more. If the file does not arrive, the view says so and offers to try again.
+
+A place, a size, a value or what lies in front is measured. Which element is responsible, and why, no browser says. That follows from the rules of CSS, and is compared with a measurement:
+
+| Question                       | How it is answered                                                                                       | What it is compared with                                                                               |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| What is it positioned against? | The closest element around it with a position, a transform or something like it                          | A box that is stretched over the containing block for a moment                                         |
+| Is this a stacking context?    | The list of conditions in CSS. Where browsers differ, the one in use is asked with a small invisible box | A test asks the browser for 46 declarations, each with something at `z-index: -1`                      |
+| Why does this lie over that?   | The two layers in the stacking context that both are in                                                  | `elementsFromPoint`. If the rules lead to the opposite, the view says so                               |
+| Which declaration wins?        | `judge` in `src/engines/css/cascade.ts`: importance, style attribute, layer, specificity, scope, order   | The value that the declaration gives when it is forced. If it is another one, the view names no winner |
+| What sticks out?               | Measured                                                                                                 |                                                                                                        |
+| Does this condition apply?     | `matchMedia`, and for a container query a probe inside the container                                     |                                                                                                        |
+
+The browser's own styles cannot be read by a page. When no rule sets a value, the view says that it is the starting value or comes from the browser. At most 200 elements are looked at.
+
+Both scripts are served without comments and indentation, which `npm run budget` measures as well.
+
+**Parts of a drawing** have names (`data-part`). The app sends the names that are turned off, and a style in the shadow root hides them.
+
+**The stacking view in 3D** (`stacking-3d.tsx`) is an illustration in the app, not a drawing in the preview. It uses CSS transforms, so there is no need for Three.js. The distance between two layers is always the same, because it shows the order of painting. A `z-index` has no depth.
 
 ## Persistence
 
@@ -258,10 +281,11 @@ Reference conditions: Lighthouse mobile preset (simulated slow 4G, 4x CPU slowdo
 | JavaScript on first load, workspace     | 260 KB gzip                             |
 | Code editor                             | Loaded only when opened, 1,200 KB gzip  |
 | Preview bridge                          | 20 KB gzip, checked by `npm run budget` |
+| Second script, for five X-Ray views     | 12 KB gzip, checked by `npm run budget` |
 
 The JavaScript budgets come from a measured baseline. A throwaway build of the pinned versions produced 133.6 KB gzip for an empty page and 196.9 KB for a page with a slider, select, tabs and dialog. That leaves about 36 KB and 63 KB for our own code. CI fails when a route exceeds its budget. The other rows are targets until there is something to measure.
 
-After Phase 5, a workspace page needs 244 KB, a reading page 134 to 153 KB, the editor 1,070 KB and the bridge 7.2 KB with the X-Ray. After Phase 6 a workspace page is as large as before and the bridge is 12.5 KB. After Phase 7 the bridge is 16.8 KB, and both Grid editors load only when they are used. After Phase 8 a component page needs 248 KB, a lesson with the most code 245 KB, the library 149 KB and the bridge 17.7 KB. After Phase 9 a comparison needs 249 KB, a component page 251 KB, the list of comparisons 149 KB and the bridge 18.6 KB.
+After Phase 5, a workspace page needs 244 KB, a reading page 134 to 153 KB, the editor 1,070 KB and the bridge 7.2 KB with the X-Ray. After Phase 6 a workspace page is as large as before and the bridge is 12.5 KB. After Phase 7 the bridge is 16.8 KB, and both Grid editors load only when they are used. After Phase 8 a component page needs 248 KB, a lesson with the most code 245 KB, the library 149 KB and the bridge 17.7 KB. After Phase 9 a comparison needs 249 KB, a component page 251 KB, the list of comparisons 149 KB and the bridge 18.6 KB. After Phase 10 a component page and an example of the X-Ray need 252.5 KB, the gallery 149 KB, the bridge 13.6 KB and the second script 9.9 KB. Both scripts are now served without comments, which is why the first became smaller.
 
 **Control change to painted preview,** measured after Phase 4 on 2026-12-27 in headless Chromium on a quiet laptop (AMD Ryzen AI 7 350), 80 changes of `justify-content`:
 
@@ -315,5 +339,7 @@ After Phase 9, four times slower, on mains power and on a quiet computer. The ve
 | Phase 9, on both sides of a comparison      | 3    | 116 to 122 ms | 140 to 157 ms |
 
 Nothing was made faster on purpose, so read the small differences as noise. The Studio had not been measured before, and misses the target (K-25).
+
+Speed after Phase 10, with a processor four times slower: single clicks took turns between the builds of Phase 9 and Phase 10, 40 each. The middle of the differences is 1 ms for a list and 1 ms for columns in a lesson, 3 ms for columns with the X-Ray open, and 29 ms less than before in the Studio (203 to 171 ms), because all controls now share one reading of the CSS. Phase 9 against itself gives 0 ms, and half of the single differences lie within 15 ms of that. In the Studio with a view open, a change takes 201 ms with Box, 184 with Position, 231 with Stacking, 204 with Cascade, 178 with Overflow and 182 with Responsive.
 
 The margin is small. It was reached by letting each control listen to its own value only; a control that listens to the whole CSS text draws again on every change.

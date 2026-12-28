@@ -1,12 +1,20 @@
 'use client'
 
+import type { ComponentType } from 'react'
 import { readValue } from '@/engines/css/source'
 import type { Measured, Undrawable } from '@/engines/preview/messages'
 import { useBench, useExperiment, useSource } from './context'
 import { elementName } from './preview'
+import { drawingOf, type Drawing } from './drawings'
 import { FlexLayers } from './flex-layers'
 import { GridLayers } from './grid-layers'
 import { Section } from './section'
+import { CascadeView } from './views/cascade-view'
+import { Legend } from './views/legend'
+import { OverflowView } from './views/overflow-view'
+import { PositionView } from './views/position-view'
+import { ResponsiveView } from './views/responsive-view'
+import { StackingView } from './views/stacking-view'
 import { Swatch, Value } from './xray-parts'
 
 // The X-Ray in words and numbers: everything it draws can be read here as well.
@@ -41,8 +49,18 @@ const round = (value: number) => Math.round(value * 100) / 100
 export function XRay() {
   const { view } = useBench()
   const layout = useExperiment((state) => state.measurement?.layout)
-  if (view === 'box' || !layout) return <Layers />
-  return layout === 'grid' ? <GridLayers /> : <FlexLayers />
+  const View = VIEWS[drawingOf(view, layout)]
+  return <View />
+}
+const VIEWS: Record<Drawing, ComponentType> = {
+  box: Layers,
+  flex: FlexLayers,
+  grid: GridLayers,
+  position: PositionView,
+  stacking: StackingView,
+  cascade: CascadeView,
+  overflow: OverflowView,
+  responsive: ResponsiveView,
 }
 
 function Layers() {
@@ -106,6 +124,7 @@ function Layers() {
           )}
           <Sum box={box} axis="width" isTarget={box.path === measurement.target?.path} />
           <Sum box={box} axis="height" isTarget={box.path === measurement.target?.path} />
+          <Legend of="box" />
         </>
       )}
     </Section>

@@ -121,7 +121,11 @@ export const properties: PropertyInfo[] = [
     control: {
       type: 'choice',
       options: [
-        { value: 'static', note: 'Where the page puts it. top and left do nothing.' },
+        {
+          value: 'static',
+          note: 'Where the page puts it. top and left do nothing.',
+          recommended: true,
+        },
         {
           value: 'relative',
           note: 'Drawn away from its place. The place itself stays reserved.',
@@ -136,6 +140,69 @@ export const properties: PropertyInfo[] = [
         { value: 'sticky', note: 'Scrolls with the page until it reaches an edge, then stays.' },
       ],
     },
+    requires: [],
+  },
+  {
+    property: 'z-index',
+    control: { type: 'number', min: -3, max: 10, step: 1, initial: 0 },
+    requires: [
+      {
+        id: 'z-index-place',
+        kind: 'context',
+        when: { type: 'found', what: 'not-positioned' },
+        explain:
+          'z-index does nothing on an element with position: static, unless it is an item of a flex or grid container.',
+        fix: { property: 'position', value: 'relative' },
+      },
+    ],
+  },
+  {
+    property: 'isolation',
+    control: {
+      type: 'choice',
+      options: [
+        { value: 'auto', note: 'Only other properties can make it a stacking context.' },
+        {
+          value: 'isolate',
+          note: 'Makes it a stacking context, and changes nothing else. What is inside no longer mixes with what is outside.',
+          recommended: true,
+        },
+      ],
+    },
+    requires: [],
+  },
+  {
+    property: 'overflow',
+    control: {
+      type: 'choice',
+      options: [
+        {
+          value: 'visible',
+          note: 'What does not fit is drawn over whatever is next to the box.',
+          recommended: true,
+        },
+        {
+          value: 'auto',
+          note: 'The box scrolls, but only when something does not fit.',
+          recommended: true,
+        },
+        {
+          value: 'hidden',
+          note: 'Cuts off what does not fit, and gives nobody a way to scroll there.',
+          recommended: true,
+        },
+        {
+          value: 'clip',
+          note: 'Cuts off what does not fit, and never scrolls, not even by script.',
+        },
+        { value: 'scroll', note: 'Keeps a scrollbar in sight, also when everything fits.' },
+      ],
+    },
+    requires: [notInline('overflow-inline', 'overflow does nothing on an inline element.')],
+  },
+  {
+    property: 'opacity',
+    control: { type: 'number', min: 0, max: 1, step: 0.05, initial: 1 },
     requires: [],
   },
   offset('top'),

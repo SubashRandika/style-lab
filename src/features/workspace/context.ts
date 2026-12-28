@@ -1,10 +1,11 @@
 import { createContext, use } from 'react'
 import { useStore } from 'zustand'
 import type { ExperimentData } from '@/content/experiments/data'
+import type { View } from '@/engines/preview/messages'
 import type { ExperimentStore } from '@/stores/experiment'
 
 export type Side = 'a' | 'b'
-export type View = 'box' | 'items'
+export type { View }
 export type Clicks = 'select' | 'use'
 type Bench = ExperimentData & {
   /** The experiment that the controls, the code and the measurements are about. */
@@ -19,9 +20,14 @@ type Bench = ExperimentData & {
   steps: ExperimentStore[]
   /** Only in the Comparison Arena, where there are always two sides. */
   arena?: { names: Record<Side, string>; both: boolean; setBoth: (both: boolean) => void }
-  /** What the X-Ray shows when the selected element is part of a flex or grid container. */
+  /** Whether the previews draw something about the selected element, and what. */
+  xray: boolean
+  setXray: (on: boolean) => void
   view: View
   setView: (view: View) => void
+  /** The property that the Cascade view is about. */
+  focus: string
+  setFocus: (property: string) => void
   compare: {
     /** With the CSS for both sides, or without it to start from two copies of the current work. */
     start: (css?: { a: string; b: string }) => void

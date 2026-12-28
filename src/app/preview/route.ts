@@ -1,17 +1,19 @@
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { bridge, lens } from '@/engines/preview/scripts'
 
 // The page inside every preview frame. Built once; it holds no learner content.
 export const dynamic = 'force-static'
 
 export function GET() {
-  const bridge = readFileSync(join(process.cwd(), 'src/engines/preview/bridge.js'), 'utf8')
-  const hash = createHash('sha256').update(bridge).digest('base64')
+  const script = bridge()
+  const hashes = [script, lens()].map(
+    (code) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`,
+  )
   const policy = [
     "default-src 'none'",
-    // The hash allows this one script and nothing else, whatever ends up in the page.
-    `script-src 'sha256-${hash}'`,
+    // The hashes allow our two scripts and nothing else, whatever ends up in the page. The second one
+    // is not in the page. It arrives when a view needs it.
+    `script-src ${hashes.join(' ')}`,
     "style-src 'unsafe-inline'",
     'img-src data: blob:',
     'font-src data: blob:',
@@ -22,7 +24,7 @@ export function GET() {
     'sandbox allow-scripts',
   ].join('; ')
   return new Response(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Preview</title><script>${bridge}</script></head><body></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Preview</title><script>${script}</script></head><body></body></html>`,
     {
       headers: {
         'Content-Type': 'text/html; charset=utf-8',

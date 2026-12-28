@@ -311,6 +311,7 @@ function Color({ property, value }: ControlProps<'color'>) {
       {computed && (
         <input
           type="color"
+          aria-label={property}
           value={toHex(computed)}
           onChange={(event) => drag(event.target.value)}
           onBlur={settle}
@@ -332,17 +333,22 @@ function Layouts({
   const [chosen, setChosen] = useState<boolean>()
   const open = chosen ?? (main && !explorer)
   // Drawing the editor again is slow, so after a change made elsewhere it waits for the rest. Its own
-  // changes show at once, so that no key press works on old values.
+  // changes show at once, and a key or pointer makes it catch up first, so that none works on old values.
   const { store } = useBench()
   const [own, setOwn] = useState<string>()
-  const onWrite = useCallback(() => {
+  const catchUp = useCallback(() => {
     const { history, target } = store.getState()
     setOwn(readValue(history.present.css, target, property))
   }, [store, property])
   const later = useDeferredValue(value)
   const shown = own === value ? value : later
   return (
-    <div className="flex flex-col gap-2">
+    <div
+      className="flex flex-col gap-2"
+      onKeyDownCapture={catchUp}
+      onPointerDownCapture={catchUp}
+      onClickCapture={catchUp}
+    >
       {main && control.layouts ? (
         <Choices property={property} control={{ options: control.layouts }} value={value} />
       ) : (
@@ -359,9 +365,9 @@ function Layouts({
       <Suspense>
         {open &&
           (control.type === 'areas' ? (
-            <AreasEditor property={property} value={shown} onWrite={onWrite} />
+            <AreasEditor property={property} value={shown} onWrite={catchUp} />
           ) : (
-            <TrackEditor {...{ property, control, onWrite }} value={shown} />
+            <TrackEditor {...{ property, control }} value={shown} onWrite={catchUp} />
           ))}
       </Suspense>
     </div>

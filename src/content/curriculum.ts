@@ -5,6 +5,8 @@ import { checkComparisons, comparisons } from './comparisons'
 import { comparisonSchema } from './comparisons/schema'
 import { checkComponents, components } from './components'
 import { componentSchema } from './components/schema'
+import { checkExamples, examples } from './examples'
+import { exampleSchema } from './examples/schema'
 import { experiments } from './experiments'
 import { properties } from './experiments/properties'
 import { experimentSchema, propertySchema, sceneSchema } from './experiments/schema'
@@ -139,11 +141,13 @@ export const lessonByFact = checkCurriculum({
   phrases,
 })
 checkComponents(componentSchema.array().parse(components))
-checkComparisons(comparisonSchema.array().parse(comparisons), {
-  property: (name) => properties.some(({ property }) => property === name),
-  feature: (id) =>
+const knows = {
+  property: (name: string) => properties.some(({ property }) => property === name),
+  feature: (id: string) =>
     factById.has(id) || lessons.some((one) => id === `lesson:${one.module}/${one.slug}`),
-})
+}
+checkComparisons(comparisonSchema.array().parse(comparisons), knows)
+checkExamples(exampleSchema.array().parse(examples), knows)
 export const noteByFact = new Map(notes.map((note) => [note.id, note]))
 
 export const features: Feature[] = facts.map((fact) => {

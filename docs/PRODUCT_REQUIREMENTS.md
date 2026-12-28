@@ -68,7 +68,7 @@ Global     Search (Ctrl K), learning mode, theme, settings, help
 | Property Lab               | `/lab/[experiment]`                                                     | Same workspace without the lesson; one page for each experiment      | 4               |
 | Real-World Studio          | `/studios/components`, and `/[component]` below it                      | Inspect and edit real components                                     | 8               |
 | Comparison Arena           | `/studios/compare`, and `/[comparison]` or `/before-and-after` below it | Two isolated previews under equal conditions                         | 9               |
-| X-Ray gallery              | `/x-ray`                                                                | Curated scenes for each overlay                                      | 10              |
+| X-Ray gallery              | `/studios/x-ray`, and `/[example]` below it                             | One question for each example, answered by a view of the X-Ray       | 10              |
 | Responsive Universe        | `/responsive`                                                           | Viewport, container and content stress tests                         | 11              |
 | Motion Studio              | `/motion`                                                               | Transitions, keyframes, easing                                       | 12              |
 | CSS Detective              | `/detective`, `/detective/[case]`                                       | Fix broken interfaces                                                | 15              |
@@ -103,7 +103,7 @@ A value the controls do not offer is never overwritten. The control says "Set to
 | --- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | Saving experiments is required in 6.1 and Phase 8, but persistence is built in Phase 17           | A small versioned store ships in Phase 4. Phase 17 adds export, import, replay and recommendations                                             |
 | 2   | Phase 6 must show why a value has no effect, but diagnostics arrive in Phase 15                   | Prerequisite rules are part of the property data from Phase 3 and shown from Phase 4. Phase 15 builds the wider rule engine on the same format |
-| 3   | X-Ray is a feature of every preview (6.1) and also a screen (10.5)                                | It is an overlay available on every preview. `/x-ray` is a gallery of scenes that use it                                                       |
+| 3   | X-Ray is a feature of every preview (6.1) and also a screen (10.5)                                | It is an overlay available on every preview. `/studios/x-ray` is a gallery of scenes that use it                                               |
 | 4   | Lessons and the Property Lab both teach a property                                                | One shared workspace. The lesson adds guidance; the Lab removes it. An experiment moves between them                                           |
 | 5   | Phases 5 to 7 need overlays and comparison, but those engines have no phase                       | Phase 5 builds the overlay core and a two-preview comparison. Phases 9 and 10 extend them                                                      |
 | 6   | "Every property gets an interactive lesson" with no size limit                                    | Three lesson tiers, defined in `CSS_CURRICULUM.md`                                                                                             |
@@ -120,3 +120,5 @@ The brief's section 25 lists outcomes but no way to check them. Without analytic
 - Registry coverage by status, generated rather than typed.
 - Accuracy tests that compare what we say with what three browser engines measure.
 - Your review at each phase gate.
+
+In the CSS X-Ray, Explorer shows the drawing and a short explanation, Experimenter adds the full tables, and Engineer adds every reason, layer, scope and condition. An example lists the properties that its steps need in every mode.

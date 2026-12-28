@@ -4,6 +4,8 @@ import { beforeAndAfterPath } from '@/content/comparisons/path'
 import { componentData, components } from '@/content/components'
 import { componentOf } from '@/content/components/path'
 import type { Places } from '@/content/curriculum'
+import { exampleData, examples } from '@/content/examples'
+import { exampleOf } from '@/content/examples/path'
 import { experimentData } from '@/content/experiments/data'
 import { experimentPath } from '@/content/experiments/path'
 import { properties } from '@/content/experiments/properties'
@@ -15,6 +17,8 @@ type Props = { work: string; savedId?: string; at?: string; places: Record<strin
 const names = { a: 'Before', b: 'After' }
 
 function find(work: string) {
+  const example = examples.find(({ id }) => id === exampleOf(work))
+  if (example) return exampleData(example, properties)
   const id = componentOf(work)
   if (!id) return experimentData(work)
   const component = components.find((one) => one.id === id)
@@ -25,8 +29,8 @@ function find(work: string) {
 export function OwnComparison({ work, savedId, at, places }: Props) {
   const data = find(work)
   if (!data) return <NoWork />
-  const isComponent = componentOf(work) !== undefined
-  const title = isComponent ? data.scene.title : (data.experiment.title ?? work)
+  const hasName = componentOf(work) !== undefined || exampleOf(work) !== undefined
+  const title = hasName ? data.scene.title : (data.experiment.title ?? work)
   const back = experimentPath(work)
   return (
     <Arena

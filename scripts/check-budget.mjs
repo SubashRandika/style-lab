@@ -5,11 +5,14 @@ import { gzipSync } from 'node:zlib'
 
 const READING = 170
 const WORKSPACE = 260
-/** The script inside the preview frame, with everything it draws. */
-const BRIDGE = 20
+/** What runs inside the preview frame, as it is sent: its page, and the script for more X-Ray views. */
+const FRAME = [
+  ['preview script', 'preview.body', 20],
+  ['X-Ray script', 'preview/lens.body', 12],
+]
 const isWorkspace = (route) =>
   route === '/design-system' ||
-  /^\/(learn\/[^/]+|lab|studios\/(components|compare))\/[^/]+$/.test(route)
+  /^\/(learn\/[^/]+|lab|studios\/(components|compare|x-ray))\/[^/]+$/.test(route)
 
 const root = '.next/server/app'
 const pages = readdirSync(root, { recursive: true, withFileTypes: true })
@@ -47,11 +50,13 @@ for (const page of pages) {
   const line = `${size > budget ? 'OVER' : 'ok  '} ${group}: ${size.toFixed(1)} KB of ${budget} KB gzip`
   lines.set(line, (lines.get(line) ?? 0) + 1)
 }
-const bridge = gzipSync(readFileSync('src/engines/preview/bridge.js')).length / 1024
-if (bridge > BRIDGE) failed = true
-lines.set(
-  `${bridge > BRIDGE ? 'OVER' : 'ok  '} preview script: ${bridge.toFixed(1)} KB of ${BRIDGE} KB gzip`,
-  1,
-)
+for (const [name, file, budget] of FRAME) {
+  const size = gzipSync(readFileSync(join(root, file))).length / 1024
+  if (size > budget) failed = true
+  lines.set(
+    `${size > budget ? 'OVER' : 'ok  '} ${name}: ${size.toFixed(1)} KB of ${budget} KB gzip`,
+    1,
+  )
+}
 for (const [line, count] of lines) console.log(count > 1 ? `${line} (${count} pages)` : line)
 process.exit(failed ? 1 : 0)

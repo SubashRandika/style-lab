@@ -11,10 +11,11 @@ import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { chooseRule } from '@/engines/css/choose'
 import { declarationsFor } from '@/engines/css/source'
+import { drawingOf } from './drawings'
 import { connectPreview, SANDBOX } from '@/engines/preview/client'
 import type { FrameElement, Show } from '@/engines/preview/messages'
 import { newStep, redoable, undoable, type ExperimentStore } from '@/stores/experiment'
-import { setXray, usePreferences } from '@/stores/preferences'
+import { usePreferences } from '@/stores/preferences'
 import {
   BenchContext,
   useBench,
@@ -155,14 +156,20 @@ function Frame({
   isActive: boolean
   onPick: () => void
 }) {
-  const { store, scene, experiment, properties, view, clicks, arena } = useBench()
+  const { store, scene, experiment, properties, xray, view, focus, clicks, arena } = useBench()
   const follow = clicks !== undefined
   const all = arena !== undefined
   const target = useExperiment((state) => state.target)
   const hovered = useExperiment((state) => state.hovered)
   const { html, css } = useSource()
   const selected = useExperiment((state) => state.selected)
-  const xray = usePreferences((state) => state.xray)
+  const layout = useExperiment((state) => state.measurement?.layout)
+  const turnedOff = usePreferences((state) => state.hidden)
+  // As text, so that turning off a part of another view changes nothing here.
+  const hidden = turnedOff
+    .filter((one) => one.startsWith(`${drawingOf(view, layout)}:`))
+    .map((one) => one.split(':')[1])
+    .join()
   const frame = useRef<HTMLIFrameElement>(null)
   const connection = useRef<ReturnType<typeof connectPreview>>(null)
   const [lost, setLost] = useState(false)
@@ -176,6 +183,7 @@ function Frame({
     const connected = connectPreview(frame.current!, {
       onMeasured: (next, { html, css }) => {
         setLost(false)
+        if (next.lens) store.setState({ incomplete: false })
         store.setState(({ measurement, target, wanted }) => {
           // The same list again, so that the choice of elements is not built anew for every change.
           const elements = measurement?.elements
@@ -195,6 +203,7 @@ function Frame({
       },
       onPicked: (path) => pick(path),
       onScrolled: (x, y) => store.setState({ scrolled: { x, y } }),
+      onMissing: () => store.setState({ incomplete: true }),
       onLost: () => setLost(true),
     })
     connection.current = connected
@@ -218,6 +227,8 @@ function Frame({
       all,
       selected,
       xray: xray ? view : null,
+      focus: view === 'cascade' ? focus : undefined,
+      hidden: hidden ? hidden.split(',') : [],
       around:
         follow ||
         SHARED.includes(experiment.property) ||
@@ -236,7 +247,22 @@ function Frame({
       })),
     }
     connection.current?.show(show)
-  }, [scene, experiment, properties, html, css, target, selected, xray, view, follow, clicks, all])
+  }, [
+    scene,
+    experiment,
+    properties,
+    html,
+    css,
+    target,
+    selected,
+    xray,
+    view,
+    focus,
+    hidden,
+    follow,
+    clicks,
+    all,
+  ])
 
   return (
     <div
@@ -405,22 +431,28 @@ function Steps() {
   )
 }
 
-/** Only an element in a flex or grid container has more than one thing to show. */
 function Views() {
   const { view, setView } = useBench()
   const layout = useExperiment((state) => state.measurement?.layout)
   return (
-    layout && (
-      <SegmentedControl<View>
-        label="X-Ray shows"
-        value={view}
-        options={[
-          { value: 'box', label: 'Box' },
-          { value: 'items', label: layout === 'grid' ? 'Grid' : 'Flex' },
-        ]}
-        onChange={setView}
-      />
-    )
+    <Select<View>
+      label="Show"
+      inline
+      // Without a container around it, the element has only its layers.
+      value={view === 'items' && !layout ? 'box' : view}
+      options={[
+        { value: 'box', label: 'Box' },
+        ...(layout
+          ? [{ value: 'items', label: layout === 'grid' ? 'Grid' : 'Flex' } as const]
+          : []),
+        { value: 'position', label: 'Position' },
+        { value: 'stacking', label: 'Stacking' },
+        { value: 'cascade', label: 'Cascade' },
+        { value: 'overflow', label: 'Overflow' },
+        { value: 'responsive', label: 'Responsive' },
+      ]}
+      onChange={setView}
+    />
   )
 }
 
@@ -450,8 +482,8 @@ function Bar({
   setNarrow: (next: Narrow | undefined) => void
   more: ReactNode
 }) {
-  const { store, stores, side, setSide, compare, clicks, setClicks, arena } = useBench()
-  const xray = usePreferences((state) => state.xray)
+  const { store, stores, side, setSide, compare, clicks, setClicks, arena, xray, setXray } =
+    useBench()
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line bg-bg px-4 py-2 max-md:border-b max-md:px-2">
       <div className="min-w-0 flex-1 md:max-w-72">

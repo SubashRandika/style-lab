@@ -391,3 +391,33 @@ Approved 2026-12-28, together with three comparisons that the brief does not nam
 **Acceptance criteria:** P9-AC01 to P9-AC05, plus five additions: P9-AC06 all 11 comparisons of the brief are there, and every kind has at least one; P9-AC07 every comparison says when each side suits and names no general winner; P9-AC08 everything works with the keyboard alone, and differences do not rely on colour; P9-AC09 both sides survive a reload, and older saved work still opens; P9-AC10 changes outside the Arena are no slower than in Phase 8.
 
 **Not in this phase:** more than two sides, device presets (Phase 11), an animation timeline (Phase 12), sharing or exporting a comparison (Phase 17).
+
+---
+
+# PHASE 10: IMPLEMENTATION PLAN
+
+Approved 2026-12-28, together with a second preview script of at most 12 KB and four controls that the brief does not name.
+
+**Objective:** Show what a page hides: what an element is positioned against, why one covers another, which CSS rule wins, what is cut off, and which responsive conditions apply.
+
+**Current state:** The X-Ray draws boxes, flex containers and grids. The preview script uses 18.6 of its 20 KB.
+
+**Planned functionality:**
+
+- **Position:** the box an element is positioned against, the distances, and where it would be without its position.
+- **Stacking:** every stacking context as a tree, why it exists, the order of painting, the top layer, and why one thing lies over another.
+- **Cascade:** every declaration of a property for an element, which one wins and why. Also for inherited values.
+- **Overflow:** what sticks out, what is cut off, and what scrolls.
+- **Responsive:** which conditions apply now, containers and their sizes, and the next width at which something changes.
+- **Stacking in 3D (optional):** an illustration, loaded only when it is opened, with CSS only.
+- **Gallery** at `/studios/x-ray` with at least one example for each of the eight views.
+- **Parts of a drawing** can be turned off, and stay off on this device.
+- **Measured or worked out:** a label on every fact.
+- **Controls** for `z-index`, `isolation`, `overflow` and `opacity`.
+- **Modes:** Explorer shows the drawing and a short explanation, Experimenter adds full tables, Engineer every rule and condition.
+
+**Technical approach:** the new views are a second script for the preview, handed over by the app when a view needs it. The policy of the frame allows exactly that file by its hash. Which rule wins and what is a stacking context follow from the CSS, and are compared with what the browser does. No new packages. The first script stays below 20 KB, the second below 12 KB and workspace pages below 260 KB.
+
+**Acceptance criteria:** P10-AC01 to P10-AC05, plus five additions: P10-AC06 `z-index` is never shown as one global depth, not even in 3D; P10-AC07 every view has at least one gallery example and works in lessons, the Lab, the Studio and the Arena; P10-AC08 everything works with the keyboard alone, does not rely on colour, and the 3D view respects reduced motion; P10-AC09 learner code cannot use the second script, and all isolation tests still pass; P10-AC10 with the new views closed, changes are no slower than in Phase 9.
+
+**Not in this phase:** device presets (Phase 11), lessons about positioning, stacking and the cascade (Phase 13), automatic fault finding (Phase 15), a view for transforms.

@@ -15,6 +15,8 @@ export type Preferences = {
   code: PanelState
   /** Whether previews draw the layers of the selected box. */
   xray: boolean
+  /** Parts of the X-Ray drawings that are turned off, such as "box:margin". */
+  hidden: string[]
   /** Whether lessons ask what a change will do before they show it. */
   predict: boolean
   /** Path of the last lesson opened, or null. */
@@ -28,6 +30,7 @@ export const defaults: Preferences = {
   inspector: { open: true, size: 35 },
   code: { open: false, size: 35 },
   xray: false,
+  hidden: [],
   predict: true,
   lastLesson: null,
 }
@@ -36,6 +39,7 @@ const layoutDefaults = {
   sidebarOpen: defaults.sidebarOpen,
   inspector: defaults.inspector,
   code: defaults.code,
+  hidden: defaults.hidden,
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -65,6 +69,11 @@ export function cleanPreferences(saved: unknown): Preferences {
     inspector: cleanPanel(saved.inspector, defaults.inspector),
     code: cleanPanel(saved.code, defaults.code),
     xray: bool('xray'),
+    hidden: Array.isArray(saved.hidden)
+      ? saved.hidden
+          .filter((one) => typeof one === 'string' && /^[a-z]+:[a-z]+$/.test(one))
+          .slice(0, 50)
+      : [],
     predict: typeof saved.predict === 'boolean' ? saved.predict : mode === 'explorer',
     lastLesson:
       typeof saved.lastLesson === 'string' && saved.lastLesson.startsWith('/learn/')
@@ -97,6 +106,13 @@ export const setPanel = (panel: 'inspector' | 'code', change: Partial<PanelState
   set((state) => ({ [panel]: { ...state[panel], ...change } }))
 
 export const setXray = (xray: boolean) => set({ xray })
+
+/** Shows or hides one part of a drawing. */
+export const setPart = (part: string, on: boolean) =>
+  set(({ hidden }) => {
+    const others = hidden.filter((one) => one !== part)
+    return { hidden: on ? others : [...others, part] }
+  })
 
 export const setPredict = (predict: boolean) => set({ predict })
 

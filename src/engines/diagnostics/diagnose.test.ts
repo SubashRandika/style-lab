@@ -153,6 +153,29 @@ test('grid space is measured from its columns', () => {
   expect(measureFlow(box({}, grid))!.free).toBe(180)
 })
 
+test('z-index needs a position, or a flex or grid container around the element', () => {
+  const zIndex: Subject[] = [
+    {
+      property: 'z-index',
+      known: [],
+      requires: [
+        { id: 'place', when: { type: 'found', what: 'not-positioned' }, explain: 'needs a place' },
+      ],
+    },
+  ]
+  const found = (position: string, inside: Measurement['inside']) =>
+    diagnose(
+      '.a { z-index: 5 }',
+      '.a',
+      zIndex,
+      { ...measurement(box({}, { position })), inside },
+      accepts,
+    ).map(({ id }) => id)
+  expect(found('static', null)).toEqual(['place'])
+  expect(found('static', 'grid')).toEqual([])
+  expect(found('relative', null)).toEqual([])
+})
+
 test('a working style has no problems', () => {
   expect(ids('.a { justify-content: center }')).toEqual([])
 })

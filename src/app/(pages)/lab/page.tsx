@@ -5,6 +5,8 @@ import { comparisons } from '@/content/comparisons'
 import { comparisonKey } from '@/content/comparisons/path'
 import { components } from '@/content/components'
 import { workKey } from '@/content/components/path'
+import { examples } from '@/content/examples'
+import { exampleKey } from '@/content/examples/path'
 import { experiments } from '@/content/experiments'
 import { experimentPath } from '@/content/experiments/path'
 import { Overview } from '@/features/overview/overview'
@@ -12,11 +14,12 @@ import { SavedList } from '@/features/saved/saved-list'
 
 export const metadata: Metadata = { title: areas.lab.title, description: areas.lab.summary }
 
-/** What saved work calls the experiments that are not named after a property, components and comparisons. */
+/** What saved work calls the experiments that are not named after a property, and everything from the Studios. */
 const titles = Object.fromEntries([
   ...experiments.flatMap(({ id, title }) => (title ? [[id, title]] : [])),
   ...components.map(({ id, title }) => [workKey(id), title]),
   ...comparisons.map(({ id, title }) => [comparisonKey(id), title]),
+  ...examples.map(({ id, title }) => [exampleKey(id), title]),
 ])
 
 export default function LabPage() {

@@ -184,3 +184,13 @@ test('the X-Ray stays in place when the page scrolls', async ({ page }) => {
   // The top edge of the content was at 70 and is now at 40.
   expect(await row(page, 40, [100])).toEqual([hex('#1d5fa8')])
 })
+
+test('what is inside a closed part of the page has no box', async ({ page }) => {
+  await start(page)
+  const details = (open: string) =>
+    `<details ${open}><summary>more</summary><p id="target">text</p></details>`
+  const closed = await show(page, { html: details(''), xray: 'box' })
+  expect(closed.target!.undrawable).toBe('none')
+  const shown = await show(page, { html: details('open'), xray: 'box' })
+  expect(shown.target!.undrawable).toBeNull()
+})

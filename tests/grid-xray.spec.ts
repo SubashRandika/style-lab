@@ -400,7 +400,8 @@ test('it draws numbers, names and sizes, and never a name as HTML', async ({ pag
         tags: [...new Set([...root.querySelectorAll('*')].map((one) => one.localName))],
       }
     })
-  expect(drawn.tags).toEqual(['div'])
+  // The style is ours: it hides the parts that somebody turned off.
+  expect(drawn.tags).toEqual(['style', 'div'])
   for (const text of ['1 main-start', '3', 'side', 'main', '200', '290', '60', '40', 'auto 3'])
     expect(drawn.text).toContain(text)
   expect(drawn.text.some((text) => text?.includes('<b'))).toBe(true)

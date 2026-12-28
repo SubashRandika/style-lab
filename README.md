@@ -4,7 +4,7 @@ See it. Style it. Master it.
 
 An interactive environment for learning CSS by changing real styles and seeing what the browser does.
 
-**Status:** early development. The box model, Flexbox and Grid are complete: 43 lessons with a live preview, measured explanations, an X-Ray, comparison and practice tasks. The Real-World Studio has 22 components, such as a pricing table and a dialog, whose every element can be selected and changed. The Comparison Arena shows two approaches side by side, such as Flexbox and Grid, and measures where they differ. There are facts about 936 CSS features. The other modules and tools are not built yet.
+**Status:** early development. The box model, Flexbox and Grid are complete: 43 lessons with a live preview, measured explanations, an X-Ray, comparison and practice tasks. The Real-World Studio has 22 components, such as a pricing table and a dialog, whose every element can be selected and changed. The Comparison Arena shows two approaches side by side, such as Flexbox and Grid, and measures where they differ. The CSS X-Ray shows what an element is positioned against, why one covers another, which rule wins, what is cut off and which conditions apply. There are facts about 936 CSS features. The other modules and tools are not built yet.
 
 ## Run it
 

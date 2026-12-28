@@ -6,6 +6,7 @@ import {
   resetLayout,
   setMode,
   setPanel,
+  setPart,
   setPredict,
   usePreferences,
 } from './preferences'
@@ -69,6 +70,20 @@ test('resetting the layout keeps the mode', () => {
     mode: 'engineer',
     inspector: defaults.inspector,
   })
+})
+
+test('parts of a drawing stay turned off until they or the layout are reset', async () => {
+  const hidden = () => usePreferences.getState().hidden
+  setPart('box:margin', false)
+  setPart('box:margin', false)
+  setPart('grid:gap', false)
+  expect(hidden()).toEqual(['box:margin', 'grid:gap'])
+  setPart('box:margin', true)
+  expect(hidden()).toEqual(['grid:gap'])
+  const saved = { version: 1, state: { hidden: ['box:border', '"]{}', 3, null] } }
+  expect((await store(JSON.stringify(saved))).hidden).toEqual(['box:border'])
+  resetLayout()
+  expect(hidden()).toEqual([])
 })
 
 test('predictions follow the mode until they are chosen', async () => {

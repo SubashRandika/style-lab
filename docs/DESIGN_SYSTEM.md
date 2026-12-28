@@ -83,6 +83,16 @@ The Grid X-Ray uses the same colours and patterns. Line numbers stand at the top
 | Free space    | `#6FD0C8` | `#0B6B66` | Dots             |
 | Gap           | `#F59AC0` | `#A3195B` | Horizontal lines |
 
+The other views use the same colours again. A solid line is measured, a dashed one is worked out from the CSS.
+
+| View       | Drawn as                                                                                                                          |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Position   | The box it is positioned against in the line colour, its place without position with dots, distances as rulers                    |
+| Stacking   | Contexts with dashed outlines and the numbers of the list; what overlaps with a solid outline and "in front of it" or "behind it" |
+| Cascade    | Nothing but the outline of the element                                                                                            |
+| Overflow   | The edge of the box, what sticks out hatched, and an arrow where it scrolls                                                       |
+| Responsive | The width of the page as a ruler, widths where a media query changes dashed, containers with their size                           |
+
 ## Type
 
 - **Geist** for the interface, weights 400, 500 and 600.
@@ -188,6 +198,8 @@ Real-World Studio, one component            The inspector
 In the Studio a property is one row with the value the browser uses. Opening it shows its control, what happened and its links; one is open at a time. Every group of rows starts with the reason why it is there.
 
 In the Comparison Arena both previews have the same size and stand side by side. On a phone one is shown at a time, and a switch changes between A and B. A side is always named with its letter and what it is. A box that differs has a dashed outline and a number, which is the number in the list. A line of code that differs has the sign ≠ and hidden words as well as a colour. When a value or an explanation is about one side only, it says which one.
+
+The X-Ray has one list, "Show", for its views. In the inspector every fact stands under "Measured by the browser" or "Worked out from the CSS". Names of elements are buttons that select them. Below them, "In the drawing" explains each part with its pattern and turns it off.
 
 The components have colours of their own, like the pages in lessons, so that nobody takes them for a part of StyleLab.
 

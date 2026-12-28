@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import { features } from '@/content/curriculum'
+import { examples } from '@/content/examples'
 import { entries } from './entries'
 import { createSearch } from './search'
 
@@ -17,7 +18,9 @@ test.each([
   ['push to the right', 'margin-left'],
   ['refuse to shrink', 'Items that refuse to shrink'],
   ['box-pack', 'box-pack'],
-  ['sticky not working', 'position'],
+  ['page scrolls sideways', 'Why does this page scroll sideways?'],
+  ['x-ray', 'CSS X-Ray'],
+  ['z-index', 'z-index'],
   ['color', 'color'],
   ['grid', 'grid'],
   ['media', '@media'],
@@ -35,6 +38,16 @@ test.each([
   ['extra row', 'grid-auto-rows'],
   ['subgrid', 'subgrid'],
 ])('"%s" finds %s first', (query, title) => expect(titles(query)[0]).toBe(title))
+
+test('the X-Ray examples are found by their question and by the problem', () => {
+  for (const { title } of examples) expect(titles(title)[0]).toBe(title)
+  expect(titles('z-index not working').slice(0, 3)).toContain(
+    'Why is my z-index: 999 still behind?',
+  )
+  expect(titles('sticky not working').slice(0, 3)).toContain(
+    'Why does this sticky heading not stick?',
+  )
+})
 
 test('nonsense finds nothing', () => {
   expect(titles('qqqqzzzz')).toEqual([])
