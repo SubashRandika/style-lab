@@ -233,11 +233,11 @@ export const boxes: Comparison[] = [
     kind: 'values',
     summary: 'A bar that stays in view while the page scrolls. Scroll one page, and both move.',
     keywords: 'fixed vs sticky position header scroll stay on top bar covers content',
-    html: `<header class="intro">
+    html: `<div class="intro">
   <h1 class="title">Autumn sale</h1>
   <p class="text">Everything that was repaired this summer.</p>
-</header>
-<nav class="bar">Sort by price</nav>
+</div>
+<div class="bar">Sort by price</div>
 <ul class="list">
 ${[...rows, ...rows].map((name) => `  <li class="row">${name}</li>`).join('\n')}
 </ul>`,

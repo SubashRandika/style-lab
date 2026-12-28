@@ -187,8 +187,8 @@ export const more: Comparison[] = [
     summary: 'A quarter for the menu, the rest for the page, and a gap between them.',
     keywords: 'fr vs percent % grid columns gap overflow units too wide',
     html: `<div class="page">
-  <nav class="menu">Menu</nav>
-  <main class="content">The page itself</main>
+  <div class="menu">Menu</div>
+  <div class="content">The page itself</div>
 </div>`,
     look: `.page {
   background: #c8d6e8;

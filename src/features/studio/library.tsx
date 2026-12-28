@@ -136,7 +136,7 @@ function Item({ path, title, summary, pages }: Card) {
       {/* The page itself, small. Inert, so that nobody ends up inside it. */}
       <div
         inert
-        className="flex aspect-[8/5] divide-x divide-line overflow-hidden rounded-panel border border-line group-hover:border-fg-2"
+        className={`flex divide-x divide-line overflow-hidden rounded-panel border border-line group-hover:border-fg-2 ${pages.length > 1 ? 'aspect-[2/1]' : 'aspect-[8/5]'}`}
       >
         {pages.map((page) => (
           <div key={page} className="flex-1 overflow-hidden">

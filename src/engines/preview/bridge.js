@@ -838,7 +838,7 @@
     /** @type {string} */ text,
     style = '',
   ) =>
-    `<div style="${style}position:absolute;left:${x}px;top:${y}px;transform:translate(-50%,-50%);padding:0 3px;border-radius:2px;font:600 11px/13px ui-monospace,Consolas,monospace;white-space:nowrap;background:#ffffffe6;color:${color}">${text}</div>`
+    `<div style="position:absolute;left:${x}px;top:${y}px;transform:translate(-50%,-50%);padding:0 3px;border-radius:2px;font:600 11px/13px ui-monospace,Consolas,monospace;white-space:nowrap;background:#ffffffe6;color:${color};${style}">${text}</div>`
   const widthOf = (/** @type {string} */ text) => text.length * 7 + 6
 
   /** One layer: its pattern, its edge, and the size of every side that has room for a number. */
@@ -1158,13 +1158,13 @@
         if (!element || undrawable(element) === 'none') return ''
         const rect = rectOf(element)
         const text = `${index + 1}`
-        // On the corner, where it covers the least.
-        const y = Math.max(rect.y, 8)
-        let x = Math.max(rect.x, widthOf(text) / 2)
+        // Outside the corner if there is room, where it covers the least.
+        const y = Math.max(rect.y - 5, 9)
+        let x = Math.max(rect.x - 5, 9)
         // Boxes inside each other often start at the same corner.
-        while (used.some(([a, b]) => Math.abs(a - x) < 18 && Math.abs(b - y) < 13)) x += 18
+        while (used.some(([a, b]) => Math.abs(a - x) < 20 && Math.abs(b - y) < 18)) x += 20
         used.push([x, y])
-        return `<div style="${at(rect)}border:2px dotted ${LINE}"></div>${label(x, y, LINE, text)}`
+        return `<div style="${at(rect)}border:2px dotted ${LINE}"></div>${label(x, y, '#fff', text, `background:${LINE};padding:1px 5px;font-size:12px;font-weight:700;`)}`
       })
       .join('')
   }

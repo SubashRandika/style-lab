@@ -173,18 +173,18 @@ ${services.map((name) => `  <li class="card">${name}</li>`).join('\n')}
     summary: 'The same card in a wide and in a narrow place, and what each query looks at.',
     keywords: 'media query vs container query @media @container responsive component width',
     html: `<div class="page">
-  <main class="wide">
+  <div class="wide">
     <article class="card">
       <img class="photo" src="${greenJacket}" alt="">
       <p class="name">Field jacket</p>
     </article>
-  </main>
-  <aside class="side">
+  </div>
+  <div class="side">
     <article class="card">
       <img class="photo" src="${rustJacket}" alt="">
       <p class="name">Rain coat</p>
     </article>
-  </aside>
+  </div>
 </div>`,
     look: `.page {
   display: grid;

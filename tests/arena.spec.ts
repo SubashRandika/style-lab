@@ -95,7 +95,7 @@ test('the list is filtered by type and by words, and every comparison has two pi
 test('every comparison opens with equal conditions, what differs and when each suits', async ({
   page,
 }) => {
-  test.setTimeout(120_000)
+  test.setTimeout(180_000)
   await open(page, FLEX, 'explorer')
   for (const { id, title, a, b } of comparisons) {
     await page.goto(comparisonPath(id))
@@ -117,6 +117,9 @@ test('every comparison opens with equal conditions, what differs and when each s
         .evaluateAll((lines) => lines.map((line) => line.textContent).join('\n'))
       expect(shown.replace(/^ $/gm, ''), `${id} ${side}`).toBe(await used)
     }
+    // Both pages are the same, so a landmark in one of them would be there twice.
+    const { violations } = await new AxeBuilder({ page }).analyze()
+    expect(violations.map((one) => `${id} ${one.id}: ${one.nodes[0]!.html}`)).toEqual([])
   }
 })
 
@@ -277,15 +280,16 @@ test('nothing moves before it is asked for, and then both start together', async
       .locator('.toast')
       .evaluate((one) => one.getAnimations().map((animation) => animation.constructor.name))
   expect([await running('A'), await running('B')]).toEqual([[], []])
-  // Each page writes down when a movement started, so that a slow computer cannot miss it.
+  // Each page writes down when a movement started, so that a slow computer cannot miss it. The page
+  // listens, not the message, because playing again puts a new message there.
   for (const side of ['A', 'B'] as const)
     await preview(page, side)
       .locator('.toast')
-      .evaluate((one) => {
+      .evaluate(() => {
         const here = window as unknown as { starts: number[] }
         here.starts = []
         for (const event of ['transitionrun', 'animationstart'])
-          one.addEventListener(event, () => here.starts.push(Date.now()))
+          document.addEventListener(event, () => here.starts.push(Date.now()))
       })
   const starts = (side: 'A' | 'B') =>
     preview(page, side)
@@ -452,7 +456,8 @@ test('each side can be edited, copied and reset on its own', async ({ page, brow
   const editor = code(page, 'B').locator('.monaco-editor').first()
   await expect(editor).toBeVisible({ timeout: 20_000 })
   await editor.click()
-  await page.keyboard.press('Control+End')
+  const mac = await page.evaluate(() => navigator.userAgent.includes('Mac'))
+  await page.keyboard.press(mac ? 'Meta+ArrowDown' : 'Control+End')
   await page.keyboard.type('\n.card { color: rgb(1, 2, 3)')
   await expect.poll(() => both(page, '.card', 'color')).toEqual(['rgb(28, 36, 48)', 'rgb(1, 2, 3)'])
   await code(page, 'B').getByRole('button', { name: 'Reset B' }).click()
