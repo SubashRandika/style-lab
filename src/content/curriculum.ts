@@ -1,6 +1,8 @@
 import { isComplete } from '@/engines/css/source'
 import { factById, facts } from '@/registry'
 import { availability, factPath, type Availability, type Kind } from '@/registry/labels'
+import { checkComponents, components } from './components'
+import { componentSchema } from './components/schema'
 import { experiments } from './experiments'
 import { properties } from './experiments/properties'
 import { experimentSchema, propertySchema, sceneSchema } from './experiments/schema'
@@ -10,6 +12,7 @@ import { lessonSchema, sections, steps, type Lesson } from './lessons/schema'
 import { modules } from './modules'
 import { notes, type Note } from './notes'
 import { withValues } from './experiments/data'
+import { experimentPath } from './experiments/path'
 import { phrases } from './phrases'
 import { scenes } from './scenes'
 
@@ -133,6 +136,7 @@ export const lessonByFact = checkCurriculum({
   notes,
   phrases,
 })
+checkComponents(componentSchema.array().parse(components))
 export const noteByFact = new Map(notes.map((note) => [note.id, note]))
 
 export const features: Feature[] = facts.map((fact) => {
@@ -147,6 +151,19 @@ export const features: Feature[] = facts.map((fact) => {
     path: lesson ? lessonPath(lesson) : factPath(fact),
   }
 })
+
+/** Where a property with a control can be tried and where it is explained. */
+export const placesOf = (property: string) => {
+  const lab =
+    experiments.find(({ id }) => id === property) ??
+    experiments.find((one) => one.property === property)
+  const { path, progress } = features.find(({ id }) => id === `property:${property}`)!
+  return {
+    lab: lab && experimentPath(lab.id),
+    about: { path, label: progress === 'none' || progress === 'note' ? 'Facts' : 'Lesson' },
+  }
+}
+export type Places = ReturnType<typeof placesOf>
 
 /** Where something a lesson is related to can be found. checkCurriculum knows that it exists. */
 export function linkTo(id: string) {

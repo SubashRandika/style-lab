@@ -5,6 +5,8 @@ import {
   isSingleValue,
   readValue,
   removeValue,
+  restoreRules,
+  rulesOf,
   splitValue,
   writeValue,
 } from './source'
@@ -102,4 +104,34 @@ test('a declaration can be taken out again', () => {
   expect(removeValue(css, '.a', 'gap')).toBe('.a {\n  color: red;\n  top: 0;\n}')
   expect(removeValue(css, '.a', 'left')).toBe(css)
   expect(removeValue('.a {', '.a', 'gap')).toBeUndefined()
+})
+
+test('rules are listed in order, and what is in @media stays inside it', () => {
+  const css = '/* a */ .a { gap: 1px }\n@media (width > 1px) { .b { gap: 2px } }\n.c .d {}'
+  expect(rulesOf(css).map(({ selector }) => selector)).toEqual([
+    '.a',
+    '@media (width > 1px)',
+    '.c .d',
+  ])
+  expect(
+    rulesOf(css)
+      .map(({ start, end }) => css.slice(start, end))
+      .at(-1),
+  ).toBe('.c .d {}')
+})
+
+const original = '.a {\n  gap: 1px; /* why */\n}\n\n.b {\n  gap: 2px;\n}'
+test.each([
+  ['changed', '.a {\n  gap: 9px;\n  color: red;\n}\n\n.b {\n  gap: 7px;\n}'],
+  ['repeated', '.a {\n  gap: 9px;\n}\n\n.b {\n  gap: 7px;\n}\n\n.a {\n  gap: 3px;\n}'],
+])('a rule that was %s gets its own text back, and no other rule does', (_, css) => {
+  expect(restoreRules(css, original, '.a')).toBe(original.replace('2px', '7px'))
+})
+
+test('a rule that was deleted comes back, one that was added goes', () => {
+  expect(restoreRules('.b {\n  gap: 2px;\n}', original, '.a')).toBe(
+    '.b {\n  gap: 2px;\n}\n\n.a {\n  gap: 1px; /* why */\n}',
+  )
+  expect(restoreRules(`${original}\n\n.c {\n  gap: 1px;\n}`, original, '.c')).toBe(original)
+  expect(restoreRules('.a {', original, '.a')).toBeUndefined()
 })

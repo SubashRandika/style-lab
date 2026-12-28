@@ -11,7 +11,13 @@ import { NameDialog } from './name-dialog'
 const DELAY = 300
 
 type State = 'loading' | 'ready' | 'missing' | 'unavailable'
-type Props = { store: ExperimentStore; experiment: string; savedId?: string }
+type Props = {
+  store: ExperimentStore
+  experiment: string
+  /** What it is called, when that differs from its id. */
+  name?: string
+  savedId?: string
+}
 
 /** Brings back earlier work, then keeps every change on this device without being asked. */
 function useKeeping({ store, experiment, savedId }: Props) {
@@ -88,7 +94,7 @@ export function Keeping(props: Props) {
         trigger="Save a copy"
         title="Save a copy"
         action="Save"
-        initial={`${experiment} experiment`}
+        initial={props.name ?? `${experiment} experiment`}
         onName={(chosen) =>
           saveCopy(chosen, experiment, store.getState().history.present).then(
             () => setResult({ name: chosen }),

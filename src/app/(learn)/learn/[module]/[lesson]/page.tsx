@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { componentsWith } from '@/content/components'
 import { linkTo } from '@/content/curriculum'
 import { experimentData } from '@/content/experiments/data'
 import { experimentPath } from '@/content/experiments/path'
@@ -48,6 +49,7 @@ export default async function LessonPage({ params }: Props) {
         lesson,
         related,
         examples,
+        components: componentsWith(data.experiment.property),
         support: fact.baseline === 'limited' ? limitedSupport(fact) : undefined,
         next: next?.module === lesson.module ? next : undefined,
       }}

@@ -77,6 +77,10 @@ export function connectPreview(frame: HTMLIFrameElement, handlers: Handlers) {
       state = next
       send()
     },
+    /** Outlines an element for as long as the pointer or the focus is on its name. */
+    hover(path: string | null) {
+      port?.postMessage({ type: 'hover', path })
+    },
     restart() {
       failures = 0
       load()

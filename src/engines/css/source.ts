@@ -18,6 +18,9 @@ export type Declaration = {
 }
 export type Rule = {
   selector: string
+  /** The whole rule, from its selector to its closing bracket. */
+  start: number
+  end: number
   /** Just after the opening bracket. */
   bodyStart: number
   declarations: Declaration[]
@@ -109,7 +112,14 @@ function readBlock(css: string, from: number, inside: boolean): Block {
     if (css[at] === '{') {
       const body = readBlock(css, at + 1, true)
       const selector = plain(css.slice(start, at))
-      block.rules.push({ selector, bodyStart: at + 1, declarations: body.declarations })
+      const end = Math.min(css.length, body.end + 1)
+      block.rules.push({
+        selector,
+        start,
+        end,
+        bodyStart: at + 1,
+        declarations: body.declarations,
+      })
       if (!body.complete) return { ...block, complete: false }
       at = body.end + 1
     } else {
@@ -125,9 +135,12 @@ const tidy = (selector: string) => plain(selector).replace(/\s*([>+~,])\s*/g, '$
 /** Whether every bracket, quote and comment is closed. The browser guesses when one is not. */
 export const isComplete = (css: string) => readBlock(css, 0, false).complete
 
+/** Every rule outside @media and similar blocks, and those blocks themselves. */
+export const rulesOf = (css: string) => readBlock(css, 0, false).rules
+
 /** Rules for exactly this selector, outside @media and similar blocks. */
 export const rulesFor = (css: string, selector: string) =>
-  readBlock(css, 0, false).rules.filter((rule) => tidy(rule.selector) === tidy(selector))
+  rulesOf(css).filter((rule) => tidy(rule.selector) === tidy(selector))
 
 export const declarationsFor = (css: string, selector: string) =>
   rulesFor(css, selector).flatMap((rule) => rule.declarations)
@@ -197,6 +210,20 @@ export function removeValue(css: string, selector: string, property: string): st
       const before = text.slice(0, start).replace(/\n?[ \t]*$/, '')
       return before + text.slice(closed ? text.indexOf(';', end) + 1 : end)
     }, css)
+}
+
+/** Gives the rules for one selector the text they have in `original`, and leaves the others alone. */
+export function restoreRules(css: string, original: string, selector: string): string | undefined {
+  if (!isComplete(css)) return
+  const before = rulesFor(original, selector).map(({ start, end }) => original.slice(start, end))
+  const now = rulesFor(css, selector)
+  const missing = before.slice(now.length)
+  const kept = now.reduceRight((text, { start, end }, index) => {
+    const rule = before[index]
+    if (rule !== undefined) return text.slice(0, start) + rule + text.slice(end)
+    return text.slice(0, start).trimEnd() + text.slice(end)
+  }, css)
+  return [kept, ...missing].join('\n\n')
 }
 
 /** Splits "1px calc(2px + 3px)" into its parts. */

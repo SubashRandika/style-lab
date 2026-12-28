@@ -27,6 +27,10 @@ const screens = [
   '/lab/padding',
   '/lab/background-color',
   '/studios',
+  '/studios/components',
+  '/studios/components/data-table',
+  '/studios/components/pricing-table?property=font-size',
+  '/lab/font-size?component=pricing-table&at=0.0.2',
   '/practice',
   '/settings',
   '/help',
@@ -36,7 +40,11 @@ let errors: string[] = []
 test.beforeEach(async ({ page }) => {
   errors = []
   page.on('pageerror', (error) => errors.push(error.message))
-  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
+  page.on('console', (message) => {
+    // Playwright's own recording script, stopped by the frames of the library that run none.
+    if (message.text().includes("Blocked script execution in 'about:srcdoc'")) return
+    if (message.type() === 'error') errors.push(message.text())
+  })
 })
 test.afterEach(() => expect(errors).toEqual([]))
 

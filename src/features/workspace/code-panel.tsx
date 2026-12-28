@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Tabs } from '@/components/ui/tabs'
 import { isComplete, readValue, rulesFor } from '@/engines/css/source'
@@ -75,18 +75,35 @@ function Source({ language }: { language: 'css' | 'html' }) {
   )
 }
 
-/** Marks the declaration the experiment is about. */
+/** Marks the declaration the experiment is about, or in a component the rule that changes. */
 function Marked({ css }: { css: string }) {
-  const { scene, properties } = useBench()
+  const { properties, clicks } = useBench()
+  const code = useRef<HTMLElement>(null)
+  const target = useExperiment((state) => state.target)
   const { property } = properties[0]!
-  const value = readValue(css, scene.target, property, () => true)
-  const found = rulesFor(css, scene.target)
-    .flatMap((rule) => rule.declarations)
-    .findLast((one) => one.property === property && one.value === value)
-  return <Highlighted code={css} language="css" marked={isComplete(css) ? found : undefined} />
+  const value = readValue(css, target, property, () => true)
+  const rules = rulesFor(css, target)
+  const [rule] = rules
+  const found = clicks
+    ? rule && { start: rule.start, end: rule.start + rule.selector.length }
+    : rules
+        .flatMap(({ declarations }) => declarations)
+        .findLast((one) => one.property === property && one.value === value)
+
+  // On a phone the panel is part of the page, and the page should stay where it is.
+  useEffect(() => {
+    if (clicks && matchMedia('(min-width: 768px)').matches)
+      code.current?.querySelector('mark')?.scrollIntoView({ block: 'nearest' })
+  }, [clicks, target])
+
+  return (
+    <code ref={code}>
+      <Highlighted code={css} language="css" marked={isComplete(css) ? found : undefined} />
+    </code>
+  )
 }
 
-function Computed() {
+export function Computed() {
   const measurement = useExperiment((state) => state.measurement)
   const selected = measurement?.selected
   const element = measurement?.elements.find(({ path }) => path === selected?.path)

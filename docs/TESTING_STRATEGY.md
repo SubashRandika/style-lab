@@ -17,6 +17,7 @@ jsdom has no layout engine, so nothing about sizes, overlays or `CSS.supports` i
 
 - **Isolation.** Every attack from the Phase 0 prototype is a permanent test in three engines, with real clicks. A real server counts the requests that arrive, because browsers also report the ones they block.
 - **Truthfulness.** For each claim about visible behaviour, a test sets the value, measures the result and compares it with the explanation. `box-model.spec.ts`, `flexbox.spec.ts` and `grid.spec.ts` do this for every mistake, comparison and advanced point of their lessons. The question and the task of each lesson run at three preview widths.
+- **Components.** `studio.spec.ts` shows every component at five widths from 320 to 1440px and checks that nothing sticks out, runs axe inside each, and opens each in the Studio. Selecting, changing, resetting, saving and the way to the Property Lab and back are tested on one of them, also with the keyboard alone and on a phone.
 - **The whole path.** `mvp.spec.ts` is one first visit from the welcome page to a saved copy, through all three modules.
 - **One answer for one change.** A test counts the measurements. An extra one is invisible, but it makes the page work again.
 - **Content.** Every lesson validates, its links resolve, and no feature has two lessons. The generated facts must match the pinned packages (`npm run registry:check`).

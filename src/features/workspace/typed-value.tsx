@@ -10,12 +10,12 @@ import { knownValues, useWrite } from './controls'
 
 /** Any value the browser accepts, for everything the controls do not offer. */
 export function TypedValue() {
-  const { scene, properties } = useBench()
+  const { properties } = useBench()
   const [property, setProperty] = useState(properties[0]!.property)
   const info = properties.find((one) => one.property === property)!
   const { write } = useWrite(property)
   const current = useExperiment(
-    ({ history }) => readValue(history.present.css, scene.target, property, () => true) ?? '',
+    ({ history, target }) => readValue(history.present.css, target, property, () => true) ?? '',
   )
   const [draft, setDraft] = useState<string>()
   const [error, setError] = useState<string>()

@@ -63,3 +63,23 @@ test('damaged saved work is refused as a whole', () => {
     expect(readSaved({ ...good, ...change }), JSON.stringify(change).slice(0, 50)).toBeUndefined()
   for (const value of [null, undefined, 'text', []]) expect(readSaved(value)).toBeUndefined()
 })
+
+test('changes go into the rule of the selected element, and only that one is reset', () => {
+  const both = '.a {\n  gap: 1px;\n}\n\n.b {\n  gap: 2px;\n}'
+  const store = createExperiment({ html: '', css: both }, '.a')
+  const { setValue, pick, choose, resetTarget, undo } = store.getState()
+  setValue('gap', '5px')
+  pick('0.1')
+  choose('.b')
+  setValue('gap', '6px')
+  expect(store.getState().history.present.css).toBe(
+    both.replace('1px', '5px').replace('2px', '6px'),
+  )
+  resetTarget()
+  expect(store.getState().history.present.css).toBe(both.replace('1px', '5px'))
+  undo()
+  expect(store.getState().history.present.css).toContain('6px')
+  // The next element chooses its own rule again.
+  pick('0.0')
+  expect(store.getState().wanted).toBeNull()
+})

@@ -52,7 +52,11 @@
   host.popover = 'manual'
   host.style.cssText =
     'all:initial!important;position:fixed!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;pointer-events:none!important;overflow:hidden!important;background:none!important;border:0!important'
-  const overlay = host.attachShadow({ mode: 'closed' })
+  const shadow = host.attachShadow({ mode: 'closed' })
+  const overlay = document.createElement('div')
+  /** The element under the pointer, before it is selected. */
+  const hovered = document.createElement('div')
+  shadow.append(overlay, hovered)
 
   /** @param {Element} element */
   const removeUnsafe = (element) => {
@@ -787,6 +791,20 @@
     return found
   }
 
+  const describe = (/** @type {CSSStyleRule} */ rule) => {
+    const within = []
+    for (let at = rule.parentRule; at; at = at.parentRule)
+      if ('conditionText' in at) within.unshift(String(at.conditionText))
+    return {
+      selector: rule.selectorText,
+      within: within.join(' and '),
+      count: document.body.querySelectorAll(rule.selectorText).length,
+      own: rule.parentStyleSheet === styles.learner.sheet,
+    }
+  }
+  const isWords = (/** @type {ChildNode} */ node) =>
+    node.nodeType === Node.TEXT_NODE && Boolean(node.nodeValue?.trim())
+
   /** @typedef {{x: number, y: number, width: number, height: number}} Box */
   /** The box around another one, given the size of each side. */
   const around = (/** @type {Box} */ box, /** @type {number[]} */ sides) => ({
@@ -1117,8 +1135,8 @@
 
   const report = () => {
     if (!port || !shown) return
-    const target = query(shown.target)
-    const selected = elementAt(shown.selected) ?? target
+    const selected = elementAt(shown.selected) ?? query(shown.target)
+    const target = shown.follow ? selected : query(shown.target)
     const chosen = selected ? measure(selected) : null
     const holds = (/** @type {Element} */ element) => isFlex(element) || isGrid(element)
     const container = selected && (holds(selected) ? selected : containerOf(selected))
@@ -1162,6 +1180,9 @@
       itemOf: itemOf ? pathOf(itemOf) : null,
       around:
         !itemOf || !shown.around ? null : itemOf === container && flex ? flex : flexOf(itemOf),
+      rules: target && shown.follow ? rulesFor(target).slice(-MAX_ELEMENTS).map(describe) : [],
+      inside: parentBox ? (isGrid(parentBox) ? 'grid' : 'flex') : null,
+      hasText: target ? [...target.childNodes].some(isWords) : false,
     })
     // Drawn last: a change between two measurements would make the browser lay out the page again.
     // Only numbers, names from this file and escaped names go into this HTML.
@@ -1178,12 +1199,22 @@
               : `<div style="${at(around(chosen.rect, [4, 4, 4, 4]))}border:1.5px dashed ${OUTLINE}"></div>`
   }
 
+  const hover = (/** @type {Element | undefined} */ element) => {
+    if (!element || undrawable(element) === 'none') return void (hovered.innerHTML = '')
+    const rect = rectOf(element)
+    const name = [element.localName, ...element.classList].join('.').slice(0, 40)
+    const middle = Math.min(innerWidth - widthOf(name) / 2, rect.x + widthOf(name) / 2)
+    const above = rect.y > 16 ? rect.y - 8 : Math.min(innerHeight - 8, rect.y + rect.height + 8)
+    hovered.innerHTML = `<div style="${at(rect)}outline:2px solid ${OUTLINE};background:${OUTLINE}1f"></div>${label(Math.max(widthOf(name) / 2, middle), above, OUTLINE, escape(name))}`
+  }
+
   const isText = (/** @type {unknown} */ value) => typeof value === 'string'
   const isShow = (/** @type {any} */ message) =>
     message?.type === 'show' &&
     Number.isInteger(message.id) &&
     [message.base, message.html, message.css, message.target].every(isText) &&
     [null, 'box', 'items'].includes(message.xray) &&
+    [undefined, 'select', 'use'].includes(message.clicks) &&
     typeof message.around === 'boolean' &&
     Array.isArray(message.properties) &&
     message.properties.every(isText) &&
@@ -1197,6 +1228,7 @@
     const previous = shown
     shown = message
     if (styles.base.textContent !== message.base) styles.base.textContent = message.base
+    hover(undefined)
     if (previous?.html !== message.html) setHtml(message.html)
     if (styles.learner.textContent !== message.css) styles.learner.textContent = message.css
     report()
@@ -1207,41 +1239,71 @@
     const link = event
       .composedPath()
       .some((at) => at instanceof Element && /^(a|area)$/.test(at.localName))
-    if (link || event.type === 'submit') event.preventDefault()
+    if (event.type === 'mousedown' ? shown?.clicks === 'select' : link || event.type === 'submit')
+      event.preventDefault()
+    if (event.type === 'click' && shown?.clicks === 'select') event.preventDefault()
   }
-  for (const type of ['click', 'auxclick', 'submit', 'dragstart'])
+  // Preventing mousedown keeps a list closed while its element is being selected.
+  for (const type of ['click', 'auxclick', 'submit', 'dragstart', 'mousedown'])
     addEventListener(type, stop, true)
   addEventListener(
     'click',
     (event) => {
-      if (event.target instanceof Element && event.target !== document.documentElement)
-        port?.postMessage({ type: 'picked', path: pathOf(event.target) })
+      const { target } = event
+      if (shown?.clicks !== 'use' && target instanceof Element && document.body.contains(target))
+        port?.postMessage({ type: 'picked', path: pathOf(target) })
     },
     true,
   )
+  addEventListener('pointerover', ({ target }) => {
+    if (shown?.clicks === 'select' && target instanceof Element && target !== document.body)
+      hover(document.body.contains(target) ? target : undefined)
+  })
+  document.documentElement.addEventListener('pointerleave', () => hover(undefined))
 
   addEventListener('message', (event) => {
     if (port || event.source !== parent || event.data !== 'stylelab:port' || !event.ports[0]) return
     port = event.ports[0]
-    port.onmessage = ({ data }) => show(data)
+    port.onmessage = ({ data }) => {
+      if (data?.type === 'hover') hover(elementAt(data.path))
+      else show(data)
+    }
   })
 
   addEventListener('DOMContentLoaded', () => {
     document.documentElement.append(host)
     host.showPopover()
     new ResizeObserver(report).observe(document.documentElement)
+    // The observer does not see a change of the height alone, such as when the code panel opens.
+    addEventListener('resize', report)
     addEventListener(
       'scroll',
       ({ target }) => {
         const at = target === document ? document.documentElement : target
         const [left, top] = restored.get(at) ?? []
         restored.delete(at)
+        hover(undefined)
         const still = at instanceof Element && at.scrollLeft === left && at.scrollTop === top
         if (!still) report()
       },
       { capture: true, passive: true },
     )
     addEventListener('transitionend', report, true)
+    // Using a component changes it without a change to its code: a menu opens, a box is ticked.
+    for (const type of ['toggle', 'close', 'change', 'input', 'focusin', 'focusout'])
+      addEventListener(
+        type,
+        ({ target }) => {
+          if (target === host || !shown?.follow) return
+          // What is opened last lies on top, so the outline has to be opened again.
+          if (document.body.querySelector(':modal, :popover-open')) {
+            host.hidePopover()
+            host.showPopover()
+          }
+          report()
+        },
+        true,
+      )
     // Pictures get their size when they arrive. Their load event never reaches the window.
     // A style element loads again whenever its text changes, and show() has reported that already.
     document.addEventListener(

@@ -105,6 +105,97 @@ export const properties: PropertyInfo[] = [
   },
   { property: 'color', control: { type: 'color' }, requires: [] },
   {
+    property: 'font-size',
+    control: {
+      type: 'length',
+      units: [px(72, 16, 1, 8), { unit: 'rem', min: 0.5, max: 4.5, step: 0.125, start: 1 }],
+      keywords: ['smaller', 'larger'],
+    },
+    requires: [],
+  },
+  {
+    property: 'font-weight',
+    control: {
+      type: 'choice',
+      options: [
+        { value: '400', note: 'Normal, for text that is read.', recommended: true },
+        { value: '500', note: 'A little heavier, if the font has it.' },
+        { value: '600', note: 'Semibold, for labels and small headings.', recommended: true },
+        { value: '700', note: 'Bold, for headings and prices.', recommended: true },
+      ],
+    },
+    requires: [],
+  },
+  {
+    property: 'line-height',
+    control: { type: 'number', min: 0.8, max: 2.4, step: 0.05, initial: 1.5 },
+    requires: [],
+  },
+  {
+    property: 'text-align',
+    control: {
+      type: 'choice',
+      options: [
+        { value: 'start', note: 'Lines begin where reading begins.', recommended: true },
+        { value: 'center', note: 'Lines stand in the middle.', recommended: true },
+        {
+          value: 'end',
+          note: 'Lines finish at the far side, as numbers in a table do.',
+          recommended: true,
+        },
+        { value: 'justify', note: 'Words spread out so that every line but the last is full.' },
+      ],
+    },
+    requires: [
+      notInline(
+        'align-inline',
+        'text-align moves lines inside a block. An inline element is only part of a line, so set it on its parent.',
+      ),
+    ],
+  },
+  {
+    property: 'border-color',
+    control: { type: 'color' },
+    requires: [
+      {
+        id: 'color-needs-border',
+        kind: 'context',
+        when: {
+          type: 'computed',
+          property: 'border-style',
+          is: 'one-of',
+          values: ['none', 'hidden'],
+        },
+        explain: 'There is no border to colour until it has a style.',
+        fix: { property: 'border-style', value: 'solid' },
+      },
+    ],
+  },
+  {
+    property: 'box-shadow',
+    control: {
+      type: 'choice',
+      options: [
+        { value: 'none', note: 'No shadow. The box lies flat on the page.', recommended: true },
+        {
+          value: '0 1px 3px rgb(0 0 0 / 0.2)',
+          note: 'Small and close, for a box that lifts a little.',
+          recommended: true,
+        },
+        {
+          value: '0 8px 24px rgb(0 0 0 / 0.16)',
+          note: 'Wide and soft, for something that floats above the page.',
+          recommended: true,
+        },
+        {
+          value: 'inset 0 2px 4px rgb(0 0 0 / 0.2)',
+          note: 'Inside the box, which then looks pressed in.',
+        },
+      ],
+    },
+    requires: [],
+  },
+  {
     property: 'width',
     control: size(600, 280),
     requires: [

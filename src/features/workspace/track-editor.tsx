@@ -1,6 +1,7 @@
 'use client'
 
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react'
+import { memo } from 'react'
 import { Button } from '@/components/ui/button'
 import { IconButton } from '@/components/ui/icon-button'
 import { Select } from '@/components/ui/select'
@@ -14,6 +15,7 @@ type Props = {
   property: string
   control: Extract<Control, { type: 'tracks' }>
   value: string | undefined
+  onWrite: () => void
 }
 const MOST = 12
 
@@ -21,8 +23,8 @@ const MOST = 12
  * One column or row at a time: its size, its place in the list, and a way to remove it. Names of
  * lines and functions stay as they are written, so nothing in the code is lost.
  */
-export function TrackEditor({ property, control, value }: Props) {
-  const { write, drag, settle } = useWrite(property)
+export const TrackEditor = memo(function TrackEditor({ property, control, value, onWrite }: Props) {
+  const { write, drag, settle } = useWrite(property, onWrite)
   const { box, focusNext } = useNextFocus()
 
   const noun = property.endsWith('rows') ? 'row' : 'column'
@@ -134,4 +136,4 @@ export function TrackEditor({ property, control, value }: Props) {
       </div>
     </div>
   )
-}
+})

@@ -14,6 +14,8 @@ export type LessonParts = {
   lesson: Lesson
   related: { name: string; code: boolean; path: string; note: string }[]
   examples: { title: string; path: string; note: string }[]
+  /** Components that use the property. */
+  components: { title: string; path: string }[]
   /** Who has it, for a feature that only some browsers have. */
   support?: string
   /** The lesson after this one in the module. */
@@ -38,7 +40,7 @@ const List = ({ items }: { items: Shown }) => (
 )
 
 /** Everything a lesson says. The controls and the measurements above it are the playground. */
-export function Teaching({ lesson, related, examples, next }: LessonParts) {
+export function Teaching({ lesson, related, examples, components, next }: LessonParts) {
   const { compare, practice: running } = useBench()
   const xray = usePreferences((state) => state.xray)
   const explorer = usePreferences((state) => state.mode === 'explorer')
@@ -61,6 +63,24 @@ export function Teaching({ lesson, related, examples, next }: LessonParts) {
           </li>
         ))}
       </ul>
+    ),
+  )
+  add(
+    'components',
+    'In the Real-World Studio',
+    components.length > 0 && (
+      <>
+        <p className="mb-2">Components that use it, ready to take apart.</p>
+        <ul className="flex flex-wrap gap-x-5 gap-y-1">
+          {components.map(({ title, path }) => (
+            <li key={path}>
+              <Link href={path} prefetch={false} className={link}>
+                {title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </>
     ),
   )
   add(

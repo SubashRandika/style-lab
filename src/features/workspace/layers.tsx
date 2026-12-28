@@ -122,7 +122,7 @@ function Sum({
   axis: 'width' | 'height'
   isTarget: boolean
 }) {
-  const { scene } = useBench()
+  const target = useExperiment((state) => state.target)
   const { css } = useSource()
   const [first, last] = axis === 'width' ? ([3, 1] as const) : ([0, 2] as const)
   const sides = (name: 'padding' | 'border') => box[name][first] + box[name][last]
@@ -153,7 +153,7 @@ function Sum({
         <p className="text-fg-2">
           <Declared
             axis={axis}
-            value={readValue(css, scene.target, axis)}
+            value={readValue(css, target, axis)}
             sizing={box.computed['box-sizing'] ?? ''}
           />
         </p>

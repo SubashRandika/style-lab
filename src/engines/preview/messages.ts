@@ -19,6 +19,20 @@ export type Show = {
   properties: string[]
   /** The learner's declarations on the target, checked for being overridden. */
   declarations: { name: string; value: string }[]
+  /** The selected element is the target, whatever the selector says. For components. */
+  follow?: boolean
+  /** What a click does. Without this it selects the element and uses it as well. */
+  clicks?: 'select' | 'use'
+}
+/** A rule that applies to the target. */
+export type AppliedRule = {
+  selector: string
+  /** The conditions around it, such as a media query. */
+  within: string
+  /** How many elements it applies to. */
+  count: number
+  /** Whether it is in the learner's CSS, and not in the page around it. */
+  own: boolean
 }
 
 export type Sides = [top: number, right: number, bottom: number, left: number]
@@ -154,6 +168,12 @@ export type Measurement = {
   itemOf: string | null
   /** That container, when asked for and when it can be measured. */
   around: Flex | null
+  /** Only for a component: the rules for the target, the weakest first by place in the code. */
+  rules: AppliedRule[]
+  /** What kind of container the target is an item of. */
+  inside: 'flex' | 'grid' | null
+  /** Whether the target has text of its own. */
+  hasText: boolean
 }
 export type FrameMessage = Measurement | { type: 'picked'; path: string }
 
@@ -276,6 +296,9 @@ const isMeasurement = object({
   targetGrid: orNull(grid),
   itemOf: orNull(path),
   around: orNull(flex),
+  rules: list(object({ selector: text, within: text, count: number, own: flag })),
+  inside: orNull((value) => value === 'flex' || value === 'grid'),
+  hasText: flag,
 })
 
 export function readFrameMessage(value: unknown): FrameMessage | undefined {
