@@ -171,6 +171,9 @@ export const placesOf = (property: string) => {
   }
 }
 export type Places = ReturnType<typeof placesOf>
+export const places = Object.fromEntries(
+  properties.map(({ property }) => [property, placesOf(property)]),
+)
 
 /** Where something a lesson is related to can be found. checkCurriculum knows that it exists. */
 export function linkTo(id: string) {

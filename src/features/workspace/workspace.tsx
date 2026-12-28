@@ -3,12 +3,14 @@
 import Link from 'next/link'
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { SplitPanels } from '@/components/ui/split-panels'
+import { beforeAndAfterPath } from '@/content/comparisons/path'
 import type { ExperimentData } from '@/content/experiments/data'
+import { experimentPath } from '@/content/experiments/path'
 import { lessonPath } from '@/content/lessons/path'
 import { FactList, type FactRow } from '@/features/reference/fact-list'
 import { Keeping } from '@/features/saved/keeping'
 import { ModeSelect } from '@/features/shell/mode-select'
-import { createExperiment, type ExperimentStore } from '@/stores/experiment'
+import { createExperiment, redoable, undoable, type ExperimentStore } from '@/stores/experiment'
 import { setPanel, usePreferences } from '@/stores/preferences'
 import { BenchContext, useBench, useExperiment, type Clicks, type Side, type View } from './context'
 import { ControlGroup, PropertyControl } from './controls'
@@ -51,6 +53,21 @@ export type WorkspaceProps = ExperimentData & {
   component?: { at?: string }
   /** In place of the controls for one property. */
   inspector?: ReactNode
+  arena?: Arena
+}
+
+type Arena = {
+  names: Record<Side, string>
+  /** What side B starts with. Side A has the CSS of the experiment. */
+  b: string
+  /** The side that is the learner's own work. The other one is saved with it. */
+  main: Side
+  /** Where that work is opened again. */
+  path: string
+  /** Added to the bar below the previews. */
+  bar: ReactNode
+  /** In place of the code of one side. */
+  code: ReactNode
 }
 
 /** Typing has its own undo in the browser. */
@@ -65,20 +82,27 @@ const aboutItems = (property: string) =>
 export function Workspace({ experiment, scene, properties, ...page }: WorkspaceProps) {
   const inspector = usePreferences((state) => state.inspector)
   const code = usePreferences((state) => state.code)
-  const { component } = page
+  const { component, arena } = page
   const [a] = useState(() => {
     const store = createExperiment({ html: scene.html, css: experiment.css }, scene.target)
     if (component?.at) store.getState().pick(component.at)
     return store
   })
   const [clicks, setClicks] = useState<Clicks | undefined>(component && 'select')
-  const [b, setB] = useState<ExperimentStore>()
-  const [side, setSide] = useState<Side>('a')
+  const [b, setB] = useState<ExperimentStore | undefined>(() => {
+    if (!arena) return
+    const store = createExperiment({ html: scene.html, css: arena.b }, scene.target)
+    if (component?.at) store.getState().pick(component.at)
+    return store
+  })
+  const [side, setSide] = useState<Side>(arena?.main ?? 'a')
+  const [both, setBoth] = useState(false)
   const [view, setView] = useState<View>(aboutItems(experiment.property) ? 'items' : 'box')
   // Counted, so that starting one again brings it back into view.
   const [lessonPair, setLessonPair] = useState(0)
   const [task, setTask] = useState(0)
   const store = side === 'b' && b ? b : a
+  const names = arena?.names
   const bench = useMemo(
     () => ({
       experiment,
@@ -88,6 +112,9 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
       stores: { a, b },
       side,
       setSide,
+      writes: both && b ? [a, b] : [store],
+      steps: names && b ? [a, b] : [store],
+      arena: names && { names, both, setBoth },
       view,
       setView,
       clicks,
@@ -117,7 +144,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
         stop: () => setTask(0),
       },
     }),
-    [experiment, scene, properties, store, a, b, side, view, clicks],
+    [experiment, scene, properties, store, a, b, side, both, names, view, clicks],
   )
 
   // Not in the lesson text, which loads later: someone may leave before that.
@@ -132,6 +159,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
     return () => cancelAnimationFrame(frame)
   }, [])
 
+  const { steps } = bench
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.altKey || isTyping(event.target)) return
@@ -139,11 +167,12 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
       const redo = key === 'y' || (key === 'z' && event.shiftKey)
       if (!redo && key !== 'z') return
       event.preventDefault()
-      store.getState()[redo ? 'redo' : 'undo']()
+      for (const one of redo ? redoable(steps) : undoable(steps))
+        one.getState()[redo ? 'redo' : 'undo']()
     }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
-  }, [store])
+  }, [steps])
 
   return (
     <BenchContext value={bench}>
@@ -162,7 +191,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
               onOpenChange={(open) => setPanel('code', { open })}
               onSizeChange={(size) => setPanel('code', { size })}
               main={<Stage {...page} />}
-              side={<Suspense>{code.open && <CodePanel key={side} />}</Suspense>}
+              side={<Suspense>{code.open && (arena?.code ?? <CodePanel key={side} />)}</Suspense>}
             />
           }
           side={
@@ -170,7 +199,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
               {component && <SelectionInAddress />}
               {page.inspector ? (
                 <>
-                  <Suspense>{b && <Differences arrive={false} />}</Suspense>
+                  <Suspense>{b && !arena && <Differences arrive={false} />}</Suspense>
                   {page.inspector}
                 </>
               ) : (
@@ -198,7 +227,17 @@ function SelectionInAddress() {
 
 type PageProps = Omit<WorkspaceProps, keyof ExperimentData>
 
-function Stage({ title, code, summary, more, savedId, component, inspector }: PageProps) {
+function Stage({
+  title,
+  code,
+  summary,
+  more,
+  savedId,
+  component,
+  inspector,
+  arena,
+  teaching,
+}: PageProps) {
   const { stores, experiment, scene } = useBench()
   const selected = useExperiment((state) => state.selected)
   // From the Property Lab back to the component, to the same element.
@@ -217,7 +256,9 @@ function Stage({ title, code, summary, more, savedId, component, inspector }: Pa
         <p className="max-w-[62ch] text-lesson text-fg-2">{summary}</p>
         <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
           <Keeping
-            store={stores.a}
+            store={(arena && stores[arena.main]) ?? stores.a}
+            other={arena && stores[arena.main === 'a' ? 'b' : 'a']}
+            path={arena?.path ?? experimentPath(experiment.id)}
             experiment={experiment.id}
             savedId={savedId}
             name={component && scene.title}
@@ -228,12 +269,21 @@ function Stage({ title, code, summary, more, savedId, component, inspector }: Pa
           >
             {more.label}
           </Link>
+          {!arena && !teaching && (
+            <Link
+              href={beforeAndAfterPath(experiment.id, savedId)}
+              prefetch={false}
+              className="text-accent underline underline-offset-4"
+            >
+              Compare with the original
+            </Link>
+          )}
           <div className="lg:hidden">
             <ModeSelect />
           </div>
         </div>
       </div>
-      <Preview />
+      <Preview bar={arena?.bar} />
     </div>
   )
 }

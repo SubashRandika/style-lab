@@ -25,6 +25,7 @@ type Condition =
     }
 type Rule = {
   id: string
+  kind?: string
   when: Condition
   explain: string
   fix?: { property: string; value: string }
@@ -79,6 +80,12 @@ const applies = (when: Condition, measurement: Measurement) => {
   if (value === undefined) return false
   return when.values.includes(value) === (when.is === 'one-of')
 }
+
+/** Why a property can do nothing on the target at all, if so. */
+export const blocked = (requires: Rule[], measurement: Measurement) =>
+  measurement.target
+    ? requires.find(({ kind, when }) => kind === 'context' && applies(when, measurement))
+    : undefined
 
 function distance(a: string, b: string) {
   let row = Array.from({ length: b.length + 1 }, (_, i) => i)

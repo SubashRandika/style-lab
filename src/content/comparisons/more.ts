@@ -76,7 +76,8 @@ export const more: Comparison[] = [
     id: 'physical-or-logical',
     title: 'Physical or logical properties',
     kind: 'properties',
-    summary: 'A line beside a note, in a language read from the left and in one read from the right.',
+    summary:
+      'A line beside a note, in a language read from the left and in one read from the right.',
     keywords:
       'physical vs logical properties margin-left margin-inline-start padding-inline rtl direction language',
     html: `<p class="note">We open at nine.</p>
@@ -187,7 +188,7 @@ export const more: Comparison[] = [
     keywords: 'fr vs percent % grid columns gap overflow units too wide',
     html: `<div class="page">
   <nav class="menu">Menu</nav>
-  <main class="content">The page itself, three times as wide.</main>
+  <main class="content">The page itself</main>
 </div>`,
     look: `.page {
   background: #c8d6e8;

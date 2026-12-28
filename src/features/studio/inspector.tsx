@@ -2,13 +2,15 @@
 
 import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useState, type ComponentType, type ReactNode } from 'react'
+import { useStore } from 'zustand'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
 import type { Places } from '@/content/curriculum'
 import type { PropertyInfo } from '@/content/experiments/schema'
 import { changeable } from '@/engines/css/choose'
 import { restoreRules } from '@/engines/css/source'
+import { newStep } from '@/stores/experiment'
 import { BenchContext, useBench, useExperiment } from '@/features/workspace/context'
 import { ControlGroup, PropertyControl } from '@/features/workspace/controls'
 import { elementName } from '@/features/workspace/preview'
@@ -75,8 +77,8 @@ export function StudioInspector({ address, places, first }: Props) {
 }
 
 /** Which rule the controls change, and who else has it. */
-function Selected() {
-  const { store } = useBench()
+export function Selected() {
+  const { writes } = useBench()
   const target = useExperiment((state) => state.target)
   const css = useExperiment((state) => state.measured!.css)
   const rules = useExperiment((state) => state.measurement!.rules)
@@ -99,7 +101,7 @@ function Selected() {
           code
           value={target}
           options={options.map((one) => ({ value: one, label: one }))}
-          onChange={(selector) => store.getState().choose(selector)}
+          onChange={(selector) => writes.forEach((one) => one.getState().choose(selector))}
         />
       )}
       <p className="my-2 text-fg-2">
@@ -116,22 +118,43 @@ function Selected() {
           </>
         )}
       </p>
-      <Button isDisabled={!changed} onPress={() => store.getState().resetTarget()}>
+      <Button
+        isDisabled={!changed}
+        onPress={() => {
+          const step = newStep()
+          for (const one of writes) one.getState().resetTarget(step)
+        }}
+      >
         Reset this rule
       </Button>
     </Section>
   )
 }
 
-type Active = { active?: string; setActive: (property?: string) => void }
+type Shown = {
+  active?: string
+  setActive: (property?: string) => void
+  /** Why the first property is there. */
+  why?: string
+  /** Around the control and the outcome of the open property. */
+  Around?: ComponentType<{ info: PropertyInfo; children: ReactNode }>
+}
 
-function Properties({ address, places, first, active, setActive }: Props & Active) {
+export function Properties({
+  address,
+  places,
+  first,
+  active,
+  setActive,
+  why = 'You came here for this one.',
+  Around,
+}: Omit<Props, 'address'> & { address?: string } & Shown) {
   const bench = useBench()
   const mode = usePreferences((state) => state.mode)
   const measurement = useExperiment((state) => state.measurement!)
   // One that a link asked for comes first, whatever is selected and in every mode.
   const groups = [
-    ...(first ? [{ why: 'You came here for this one.', properties: [first] }] : []),
+    ...(first ? [{ why, properties: [first] }] : []),
     ...relevant(measurement, mode).map(({ why, properties }) => ({
       why,
       properties: properties.filter((name) => name !== first),
@@ -140,6 +163,15 @@ function Properties({ address, places, first, active, setActive }: Props & Activ
   const infos = groups
     .flatMap(({ properties }) => properties)
     .flatMap((name) => bench.properties.filter(({ property }) => property === name))
+  // In the Arena a value says whose it is when the other side has a different one.
+  const { arena, side, stores } = bench
+  const other = useStore(side === 'a' ? (stores.b ?? stores.a) : stores.a, (state) =>
+    arena ? state.measurement?.target?.computed : undefined,
+  )
+  const valueOf = (name: string) => {
+    const value = measurement.target?.computed[name] ?? ''
+    return other && other[name] !== value ? `${side.toUpperCase()}: ${value}` : value
+  }
   const path = measurement.target?.path
   if (infos.length === 0) return null
   return (
@@ -158,11 +190,12 @@ function Properties({ address, places, first, active, setActive }: Props & Activ
                         key={name}
                         info={info}
                         all={infos}
-                        value={measurement.target?.computed[name] ?? ''}
+                        value={valueOf(name)}
                         isOpen={name === active}
                         onToggle={() => setActive(name === active ? undefined : name)}
                         places={places[name]!}
-                        address={path ? `${address}&at=${path}` : address}
+                        address={address && path ? `${address}&at=${path}` : address}
+                        Around={Around}
                       />
                     )
                   )
@@ -177,7 +210,7 @@ function Properties({ address, places, first, active, setActive }: Props & Activ
           <ControlGroup>
             <Suspense>
               <BenchContext value={{ ...bench, properties: infos }}>
-                <TypedValue key={infos.map(({ property }) => property).join()} />
+                <TypedValue key={infos.map(({ property }) => property).join()} Around={Around} />
               </BenchContext>
             </Suspense>
           </ControlGroup>
@@ -186,6 +219,8 @@ function Properties({ address, places, first, active, setActive }: Props & Activ
     </>
   )
 }
+
+const Plain = ({ children }: { children: ReactNode }) => children
 
 const link = 'inline-block py-0.5 text-accent underline underline-offset-4'
 
@@ -197,6 +232,7 @@ function Property({
   onToggle,
   places: { lab, about },
   address,
+  Around = Plain,
 }: {
   info: PropertyInfo
   all: PropertyInfo[]
@@ -205,7 +241,8 @@ function Property({
   isOpen: boolean
   onToggle: () => void
   places: Places
-  address: string
+  address?: string
+  Around?: Shown['Around']
 }) {
   const bench = useBench()
   const { property } = info
@@ -232,27 +269,29 @@ function Property({
             properties: [info, ...all.filter((one) => one !== info)],
           }}
         >
-          <div className="pb-3 pl-6 pt-1">
-            <ControlGroup>
-              <PropertyControl info={info} main />
-            </ControlGroup>
-            <p className="mt-3 flex flex-wrap gap-x-5">
-              {lab && (
-                <Link href={`${lab}?${address}`} className={link}>
-                  Open in the Property Lab
+          <Around info={info}>
+            <div className="pb-3 pl-6 pt-1">
+              <ControlGroup>
+                <PropertyControl info={info} main />
+              </ControlGroup>
+              <p className="mt-3 flex flex-wrap gap-x-5">
+                {lab && address && (
+                  <Link href={`${lab}?${address}`} className={link}>
+                    Open in the Property Lab
+                  </Link>
+                )}
+                <Link href={about.path} className={link}>
+                  {about.label}
+                  <span className="sr-only"> about {property}</span>
                 </Link>
-              )}
-              <Link href={about.path} className={link}>
-                {about.label}
-                <span className="sr-only"> about {property}</span>
-              </Link>
-            </p>
-          </div>
-          <div className="-mr-4 ml-2 border-t border-line">
-            <Suspense>
-              <Outcome />
-            </Suspense>
-          </div>
+              </p>
+            </div>
+            <div className="-mr-4 ml-2 border-t border-line">
+              <Suspense>
+                <Outcome />
+              </Suspense>
+            </div>
+          </Around>
         </BenchContext>
       )}
     </li>
@@ -260,10 +299,11 @@ function Property({
 }
 
 /** Every rule the browser applies, also those that only apply under a condition. */
-function Rules() {
+export function Rules({ title = 'Rules that apply' }: { title?: string }) {
+  const { arena } = useBench()
   const rules = useExperiment((state) => state.measurement!.rules)
   return (
-    <Section title="Rules that apply">
+    <Section title={title}>
       <p className="mb-2 text-fg-2">
         In the order of the code. A later rule wins, unless an earlier one is more specific.
       </p>
@@ -272,7 +312,7 @@ function Rules() {
           <li key={index} className="border-t border-line pt-1">
             <code className="font-mono wrap-anywhere">{selector}</code>
             <span className="block text-fg-2">
-              {own ? 'Component' : 'Page around it'}
+              {!own ? 'Page around it' : arena ? 'Your code' : 'Component'}
               {within && (
                 <>
                   , while <code className="font-mono">{within}</code>

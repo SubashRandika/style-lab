@@ -1158,8 +1158,9 @@
         if (!element || undrawable(element) === 'none') return ''
         const rect = rectOf(element)
         const text = `${index + 1}`
-        const y = Math.max(rect.y, 0) + 8
-        let x = Math.max(rect.x, 0) + widthOf(text) / 2 + 1
+        // On the corner, where it covers the least.
+        const y = Math.max(rect.y, 8)
+        let x = Math.max(rect.x, widthOf(text) / 2)
         // Boxes inside each other often start at the same corner.
         while (used.some(([a, b]) => Math.abs(a - x) < 18 && Math.abs(b - y) < 13)) x += 18
         used.push([x, y])
@@ -1332,8 +1333,7 @@
       else if (data?.type === 'differing' && Array.isArray(data.paths)) {
         differing = data.paths
         number()
-      }
-      else show(data)
+      } else show(data)
     }
   })
 

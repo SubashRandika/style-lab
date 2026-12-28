@@ -1,18 +1,40 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ComponentType, type ReactNode } from 'react'
 import { TextField } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
 import { browserAccepts, isSingleValue, readValue } from '@/engines/css/source'
+import type { PropertyInfo } from '@/content/experiments/schema'
 import { invalidValue } from '@/engines/diagnostics/diagnose'
 import { useBench, useExperiment } from './context'
 import { knownValues, useWrite } from './controls'
 
 /** Any value the browser accepts, for everything the controls do not offer. */
-export function TypedValue() {
+export function TypedValue({
+  Around,
+}: {
+  Around?: ComponentType<{ info: PropertyInfo; children: ReactNode }>
+}) {
   const { properties } = useBench()
   const [property, setProperty] = useState(properties[0]!.property)
   const info = properties.find((one) => one.property === property)!
+  const value = <Value key={property} info={info} />
+  return (
+    <div className="flex flex-col gap-3">
+      <Select
+        label="Property"
+        code
+        value={property}
+        options={properties.map((one) => ({ value: one.property, label: one.property }))}
+        onChange={setProperty}
+      />
+      {Around ? <Around info={info}>{value}</Around> : value}
+    </div>
+  )
+}
+
+function Value({ info }: { info: PropertyInfo }) {
+  const { property } = info
   const { write } = useWrite(property)
   const current = useExperiment(
     ({ history, target }) => readValue(history.present.css, target, property, () => true) ?? '',
@@ -20,9 +42,9 @@ export function TypedValue() {
   const [draft, setDraft] = useState<string>()
   const [error, setError] = useState<string>()
   // A change made anywhere else replaces what is being typed, so the field never disagrees.
-  const [seen, setSeen] = useState(property + current)
-  if (seen !== property + current) {
-    setSeen(property + current)
+  const [seen, setSeen] = useState(current)
+  if (seen !== current) {
+    setSeen(current)
     setDraft(undefined)
     setError(undefined)
   }
@@ -40,24 +62,15 @@ export function TypedValue() {
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <Select
-        label="Property"
-        code
-        value={property}
-        options={properties.map((one) => ({ value: one.property, label: one.property }))}
-        onChange={setProperty}
-      />
-      <TextField
-        label="Value"
-        code
-        value={draft ?? current}
-        onChange={setDraft}
-        onKeyDown={(event) => event.key === 'Enter' && apply()}
-        onBlur={apply}
-        error={error}
-        description={error ? undefined : 'Press Enter to apply it.'}
-      />
-    </div>
+    <TextField
+      label="Value"
+      code
+      value={draft ?? current}
+      onChange={setDraft}
+      onKeyDown={(event) => event.key === 'Enter' && apply()}
+      onBlur={apply}
+      error={error}
+      description={error ? undefined : 'Press Enter to apply it.'}
+    />
   )
 }

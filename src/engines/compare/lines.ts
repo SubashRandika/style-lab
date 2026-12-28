@@ -35,8 +35,8 @@ export function differingLines(first: string, second: string): { a: boolean[]; b
       else j++
     }
   }
-  // An empty line says nothing.
+  // An empty line or a bracket on its own says nothing.
   const filled = (lines: string[], marked: boolean[]) =>
-    marked.map((one, index) => one && lines[index]!.trim() !== '')
+    marked.map((one, index) => one && /[^\s}]/.test(lines[index]!))
   return { a: filled(a, marks.a), b: filled(b, marks.b) }
 }

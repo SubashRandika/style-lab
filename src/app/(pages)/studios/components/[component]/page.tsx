@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { componentData, components, usersOf } from '@/content/components'
-import { placesOf } from '@/content/curriculum'
+import { places } from '@/content/curriculum'
 import { properties } from '@/content/experiments/properties'
 import { rulesOf } from '@/engines/css/source'
 import { StudioWorkspace } from '@/features/studio/studio-workspace'
@@ -34,7 +34,7 @@ export default async function ComponentPage({ params }: Props) {
       title={title}
       summary={limit ? `${summary} ${limit}` : summary}
       data={componentData(component, properties)}
-      places={Object.fromEntries(properties.map(({ property }) => [property, placesOf(property)]))}
+      places={places}
       users={Object.fromEntries(
         [...set].flatMap((property) =>
           usersOf(property, [component]).map(({ selector }) => [property, selector]),

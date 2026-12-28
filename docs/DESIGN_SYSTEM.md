@@ -187,6 +187,8 @@ Real-World Studio, one component            The inspector
 
 In the Studio a property is one row with the value the browser uses. Opening it shows its control, what happened and its links; one is open at a time. Every group of rows starts with the reason why it is there.
 
+In the Comparison Arena both previews have the same size and stand side by side. On a phone one is shown at a time, and a switch changes between A and B. A side is always named with its letter and what it is. A box that differs has a dashed outline and a number, which is the number in the list. A line of code that differs has the sign ≠ and hidden words as well as a colour. When a value or an explanation is about one side only, it says which one.
+
 The components have colours of their own, like the pages in lessons, so that nobody takes them for a part of StyleLab.
 
 The home page shows no statistics. Its first element is whatever the learner was last working on.

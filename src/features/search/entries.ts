@@ -1,4 +1,6 @@
 import { areas, navigation } from '@/content/areas'
+import { arena, comparisons } from '@/content/comparisons'
+import { comparisonPath } from '@/content/comparisons/path'
 import { components, studio } from '@/content/components'
 import { componentPath } from '@/content/components/path'
 import { features, lessonByFact } from '@/content/curriculum'
@@ -104,6 +106,17 @@ export const entries: Entry[] = [
     words: `${keywords} ${summary}`,
     weight: 1.2,
   })),
+  ...comparisons.map(({ id, title, summary, keywords, a, b }): Entry => ({
+    id: `comparison:${id}`,
+    path: comparisonPath(id),
+    title,
+    detail: arena.title,
+    words: `${keywords} ${a.name} ${b.name} ${summary}`,
+    weight: 1.2,
+    // Nobody types this for anything else.
+    best: [`${a.name} vs ${b.name}`, `${b.name} vs ${a.name}`].map((one) => one.toLowerCase()),
+  })),
+  page('/studios/compare', arena.title, 'compare versus vs difference between side by side'),
   page('/studios/components', studio.title, 'components library examples'),
   ...navigation.map(({ path, title }) => page(path, title, path === '/' ? 'home start' : '')),
   page('/learn', 'Curriculum', 'all features modules explore'),

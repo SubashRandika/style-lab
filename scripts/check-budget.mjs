@@ -8,7 +8,8 @@ const WORKSPACE = 260
 /** The script inside the preview frame, with everything it draws. */
 const BRIDGE = 20
 const isWorkspace = (route) =>
-  route === '/design-system' || /^\/(learn\/[^/]+|lab|studios\/(components|compare))\/[^/]+$/.test(route)
+  route === '/design-system' ||
+  /^\/(learn\/[^/]+|lab|studios\/(components|compare))\/[^/]+$/.test(route)
 
 const root = '.next/server/app'
 const pages = readdirSync(root, { recursive: true, withFileTypes: true })

@@ -1,6 +1,6 @@
 # Architecture
 
-Status: approved 2026-12-26. Built so far: the app shell, registry and curriculum (Phases 1 to 3), the preview, experiments, explanations and saving (Phase 4), and the box X-Ray, comparison, practice, questions and the box model lessons (Phase 5), the Flexbox X-Ray and lessons (Phase 6), and the Grid X-Ray, editors and lessons (Phase 7).
+Status: approved 2026-12-26. Built so far: the app shell, registry and curriculum (Phases 1 to 3), the preview, experiments, explanations and saving (Phase 4), and the box X-Ray, comparison, practice, questions and the box model lessons (Phase 5), the Flexbox X-Ray and lessons (Phase 6), the Grid X-Ray, editors and lessons (Phase 7), the Real-World Studio (Phase 8) and the Comparison Arena (Phase 9).
 
 ## Overview
 
@@ -61,6 +61,8 @@ An experiment (`src/content/experiments`) has an id that never changes, because 
 
 A component (`src/content/components`) is HTML and CSS with a category, words to find it by, and the element that is selected first. It becomes experiment data like any other, with every property that has a control. Its work is saved under `component:` and its id, so the Studio and the Property Lab open the same work. The build fails for a component without a rule for its first element or with an open bracket.
 
+A comparison (`src/content/comparisons`) is one HTML, CSS that both sides share, and CSS for each side, so the conditions are equal by construction. It also has why the sides differ, when each one suits, what to try, and sometimes how to start a movement. It becomes experiment data too. The build fails when it names a class, a property or a feature that does not exist, or when a kind has no comparison.
+
 Tracks, gradient, transform and easing are added in the phase that first needs them.
 
 This changes the `CSSPropertyDefinition` sketched in section 13.1 of the brief. That version mixed facts with teaching in one hand-written record, which would mean retyping hundreds of facts and letting them go stale. Section 13.1 allows the change ("an initial contract, not a final rigid schema").
@@ -75,6 +77,8 @@ One experiment is one store, created by a factory and provided through React con
 - **The CSS text is the only record of the styles** (`src/engines/css/source.ts`). A control finds its declaration in the text and changes only that, so comments and formatting survive and nothing can disagree. While a bracket or quote is open, controls are off, because there is no safe place to write.
 - **Which rule changes** (`src/engines/css/choose.ts`): in a lesson it is always the same one. In a component it follows the selected element: the rule for its first class, or the last one that applies, or a new one. The browser says which rules apply and to how many elements. Rules under a condition, such as `@media` or `:hover`, are listed but not changed. One rule can be given its original text again without touching the others (`restoreRules`).
 - **Which properties matter** (`src/features/studio/relevant.ts`): decided from the measurement: what kind of box it is, what it is an item of, whether it has text or a border. Not from the code, because the browser is the authority.
+- **Two sides at once:** the context has a list of stores to write to. The controls write to all of them, and each change carries the same step, so one undo takes it back everywhere (`undoable`, `redoable`). Only the Comparison Arena puts more than one store into the list.
+- **What differs** (`src/engines/compare`): boxes with another place or size, from the measurements of both frames, and lines of code that only one side has. A difference of less than half a pixel does not count, and an element whose whole surroundings moved is not listed again.
 - **Undo and redo** (`src/engines/history`): snapshots of HTML and CSS, capped at 200. One slider drag, or typing without a pause of a second, is one entry. Reset is an entry too.
 - **Validation:** `CSS.supports(property, value)`. An invalid value stays in its field with a reason and is not applied.
 - **Why nothing happened** (`src/engines/diagnostics`): unclosed bracket, no matching rule, hidden element, unknown property, refused value, a rule that wins over the learner's, and the prerequisite rules.
@@ -103,10 +107,13 @@ The app CSP and the sanitiser are both needed. **Tested:** with the sandbox and 
 ### Bridge
 
 - The frame announces it is ready. The app checks that the message came from that exact frame with origin `null`, then hands over a private `MessagePort`. All later traffic uses the port, so other windows cannot inject messages.
-- `src/engines/preview/bridge.js` is the script inside the frame (17.7 KB gzip). `src/app/preview/route.ts` puts it into the page and allows it by its hash.
+- `src/engines/preview/bridge.js` is the script inside the frame (18.5 KB gzip). `src/app/preview/route.ts` puts it into the page and allows it by its hash.
 - The app sends everything at once: page styles, HTML, CSS and what to measure. The frame works out what changed and answers with one measurement. Each request has a number, and answers to older ones are ignored. The frame measures again when it is resized or scrolled, when a transition ends, when a picture arrives, and in a component when someone uses it, for example by opening a menu.
 - Some questions have no property to read: does another rule win, does a percentage count from nothing? Then the frame forces a value for a moment, measures, and puts everything back (`whileForced`). No transition may start from this.
 - Messages from the frame are checked by hand-written guards in `messages.ts`, which cost far less than Zod. Measurements are never inserted as HTML.
+
+- Only the Arena asks for the box of every element. It can also ask the frame to scroll to a place, to mark the elements that differ, and to start a movement: the frame ticks the control inside the page, or starts its animations again. A frame reports scrolling only when a person did it, or two frames would answer each other forever.
+- For the five widths the Arena puts each side into one more frame that nobody sees, and changes its width. Only Experimenter and Engineer have this section, and it waits for half a second without a change. The numbers come from the browser, never from a calculation.
 
 ### Pictures in the library
 
@@ -254,7 +261,7 @@ Reference conditions: Lighthouse mobile preset (simulated slow 4G, 4x CPU slowdo
 
 The JavaScript budgets come from a measured baseline. A throwaway build of the pinned versions produced 133.6 KB gzip for an empty page and 196.9 KB for a page with a slider, select, tabs and dialog. That leaves about 36 KB and 63 KB for our own code. CI fails when a route exceeds its budget. The other rows are targets until there is something to measure.
 
-After Phase 5, a workspace page needs 244 KB, a reading page 134 to 153 KB, the editor 1,070 KB and the bridge 7.2 KB with the X-Ray. After Phase 6 a workspace page is as large as before and the bridge is 12.5 KB. After Phase 7 the bridge is 16.8 KB, and both Grid editors load only when they are used. After Phase 8 a component page needs 248 KB, a lesson with the most code 245 KB, the library 149 KB and the bridge 17.7 KB.
+After Phase 5, a workspace page needs 244 KB, a reading page 134 to 153 KB, the editor 1,070 KB and the bridge 7.2 KB with the X-Ray. After Phase 6 a workspace page is as large as before and the bridge is 12.5 KB. After Phase 7 the bridge is 16.8 KB, and both Grid editors load only when they are used. After Phase 8 a component page needs 248 KB, a lesson with the most code 245 KB, the library 149 KB and the bridge 17.7 KB. After Phase 9 a comparison needs 249 KB, a component page 251 KB, the list of comparisons 149 KB and the bridge 18.5 KB.
 
 **Control change to painted preview,** measured after Phase 4 on 2026-12-27 in headless Chromium on a quiet laptop (AMD Ryzen AI 7 350), 80 changes of `justify-content`:
 

@@ -93,6 +93,7 @@ ${services.map((name) => `  <li class="card">${name}</li>`).join('\n')}
 }
 
 .photo {
+  width: 100%;
   height: 72px;
   border-radius: 6px;
   object-fit: cover;

@@ -111,12 +111,7 @@ export async function keep(id: string, property: string, { html, css }: Source, 
 }
 
 /** Saves a new named copy and returns its id. */
-export const saveCopy = (
-  name: string,
-  property: string,
-  { html, css }: Source,
-  other?: Source,
-) =>
+export const saveCopy = (name: string, property: string, { html, css }: Source, other?: Source) =>
   withDatabase(async (db) => {
     const now = Date.now()
     const id = `copy:${now}`

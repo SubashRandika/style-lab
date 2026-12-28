@@ -363,3 +363,31 @@ Approved 2026-12-28, together with what the three modes do in the Studio.
 **Acceptance criteria:** P8-AC01 to P8-AC05, plus four additions: P8-AC06 at least 20 components and some in every category; P8-AC07 everything works with the keyboard alone; P8-AC08 a reset brings back the exact original and saved work survives a reload; P8-AC09 K-19 is improved and changes appear no slower than in Phase 7.
 
 **Not in this phase:** components of your own, export and import (Phase 17), device presets (Phase 11).
+
+---
+
+# PHASE 9: IMPLEMENTATION PLAN
+
+Approved 2026-12-28, together with three comparisons that the brief does not name.
+
+**Objective:** Two approaches side by side under equal conditions. A learner sees what the browser does differently and when each one suits. No approach wins in general.
+
+**Current state:** The workspace can show two versions of one experiment. Only one of them can be changed at a time, and only the first is kept.
+
+**Planned functionality:**
+
+- **14 comparisons with the same HTML on both sides:** `auto-fit` or `auto-fill`, `contain` or `cover`, `content-box` or `border-box`, relative or absolute, fixed or sticky, `margin` or `gap`, transition or animation, physical or logical, Flexbox or Grid, `em` or `rem`, media or container query. Added: `fr` or %, breakpoints or `clamp()`, and a product card with Flexbox or with Grid.
+- **"Change both":** one change on both sides, one undo for both, and a sentence before the change when it fits only one side.
+- **What differs:** marked in both previews and listed with measured numbers.
+- **Code side by side,** with the differing lines marked, and copy and reset for each side.
+- **Why they differ,** and when to choose A or B.
+- **Five widths:** at which of them the two sides differ.
+- **Together:** both scroll together, and "Play again" starts both at once. Nothing starts again by itself, and less motion is respected.
+- **Own comparisons:** work from the Property Lab or the Studio beside its original. Both sides are saved, also as a named copy.
+- **Modes:** Explorer shows the previews, what differs and when to choose. Experimenter adds controls, code and widths. Engineer adds every computed difference and the rules.
+
+**Technical approach:** the workspace and its stores stay the only ones; the Arena adds a second place to write to. The browser measures every element, and an engine without React compares the two results. No new packages. The preview script stays below 20 KB and workspace pages below 260 KB.
+
+**Acceptance criteria:** P9-AC01 to P9-AC05, plus five additions: P9-AC06 all 11 comparisons of the brief are there, and every kind has at least one; P9-AC07 every comparison says when each side suits and names no general winner; P9-AC08 everything works with the keyboard alone, and differences do not rely on colour; P9-AC09 both sides survive a reload, and older saved work still opens; P9-AC10 changes outside the Arena are no slower than in Phase 8.
+
+**Not in this phase:** more than two sides, device presets (Phase 11), an animation timeline (Phase 12), sharing or exporting a comparison (Phase 17).
