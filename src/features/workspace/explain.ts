@@ -501,6 +501,16 @@ export function explain(property: string, control: Control, measurement: Measure
         px(rect.height),
         ', padding included.',
       ]
+    case 'position':
+      return [
+        `${note ?? ''} The box is `,
+        ...size,
+        ', and starts ',
+        px(rect.x),
+        ' from the left and ',
+        px(rect.y),
+        ' from the top of what you see of the page.',
+      ]
     case 'display': {
       const lines = linesOf(items).length
       return [
