@@ -1,6 +1,8 @@
 import { isComplete } from '@/engines/css/source'
 import { factById, facts } from '@/registry'
 import { availability, factPath, type Availability, type Kind } from '@/registry/labels'
+import { checkComparisons, comparisons } from './comparisons'
+import { comparisonSchema } from './comparisons/schema'
 import { checkComponents, components } from './components'
 import { componentSchema } from './components/schema'
 import { experiments } from './experiments'
@@ -137,6 +139,11 @@ export const lessonByFact = checkCurriculum({
   phrases,
 })
 checkComponents(componentSchema.array().parse(components))
+checkComparisons(comparisonSchema.array().parse(comparisons), {
+  property: (name) => properties.some(({ property }) => property === name),
+  feature: (id) =>
+    factById.has(id) || lessons.some((one) => id === `lesson:${one.module}/${one.slug}`),
+})
 export const noteByFact = new Map(notes.map((note) => [note.id, note]))
 
 export const features: Feature[] = facts.map((fact) => {
@@ -164,6 +171,9 @@ export const placesOf = (property: string) => {
   }
 }
 export type Places = ReturnType<typeof placesOf>
+export const places = Object.fromEntries(
+  properties.map(({ property }) => [property, placesOf(property)]),
+)
 
 /** Where something a lesson is related to can be found. checkCurriculum knows that it exists. */
 export function linkTo(id: string) {

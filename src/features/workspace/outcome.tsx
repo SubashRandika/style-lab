@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { diagnose } from '@/engines/diagnostics/diagnose'
+import { newStep } from '@/stores/experiment'
 import { useBench, useExperiment } from './context'
 import { knownValues } from './controls'
 import { explain, plainText } from './explain'
@@ -12,7 +13,7 @@ import { Section } from './section'
 const QUIET = 600
 
 export function Outcome() {
-  const { store, properties } = useBench()
+  const { writes, properties, arena, store, stores } = useBench()
   const target = useExperiment((state) => state.target)
   // Shown only once there is a measurement, with the CSS it was made from, so that everything here
   // describes the same moment and is drawn once for each change.
@@ -42,6 +43,8 @@ export function Outcome() {
   ]
   const stopped = parts.length === 0 || problems.some(({ id }) => stopping.includes(id))
   const { removed } = measurement
+  // Two sides are always there in the Arena, so it says which one this is about.
+  const where = arena ? ` in ${store === stores.a ? 'A' : 'B'}` : ''
 
   const text = changed
     ? [...problems.map(({ message }) => message), plainText(parts)].join(' ').trim()
@@ -55,7 +58,7 @@ export function Outcome() {
   return (
     <>
       {problems.length > 0 && (
-        <Section title={stopped ? 'Why nothing happened' : 'Something has no effect'}>
+        <Section title={`${stopped ? 'Why nothing happened' : 'Something has no effect'}${where}`}>
           <ul className="flex flex-col gap-3">
             {problems.map(({ id, message, fix }) => (
               <li key={id} className="flex flex-col items-start gap-2">
@@ -63,8 +66,11 @@ export function Outcome() {
                 {fix && (
                   <Button
                     onPress={() => {
-                      store.getState().setValue(fix.property, fix.value)
-                      store.getState().settle()
+                      const step = newStep()
+                      for (const one of writes) {
+                        one.getState().setValue(fix.property, fix.value, undefined, step)
+                        one.getState().settle()
+                      }
                     }}
                   >
                     <span>
@@ -81,7 +87,7 @@ export function Outcome() {
         </Section>
       )}
       {parts.length > 0 && (
-        <Section title="What happened">
+        <Section title={`What happened${where}`}>
           <p>
             {parts.map((part, index) =>
               typeof part === 'string' ? (

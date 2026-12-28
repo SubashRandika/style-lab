@@ -14,6 +14,8 @@ export type LessonParts = {
   lesson: Lesson
   related: { name: string; code: boolean; path: string; note: string }[]
   examples: { title: string; path: string; note: string }[]
+  /** Comparisons about the same thing. */
+  arena: { title: string; path: string }[]
   /** Components that use the property. */
   components: { title: string; path: string }[]
   /** Who has it, for a feature that only some browsers have. */
@@ -40,7 +42,7 @@ const List = ({ items }: { items: Shown }) => (
 )
 
 /** Everything a lesson says. The controls and the measurements above it are the playground. */
-export function Teaching({ lesson, related, examples, components, next }: LessonParts) {
+export function Teaching({ lesson, related, examples, arena, components, next }: LessonParts) {
   const { compare, practice: running } = useBench()
   const xray = usePreferences((state) => state.xray)
   const explorer = usePreferences((state) => state.mode === 'explorer')
@@ -101,10 +103,19 @@ export function Teaching({ lesson, related, examples, components, next }: Lesson
   add(
     'comparison',
     'Compare',
-    comparison && (
+    (comparison || arena.length > 0) && (
       <div className="flex flex-col items-start gap-2">
-        <p>{comparison.text}</p>
-        <Button onPress={() => compare.start(comparison)}>Compare them in the preview</Button>
+        {comparison && (
+          <>
+            <p>{comparison.text}</p>
+            <Button onPress={() => compare.start(comparison)}>Compare them in the preview</Button>
+          </>
+        )}
+        {arena.map(({ title, path }) => (
+          <Link key={path} href={path} prefetch={false} className={link}>
+            {title}, in the Comparison Arena
+          </Link>
+        ))}
       </div>
     ),
   )

@@ -8,6 +8,8 @@ export type SavedExperiment = Source & {
   property: string
   /** Null for work in progress, which is kept without being asked. */
   name: string | null
+  /** What the work is compared with in the Arena. Work from before Phase 9 has none. */
+  other?: Source
   created: number
   modified: number
 }
@@ -34,15 +36,21 @@ export const currentId = (property: string) => `current:${property}`
 const isCurrent = (id: string) => id.startsWith('current:')
 
 const isText = (one: unknown) => typeof one === 'string' && one.length <= MAX_SOURCE
+const isSource = (one: Source | null) => isText(one?.html) && isText(one?.css)
 
 /** Saved data can be old, edited or damaged. Anything that is not complete is left alone. */
 export function readSaved(value: unknown): SavedExperiment | undefined {
   if (typeof value !== 'object' || value === null) return
-  const { version, id, property, name, html, css, created, modified } = value as SavedExperiment
+  const { version, id, property, name, html, css, other, created, modified } =
+    value as SavedExperiment
   if (version !== 1 || ![id, property, html, css].every(isText)) return
   if (name !== null && !isText(name)) return
   if (!Number.isFinite(created) || !Number.isFinite(modified)) return
-  return { version, id, property, name, html, css, created, modified }
+  if (other !== undefined && !isSource(other)) return
+  return {
+    ...{ version, id, property, name, html, css, created, modified },
+    ...(other && { other: { html: other.html, css: other.css } }),
+  }
 }
 
 /**
@@ -58,17 +66,18 @@ function storage<T>(work: () => T) {
     return undefined // Blocked, full or damaged.
   }
 }
+type Waiting = Source & { property: string; other?: Source }
 const readWaiting = (id: string) =>
   storage(() => {
-    const { property, html, css } = JSON.parse(localStorage.getItem(WAITING + id) ?? '{}')
-    return [property, html, css].every(isText)
-      ? { property: property as string, html: html as string, css: css as string }
+    const { property, html, css, other } = JSON.parse(localStorage.getItem(WAITING + id) ?? '{}')
+    return [property, html, css].every(isText) && (other === undefined || isSource(other))
+      ? ({ property, html, css, other } as Waiting)
       : undefined
   })
 
 export async function loadSaved(id: string) {
   const waiting = readWaiting(id)
-  if (waiting) await keep(id, waiting.property, waiting)
+  if (waiting) await keep(id, waiting.property, waiting, waiting.other)
   return withDatabase(async (db) => readSaved(await db.get('experiments', id)))
 }
 
@@ -76,8 +85,8 @@ export async function loadSaved(id: string) {
  * Keeps the newest HTML and CSS of work in progress or of a named copy. A copy that was renamed or
  * deleted in another tab stays renamed or deleted. Returns false when there is nothing to update.
  */
-export async function keep(id: string, property: string, { html, css }: Source) {
-  const waiting = JSON.stringify({ property, html, css })
+export async function keep(id: string, property: string, { html, css }: Source, other?: Source) {
+  const waiting = JSON.stringify({ property, html, css, other })
   storage(() => localStorage.setItem(WAITING + id, waiting))
   const kept = await withDatabase(async (db) => {
     const { store, done } = db.transaction('experiments', 'readwrite')
@@ -88,6 +97,7 @@ export async function keep(id: string, property: string, { html, css }: Source) 
         ...(old ?? { version: 1, id, property, name: null, created: now }),
         html,
         css,
+        ...(other && { other }),
         modified: now,
       })
     await done
@@ -101,7 +111,7 @@ export async function keep(id: string, property: string, { html, css }: Source) 
 }
 
 /** Saves a new named copy and returns its id. */
-export const saveCopy = (name: string, property: string, { html, css }: Source) =>
+export const saveCopy = (name: string, property: string, { html, css }: Source, other?: Source) =>
   withDatabase(async (db) => {
     const now = Date.now()
     const id = `copy:${now}`
@@ -112,6 +122,7 @@ export const saveCopy = (name: string, property: string, { html, css }: Source) 
       name,
       html,
       css,
+      ...(other && { other }),
       created: now,
       modified: now,
     })

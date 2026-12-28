@@ -97,7 +97,51 @@ const limit = (property: string, max: number, start: number): PropertyInfo => ({
   ],
 })
 
+const offset = (property: string): PropertyInfo => ({
+  property,
+  control: {
+    type: 'length',
+    units: [px(200, 12, 1, -100), percent()],
+    keywords: ['auto'],
+  },
+  requires: [
+    {
+      id: 'offset-static',
+      kind: 'context',
+      when: { type: 'computed', property: 'position', is: 'one-of', values: ['static'] },
+      explain: `${property} does nothing while position is static.`,
+      fix: { property: 'position', value: 'relative' },
+    },
+  ],
+})
+
 export const properties: PropertyInfo[] = [
+  {
+    property: 'position',
+    control: {
+      type: 'choice',
+      options: [
+        { value: 'static', note: 'Where the page puts it. top and left do nothing.' },
+        {
+          value: 'relative',
+          note: 'Drawn away from its place. The place itself stays reserved.',
+          recommended: true,
+        },
+        {
+          value: 'absolute',
+          note: 'Out of the flow, and placed inside the nearest positioned element around it.',
+          recommended: true,
+        },
+        { value: 'fixed', note: 'Out of the flow, and in the same place while the page scrolls.' },
+        { value: 'sticky', note: 'Scrolls with the page until it reaches an edge, then stays.' },
+      ],
+    },
+    requires: [],
+  },
+  offset('top'),
+  offset('right'),
+  offset('bottom'),
+  offset('left'),
   {
     property: 'background-color',
     control: { type: 'color' },

@@ -11,7 +11,7 @@ import { categories } from '@/content/components/schema'
 import { experimentPath } from '@/content/experiments/path'
 import { properties } from '@/content/experiments/properties'
 import type { Measurement } from '@/engines/preview/messages'
-import { filterComponents } from './filter'
+import { filterCards } from './filter'
 import { relevant } from './relevant'
 
 const measure = (
@@ -112,7 +112,7 @@ test('work on a component is found again under its own name', () => {
 
 test('the library finds components by any of their words', () => {
   const find = (q: string, category = '') =>
-    filterComponents(components, q, category).map(({ id }) => id)
+    filterCards(components, q, category).map(({ id }) => id)
   expect(find('pricing')).toContain('pricing-table')
   expect(find('  NAVBAR ')).toContain('navigation-bar')
   expect(find('', 'forms').length).toBeGreaterThan(1)

@@ -18,6 +18,17 @@ const colour = ({ kind, text }: Token, key: number) =>
     </span>
   )
 
+/** The same colours, with the code cut into its lines. */
+export function highlightedLines(code: string, language: 'css' | 'html') {
+  const lines: Token[][] = [[]]
+  for (const { kind, text } of highlight(code, language))
+    text.split('\n').forEach((part, index) => {
+      if (index > 0) lines.push([])
+      if (part) lines.at(-1)!.push({ kind, text: part })
+    })
+  return lines.map((tokens) => tokens.map(colour))
+}
+
 /** Code in the same colours as in the editor. `marked` is a part to point out. */
 export function Highlighted({
   code,

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { comparisons } from '@/content/comparisons'
+import { comparisonPath } from '@/content/comparisons/path'
 import { componentsWith } from '@/content/components'
 import { linkTo } from '@/content/curriculum'
 import { experimentData } from '@/content/experiments/data'
@@ -49,6 +51,9 @@ export default async function LessonPage({ params }: Props) {
         lesson,
         related,
         examples,
+        arena: comparisons
+          .filter(({ related }) => related.includes(`lesson:${lesson.module}/${lesson.slug}`))
+          .map(({ id, title }) => ({ title, path: comparisonPath(id) })),
         components: componentsWith(data.experiment.property),
         support: fact.baseline === 'limited' ? limitedSupport(fact) : undefined,
         next: next?.module === lesson.module ? next : undefined,

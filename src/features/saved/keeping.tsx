@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { experimentPath } from '@/content/experiments/path'
 import type { ExperimentStore } from '@/stores/experiment'
 import { currentId, keep, loadSaved, saveCopy } from '@/stores/saved'
 import { NameDialog } from './name-dialog'
@@ -13,14 +12,20 @@ const DELAY = 300
 type State = 'loading' | 'ready' | 'missing' | 'unavailable'
 type Props = {
   store: ExperimentStore
+  /** The other side of a comparison in the Arena, which is saved with it. */
+  other?: ExperimentStore
+  /** Where this work is opened. */
+  path: string
   experiment: string
   /** What it is called, when that differs from its id. */
   name?: string
   savedId?: string
 }
 
+const presentOf = (store: ExperimentStore) => store.getState().history.present
+
 /** Brings back earlier work, then keeps every change on this device without being asked. */
-function useKeeping({ store, experiment, savedId }: Props) {
+function useKeeping({ store, other, experiment, savedId }: Props) {
   const [state, setState] = useState<State>('loading')
   const [name, setName] = useState<string | null>(null)
 
@@ -36,7 +41,7 @@ function useKeeping({ store, experiment, savedId }: Props) {
       clearTimeout(timer)
       if (!ready || !changed) return
       changed = false
-      keep(id, experiment, store.getState().history.present).then(
+      keep(id, experiment, presentOf(store), other && presentOf(other)).then(
         (kept) => !kept && setState('missing'),
         () => setState('unavailable'),
       )
@@ -45,11 +50,13 @@ function useKeeping({ store, experiment, savedId }: Props) {
       clearTimeout(timer)
       timer = setTimeout(write, DELAY)
     }
-    const unsubscribe = store.subscribe((next, before) => {
-      if (opening || next.history.present === before.history.present) return
-      changed = true
-      later()
-    })
+    const stops = [store, ...(other ? [other] : [])].map((one) =>
+      one.subscribe((next, before) => {
+        if (opening || next.history.present === before.history.present) return
+        changed = true
+        later()
+      }),
+    )
     loadSaved(id).then(
       (found) => {
         if (stopped) return
@@ -58,6 +65,7 @@ function useKeeping({ store, experiment, savedId }: Props) {
         if (found && !changed) {
           opening = true
           store.getState().open({ html: found.html, css: found.css })
+          if (found.other) other?.getState().open(found.other)
           opening = false
         }
         ready = true
@@ -73,18 +81,18 @@ function useKeeping({ store, experiment, savedId }: Props) {
     document.addEventListener('visibilitychange', onHide)
     return () => {
       stopped = true
-      unsubscribe()
+      for (const stop of stops) stop()
       write()
       removeEventListener('pagehide', write)
       document.removeEventListener('visibilitychange', onHide)
     }
-  }, [store, experiment, savedId])
+  }, [store, other, experiment, savedId])
 
   return { state, name }
 }
 
 export function Keeping(props: Props) {
-  const { store, experiment } = props
+  const { store, other, experiment, path } = props
   const { state, name } = useKeeping(props)
   const [result, setResult] = useState<{ name: string } | 'failed'>()
 
@@ -96,7 +104,7 @@ export function Keeping(props: Props) {
         action="Save"
         initial={props.name ?? `${experiment} experiment`}
         onName={(chosen) =>
-          saveCopy(chosen, experiment, store.getState().history.present).then(
+          saveCopy(chosen, experiment, presentOf(store), other && presentOf(other)).then(
             () => setResult({ name: chosen }),
             () => setResult('failed'),
           )
@@ -111,10 +119,7 @@ export function Keeping(props: Props) {
         {state === 'missing' && (
           <>
             This saved copy is not on this device any more, so changes here are not kept.{' '}
-            <Link
-              href={experimentPath(experiment)}
-              className="text-accent underline underline-offset-4"
-            >
+            <Link href={path} className="text-accent underline underline-offset-4">
               Open the experiment without it
             </Link>
           </>

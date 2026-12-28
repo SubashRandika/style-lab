@@ -5,16 +5,27 @@ import { useSearchParams } from 'next/navigation'
 import { useEffect, useId, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
-import { componentPath } from '@/content/components/path'
-import type { Component } from '@/content/components/schema'
-import { filterComponents } from './filter'
+import { filterCards } from './filter'
 
-type Category = { id: Component['category']; title: string }
-export type Card = Pick<Component, 'id' | 'title' | 'category' | 'summary' | 'keywords'> & {
-  /** The whole page, for the picture of it. */
-  page: string
+export type Card = {
+  id: string
+  path: string
+  title: string
+  category: string
+  summary: string
+  /** Other words people search for. */
+  keywords: string
+  /** The whole page, for the picture of it. A comparison has two. */
+  pages: string[]
 }
-type Props = { cards: Card[]; categories: readonly Category[] }
+type Props = {
+  cards: Card[]
+  categories: readonly { id: string; title: string }[]
+  /** What one of them is called. */
+  one: string
+  /** What the categories are called. */
+  filter: string
+}
 
 /** The filters live in the address, so a view can be shared and survives a reload. */
 export function Library(props: Props) {
@@ -36,6 +47,8 @@ const setFilter = (name: string, value: string) => {
 export function LibraryView({
   cards,
   categories,
+  one,
+  filter,
   q = '',
   category: asked = '',
 }: Props & { q?: string; category?: string }) {
@@ -43,7 +56,7 @@ export function LibraryView({
   const search = useRef<HTMLInputElement>(null)
   // An unknown category in an address is ignored.
   const category = categories.some(({ id }) => id === asked) ? asked : ''
-  const matches = filterComponents(cards, q, category)
+  const matches = filterCards(cards, q, category)
 
   // The field keeps its own text, because the address updates too late for fast typing.
   useEffect(() => {
@@ -61,11 +74,11 @@ export function LibraryView({
     <>
       <div
         role="search"
-        aria-label="Filter components"
+        aria-label={`Filter ${one}s`}
         className="mb-4 grid gap-3 sm:grid-cols-[2fr_1fr]"
       >
         <div className="flex min-w-0 flex-col gap-1">
-          <label htmlFor={searchId}>Search components</label>
+          <label htmlFor={searchId}>Search {one}s</label>
           <input
             ref={search}
             id={searchId}
@@ -77,7 +90,7 @@ export function LibraryView({
           />
         </div>
         <NativeSelect
-          label="Category"
+          label={filter}
           value={category}
           onChange={(value) => setFilter('category', value)}
           options={[
@@ -88,13 +101,14 @@ export function LibraryView({
       </div>
       <div className="mb-4 flex min-h-11 items-center gap-4">
         <p role="status">
-          {matches.length} component{matches.length === 1 ? '' : 's'}
+          {matches.length} {one}
+          {matches.length === 1 ? '' : 's'}
         </p>
         {(q || category) && <Button onPress={clear}>Clear filters</Button>}
       </div>
       {matches.length === 0 && (
         <p className="border-t border-line py-6 text-fg-2">
-          No component matches. Try another word, or clear the filters.
+          No {one} matches. Try another word, or clear the filters.
         </p>
       )}
       {categories.map(({ id, title }) => {
@@ -116,26 +130,30 @@ export function LibraryView({
   )
 }
 
-function Item({ id, title, summary, page }: Card) {
+function Item({ path, title, summary, pages }: Card) {
   return (
     <li className="group relative flex flex-col gap-3">
-      {/* The component itself, small. Inert, so that nobody ends up inside it. */}
+      {/* The page itself, small. Inert, so that nobody ends up inside it. */}
       <div
         inert
-        className="aspect-[8/5] overflow-hidden rounded-panel border border-line group-hover:border-fg-2"
+        className={`flex divide-x divide-line overflow-hidden rounded-panel border border-line group-hover:border-fg-2 ${pages.length > 1 ? 'aspect-[2/1]' : 'aspect-[8/5]'}`}
       >
-        <iframe
-          title=""
-          sandbox=""
-          loading="lazy"
-          srcDoc={page}
-          className="size-[166.7%] origin-top-left scale-60"
-        />
+        {pages.map((page) => (
+          <div key={page} className="flex-1 overflow-hidden">
+            <iframe
+              title=""
+              sandbox=""
+              loading="lazy"
+              srcDoc={page}
+              className={`origin-top-left ${pages.length > 1 ? 'size-[222.3%] scale-45' : 'size-[166.7%] scale-60'}`}
+            />
+          </div>
+        ))}
       </div>
       <div>
         <h3 className="font-medium">
           <Link
-            href={componentPath(id)}
+            href={path}
             className="text-accent underline underline-offset-4 after:absolute after:inset-0"
           >
             {title}

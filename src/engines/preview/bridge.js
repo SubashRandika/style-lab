@@ -41,6 +41,9 @@
   let shown
   /** @type {string[]} */
   let removed = []
+  /** Addresses of the elements to number, because they differ from the page this one is compared with. */
+  /** @type {string[]} */
+  let differing = []
 
   const styles = { base: document.createElement('style'), learner: document.createElement('style') }
   document.head.append(styles.base, styles.learner)
@@ -56,7 +59,8 @@
   const overlay = document.createElement('div')
   /** The element under the pointer, before it is selected. */
   const hovered = document.createElement('div')
-  shadow.append(overlay, hovered)
+  const numbered = document.createElement('div')
+  shadow.append(numbered, overlay, hovered)
 
   /** @param {Element} element */
   const removeUnsafe = (element) => {
@@ -775,6 +779,16 @@
     return share !== undefined && share === own
   }
 
+  // Not inherited, or an element would seem to match because the one around it does.
+  CSS.registerProperty?.({ name: '--stylelab', syntax: '*', inherits: false })
+  /** Only the browser can say whether a container query is true, so a harmless style asks it. */
+  const fits = (/** @type {CSSContainerRule} */ rule, /** @type {Element} */ element) => {
+    rule.insertRule('*{--stylelab:1!important}')
+    const value = getComputedStyle(element).getPropertyValue('--stylelab')
+    rule.deleteRule(0)
+    return value !== ''
+  }
+
   /** @returns {CSSStyleRule[]} */
   const rulesFor = (/** @type {Element} */ element) => {
     /** @type {CSSStyleRule[]} */
@@ -783,6 +797,8 @@
       for (const rule of rules) {
         if (rule instanceof CSSStyleRule && element.matches(rule.selectorText)) found.push(rule)
         if (rule instanceof CSSMediaRule && !matchMedia(rule.conditionText).matches) continue
+        if (window.CSSContainerRule && rule instanceof CSSContainerRule && !fits(rule, element))
+          continue
         if ('cssRules' in rule && !(rule instanceof CSSStyleRule))
           visit(/** @type {CSSGroupingRule} */ (rule).cssRules)
       }
@@ -794,7 +810,7 @@
   const describe = (/** @type {CSSStyleRule} */ rule) => {
     const within = []
     for (let at = rule.parentRule; at; at = at.parentRule)
-      if ('conditionText' in at) within.unshift(String(at.conditionText))
+      if ('conditionText' in at) within.unshift(at.cssText.split('{')[0].trim())
     return {
       selector: rule.selectorText,
       within: within.join(' and '),
@@ -822,7 +838,7 @@
     /** @type {string} */ text,
     style = '',
   ) =>
-    `<div style="${style}position:absolute;left:${x}px;top:${y}px;transform:translate(-50%,-50%);padding:0 3px;border-radius:2px;font:600 11px/13px ui-monospace,Consolas,monospace;white-space:nowrap;background:#ffffffe6;color:${color}">${text}</div>`
+    `<div style="position:absolute;left:${x}px;top:${y}px;transform:translate(-50%,-50%);padding:0 3px;border-radius:2px;font:600 11px/13px ui-monospace,Consolas,monospace;white-space:nowrap;background:#ffffffe6;color:${color};${style}">${text}</div>`
   const widthOf = (/** @type {string} */ text) => text.length * 7 + 6
 
   /** One layer: its pattern, its edge, and the size of every side that has room for a number. */
@@ -1133,6 +1149,26 @@
     ].join('')
   }
 
+  const number = () => {
+    /** @type {number[][]} */
+    const used = []
+    numbered.innerHTML = differing
+      .map((path, index) => {
+        const element = elementAt(path)
+        if (!element || undrawable(element) === 'none') return ''
+        const rect = rectOf(element)
+        const text = `${index + 1}`
+        // Outside the corner if there is room, where it covers the least.
+        const y = Math.max(rect.y - 5, 9)
+        let x = Math.max(rect.x - 5, 9)
+        // Boxes inside each other often start at the same corner.
+        while (used.some(([a, b]) => Math.abs(a - x) < 20 && Math.abs(b - y) < 18)) x += 20
+        used.push([x, y])
+        return `<div style="${at(rect)}border:2px dotted ${LINE}"></div>${label(x, y, '#fff', text, `background:${LINE};padding:1px 5px;font-size:12px;font-weight:700;`)}`
+      })
+      .join('')
+  }
+
   const report = () => {
     if (!port || !shown) return
     const selected = elementAt(shown.selected) ?? query(shown.target)
@@ -1183,7 +1219,15 @@
       rules: target && shown.follow ? rulesFor(target).slice(-MAX_ELEMENTS).map(describe) : [],
       inside: parentBox ? (isGrid(parentBox) ? 'grid' : 'flex') : null,
       hasText: target ? [...target.childNodes].some(isWords) : false,
+      // From the top of the page, so that they stay the same while it scrolls.
+      rects: shown.all
+        ? all.slice(0, MAX_ELEMENTS).map((element) => {
+            const rect = rectOf(element)
+            return { ...rect, x: round(rect.x + scrollX), y: round(rect.y + scrollY) }
+          })
+        : undefined,
     })
+    number()
     // Drawn last: a change between two measurements would make the browser lay out the page again.
     // Only numbers, names from this file and escaped names go into this HTML.
     // An element without a box, as with display: none, has nothing to draw around.
@@ -1234,6 +1278,24 @@
     report()
   }
 
+  /** Starts from the beginning, with a box ticked, or takes the tick away again. */
+  const play = (/** @type {any} */ { press, on }) => {
+    if (!shown || !isText(press)) return
+    if (on) setHtml(shown.html)
+    // The browser has to know the first styles before it can move away from them.
+    report()
+    const box = query(press)
+    if (box instanceof HTMLInputElement) box.checked = on === true
+    report()
+  }
+
+  const scroll = (/** @type {any} */ { x, y }) => {
+    const root = document.documentElement
+    root.scrollTo({ left: Number(x), top: Number(y), behavior: 'instant' })
+    restored.set(root, [root.scrollLeft, root.scrollTop])
+    report()
+  }
+
   // Nothing in a preview may navigate. Keyboard activation of a link is a click as well.
   const stop = (/** @type {Event} */ event) => {
     const link = event
@@ -1266,7 +1328,12 @@
     port = event.ports[0]
     port.onmessage = ({ data }) => {
       if (data?.type === 'hover') hover(elementAt(data.path))
-      else show(data)
+      else if (data?.type === 'play') play(data)
+      else if (data?.type === 'scroll') scroll(data)
+      else if (data?.type === 'differing' && Array.isArray(data.paths)) {
+        differing = data.paths
+        number()
+      } else show(data)
     }
   })
 
@@ -1284,17 +1351,22 @@
         restored.delete(at)
         hover(undefined)
         const still = at instanceof Element && at.scrollLeft === left && at.scrollTop === top
-        if (!still) report()
+        if (still) return
+        report()
+        // Only when somebody scrolled here, so that two pages never keep moving each other.
+        if (target === document && shown?.all)
+          port?.postMessage({ type: 'scrolled', x: round(scrollX), y: round(scrollY) })
       },
       { capture: true, passive: true },
     )
     addEventListener('transitionend', report, true)
+    addEventListener('animationend', report, true)
     // Using a component changes it without a change to its code: a menu opens, a box is ticked.
     for (const type of ['toggle', 'close', 'change', 'input', 'focusin', 'focusout'])
       addEventListener(
         type,
         ({ target }) => {
-          if (target === host || !shown?.follow) return
+          if (target === host || !(shown?.follow || shown?.all)) return
           // What is opened last lies on top, so the outline has to be opened again.
           if (document.body.querySelector(':modal, :popover-open')) {
             host.hidePopover()

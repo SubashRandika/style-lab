@@ -8,6 +8,7 @@ type Content = {
   target?: string
   xray?: 'box' | 'items' | null
   around?: boolean
+  all?: boolean
   declarations?: { name: string; value: string }[]
 }
 type Host = Window & { show: (content: Content) => Promise<Measurement> }
@@ -39,6 +40,7 @@ export async function start(page: Page) {
       target = '#target',
       xray = null,
       around = false,
+      all = false,
       declarations = [],
     }) =>
       new Promise((done) => {
@@ -53,6 +55,7 @@ export async function start(page: Page) {
           selected: null,
           xray,
           around,
+          all,
           properties: [
             'color',
             'width',
@@ -77,3 +80,24 @@ export async function resize(page: Page, width: number) {
 export const show = (page: Page, content: Content) =>
   page.evaluate((next) => (window as unknown as Host).show(next), content)
 export const bench = (page: Page) => page.frameLocator('#bench')
+
+/** Writes straight into the database of the browser, like an earlier version or a stranger. */
+export const store = (page: Page, record: object) =>
+  page.evaluate(
+    (value) =>
+      new Promise<void>((done, fail) => {
+        const opening = indexedDB.open('stylelab', 1)
+        opening.onupgradeneeded = () =>
+          opening.result.createObjectStore('experiments', { keyPath: 'id' })
+        opening.onerror = () => fail(opening.error)
+        opening.onsuccess = () => {
+          const work = opening.result.transaction('experiments', 'readwrite')
+          work.objectStore('experiments').put(value)
+          work.oncomplete = () => {
+            opening.result.close()
+            done()
+          }
+        }
+      }),
+    record,
+  )

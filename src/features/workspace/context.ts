@@ -13,6 +13,12 @@ type Bench = ExperimentData & {
   stores: { a: ExperimentStore; b?: ExperimentStore }
   side: Side
   setSide: (side: Side) => void
+  /** Where a change goes: the store above, or both sides of a comparison in the Arena. */
+  writes: ExperimentStore[]
+  /** Those that share one order of steps, so that Undo takes back the last change of any of them. */
+  steps: ExperimentStore[]
+  /** Only in the Comparison Arena, where there are always two sides. */
+  arena?: { names: Record<Side, string>; both: boolean; setBoth: (both: boolean) => void }
   /** What the X-Ray shows when the selected element is part of a flex or grid container. */
   view: View
   setView: (view: View) => void

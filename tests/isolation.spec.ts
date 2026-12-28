@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { expect, test, type Page } from '@playwright/test'
-import { bench, show, start } from './bench'
+import { bench, show, start, store } from './bench'
 
 // Attacks on the preview frame. A real server counts every request that gets out, because browsers
 // differ in whether they report blocked ones.
@@ -207,4 +207,53 @@ test('the security headers are in place', async ({ request }) => {
   expect(preview).toContain("default-src 'none'")
   expect(preview).toContain('sandbox allow-scripts')
   expect(preview).not.toMatch(/allow-same-origin|script-src[^;]*(unsafe|self|http)/)
+})
+
+test('hostile saved work stays inside every preview of a comparison', async ({ page }) => {
+  await page.goto('/help')
+  const hostile = {
+    html: `<script>top.hacked = 1</script><style>@import url("${evil}/style");</style>
+      <p class="list">still here</p><img src="${evil}/img" onerror="top.hacked = 1">
+      <a class="card" href="${evil}/top" target="_top">go</a><iframe src="${evil}/iframe"></iframe>`,
+    css: `@import url("${evil}/import"); .list { background: url("${evil}/background") }
+      * { position: fixed !important; inset: 0 !important; z-index: 2147483647 !important }`,
+  }
+  await store(page, {
+    ...hostile,
+    other: hostile,
+    version: 1,
+    id: 'current:comparison:flexbox-or-grid',
+    property: 'comparison:flexbox-or-grid',
+    name: null,
+    created: 1,
+    modified: 1,
+  })
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'stylelab:preferences',
+      JSON.stringify({ version: 1, state: { mode: 'experimenter' } }),
+    ),
+  )
+  await page.goto('/studios/compare/flexbox-or-grid')
+  for (const side of ['A', 'B']) {
+    const frame = page.frameLocator(`iframe[title^="Preview ${side}"]`)
+    await expect(frame.getByText('still here')).toBeAttached()
+    await frame.locator('.card').click({ force: true })
+  }
+  await page.getByText('Click to use').click()
+  await page.frameLocator('iframe[title^="Preview A"]').locator('.card').click({ force: true })
+  await expect(page.getByRole('heading', { name: 'Across widths' })).toBeVisible()
+  await settle(page)
+  // The two previews, and the two pages that are measured at five widths.
+  const frames = page.frames().filter((one) => one !== page.mainFrame())
+  expect(frames).toHaveLength(4)
+  for (const frame of await page.locator('iframe').all())
+    await expect(frame).toHaveAttribute('sandbox', 'allow-scripts')
+  for (const frame of frames) {
+    expect(await frame.evaluate(() => origin)).toBe('null')
+    expect(await frame.locator('body script, body iframe, [onerror]').count()).toBe(0)
+  }
+  expect(await page.evaluate(() => 'hacked' in window)).toBe(false)
+  await expect(page).toHaveURL(/flexbox-or-grid/)
+  expect(hits).toEqual([])
 })

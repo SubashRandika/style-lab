@@ -1,7 +1,8 @@
 'use client'
 
 import { Redo2, RotateCcw, Undo2 } from 'lucide-react'
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
+import { useStore } from 'zustand'
 import { Button } from '@/components/ui/button'
 import { IconButton } from '@/components/ui/icon-button'
 import { SegmentedControl } from '@/components/ui/segmented-control'
@@ -12,6 +13,7 @@ import { chooseRule } from '@/engines/css/choose'
 import { declarationsFor } from '@/engines/css/source'
 import { connectPreview, SANDBOX } from '@/engines/preview/client'
 import type { FrameElement, Show } from '@/engines/preview/messages'
+import { newStep, redoable, undoable, type ExperimentStore } from '@/stores/experiment'
 import { setXray, usePreferences } from '@/stores/preferences'
 import {
   BenchContext,
@@ -82,6 +84,17 @@ export const COMPUTED = [
   'writing-mode',
 ]
 
+/** What two sides can differ in without a box that is anywhere else. Asked for in the Arena only. */
+export const HIDDEN = [
+  'object-position',
+  'opacity',
+  'transition-property',
+  'transition-duration',
+  'animation-name',
+  'animation-duration',
+  'container-type',
+]
+
 export const elementName = ({ tag, className }: FrameElement) =>
   [tag, ...className.split(/\s+/).filter(Boolean)].join('.')
 
@@ -89,7 +102,7 @@ export const elementName = ({ tag, className }: FrameElement) =>
 type Narrow = { width: number; most: number }
 
 /** One preview, or two of the same size while comparing. */
-export function Preview() {
+export function Preview({ bar }: { bar?: ReactNode }) {
   const bench = useBench()
   const [narrow, setNarrow] = useState<Narrow>()
   const { stores, side } = bench
@@ -125,7 +138,7 @@ export function Preview() {
           </BenchContext>
         )}
       </div>
-      <Bar narrow={narrow} setNarrow={setNarrow} />
+      <Bar narrow={narrow} setNarrow={setNarrow} more={bar} />
     </section>
   )
 }
@@ -142,8 +155,9 @@ function Frame({
   isActive: boolean
   onPick: () => void
 }) {
-  const { store, scene, experiment, properties, view, clicks } = useBench()
+  const { store, scene, experiment, properties, view, clicks, arena } = useBench()
   const follow = clicks !== undefined
+  const all = arena !== undefined
   const target = useExperiment((state) => state.target)
   const hovered = useExperiment((state) => state.hovered)
   const { html, css } = useSource()
@@ -159,7 +173,7 @@ function Frame({
   })
 
   useEffect(() => {
-    connection.current = connectPreview(frame.current!, {
+    const connected = connectPreview(frame.current!, {
       onMeasured: (next, { html, css }) => {
         setLost(false)
         store.setState(({ measurement, target, wanted }) => {
@@ -180,9 +194,15 @@ function Frame({
         })
       },
       onPicked: (path) => pick(path),
+      onScrolled: (x, y) => store.setState({ scrolled: { x, y } }),
       onLost: () => setLost(true),
     })
-    return () => connection.current?.disconnect()
+    connection.current = connected
+    store.setState({ frame: connected })
+    return () => {
+      store.setState({ frame: undefined })
+      connected.disconnect()
+    }
   }, [store, follow])
 
   useEffect(() => connection.current?.hover(hovered), [hovered])
@@ -195,6 +215,7 @@ function Frame({
       target,
       follow,
       clicks,
+      all,
       selected,
       xray: xray ? view : null,
       around:
@@ -206,6 +227,7 @@ function Frame({
           ...COMPUTED,
           experiment.property,
           ...(follow ? properties.map((one) => one.property) : []),
+          ...(all ? HIDDEN : []),
         ]),
       ],
       declarations: declarationsFor(css, target).map(({ property, value }) => ({
@@ -214,7 +236,7 @@ function Frame({
       })),
     }
     connection.current?.show(show)
-  }, [scene, experiment, properties, html, css, target, selected, xray, view, follow, clicks])
+  }, [scene, experiment, properties, html, css, target, selected, xray, view, follow, clicks, all])
 
   return (
     <div
@@ -225,7 +247,12 @@ function Frame({
       {name && (
         <p className="px-4 pt-2 font-medium max-md:hidden">
           {name}
-          {isActive && <span className="font-normal text-fg-2">, the one you are changing</span>}
+          {arena && `: ${arena.names[name === 'A' ? 'a' : 'b']}`}
+          {(isActive || arena?.both) && (
+            <span className="font-normal text-fg-2">
+              , {arena?.both ? 'changed together' : 'the one you are changing'}
+            </span>
+          )}
         </p>
       )}
       <div className="grid min-h-0 flex-1 grid-cols-[2.5rem_minmax(0,1fr)] grid-rows-[1.5rem_minmax(0,1fr)] p-4 pl-0 pt-1 max-md:block max-md:p-2">
@@ -336,19 +363,44 @@ function Size() {
   )
 }
 
+export const isChanged = ({
+  history: { present },
+  initial,
+}: ReturnType<ExperimentStore['getState']>) =>
+  present.html !== initial.html || present.css !== initial.css
+
 function Steps() {
-  const { undo, redo, reset } = useBench().store.getState()
-  const canUndo = useExperiment(({ history }) => history.past.length > 0)
-  const canRedo = useExperiment(({ history }) => history.future.length > 0)
-  const changed = useExperiment(
-    ({ history: { present }, initial }) =>
-      present.html !== initial.html || present.css !== initial.css,
-  )
+  const { steps } = useBench()
+  const [first, second = first] = steps as [ExperimentStore, ExperimentStore?]
+  // Each reads all of them, and is asked again when either changes.
+  const canUndo = () => undoable(steps).length > 0
+  const canRedo = () => redoable(steps).length > 0
+  const undo = [useStore(first, canUndo), useStore(second, canUndo)].some(Boolean)
+  const redo = [useStore(first, canRedo), useStore(second, canRedo)].every(Boolean)
+  const changed = [useStore(first, isChanged), useStore(second, isChanged)].some(Boolean)
   return (
     <div className="ml-auto flex shrink-0">
-      <IconButton icon={Undo2} label="Undo" onPress={undo} isDisabled={!canUndo} />
-      <IconButton icon={Redo2} label="Redo" onPress={redo} isDisabled={!canRedo} />
-      <IconButton icon={RotateCcw} label="Reset" onPress={reset} isDisabled={!changed} />
+      <IconButton
+        icon={Undo2}
+        label="Undo"
+        onPress={() => undoable(steps).forEach((one) => one.getState().undo())}
+        isDisabled={!undo}
+      />
+      <IconButton
+        icon={Redo2}
+        label="Redo"
+        onPress={() => redoable(steps).forEach((one) => one.getState().redo())}
+        isDisabled={!redo}
+      />
+      <IconButton
+        icon={RotateCcw}
+        label="Reset"
+        onPress={() => {
+          const step = newStep()
+          for (const one of steps) one.getState().reset(step)
+        }}
+        isDisabled={!changed}
+      />
     </div>
   )
 }
@@ -392,11 +444,13 @@ function Width({ narrow, setNarrow }: { narrow: Narrow; setNarrow: (next: Narrow
 function Bar({
   narrow,
   setNarrow,
+  more,
 }: {
   narrow: Narrow | undefined
   setNarrow: (next: Narrow | undefined) => void
+  more: ReactNode
 }) {
-  const { store, stores, side, setSide, compare, clicks, setClicks } = useBench()
+  const { store, stores, side, setSide, compare, clicks, setClicks, arena } = useBench()
   const xray = usePreferences((state) => state.xray)
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line bg-bg px-4 py-2 max-md:border-b max-md:px-2">
@@ -405,7 +459,15 @@ function Bar({
       </div>
       <Size />
       <Steps />
-      <div className="flex w-full flex-wrap items-center gap-x-5 gap-y-1">
+      <div
+        className={`relative flex w-full flex-wrap items-center gap-x-5 gap-y-1 ${
+          // One row that scrolls sideways, or on a phone the bar would leave no room for the preview.
+          arena
+            ? 'max-md:-mx-1 max-md:flex-nowrap max-md:overflow-x-auto max-md:whitespace-nowrap max-md:p-1 max-md:*:shrink-0'
+            : ''
+        }`}
+      >
+        {more}
         {clicks && (
           <SegmentedControl<Clicks>
             label="A click in the preview"
@@ -421,12 +483,14 @@ function Bar({
           X-Ray
         </Switch>
         {xray && <Views />}
-        <Switch
-          isSelected={stores.b !== undefined}
-          onChange={(on) => (on ? compare.start() : compare.stop())}
-        >
-          Compare
-        </Switch>
+        {!arena && (
+          <Switch
+            isSelected={stores.b !== undefined}
+            onChange={(on) => (on ? compare.start() : compare.stop())}
+          >
+            Compare
+          </Switch>
+        )}
         <Switch
           isSelected={narrow !== undefined}
           onChange={(on) => {
@@ -438,7 +502,7 @@ function Bar({
         >
           Set width
         </Switch>
-        {stores.b && (
+        {stores.b && !arena && (
           <SegmentedControl<Side>
             label="Change"
             value={side}

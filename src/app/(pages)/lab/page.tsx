@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { areas } from '@/content/areas'
+import { comparisons } from '@/content/comparisons'
+import { comparisonKey } from '@/content/comparisons/path'
 import { components } from '@/content/components'
 import { workKey } from '@/content/components/path'
 import { experiments } from '@/content/experiments'
@@ -10,10 +12,11 @@ import { SavedList } from '@/features/saved/saved-list'
 
 export const metadata: Metadata = { title: areas.lab.title, description: areas.lab.summary }
 
-/** What saved work calls the experiments that are not named after a property, and components. */
+/** What saved work calls the experiments that are not named after a property, components and comparisons. */
 const titles = Object.fromEntries([
   ...experiments.flatMap(({ id, title }) => (title ? [[id, title]] : [])),
   ...components.map(({ id, title }) => [workKey(id), title]),
+  ...comparisons.map(({ id, title }) => [comparisonKey(id), title]),
 ])
 
 export default function LabPage() {

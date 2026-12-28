@@ -17,10 +17,6 @@ export const areas = {
     title: 'Studios',
     summary: 'Larger tools for looking closely at one part of CSS.',
     tools: [
-      {
-        title: 'Comparison Arena',
-        summary: 'Put two approaches side by side under equal conditions.',
-      },
       { title: 'CSS X-Ray', summary: 'See axes, tracks, containing blocks and stacking contexts.' },
       { title: 'Responsive Universe', summary: 'Resize, rotate and stress-test a layout.' },
       {

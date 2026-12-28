@@ -11,9 +11,12 @@ type Handlers = {
   /** Also says what was on screen when it was measured. */
   onMeasured: (measurement: Measurement, shown: Show) => void
   onPicked: (path: string) => void
+  onScrolled?: (x: number, y: number) => void
   /** The frame keeps failing to answer. restart() tries again. */
   onLost: () => void
 }
+
+export type Connection = ReturnType<typeof connectPreview>
 
 /** Connects to a frame and loads it. The frame must not have been loaded before. */
 export function connectPreview(frame: HTMLIFrameElement, handlers: Handlers) {
@@ -48,6 +51,7 @@ export function connectPreview(frame: HTMLIFrameElement, handlers: Handlers) {
   function receive({ data }: MessageEvent) {
     const message = readFrameMessage(data)
     if (message?.type === 'picked') handlers.onPicked(message.path)
+    if (message?.type === 'scrolled') handlers.onScrolled?.(message.x, message.y)
     if (message?.type !== 'measured') return
     // An answer to an older request is out of date; the newest one is still to come.
     if (message.id !== id) return
@@ -80,6 +84,17 @@ export function connectPreview(frame: HTMLIFrameElement, handlers: Handlers) {
     /** Outlines an element for as long as the pointer or the focus is on its name. */
     hover(path: string | null) {
       port?.postMessage({ type: 'hover', path })
+    },
+    /** Numbers these elements, in this order. */
+    differing(paths: string[]) {
+      port?.postMessage({ type: 'differing', paths })
+    },
+    scroll(x: number, y: number) {
+      port?.postMessage({ type: 'scroll', x, y })
+    },
+    /** From the start with this checkbox ticked, or without a new start and without the tick. */
+    play(press: string, on: boolean) {
+      port?.postMessage({ type: 'play', press, on })
     },
     restart() {
       failures = 0

@@ -87,7 +87,13 @@ export function relevant(measurement: Measurement, mode: Mode): Group[] {
     ['max-width'],
     ['width', 'height', 'min-height', 'box-sizing'],
   )
-  add(mode !== 'explorer' && !table, 'What kind of box it is.', [], ['display'])
+  add(!table, 'What kind of box it is.', [], ['display', 'position'])
+  add(
+    /relative|absolute|fixed|sticky/.test(computed.position ?? ''),
+    'It has a position of its own. These move it.',
+    [],
+    ['top', 'right', 'bottom', 'left'],
+  )
 
   // A property is listed once, where it matters most.
   const seen = new Set<string>()

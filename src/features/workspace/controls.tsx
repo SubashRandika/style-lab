@@ -7,6 +7,7 @@ import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import type { Control, PropertyInfo } from '@/content/experiments/schema'
 import { browserAccepts, isComplete, readValue, splitValue } from '@/engines/css/source'
+import { newStep } from '@/stores/experiment'
 import { usePreferences } from '@/stores/preferences'
 import { toHex } from './color'
 import { useBench, useExperiment } from './context'
@@ -42,8 +43,12 @@ function Glyph({ value }: { value: string }) {
 
 /** `after` runs when a value has been written. */
 export function useWrite(property: string, after?: () => void) {
-  const { store } = useBench()
-  const { setValue, settle } = store.getState()
+  const { writes } = useBench()
+  const setValue = (property: string, value: string | null, key?: string) => {
+    const step = newStep()
+    for (const one of writes) one.getState().setValue(property, value, key, step)
+  }
+  const settle = () => writes.forEach((one) => one.getState().settle())
   return {
     write: (value: string | null) => {
       // Each row of a map of areas on its own line, so that the code looks like the page.

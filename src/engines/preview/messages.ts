@@ -23,11 +23,13 @@ export type Show = {
   follow?: boolean
   /** What a click does. Without this it selects the element and uses it as well. */
   clicks?: 'select' | 'use'
+  /** Measures every element, to compare this page with another one. */
+  all?: boolean
 }
 /** A rule that applies to the target. */
 export type AppliedRule = {
   selector: string
-  /** The conditions around it, such as a media query. */
+  /** The conditions around it, such as "@media (min-width: 600px)". */
   within: string
   /** How many elements it applies to. */
   count: number
@@ -174,8 +176,14 @@ export type Measurement = {
   inside: 'flex' | 'grid' | null
   /** Whether the target has text of its own. */
   hasText: boolean
+  /** Where each of the elements is on the page, when asked for. */
+  rects?: Rect[]
 }
-export type FrameMessage = Measurement | { type: 'picked'; path: string }
+export type FrameMessage =
+  | Measurement
+  | { type: 'picked'; path: string }
+  /** Somebody scrolled the page inside the frame. */
+  | { type: 'scrolled'; x: number; y: number }
 
 // The frame holds untrusted content, so its messages are checked like any other input.
 type Check = (value: unknown) => boolean
@@ -299,10 +307,12 @@ const isMeasurement = object({
   rules: list(object({ selector: text, within: text, count: number, own: flag })),
   inside: orNull((value) => value === 'flex' || value === 'grid'),
   hasText: flag,
+  rects: (value) => value === undefined || list(object(rect))(value),
 })
 
 export function readFrameMessage(value: unknown): FrameMessage | undefined {
   const type = object({})(value) && (value as { type?: unknown }).type
   if (type === 'measured' && isMeasurement(value)) return value as Measurement
   if (type === 'picked' && object({ path })(value)) return value as FrameMessage
+  if (type === 'scrolled' && object({ x: number, y: number })(value)) return value as FrameMessage
 }
