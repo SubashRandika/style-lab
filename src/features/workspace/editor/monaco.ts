@@ -18,7 +18,9 @@ import 'monaco-editor/languages/definitions/css/register'
 import 'monaco-editor/languages/definitions/html/register'
 import 'monaco-editor/languages/features/css/register'
 import 'monaco-editor/languages/features/html/register'
-import { editor } from 'monaco-editor/editor'
+import { editor, languages } from 'monaco-editor/editor'
+// @ts-expect-error -- Monaco has no types for this file.
+import { language as css } from 'monaco-editor/languages/definitions/css/css'
 import { toHex } from '../color'
 
 // Only the parts for editing HTML and CSS (D-08). This file loads when a learner starts editing.
@@ -32,6 +34,18 @@ self.MonacoEnvironment = {
     return new Worker(new URL('./editor.worker.ts', import.meta.url), { type: 'module' })
   },
 }
+
+// Monaco does not colour a declaration whose value starts on the next line, as in grid-template-areas.
+languages.setMonarchTokensProvider('css', {
+  ...css,
+  tokenizer: {
+    ...css.tokenizer,
+    selectorbody: [
+      ['[*_]?@identifier@ws:$', 'attribute.name', '@rulevalue'],
+      ...css.tokenizer.selectorbody,
+    ],
+  },
+})
 
 /** Monaco cannot read CSS variables, so the browser resolves each token first. */
 function applyTheme(container: HTMLElement) {
@@ -49,9 +63,15 @@ function applyTheme(container: HTMLElement) {
     rules: [
       rule('', 'fg'),
       rule('comment', 'fg-2'),
-      rule('attribute.name', 'accent'),
-      rule('tag', 'accent'),
       rule('delimiter', 'fg-2'),
+      // The same colours as in the code panel. Monaco calls quoted text in HTML a value.
+      rule('tag', 'code-name'),
+      rule('keyword', 'code-name'),
+      rule('metatag', 'code-name'),
+      rule('attribute.name', 'code-property'),
+      rule('attribute.value', 'code-value'),
+      rule('attribute.value.html', 'code-string'),
+      rule('string', 'code-string'),
     ],
     colors: {
       'editor.background': token('bg'),
@@ -63,7 +83,7 @@ function applyTheme(container: HTMLElement) {
       ...Object.fromEntries(
         [1, 2, 3, 4, 5, 6].map((level) => [
           `editorBracketHighlight.foreground${level}`,
-          token('fg'),
+          token('fg-2'),
         ]),
       ),
       'editorBracketMatch.background': token('surface-2'),

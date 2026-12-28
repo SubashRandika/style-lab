@@ -23,6 +23,7 @@ function contrast(a: string, b: string) {
 
 const surfaces = ['bg', 'surface-1', 'surface-2', 'bench']
 const text = ['fg', 'fg-2', 'accent', 'measure', 'success', 'warning', 'error']
+const code = ['code-name', 'code-property', 'code-value', 'code-string']
 const layers = [
   'box-margin',
   'box-border',
@@ -34,7 +35,7 @@ const layers = [
 ]
 
 const pairs = surfaces.flatMap((on) => [
-  ...[...text, ...layers].map((name) => ({ name, on, min: 4.5 })),
+  ...[...text, ...code, ...layers].map((name) => ({ name, on, min: 4.5 })),
   { name: 'control', on, min: 3 },
 ])
 for (const on of ['accent', 'accent-hover', 'accent-pressed']) {

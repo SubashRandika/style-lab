@@ -15,6 +15,7 @@ import { Slider } from '@/components/ui/slider'
 import { SplitPanels } from '@/components/ui/split-panels'
 import { Switch } from '@/components/ui/switch'
 import { Tabs } from '@/components/ui/tabs'
+import { Highlighted } from '@/features/workspace/highlighted'
 
 const variants: { variant: ButtonVariant; label: string }[] = [
   { variant: 'primary', label: 'Save experiment' },
@@ -215,7 +216,9 @@ export function TabsDemo() {
           id: 'css',
           title: 'CSS',
           content: (
-            <pre className="font-mono">{'.site-nav {\n  display: flex;\n  gap: 8px;\n}'}</pre>
+            <pre className="font-mono">
+              <Highlighted language="css" code={'.site-nav {\n  display: flex;\n  gap: 8px;\n}'} />
+            </pre>
           ),
         },
         {
@@ -223,7 +226,10 @@ export function TabsDemo() {
           title: 'HTML',
           content: (
             <pre className="overflow-auto font-mono">
-              {'<nav class="site-nav">\n  <a href="#">Jackets</a>\n</nav>'}
+              <Highlighted
+                language="html"
+                code={'<nav class="site-nav">\n  <a href="#">Jackets</a>\n</nav>'}
+              />
             </pre>
           ),
         },

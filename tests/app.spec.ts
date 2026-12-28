@@ -257,6 +257,38 @@ test('an unknown address explains itself and leads home', async ({ page }) => {
   errors = errors.filter((error) => !error.includes('404'))
 })
 
+test('topics in the curriculum open and close, and the current one starts open', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(LESSON)
+  await ready(page)
+  const list = page.getByRole('navigation', { name: 'Curriculum' })
+  const flexbox = list.getByRole('button', { name: 'Flexbox lessons' })
+  const grid = list.getByRole('button', { name: 'CSS Grid lessons' })
+  const lesson = list.getByRole('link', { name: 'justify-content' })
+  await expect(flexbox).toHaveAttribute('aria-expanded', 'true')
+  await expect(lesson).toHaveAttribute('aria-current', 'page')
+  await expect(grid).toHaveAttribute('aria-expanded', 'false')
+  await expect(list.getByRole('link', { name: 'subgrid' })).toBeHidden()
+
+  await flexbox.click()
+  await expect(lesson).toBeHidden()
+  await grid.focus()
+  await page.keyboard.press('Enter')
+  await expect(grid).toHaveAttribute('aria-expanded', 'true')
+  await list.getByRole('link', { name: 'subgrid' }).click()
+  await expect(page).toHaveURL('/learn/grid/subgrid')
+  await expect(flexbox).toHaveAttribute('aria-expanded', 'false')
+
+  // Arriving in a closed topic opens it.
+  await list.getByRole('link', { name: 'Flexbox', exact: true }).click()
+  await expect(page).toHaveURL('/learn/flexbox')
+  await expect(lesson).toBeVisible()
+  // A topic without lessons has nothing to open.
+  await expect(list.getByRole('button', { name: 'Selectors lessons' })).toHaveCount(0)
+})
+
 test('on a phone the curriculum opens over the page and closes on arrival', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
@@ -269,6 +301,8 @@ test('on a phone the curriculum opens over the page and closes on arrival', asyn
   await expect(drawer).toBeHidden()
   await expect(open).toBeFocused()
   await open.click()
+  await expect(drawer.getByRole('link', { name: 'justify-content' })).toBeHidden()
+  await drawer.getByRole('button', { name: 'Flexbox lessons' }).click()
   await drawer.getByRole('link', { name: 'justify-content' }).click()
   await expect(page).toHaveURL(LESSON)
   await expect(drawer).toBeHidden()

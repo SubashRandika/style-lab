@@ -73,6 +73,10 @@
   --color-flex-line: var(--flex-line);
   --color-flex-free: var(--flex-free);
   --color-flex-gap: var(--flex-gap);
+  --color-code-name: var(--code-name);
+  --color-code-property: var(--code-property);
+  --color-code-value: var(--code-value);
+  --color-code-string: var(--code-string);
   --color-scrim: var(--scrim);
 
   --font-sans: var(--font-geist), system-ui, sans-serif;

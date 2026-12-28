@@ -192,7 +192,7 @@ src/
   app/            routes only
   components/     shared UI: ui, controls, layout, navigation
   features/       one folder per screen area, for example curriculum or property-lab
-  engines/        css, preview, overlay, diagnostics, history (no React inside)
+  engines/        css, code, preview, overlay, diagnostics, history (no React inside)
   registry/       generated facts, schema, loader
   content/        modules, lessons, scenes, recipes, challenges
   stores/         preferences and experiment store factory

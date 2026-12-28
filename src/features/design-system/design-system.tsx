@@ -18,6 +18,10 @@ const colours = [
   ['success', 'bg-success', 'Status'],
   ['warning', 'bg-warning', 'Status'],
   ['error', 'bg-error', 'Status'],
+  ['code-name', 'bg-code-name', 'Selectors and tags'],
+  ['code-property', 'bg-code-property', 'Properties and attributes'],
+  ['code-value', 'bg-code-value', 'Values in CSS'],
+  ['code-string', 'bg-code-string', 'Quoted text in code'],
 ] as const
 
 const layers = [

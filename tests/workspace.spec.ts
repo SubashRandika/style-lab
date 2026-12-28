@@ -356,6 +356,29 @@ test('typing in the editor gives exactly what was typed', async ({ page }) => {
   await expect(code(page)).toHaveText('<b class="site-nav">one</b><p>two</p>')
 })
 
+test('code has the same colours in the panel and in the editor', async ({ page }) => {
+  await open(page, '/learn/grid/named-areas')
+  const panel = page.getByRole('tabpanel')
+  const colourOf = (text: string) =>
+    panel
+      .locator('span:not(:has(*))')
+      .filter({ hasText: text })
+      .first()
+      .evaluate((element) => getComputedStyle(element).color)
+  const check = async (texts: string[]) => {
+    const before = await Promise.all(texts.map(colourOf))
+    expect(new Set(before).size).toBe(texts.length)
+    await panel.getByRole('button', { name: /^Edit/ }).click()
+    await expect(panel.getByRole('textbox')).toBeAttached()
+    await expect.poll(() => Promise.all(texts.map(colourOf))).toEqual(before)
+  }
+  await expect(panel.locator('mark')).toHaveText(/^grid-template-areas:[^;]+$/)
+  // The value of grid-template-areas starts on a line of its own.
+  await check(['page', 'grid-template-areas', '1fr', 'header'])
+  await page.getByRole('tab', { name: 'HTML' }).click()
+  await check(['div', 'class', '"page"'])
+})
+
 test('the code editor is downloaded only when it is used, and stays small', async ({
   page,
   browserName,

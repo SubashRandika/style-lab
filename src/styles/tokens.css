@@ -39,6 +39,12 @@
   --flex-free: light-dark(#0b6b66, #6fd0c8);
   --flex-gap: light-dark(#a3195b, #f59ac0);
 
+  /* Kinds of code, in the code panel and the editor. */
+  --code-name: light-dark(#7a2e8e, #d9a4ea);
+  --code-property: light-dark(#1d5fa8, #7db4f0);
+  --code-value: light-dark(#9a450a, #f0a46b);
+  --code-string: light-dark(#2c6620, #8ccb7e);
+
   --scrim: rgb(6 9 15 / 0.6);
 }
 
