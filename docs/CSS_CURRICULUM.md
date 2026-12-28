@@ -89,7 +89,7 @@ Together they cover 17 of the 25 features of the module: all 16 stable ones, and
 
 ## The Grid lessons
 
-First the tracks, then the items. All will be Full. Only number 2 is written so far; it is the pattern for the others and waits for the owner's review.
+First the tracks, then the items. All are Full. Number 2 is the pattern the owner approved for the others.
 
 1. Grid containers and items
 2. Columns and rows
@@ -107,7 +107,7 @@ First the tracks, then the items. All will be Full. Only number 2 is written so 
 14. The shorthands `grid-template` and `grid`
 15. `subgrid`
 
-`fit-tolerance` gets a short note.
+Together they cover all 20 stable features of the module. `fit-tolerance`, the only other one, has a short note, because it belongs to a layout that only Safari has released.
 
 ## Writing a new lesson
 

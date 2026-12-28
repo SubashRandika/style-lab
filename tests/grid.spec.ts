@@ -779,6 +779,72 @@ test('whole columns move only when space is left, and gaps are inside', async ({
   }
 })
 
+test('the keypad starts at the side, and center puts it in the middle at its own size', async ({
+  page,
+}) => {
+  const KEYS = '.keys { display: grid; grid-template-columns: repeat(3, 56px); gap: 8px }'
+  for (const width of widths) {
+    await resize(page, width)
+    const side = async (css: string) => {
+      const { grid, target, columns } = await gridOf(page, css, 'keypad')
+      expect(columns).toEqual([56, 56, 56])
+      const last = grid.columns.tracks[2]!
+      const { x, width } = target.content
+      return [grid.columns.tracks[0]!.start - x, x + width - last.start - last.size] as const
+    }
+    const [left, right] = await side(startOf('keypad'))
+    close(left, 0)
+    expect(right).toBeGreaterThan(20)
+    const [before, after] = await side(KEYS.replace('gap', 'justify-content: center; gap'))
+    close(before, after)
+  }
+})
+
+test('every example fits a phone and a wide screen when it is solved', async ({ page }) => {
+  const solved: [string, string][] = [
+    [
+      'calendar',
+      '.month { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: 48px; gap: 4px }',
+    ],
+    ['dashboard-chart', '.chart { grid-column: span 2 }'],
+    ['grid-area', '.chart { grid-area: wide }'],
+    [
+      'form-labels',
+      '.delivery { display: grid; grid-template-columns: max-content 1fr; gap: 8px }',
+    ],
+    [
+      'form-rows',
+      '.row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; gap: 8px }',
+    ],
+    [
+      'gallery-without-holes',
+      '.gallery { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-auto-flow: dense; gap: 8px }',
+    ],
+    ['label-on-picture', '.label { place-self: start end }'],
+    ['page-template', startOf('page-template')],
+    ['page-with-menu', '.page { display: grid; grid-template-columns: 112px 1fr; gap: 12px }'],
+    ['product-grid', '.shelf { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }'],
+    [
+      'responsive-gallery',
+      '.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px }',
+    ],
+    ['timetable', '.talk { grid-row: nine / eleven }'],
+    ['keypad', startOf('keypad')],
+    ['centre-with-place-items', '.empty { display: grid; height: 200px; place-items: center }'],
+  ]
+  for (const width of [320, ...widths]) {
+    await resize(page, width)
+    for (const [experiment, css] of solved) {
+      const { target } = await measure(page, css, experiment)
+      expect(target, experiment).not.toBeNull()
+      const extra = await bench(page)
+        .locator('body')
+        .evaluate(() => document.documentElement.scrollWidth - innerWidth)
+      expect(extra, `${experiment} at ${width}`).toBeLessThanOrEqual(0)
+    }
+  }
+})
+
 // ---------------------------------------------------------------- shorthands and subgrid
 
 test('rows come first, and grid resets more than grid-template', async ({ page }) => {

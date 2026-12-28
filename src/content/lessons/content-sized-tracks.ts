@@ -65,7 +65,7 @@ export const contentSizedTracks: Lesson = {
     {
       title: 'Following the content up to a limit',
       text: 'fit-content(100px) is as wide as the content, but at most 100px. The longest label needs more, so it wraps and the column stops at 100px.',
-      css: grid('fit-content(100px) minmax(0, 1fr)'),
+      css: grid('fit-content(100px) 1fr'),
     },
     {
       title: 'auto also takes what is left',

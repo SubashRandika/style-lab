@@ -1136,7 +1136,7 @@ li {
   <dt>Ready on</dt>
   <dd>Monday</dd>
   <dt>Send questions to</dt>
-  <dd>repairs@northwind.example</dd>
+  <dd>help@north.example</dd>
 </dl>`,
     base: `${page}
 
