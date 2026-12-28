@@ -36,19 +36,19 @@ type Props = {
   /** Brings the Property Lab the same work. */
   address?: string
   places: Record<string, Places>
-  /** The property to start with. */
-  first?: string
+  /** The properties to start with. The first of them is open. */
+  first?: string[]
   /** What an example of the X-Ray is about. The X-Ray then comes before the controls as well. */
   before?: ReactNode
 }
 
 /** The selected element, the properties that matter for it, and what they do. */
-export function StudioInspector({ address, places, first, before }: Props) {
+export function StudioInspector({ address, places, first = [], before }: Props) {
   const mode = usePreferences((state) => state.mode)
   const { xray } = useBench()
   const measured = useExperiment((state) => state.measurement !== undefined)
   // Here, so that it stays open while the second side of a comparison is measured.
-  const [active, setActive] = useState(first)
+  const [active, setActive] = useState(first[0])
   if (!measured) return null
   return (
     <>
@@ -65,6 +65,7 @@ export function StudioInspector({ address, places, first, before }: Props) {
         first={first}
         active={active}
         setActive={setActive}
+        why={before ? 'This example is about these.' : undefined}
       />
       {mode === 'engineer' && (
         <>
@@ -147,7 +148,7 @@ type Shown = {
 export function Properties({
   address,
   places,
-  first,
+  first = [],
   active,
   setActive,
   why = 'You came here for this one.',
@@ -158,10 +159,10 @@ export function Properties({
   const measurement = useExperiment((state) => state.measurement!)
   // One that a link asked for comes first, whatever is selected and in every mode.
   const groups = [
-    ...(first ? [{ why, properties: [first] }] : []),
+    { why, properties: first },
     ...relevant(measurement, mode).map(({ why, properties }) => ({
       why,
-      properties: properties.filter((name) => name !== first),
+      properties: properties.filter((name) => !first.includes(name)),
     })),
   ].filter(({ properties }) => properties.length > 0)
   const infos = groups
@@ -309,7 +310,8 @@ export function Rules({ title = 'Rules that apply' }: { title?: string }) {
   return (
     <Section title={title}>
       <p className="mb-2 text-fg-2">
-        In the order of the code. A later rule wins, unless an earlier one is more specific.
+        In the order of the code. For any property, the Cascade view of the X-Ray shows which one
+        wins and why.
       </p>
       <ol className="flex flex-col gap-1">
         {rules.map(({ selector, within, count, own }, index) => (

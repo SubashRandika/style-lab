@@ -166,7 +166,7 @@ function Change({ places, tries }: { places: Props['places']; tries: Comparison[
       <div ref={properties}>
         <Properties
           places={places}
-          first={first}
+          first={first ? [first] : []}
           why="You chose this one."
           active={active}
           setActive={setActive}

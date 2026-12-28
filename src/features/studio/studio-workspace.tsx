@@ -19,7 +19,7 @@ type Props = {
   /** For each property the component sets: the selector of the first rule with it. */
   users?: Record<string, string>
   /** Only for an example of the X-Ray. */
-  example?: About & { view: View }
+  example?: About & { view: View; properties: string[] }
 }
 
 /** The page is built before the address is known, so it first shows the component as it starts. */
@@ -93,10 +93,10 @@ function Studio({
           places={places}
           first={
             example
-              ? data.experiment.property
+              ? example.properties
               : property && Object.hasOwn(places, property)
-                ? property
-                : undefined
+                ? [property]
+                : []
           }
           before={example && <AboutExample {...example} />}
         />

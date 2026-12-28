@@ -144,12 +144,15 @@
   /** Inline elements that have a size of their own, so margins above and below them count. */
   const REPLACED = /^(img|video|audio|canvas|svg|math|input|textarea|select|button)$/
 
+  /** Browsers also report a place for what they skip, such as the content of a closed <details>. */
+  const hasBox = (/** @type {Element} */ element) =>
+    element.getClientRects().length > 0 && element.checkVisibility?.() !== false
+
   /** Why the layers of a box cannot be drawn as rectangles, or null when they can. */
   const undrawable = (/** @type {Element} */ element) => {
     const { display, borderCollapse } = getComputedStyle(element)
-    const pieces = element.getClientRects().length
-    if (pieces === 0) return 'none'
-    if (pieces > 1) return 'split'
+    if (!hasBox(element)) return 'none'
+    if (element.getClientRects().length > 1) return 'split'
     if (
       /^table-(?!caption)/.test(display) ||
       (display === 'table' && borderCollapse === 'collapse')
@@ -1196,6 +1199,7 @@
     lens = start({
       ...{
         rectOf,
+        hasBox,
         pathOf,
         measure,
         containerOf,

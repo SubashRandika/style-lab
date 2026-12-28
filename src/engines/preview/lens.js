@@ -11,7 +11,7 @@
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 var stylelabLens = (/** @type {any} */ tools) => {
   const { rectOf, pathOf, measure, containerOf, isFlex, isGrid, whileForced, axesOf, round } = tools
-  const { at, label, widthOf, part, escape, styles, LINE, CONTENT, FREE, AXIS } = tools
+  const { hasBox, at, label, widthOf, part, escape, styles, LINE, CONTENT, FREE, AXIS } = tools
   /** How many things are numbered on the page. More would hide it. */
   const MOST = 9
   const MAX_ELEMENTS = 200
@@ -24,7 +24,6 @@ var stylelabLens = (/** @type {any} */ tools) => {
       .slice(0, MAX_ELEMENTS)
   /** Long enough to read, and short enough for the message. */
   const brief = (/** @type {string} */ text, most = 300) => text.slice(0, most)
-  const hasBox = (/** @type {Element} */ element) => element.getClientRects().length > 0
   const isOutside = (/** @type {Element} */ element) =>
     /^(absolute|fixed)$/.test(styleOf(element).position)
   const inTopLayer = (/** @type {Element} */ element) =>
@@ -469,13 +468,16 @@ var stylelabLens = (/** @type {any} */ tools) => {
         if (own < 0) continue
         const isOther = (/** @type {Element} */ one) =>
           !element.contains(one) && !one.contains(element)
-        const over = stack.slice(0, own).find(isOther)
+        /** The largest thing on one side that has it inside: a menu and not a word in it. */
+        const whole = (/** @type {Element} */ one, /** @type {Element[]} */ side) =>
+          side.findLast((other) => isOther(other) && other.contains(one)) ?? one
+        const sides = [stack.slice(0, own), stack.slice(own)]
+        const [over, under] = sides.map((side) => side.find(isOther))
         if (over) {
-          front = { element: over, front: true }
+          front = { element: whole(over, sides[0]), front: true }
           break search
         }
-        const under = stack.slice(own).find(isOther)
-        if (under) behind ??= { element: under, front: false }
+        if (under) behind ??= { element: whole(under, sides[1]), front: false }
       }
     sheet.deleteRule(0)
     return front ?? behind

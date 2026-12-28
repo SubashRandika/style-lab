@@ -24,9 +24,9 @@ function Found(seen: Stacking) {
   const path = useExperiment((state) => state.measurement!.selected!.path)
   return (
     <>
+      <Origin measured />
       {rival ? (
         <>
-          <Origin measured />
           <p>
             <Pick path={rival.path} /> is {rival.front ? 'in front of' : 'behind'}{' '}
             <Name path={path} /> where the two overlap.

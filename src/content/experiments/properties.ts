@@ -121,7 +121,11 @@ export const properties: PropertyInfo[] = [
     control: {
       type: 'choice',
       options: [
-        { value: 'static', note: 'Where the page puts it. top and left do nothing.' },
+        {
+          value: 'static',
+          note: 'Where the page puts it. top and left do nothing.',
+          recommended: true,
+        },
         {
           value: 'relative',
           note: 'Drawn away from its place. The place itself stays reserved.',
@@ -172,7 +176,11 @@ export const properties: PropertyInfo[] = [
     control: {
       type: 'choice',
       options: [
-        { value: 'visible', note: 'What does not fit is drawn over whatever is next to the box.' },
+        {
+          value: 'visible',
+          note: 'What does not fit is drawn over whatever is next to the box.',
+          recommended: true,
+        },
         {
           value: 'auto',
           note: 'The box scrolls, but only when something does not fit.',

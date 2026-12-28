@@ -22,7 +22,10 @@ export const layout: Example[] = [
       'With content-box, width is only the innermost layer. Padding and border are added around it: 300 and 24 and 24 and 3 and 3 make 354.',
     tries: [
       { text: 'Choose border-box. The box is now 300px wide, and the content gets what is left.' },
-      { text: 'Make the padding larger, and watch which layer pays for it.' },
+      {
+        text: 'Make the padding larger, and watch which layer pays for it.',
+        property: 'padding',
+      },
     ],
     related: ['property:box-sizing', 'property:padding'],
   },
@@ -35,9 +38,9 @@ export const layout: Example[] = [
     start: '.actions',
     property: 'justify-content',
     html: `<div class="actions">
-  <button class="back">Back</button>
-  <button class="save">Save</button>
-  <button class="send">Send</button>
+  <button class="button">Back</button>
+  <button class="save button">Save</button>
+  <button class="button">Send</button>
 </div>`,
     css: `.actions {
   display: flex;
@@ -47,9 +50,12 @@ export const layout: Example[] = [
   background-color: #ffffff;
 }
 
-.back,
-.save,
-.send {
+/* This one has a rule of its own, so it can be changed alone. */
+.save {
+  font-weight: 600;
+}
+
+.button {
   padding: 8px 20px;
   border: 1px solid #1f5f4a;
   border-radius: 6px;
@@ -63,6 +69,7 @@ export const layout: Example[] = [
       {
         text: 'Select “Save” and give it flex-grow: 1. It takes the space that was left over.',
         on: '.save',
+        property: 'flex-grow',
       },
     ],
     related: ['property:justify-content', 'property:flex-grow', 'property:gap'],
@@ -101,7 +108,11 @@ export const layout: Example[] = [
     answer:
       'Three columns have four lines. The large picture goes from column line 1 to 3 and from row line 1 to 3. The others say nothing about their place, so the browser puts them into the next free cells, which is what “auto” means in the drawing. No template asks for rows, so all of them are implicit.',
     tries: [
-      { text: 'Select the large picture and choose another value for grid-column.', on: '.large' },
+      {
+        text: 'Select the large picture and choose another value for grid-column.',
+        on: '.large',
+        property: 'grid-column',
+      },
       { text: 'Go back to the wall and add a column.', on: '.wall' },
     ],
     related: ['property:grid-column', 'property:grid-template-columns'],
@@ -155,6 +166,7 @@ export const layout: Example[] = [
       {
         text: 'Or remove the cause: select the row of days and set its width to auto.',
         on: '.hours',
+        property: 'width',
       },
     ],
     related: ['property:overflow', 'property:max-width'],

@@ -1,7 +1,8 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { expect, test, type Page } from '@playwright/test'
-import { bench, install, show, start, store } from './bench'
+import { lenses } from '../src/engines/preview/messages'
+import { bench, drawn, install, openDrawings, show, start, store } from './bench'
 
 // Attacks on the preview frame. A real server counts every request that gets out, because browsers
 // differ in whether they report blocked ones.
@@ -31,7 +32,8 @@ test('the counting server notices a request that is allowed', async ({ page }) =
 
 test('learner scripts never run', async ({ page }) => {
   await start(page)
-  const { removed } = await show(page, {
+  await install(page)
+  const attack = {
     html: `<p id="target">before</p>
       <script>document.body.innerHTML = 'hacked'</script>
       <img src="x" onerror="document.body.innerHTML = 'hacked'">
@@ -41,7 +43,10 @@ test('learner scripts never run', async ({ page }) => {
       <svg width="80" height="20"><a href="#x"><animate attributeName="href" to="javascript:document.body.innerHTML = 'hacked'" begin="0s" fill="freeze"/><text id="svg" y="15">vector</text></a></svg>
       <template><script>document.body.innerHTML = 'hacked'</script></template>
       <math><mtext><style><img src="x" onerror="document.body.innerHTML = 'hacked'"></style></mtext></math>`,
-  })
+  }
+  // Also while the second script is there and looks at all of it.
+  for (const xray of lenses) await show(page, { ...attack, xray, focus: 'color' })
+  const { removed } = await show(page, attack)
   await bench(page).locator('#run').click()
   await bench(page).locator('#svg').click()
   await settle(page)
@@ -52,7 +57,8 @@ test('learner scripts never run', async ({ page }) => {
 
 test('nothing is loaded from outside', async ({ page }) => {
   await start(page)
-  await show(page, {
+  await install(page)
+  const attack = {
     html: `<div id="target"></div>
       <img src="${evil}/img"><img srcset="${evil}/srcset 1x"><picture><source srcset="${evil}/source"><img></picture>
       <video src="${evil}/video" autoplay poster="${evil}/poster"></video><audio src="${evil}/audio" autoplay></audio>
@@ -65,7 +71,12 @@ test('nothing is loaded from outside', async ({ page }) => {
       #target { font-family: spy; background: url("${evil}/background"); cursor: url("${evil}/cursor"), auto;
         mask: url("${evil}/mask"); filter: url("${evil}/filter#x"); list-style: url("${evil}/list"); }
       #target::before { content: url("${evil}/content"); }`,
-  })
+  }
+  await show(page, attack)
+  // The Cascade view tries out what the code asks for, one declaration at a time.
+  for (const xray of lenses)
+    for (const focus of ['background', 'font-family', 'mask', 'filter', 'cursor', 'list-style'])
+      await show(page, { ...attack, xray, focus })
   await bench(page).locator('body').hover()
   await settle(page)
   expect(hits).toEqual([])
@@ -87,7 +98,10 @@ const escapes = {
 for (const [name, html] of Object.entries(escapes))
   test(`a real click cannot leave the preview: ${name}`, async ({ page, context }) => {
     await start(page)
-    await show(page, { html: `<p id="target">still here</p>${html.replaceAll('EVIL', evil)}` })
+    await install(page)
+    const attack = { html: `<p id="target">still here</p>${html.replaceAll('EVIL', evil)}` }
+    const { lens } = await show(page, { ...attack, xray: 'stacking' })
+    expect(lens).toMatchObject({ view: 'stacking' })
     const go = bench(page).locator('#go')
     await go.click()
     await go.click({ button: 'middle' })
@@ -121,6 +135,8 @@ test('without the click guard the app policy still stops the frame', async ({ pa
 
 test('a script in the frame cannot reach the app, its storage or the network', async ({ page }) => {
   await start(page)
+  await install(page)
+  await show(page, { html: '<p id="target">x</p>', xray: 'position' })
   await page.evaluate(() => localStorage.setItem('secret', '1'))
   const frame = page.frames().find((one) => one.url().endsWith('/preview'))!
   // The test tool runs this with the powers of a script that got past every other layer.
@@ -282,4 +298,24 @@ test('the second script runs only as we wrote it', async ({ page }) => {
   const { removed } = await show(page, { html: `${html}<script>${own}</script>` })
   expect(removed).toContain('script')
   await expect(bench(page).locator('script')).toHaveCount(1)
+})
+
+test('names in learner code never become elements of a drawing', async ({ page }) => {
+  await openDrawings(page)
+  await start(page)
+  await install(page)
+  const bad = String.raw`\<img\ src\=x\ onerror\=\"document\.body\.innerHTML\=1\"\>`
+  const html = `<div id="around" class="<img src=x onerror=alert(1)>"><p id="target" class="</div><b>">text</p></div>`
+  const css = `#around { container: ${bad} / size; position: relative; z-index: 1; width: 90px; height: 50px }
+    @container ${bad} (width > 1px) { #target { color: red } }
+    @layer ${bad} { #target { color: blue } }
+    #target { position: absolute; z-index: 2; width: 200px }`
+  for (const xray of lenses) {
+    const { lens } = await show(page, { html, css, xray, focus: 'color' })
+    expect(lens, xray).toMatchObject({ view: xray })
+    expect([...new Set((await drawn(bench(page))).map(({ tag }) => tag))], xray).toEqual(
+      xray === 'cascade' ? expect.any(Array) : ['div'],
+    )
+  }
+  await expect(bench(page).locator('img, b')).toHaveCount(0)
 })

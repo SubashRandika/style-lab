@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type FrameLocator, type Page } from '@playwright/test'
 import { readFrameMessage } from '../src/engines/preview/messages'
 import type { Lens, Measurement, Seen, View } from '../src/engines/preview/messages'
 
@@ -99,13 +99,43 @@ export const install = (page: Page, code?: string) =>
     ;(window as unknown as Host).install(text)
   }, code)
 /** What one view of the second script says about an element, after the check that the app makes. */
-export async function see<V extends Lens>(page: Page, view: V, content: Omit<Content, 'xray'>) {
+export const see = async <V extends Lens>(page: Page, view: V, content: Omit<Content, 'xray'>) =>
+  (await look(page, view, content)).lens
+/** The same with everything else that was measured. */
+export async function look<V extends Lens>(page: Page, view: V, content: Omit<Content, 'xray'>) {
   const answer = await show(page, { ...content, xray: view })
   const message = readFrameMessage(answer) as Measurement | undefined
   expect(message, 'the app accepts the answer').toBeDefined()
-  return message!.lens as Extract<Seen, { view: V }>
+  return { ...message!, lens: message!.lens as Extract<Seen, { view: V }> }
 }
 export const bench = (page: Page) => page.frameLocator('#bench')
+
+/** The drawing over a page is closed to scripts. Call this first to look inside. */
+export const openDrawings = (page: Page) =>
+  page.addInitScript(() => {
+    const attach = Element.prototype.attachShadow
+    Element.prototype.attachShadow = function () {
+      return attach.call(this, { mode: 'open' })
+    }
+  })
+/** Every visible piece of a drawing: where it is, what it says and what it is made of. */
+export const drawn = (frame: FrameLocator) =>
+  frame.locator('html').evaluate((html) => {
+    const root = [...html.children].find((one) => one.shadowRoot)!.shadowRoot!
+    return [...root.querySelectorAll('*')]
+      .filter((one) => one.localName !== 'style' && one.getClientRects().length > 0)
+      .map((one) => {
+        const { x, y, width, height } = one.getBoundingClientRect()
+        const { borderTopStyle, borderTopWidth } = getComputedStyle(one)
+        return {
+          tag: one.localName,
+          part: one.closest('[data-part]')?.getAttribute('data-part') ?? null,
+          text: one.children.length ? '' : (one.textContent ?? ''),
+          line: borderTopWidth !== '0px' ? borderTopStyle : null,
+          rect: [x, y, width, height].map((size) => Math.round(size * 10) / 10),
+        }
+      })
+  })
 
 /** Writes straight into the database of the browser, like an earlier version or a stranger. */
 export const store = (page: Page, record: object) =>

@@ -108,6 +108,7 @@ export const layers: Example[] = [
       {
         text: 'Select the group and choose overflow: visible, then scroll again.',
         on: '.group',
+        property: 'overflow',
       },
     ],
     related: ['property:position', 'property:overflow'],
@@ -168,6 +169,7 @@ export const layers: Example[] = [
       {
         text: 'Or press Undo and set position to static on .top. Then it is no stacking context, and the 999 counts against the 2.',
         on: '.top',
+        property: 'position',
       },
     ],
     related: ['property:z-index', 'property:isolation'],
@@ -212,6 +214,7 @@ export const layers: Example[] = [
       {
         text: 'Go back to 0.95, select the note and set its z-index to 1.',
         on: '.note',
+        property: 'z-index',
       },
     ],
     related: ['property:opacity', 'property:z-index'],

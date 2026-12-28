@@ -42,7 +42,19 @@ export const exampleSchema = z.strictObject({
   /** What the drawing shows, and why. The tests check it in a real browser. */
   answer: text,
   /** What to do next, one after the other. */
-  tries: z.array(z.strictObject({ text, on: selector.optional() })).min(1),
+  tries: z
+    .array(
+      z.strictObject({
+        text,
+        on: selector.optional(),
+        /** Listed with the first one, also in a mode that would leave it out. */
+        property: z
+          .string()
+          .regex(/^[a-z-]+$/)
+          .optional(),
+      }),
+    )
+    .min(1),
   /** Lessons and features that explain more. */
   related: z.array(text).min(1),
 })

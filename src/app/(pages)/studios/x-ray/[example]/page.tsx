@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { linkTo, places } from '@/content/curriculum'
-import { exampleData, examples, viewOf } from '@/content/examples'
+import { exampleData, examples, propertiesOf, viewOf } from '@/content/examples'
 import { exampleKey } from '@/content/examples/path'
 import { properties } from '@/content/experiments/properties'
 import { StudioWorkspace } from '@/features/studio/studio-workspace'
@@ -32,7 +32,13 @@ export default async function ExamplePage({ params }: Props) {
       summary={summary}
       data={exampleData(example, properties)}
       places={places}
-      example={{ view: viewOf(example), answer, tries, related: related.map(linkTo) }}
+      example={{
+        view: viewOf(example),
+        properties: propertiesOf(example),
+        answer,
+        tries,
+        related: related.map(linkTo),
+      }}
     />
   )
 }

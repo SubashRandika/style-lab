@@ -20,6 +20,11 @@ export const examples: Example[] = [...layout, ...layers]
 export const viewOf = ({ view }: Pick<Example, 'view'>): View =>
   view === 'flex' || view === 'grid' ? 'items' : view
 
+/** What somebody needs for its steps. */
+export const propertiesOf = ({ property, tries }: Pick<Example, 'property' | 'tries'>) => [
+  ...new Set([property, ...tries.flatMap((one) => one.property ?? [])]),
+]
+
 /** An example as something the workspace can show. */
 export function exampleData(example: Example, properties: PropertyInfo[]): ExperimentData {
   const { id, title, summary, start, property, html, css } = example
@@ -46,7 +51,8 @@ export function checkExamples(
     for (const name of [start, ...tries.flatMap(({ on }) => on ?? [])])
       if (!new RegExp(`class="([^"]* )?${name.slice(1)}[" ]`).test(html))
         fail(`has no element ${name}`)
-    if (!knows.property(property)) fail(`has no control for ${property}`)
+    for (const one of propertiesOf({ property, tries }))
+      if (!knows.property(one)) fail(`has no control for ${one}`)
     for (const one of related) if (!knows.feature(one)) fail(`refers to unknown "${one}"`)
   }
   for (const name of Object.keys(views))

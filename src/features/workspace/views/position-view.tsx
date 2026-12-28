@@ -23,12 +23,40 @@ function Found(seen: Position) {
   const moved = home && [rect.x - home.x, rect.y - home.y]
   return (
     <>
+      <Origin measured={false} />
       <p>
         <Name path={path} /> has <Code>position: {kind}</Code>. <Meaning {...seen} />
       </p>
       {outside && !owner.agrees && block && (
         <p className="mt-2">
           The box in the drawing is measured. Which element it belongs to could not be worked out.
+        </p>
+      )}
+      {outside && owner.agrees && (
+        <p className="mt-2">
+          {owner.to === 'element' ? (
+            <>
+              Reason: <Pick path={owner.path} /> has <Code>{owner.why}</Code>.
+            </>
+          ) : (
+            <>
+              Reason: no element around it has{' '}
+              {kind === 'absolute' && (
+                <>
+                  a <Code>position</Code> other than <Code>static</Code>, or{' '}
+                </>
+              )}
+              something else that would hold it, such as a <Code>transform</Code>.
+            </>
+          )}
+        </p>
+      )}
+      {mode === 'engineer' && (
+        <p className="mt-2 text-fg-2">
+          {outside
+            ? 'The box is the closest one around the element that has a position (for absolute only), a transform, translate, rotate, scale or perspective, a filter or backdrop-filter, layout or paint containment, or a will-change that announces one of these. It reaches to the inside of the borders. In a grid it can be a single area.'
+            : 'It stays in the flow, so its containing block is the content box of the closest block around it.'}
+          {float && ' It floats, so lines of text next to it get shorter.'}
         </p>
       )}
       {(offsets || (moved && !outside) || block) && <Origin measured />}
@@ -65,34 +93,6 @@ function Found(seen: Position) {
         <p className="mt-2">
           In the box around it, it has <Value>{px(sticky.travel.y)}</Value> to travel up and down,
           and <Value>{px(sticky.travel.x)}</Value> sideways.
-        </p>
-      )}
-      {(outside || mode === 'engineer') && <Origin measured={false} />}
-      {outside && owner.agrees && (
-        <p>
-          {owner.to === 'element' ? (
-            <>
-              Reason: <Pick path={owner.path} /> has <Code>{owner.why}</Code>.
-            </>
-          ) : (
-            <>
-              Reason: no element around it has{' '}
-              {kind === 'absolute' && (
-                <>
-                  a <Code>position</Code> other than <Code>static</Code>, or{' '}
-                </>
-              )}
-              something else that would hold it, such as a <Code>transform</Code>.
-            </>
-          )}
-        </p>
-      )}
-      {mode === 'engineer' && (
-        <p className="mt-2 text-fg-2">
-          {outside
-            ? 'The box is the closest one around the element that has a position (for absolute only), a transform, translate, rotate, scale or perspective, a filter or backdrop-filter, layout or paint containment, or a will-change that announces one of these. It reaches to the inside of the borders. In a grid it can be a single area.'
-            : 'It stays in the flow, so its containing block is the content box of the closest block around it.'}
-          {float && ' It floats, so lines of text next to it get shorter.'}
         </p>
       )}
       {others.length > 0 && mode !== 'explorer' && (
