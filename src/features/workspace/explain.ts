@@ -18,6 +18,7 @@ export function explain(property: string, control: Control, measurement: Measure
   const value = computed[property] ?? ''
   // Chromium reports flex-start as flow-start, and flex-end as flow-end.
   // Some browsers write the normal word row as well.
+  // The browser reports a shadow in its own notation, so its note is left out.
   const written = value.replace(/^flow-/, 'flex-').replace(/^row dense$/, 'dense')
   const note =
     control.type === 'choice'
@@ -462,6 +463,33 @@ export function explain(property: string, control: Control, measurement: Measure
         '. The box is still ',
         ...size,
         ', and its neighbours have not moved.',
+      ]
+    case 'color':
+    case 'border-color':
+      return ['The browser reads the colour as ', raw(value), '. Nothing has moved.']
+    case 'font-size':
+      return ['The letters are ', raw(value), ' in size. The box is ', ...size, '.']
+    case 'line-height':
+      return value === 'normal'
+        ? ['The font decides how high a line is. The box is ', ...size, '.']
+        : [
+            'Every line is ',
+            raw(value),
+            ' high, with letters of ',
+            raw(computed['font-size'] ?? ''),
+            '. The box is ',
+            ...size,
+            '.',
+          ]
+    case 'text-align':
+      return [`${note || 'The browser places the lines.'} The box is still `, ...size, '.']
+    case 'box-shadow':
+      return [
+        value === 'none'
+          ? 'There is no shadow. The box is '
+          : 'The shadow takes up no space: the box is still ',
+        ...size,
+        '.',
       ]
     case 'background-color':
       return [

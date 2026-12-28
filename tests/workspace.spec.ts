@@ -1128,6 +1128,21 @@ test('without storage everything works, and it says that nothing is kept', async
   await expect(page.getByText('nothing can be saved here')).toBeVisible()
 })
 
+test('the ruler ends where the preview ends, also after the code panel opens', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page, LESSON, 'explorer')
+  const heights = () =>
+    page.evaluate(() =>
+      ['iframe', '.bench .col-start-1'].map((one) =>
+        Math.round(document.querySelector(one)!.getBoundingClientRect().height),
+      ),
+    )
+  const [before] = await heights()
+  await page.getByRole('radio', { name: 'Experimenter' }).check()
+  await expect.poll(async () => (await heights())[0]).toBeLessThan(before!)
+  await expect.poll(async () => new Set(await heights()).size).toBe(1)
+})
+
 test('work saved by the first version still opens', async ({ page }) => {
   await page.goto('/lab')
   await page.evaluate(

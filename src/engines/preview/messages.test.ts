@@ -90,6 +90,9 @@ const good = {
   },
   itemOf: null,
   around: null,
+  rules: [{ selector: '.a', within: '', count: 2, own: true }],
+  inside: 'flex',
+  hasText: true,
 }
 
 test('complete messages are accepted', () => {
@@ -118,6 +121,8 @@ test.each([
     'an area that ends nowhere',
     { ...good, grid: { ...good.targetGrid, areas: [{ name: 'a', columns: [0], rows: [0, 1] }] } },
   ],
+  ['a rule without a count', { ...good, rules: [{ selector: '.a', within: '', own: true }] }],
+  ['an unknown container', { ...good, inside: 'table' }],
   ['a container without an address', { ...good, itemOf: '<b>' }],
   ['an address with something else in it', { type: 'picked', path: '0"]' }],
 ])('a message with %s is ignored', (_, message) => {

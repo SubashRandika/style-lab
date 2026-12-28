@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Fragment, type ReactNode } from 'react'
+import { componentsWith } from '@/content/components'
 import { lessonByFact, linkTo, noteByFact } from '@/content/curriculum'
 import { lessonPath } from '@/content/lessons/path'
 import { modules } from '@/content/modules'
@@ -44,6 +45,7 @@ export function FactPage({ fact }: { fact: Fact }) {
   const rows = factRows(fact)
   const alias = fact.aliasOf ? property(fact.aliasOf) : undefined
   const longhands = (fact.longhands ?? []).flatMap((name) => property(name) ?? [])
+  const components = fact.kind === 'property' ? componentsWith(fact.name) : []
   const shorthands = facts.filter(
     (other) => fact.kind === 'property' && other.longhands?.includes(fact.name),
   )
@@ -144,6 +146,19 @@ export function FactPage({ fact }: { fact: Fact }) {
       {fact.includes && (
         <Section title="Functions used with it">
           <p className="font-mono text-fg-2">{fact.includes.join(', ')}</p>
+        </Section>
+      )}
+      {components.length > 0 && (
+        <Section title="In the Real-World Studio">
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            {components.map(({ title, path }) => (
+              <li key={path}>
+                <Link href={path} prefetch={false} className={link}>
+                  {title}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </Section>
       )}
       <Section title="Sources">

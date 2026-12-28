@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { SplitPanels } from '@/components/ui/split-panels'
 import type { ExperimentData } from '@/content/experiments/data'
 import { lessonPath } from '@/content/lessons/path'
@@ -10,7 +10,7 @@ import { Keeping } from '@/features/saved/keeping'
 import { ModeSelect } from '@/features/shell/mode-select'
 import { createExperiment, type ExperimentStore } from '@/stores/experiment'
 import { setPanel, usePreferences } from '@/stores/preferences'
-import { BenchContext, useBench, useExperiment, type Side, type View } from './context'
+import { BenchContext, useBench, useExperiment, type Clicks, type Side, type View } from './context'
 import { ControlGroup, PropertyControl } from './controls'
 import type { LessonParts } from './lesson/teaching'
 import { Preview } from './preview'
@@ -47,6 +47,10 @@ export type WorkspaceProps = ExperimentData & {
   teaching?: LessonParts
   /** A named copy to open instead of the work in progress. */
   savedId?: string
+  /** For a component: the controls change whatever is selected, starting with this element. */
+  component?: { at?: string }
+  /** In place of the controls for one property. */
+  inspector?: ReactNode
 }
 
 /** Typing has its own undo in the browser. */
@@ -61,9 +65,13 @@ const aboutItems = (property: string) =>
 export function Workspace({ experiment, scene, properties, ...page }: WorkspaceProps) {
   const inspector = usePreferences((state) => state.inspector)
   const code = usePreferences((state) => state.code)
-  const [a] = useState(() =>
-    createExperiment({ html: scene.html, css: experiment.css }, scene.target),
-  )
+  const { component } = page
+  const [a] = useState(() => {
+    const store = createExperiment({ html: scene.html, css: experiment.css }, scene.target)
+    if (component?.at) store.getState().pick(component.at)
+    return store
+  })
+  const [clicks, setClicks] = useState<Clicks | undefined>(component && 'select')
   const [b, setB] = useState<ExperimentStore>()
   const [side, setSide] = useState<Side>('a')
   const [view, setView] = useState<View>(aboutItems(experiment.property) ? 'items' : 'box')
@@ -82,11 +90,16 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
       setSide,
       view,
       setView,
+      clicks,
+      setClicks,
       compare: {
         start(css?: { a: string; b: string }) {
           if (css) a.getState().edit({ css: css.a })
           const { present } = a.getState().history
-          setB(createExperiment({ ...present, css: css?.b ?? present.css }, scene.target))
+          const { target, wanted, selected } = a.getState()
+          const next = createExperiment({ ...present, css: css?.b ?? present.css }, target)
+          next.setState({ wanted, selected })
+          setB(next)
           // The first change someone makes should show a difference to their own work.
           setSide(css ? 'a' : 'b')
           setLessonPair((count) => (css ? count + 1 : 0))
@@ -104,7 +117,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
         stop: () => setTask(0),
       },
     }),
-    [experiment, scene, properties, store, a, b, side, view],
+    [experiment, scene, properties, store, a, b, side, view, clicks],
   )
 
   // Not in the lesson text, which loads later: someone may leave before that.
@@ -152,17 +165,44 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
               side={<Suspense>{code.open && <CodePanel key={side} />}</Suspense>}
             />
           }
-          side={<Inspector {...page} lessonPair={lessonPair} task={task} />}
+          side={
+            <>
+              {component && <SelectionInAddress />}
+              {page.inspector ? (
+                <>
+                  <Suspense>{b && <Differences arrive={false} />}</Suspense>
+                  {page.inspector}
+                </>
+              ) : (
+                <Inspector {...page} lessonPair={lessonPair} task={task} />
+              )}
+            </>
+          }
         />
       </div>
     </BenchContext>
   )
 }
 
+/** So that a link, the Back button and a reload bring back the same element. */
+function SelectionInAddress() {
+  const selected = useExperiment((state) => state.selected)
+  useEffect(() => {
+    if (selected === null) return
+    const params = new URLSearchParams(location.search)
+    params.set('at', selected)
+    history.replaceState(null, '', `?${params}`)
+  }, [selected])
+  return null
+}
+
 type PageProps = Omit<WorkspaceProps, keyof ExperimentData>
 
-function Stage({ title, code, summary, more, savedId }: PageProps) {
-  const { stores, experiment } = useBench()
+function Stage({ title, code, summary, more, savedId, component, inspector }: PageProps) {
+  const { stores, experiment, scene } = useBench()
+  const selected = useExperiment((state) => state.selected)
+  // From the Property Lab back to the component, to the same element.
+  const back = component && !inspector && selected !== null
   return (
     <div
       role="group"
@@ -176,8 +216,16 @@ function Stage({ title, code, summary, more, savedId }: PageProps) {
         </h1>
         <p className="max-w-[62ch] text-lesson text-fg-2">{summary}</p>
         <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Keeping store={stores.a} experiment={experiment.id} savedId={savedId} />
-          <Link href={more.path} className="text-accent underline underline-offset-4">
+          <Keeping
+            store={stores.a}
+            experiment={experiment.id}
+            savedId={savedId}
+            name={component && scene.title}
+          />
+          <Link
+            href={back ? `${more.path}&at=${selected}` : more.path}
+            className="text-accent underline underline-offset-4"
+          >
             {more.label}
           </Link>
           <div className="lg:hidden">

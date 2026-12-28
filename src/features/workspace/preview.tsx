@@ -8,11 +8,21 @@ import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Select } from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
+import { chooseRule } from '@/engines/css/choose'
 import { declarationsFor } from '@/engines/css/source'
 import { connectPreview, SANDBOX } from '@/engines/preview/client'
 import type { FrameElement, Show } from '@/engines/preview/messages'
 import { setXray, usePreferences } from '@/stores/preferences'
-import { BenchContext, useBench, useExperiment, useSource, type Side, type View } from './context'
+import {
+  BenchContext,
+  useBench,
+  useExperiment,
+  usePick,
+  useSource,
+  type Clicks,
+  type Side,
+  type View,
+} from './context'
 
 /** Properties of a flex item. Their explanation needs to know about the other items on the line. */
 const SHARED = [
@@ -49,7 +59,9 @@ export const COMPUTED = [
   'color',
   'background-color',
   'font-size',
+  'font-weight',
   'line-height',
+  'text-align',
   'flex-direction',
   'flex-wrap',
   'justify-content',
@@ -130,56 +142,79 @@ function Frame({
   isActive: boolean
   onPick: () => void
 }) {
-  const { store, scene, experiment, view } = useBench()
+  const { store, scene, experiment, properties, view, clicks } = useBench()
+  const follow = clicks !== undefined
+  const target = useExperiment((state) => state.target)
+  const hovered = useExperiment((state) => state.hovered)
   const { html, css } = useSource()
   const selected = useExperiment((state) => state.selected)
   const xray = usePreferences((state) => state.xray)
   const frame = useRef<HTMLIFrameElement>(null)
   const connection = useRef<ReturnType<typeof connectPreview>>(null)
   const [lost, setLost] = useState(false)
-  const pick = useEffectEvent(onPick)
+  const select = usePick()
+  const pick = useEffectEvent((path: string) => {
+    select(path)
+    onPick()
+  })
 
   useEffect(() => {
     connection.current = connectPreview(frame.current!, {
       onMeasured: (next, { html, css }) => {
         setLost(false)
-        store.setState(({ measurement }) => {
+        store.setState(({ measurement, target, wanted }) => {
           // The same list again, so that the choice of elements is not built anew for every change.
           const elements = measurement?.elements
           const same = JSON.stringify(elements) === JSON.stringify(next.elements)
+          const chosen = (follow && chooseRule(next, css, wanted ?? undefined)) || target
           return {
-            measurement: same && elements ? { ...next, elements } : next,
+            measurement: {
+              ...next,
+              elements: same && elements ? elements : next.elements,
+              // It was measured with the declarations of another rule. The next answer has the right ones.
+              overridden: chosen === target ? next.overridden : [],
+            },
             measured: { html, css },
+            target: chosen,
           }
         })
       },
-      onPicked: (path) => {
-        store.setState({ selected: path })
-        pick()
-      },
+      onPicked: (path) => pick(path),
       onLost: () => setLost(true),
     })
     return () => connection.current?.disconnect()
-  }, [store])
+  }, [store, follow])
+
+  useEffect(() => connection.current?.hover(hovered), [hovered])
 
   useEffect(() => {
     const show: Show = {
       base: scene.base,
       html,
       css,
-      target: scene.target,
+      target,
+      follow,
+      clicks,
       selected,
       xray: xray ? view : null,
       around:
-        SHARED.includes(experiment.property) || GRID.test(experiment.property + experiment.css),
-      properties: [...new Set([...COMPUTED, experiment.property])],
-      declarations: declarationsFor(css, scene.target).map(({ property, value }) => ({
+        follow ||
+        SHARED.includes(experiment.property) ||
+        GRID.test(experiment.property + experiment.css),
+      properties: [
+        ...new Set([
+          ...COMPUTED,
+          experiment.property,
+          ...(follow ? properties.map((one) => one.property) : []),
+        ]),
+      ],
+      declarations: declarationsFor(css, target).map(({ property, value }) => ({
         name: property,
         value,
       })),
     }
     connection.current?.show(show)
-  }, [scene, experiment, html, css, selected, xray, view])
+  }, [scene, experiment, properties, html, css, target, selected, xray, view, follow, clicks])
 
   return (
     <div
@@ -270,7 +305,7 @@ function Ruler({ axis }: { axis: 'x' | 'y' }) {
 // Each part of the bar reads only what it shows. Drawing all of it for every change was slow.
 
 function ElementSelect() {
-  const { store } = useBench()
+  const pick = usePick()
   const elements = useExperiment((state) => state.measurement?.elements)
   const path = useExperiment((state) => state.measurement?.selected?.path)
   return (
@@ -283,7 +318,7 @@ function ElementSelect() {
         value: element.path,
         label: elementName(element) + (element.text && ` “${element.text}”`),
       }))}
-      onChange={(selected) => store.setState({ selected })}
+      onChange={pick}
       isDisabled={path === undefined}
     />
   )
@@ -361,7 +396,7 @@ function Bar({
   narrow: Narrow | undefined
   setNarrow: (next: Narrow | undefined) => void
 }) {
-  const { store, stores, side, setSide, compare } = useBench()
+  const { store, stores, side, setSide, compare, clicks, setClicks } = useBench()
   const xray = usePreferences((state) => state.xray)
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line bg-bg px-4 py-2 max-md:border-b max-md:px-2">
@@ -371,6 +406,17 @@ function Bar({
       <Size />
       <Steps />
       <div className="flex w-full flex-wrap items-center gap-x-5 gap-y-1">
+        {clicks && (
+          <SegmentedControl<Clicks>
+            label="A click in the preview"
+            value={clicks}
+            options={[
+              { value: 'select', label: 'Click to select' },
+              { value: 'use', label: 'Click to use' },
+            ]}
+            onChange={setClicks}
+          />
+        )}
         <Switch isSelected={xray} onChange={setXray}>
           X-Ray
         </Switch>

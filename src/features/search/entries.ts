@@ -1,4 +1,6 @@
 import { areas, navigation } from '@/content/areas'
+import { components, studio } from '@/content/components'
+import { componentPath } from '@/content/components/path'
 import { features, lessonByFact } from '@/content/curriculum'
 import { experiments } from '@/content/experiments'
 import { experimentPath } from '@/content/experiments/path'
@@ -94,6 +96,15 @@ export const entries: Entry[] = [
     words: summary,
     weight: 0.9,
   })),
+  ...components.map(({ id, title, summary, keywords }): Entry => ({
+    id: `component:${id}`,
+    path: componentPath(id),
+    title,
+    detail: studio.title,
+    words: `${keywords} ${summary}`,
+    weight: 1.2,
+  })),
+  page('/studios/components', studio.title, 'components library examples'),
   ...navigation.map(({ path, title }) => page(path, title, path === '/' ? 'home start' : '')),
   page('/learn', 'Curriculum', 'all features modules explore'),
   page(

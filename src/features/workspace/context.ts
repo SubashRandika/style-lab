@@ -5,6 +5,7 @@ import type { ExperimentStore } from '@/stores/experiment'
 
 export type Side = 'a' | 'b'
 export type View = 'box' | 'items'
+export type Clicks = 'select' | 'use'
 type Bench = ExperimentData & {
   /** The experiment that the controls, the code and the measurements are about. */
   store: ExperimentStore
@@ -20,6 +21,12 @@ type Bench = ExperimentData & {
     start: (css?: { a: string; b: string }) => void
     stop: () => void
   }
+  /**
+   * In a component, the element that is selected is the one that changes. Then this says what a
+   * click in the preview does.
+   */
+  clicks?: Clicks
+  setClicks: (clicks: Clicks) => void
   practice: { start: (css: string) => void; stop: () => void }
 }
 
@@ -33,5 +40,13 @@ export function useBench() {
 
 export const useExperiment = <T>(selector: (state: ReturnType<ExperimentStore['getState']>) => T) =>
   useStore(useBench().store, selector)
+
+/** Selects an element. In a component both sides of a comparison show the same one. */
+export function usePick() {
+  const { store, stores, clicks } = useBench()
+  return (path: string | null) => {
+    for (const one of clicks ? [stores.a, stores.b] : [store]) one?.getState().pick(path)
+  }
+}
 
 export const useSource = () => useExperiment((state) => state.history.present)

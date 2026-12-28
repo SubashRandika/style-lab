@@ -12,7 +12,8 @@ import { Section } from './section'
 const QUIET = 600
 
 export function Outcome() {
-  const { store, scene, properties } = useBench()
+  const { store, properties } = useBench()
+  const target = useExperiment((state) => state.target)
   // Shown only once there is a measurement, with the CSS it was made from, so that everything here
   // describes the same moment and is drawn once for each change.
   const measurement = useExperiment((state) => state.measurement)!
@@ -21,7 +22,7 @@ export function Outcome() {
   const main = properties[0]!
   const problems = diagnose(
     css,
-    scene.target,
+    target,
     properties.map(({ property, requires, control }) => ({
       property,
       requires,

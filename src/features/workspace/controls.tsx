@@ -1,6 +1,6 @@
 'use client'
 
-import { lazy, Suspense, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useDeferredValue, useState, type ReactNode } from 'react'
 import { NumberField } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
@@ -40,7 +40,8 @@ function Glyph({ value }: { value: string }) {
   )
 }
 
-export function useWrite(property: string) {
+/** `after` runs when a value has been written. */
+export function useWrite(property: string, after?: () => void) {
   const { store } = useBench()
   const { setValue, settle } = store.getState()
   return {
@@ -48,9 +49,13 @@ export function useWrite(property: string) {
       // Each row of a map of areas on its own line, so that the code looks like the page.
       setValue(property, value && value.replace(/"\s+"/g, '"\n    "'))
       settle()
+      after?.()
     },
     /** For drags: many changes, one step to undo. Call settle at the end. */
-    drag: (value: string) => setValue(property, value, property),
+    drag: (value: string) => {
+      setValue(property, value, property)
+      after?.()
+    },
     settle,
   }
 }
@@ -217,7 +222,7 @@ function Plain({ property, control, value }: ControlProps<'number'>) {
               Set to <code className="font-mono">{value}</code> in the code.
             </>
           ) : (
-            `Not set${initial === control.initial ? '' : ' on its own'}, so the browser uses ${initial}.`
+            `Not set${initial === control.initial ? '' : ' on its own'}, so the browser uses ${used || initial}.`
           )}
         </p>
       )}
@@ -321,6 +326,16 @@ function Layouts({
   const explorer = usePreferences((state) => state.mode === 'explorer')
   const [chosen, setChosen] = useState<boolean>()
   const open = chosen ?? (main && !explorer)
+  // Drawing the editor again is slow, so after a change made elsewhere it waits for the rest. Its own
+  // changes show at once, so that no key press works on old values.
+  const { store } = useBench()
+  const [own, setOwn] = useState<string>()
+  const onWrite = useCallback(() => {
+    const { history, target } = store.getState()
+    setOwn(readValue(history.present.css, target, property))
+  }, [store, property])
+  const later = useDeferredValue(value)
+  const shown = own === value ? value : later
   return (
     <div className="flex flex-col gap-2">
       {main && control.layouts ? (
@@ -339,9 +354,9 @@ function Layouts({
       <Suspense>
         {open &&
           (control.type === 'areas' ? (
-            <AreasEditor property={property} value={value} />
+            <AreasEditor property={property} value={shown} onWrite={onWrite} />
           ) : (
-            <TrackEditor property={property} control={control} value={value} />
+            <TrackEditor {...{ property, control, onWrite }} value={shown} />
           ))}
       </Suspense>
     </div>
@@ -349,15 +364,14 @@ function Layouts({
 }
 
 export function PropertyControl({ info, main }: { info: PropertyInfo; main?: boolean }) {
-  const { scene } = useBench()
   const { property, control } = info
   // Rendered on the server as well, where no browser can say what is valid. A browser that does not
   // have the property accepts nothing, but the control still shows what the code says.
   const accepts =
     typeof CSS === 'undefined' || !browserAccepts(property, 'initial') ? () => true : browserAccepts
   // Only its own value, so that changing one property does not draw every control again.
-  const value = useExperiment(({ history }) =>
-    readValue(history.present.css, scene.target, property, accepts),
+  const value = useExperiment(({ history, target }) =>
+    readValue(history.present.css, target, property, accepts),
   )
   const props = { property, value }
   switch (control.type) {

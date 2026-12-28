@@ -21,7 +21,11 @@ const config = [
   {
     files: ['src/**/*.{ts,tsx}'],
     // Example pages are learner content with colours of their own.
-    ignores: ['src/content/{scenes,experiments,lessons}/**', '**/*.test.ts'],
+    ignores: [
+      'src/content/{scenes,experiments,lessons,components}/**',
+      'src/content/pictures.ts',
+      '**/*.test.ts',
+    ],
     rules: {
       'no-restricted-syntax': [
         'error',

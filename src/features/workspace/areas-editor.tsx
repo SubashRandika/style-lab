@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { browserAccepts, splitValue } from '@/engines/css/source'
 import { useBench } from './context'
@@ -40,9 +40,17 @@ export function brokenArea(map: string[][]) {
 }
 
 /** Choose a name, then press the cells it should cover. Every step is a button. */
-export function AreasEditor({ property, value }: { property: string; value: string | undefined }) {
+export const AreasEditor = memo(function AreasEditor({
+  property,
+  value,
+  onWrite,
+}: {
+  property: string
+  value: string | undefined
+  onWrite: () => void
+}) {
   const { scene } = useBench()
-  const { write } = useWrite(property)
+  const { write } = useWrite(property, onWrite)
   const { box, focusNext } = useNextFocus()
   const map = readMap(value)
   const width = Math.max(0, ...map.map((row) => row.length))
@@ -165,4 +173,4 @@ export function AreasEditor({ property, value }: { property: string; value: stri
       </div>
     </div>
   )
-}
+})

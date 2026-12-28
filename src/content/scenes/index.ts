@@ -1,4 +1,5 @@
 import type { Scene } from '../experiments/schema'
+import { face, hill } from '../pictures'
 
 const page = `body {
   margin: 0;
@@ -8,16 +9,6 @@ const page = `body {
   background: #ffffff;
   color-scheme: light;
 }`
-
-/** Pictures cannot come from anywhere else, so they are part of the page. Both are 300 by 200. */
-const picture = (shapes: string) =>
-  `data:image/svg+xml,${`<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200' preserveAspectRatio='none'>${shapes}</svg>`.replace(/[<>#]/g, encodeURIComponent)}`
-const hill = picture(
-  "<path fill='#b9cbe0' d='M0 0h300v200H0z'/><circle cx='200' cy='80' r='40' fill='#fff'/><path fill='#1c2430' d='M0 200 110 90l110 110z'/>",
-)
-const face = picture(
-  "<path fill='#b9cbe0' d='M0 0h300v200H0z'/><circle cx='150' cy='85' r='45' fill='#1c2430'/><path fill='#1c2430' d='M70 200a80 60 0 0 1 160 0z'/>",
-)
 
 const article = {
   html: `<article class="story">

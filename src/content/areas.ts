@@ -18,10 +18,6 @@ export const areas = {
     summary: 'Larger tools for looking closely at one part of CSS.',
     tools: [
       {
-        title: 'Real-World Studio',
-        summary: 'Take apart navigation bars, product cards, dashboards and more.',
-      },
-      {
         title: 'Comparison Arena',
         summary: 'Put two approaches side by side under equal conditions.',
       },
