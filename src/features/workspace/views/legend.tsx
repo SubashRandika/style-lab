@@ -1,5 +1,6 @@
 'use client'
 
+import { memo } from 'react'
 import { Switch } from '@/components/ui/switch'
 import { setPart, usePreferences } from '@/stores/preferences'
 import type { Drawing } from '../drawings'
@@ -57,8 +58,8 @@ export const PARTS: Record<Drawing, Part[]> = {
   ],
 }
 
-/** Explains the drawing, and turns single parts of it off. */
-export function Legend({ of }: { of: Drawing }) {
+/** Explains the drawing, and turns single parts of it off. A new measurement changes nothing here. */
+export const Legend = memo(function Legend({ of }: { of: Drawing }) {
   const hidden = usePreferences((state) => state.hidden)
   const parts = PARTS[of]
   if (parts.length === 0) return null
@@ -80,4 +81,4 @@ export function Legend({ of }: { of: Drawing }) {
       </ul>
     </fieldset>
   )
-}
+})

@@ -311,6 +311,7 @@ function Color({ property, value }: ControlProps<'color'>) {
       {computed && (
         <input
           type="color"
+          aria-label={property}
           value={toHex(computed)}
           onChange={(event) => drag(event.target.value)}
           onBlur={settle}

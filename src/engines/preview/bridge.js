@@ -1323,9 +1323,10 @@
     if (!isShow(message)) return
     const previous = shown
     shown = message
-    hiding.textContent = (message.hidden ?? [])
+    const rules = (message.hidden ?? [])
       .map((/** @type {string} */ name) => `[data-part="${CSS.escape(name)}"]{display:none}`)
       .join('')
+    if (hiding.textContent !== rules) hiding.textContent = rules
     if (styles.base.textContent !== message.base) styles.base.textContent = message.base
     hover(undefined)
     if (previous?.html !== message.html) setHtml(message.html)
