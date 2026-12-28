@@ -335,3 +335,31 @@ Approved 2026-12-27.
 **Acceptance criteria:** P7-AC01 to P7-AC06, plus five additions: P7-AC07 the X-Ray has a text version and does not rely on colour; P7-AC08 both editors can be used fully without dragging; P7-AC09 every Grid feature has a lesson or a note; P7-AC10 changes appear no slower than in Phase 6, measured in turn; P7-AC11 the MVP path works from start to finish in three engines.
 
 **Not in this phase:** a full comparison of Flexbox and Grid (Phase 9), device presets (Phase 11), export and import (Phase 17), putting the app online.
+
+---
+
+# PHASE 8: IMPLEMENTATION PLAN
+
+Approved 2026-12-28, together with what the three modes do in the Studio.
+
+**Objective:** A library of real interface parts. A learner opens one, selects any element, sees the CSS that matters for it, changes it, and goes on to the Property Lab without losing anything.
+
+**Current state:** Saving, comparing, the X-Ray, undo and 60 property controls exist. Every experiment has one fixed element that changes.
+
+**Planned functionality:**
+
+- **22 components in 6 categories.** Navigation: navigation bar, sidebar, breadcrumbs, tabs. E-commerce: product card, product gallery, shopping cart. SaaS: KPI cards, data table, filter panel, settings page. Forms: login, sign-up with validation, search field. Marketing: hero, pricing table, testimonials, footer. Application: dialog, accordion, chat, Kanban board.
+- **Finding them:** categories, a search field, and the main search.
+- **Selecting:** a click in the preview or a choice in the list of elements. A switch lets a click use the component instead.
+- **Relevant properties** for the selected element, from what the browser reports, each group with its reason, each property with a link to its lesson or facts.
+- **Changes** go into the element's own rule, and the Studio says how many elements that rule applies to.
+- **Reset** of one rule or of the whole component. **Saving** as in the lab.
+- **Property Lab in both directions,** keeping the component, the element and the work.
+- **Modes:** Explorer shows the few most useful properties, Experimenter all relevant ones, Engineer also the rules that apply and the computed styles.
+- **Six new controls:** `font-size`, `font-weight`, `line-height`, `text-align`, `border-color`, `box-shadow`.
+
+**Technical approach:** K-19 first. Then the choice of the rule and the element, the components, the Studio, and the links. Components use HTML and CSS only, because a preview runs no scripts, and say what the real one would need. No new packages.
+
+**Acceptance criteria:** P8-AC01 to P8-AC05, plus four additions: P8-AC06 at least 20 components and some in every category; P8-AC07 everything works with the keyboard alone; P8-AC08 a reset brings back the exact original and saved work survives a reload; P8-AC09 K-19 is improved and changes appear no slower than in Phase 7.
+
+**Not in this phase:** components of your own, export and import (Phase 17), device presets (Phase 11).

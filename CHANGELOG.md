@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Phase 8: the Real-World Studio. 22 components in six categories, with search and a live picture of each. Select any element by clicking it or in a list, see the properties that matter for it and why, and change them in the element's own CSS rule. Reset one rule or everything. Every property opens in the Property Lab with the same component and the same work, and lessons and facts pages link to components that use the property. Controls for `font-size`, `font-weight`, `line-height`, `text-align`, `border-color` and `box-shadow`, and ten new experiments in the Property Lab.
+- Changed: a Grid layout chosen while the track editor is open appears about a third faster.
+- Fixed: the ruler beside the preview kept its old length when the code panel opened.
 - Topics in the curriculum open and close to show their lessons. The topic of the current page starts open.
 - The code panel colours HTML and CSS, with the same colours as the editor. The declaration a lesson is about stands out in bold.
 - Fixed: the editor did not colour a declaration whose value starts on the next line, such as `grid-template-areas`.

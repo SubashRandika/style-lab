@@ -169,6 +169,26 @@ Comparison Arena                            CSS Detective
 +----------------------------------------+  +------------------------------------------+
 ```
 
+```text
+Real-World Studio, one component            The inspector
++-----------------------------+----------+  +------------------------+
+| Pricing table               | Inspector|  | Elements               |
+| Save a copy  All components |          |  |  div.plans             |
++-----------------------------+          |  |   article.plan         |
+|  live component, outlined   |          |  |    h2.name  Basic   <  |
+|  where the pointer is       |          |  | Selected element       |
++-----------------------------+          |  |  .name, 3 elements     |
+| [Click to select | to use]  |          |  |  [Reset this rule]     |
++-----------------------------+          |  | What you can change    |
+| CSS  HTML  Computed         |          |  |  It has text.          |
++-----------------------------+----------+  |  v font-size      18px |
+                                            +------------------------+
+```
+
+In the Studio a property is one row with the value the browser uses. Opening it shows its control, what happened and its links; one is open at a time. Every group of rows starts with the reason why it is there.
+
+The components have colours of their own, like the pages in lessons, so that nobody takes them for a part of StyleLab.
+
 The home page shows no statistics. Its first element is whatever the learner was last working on.
 
 ## Writing

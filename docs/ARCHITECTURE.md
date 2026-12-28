@@ -59,7 +59,9 @@ An experiment (`src/content/experiments`) has an id that never changes, because 
 | `sides`  | Four numbers, or one for all   | `padding`, `margin`                |
 | `color`  | The browser's colour picker    | `background-color`                 |
 
-Tracks, shadow, gradient, transform and easing are added in the phase that first needs them.
+A component (`src/content/components`) is HTML and CSS with a category, words to find it by, and the element that is selected first. It becomes experiment data like any other, with every property that has a control. Its work is saved under `component:` and its id, so the Studio and the Property Lab open the same work. The build fails for a component without a rule for its first element or with an open bracket.
+
+Tracks, gradient, transform and easing are added in the phase that first needs them.
 
 This changes the `CSSPropertyDefinition` sketched in section 13.1 of the brief. That version mixed facts with teaching in one hand-written record, which would mean retyping hundreds of facts and letting them go stale. Section 13.1 allows the change ("an initial contract, not a final rigid schema").
 
@@ -71,6 +73,8 @@ One experiment is one store, created by a factory and provided through React con
 
 - **State** (`src/stores/experiment.ts`): HTML, CSS, history, the selected element and the last measurement. Learning mode is a preference, not part of the experiment.
 - **The CSS text is the only record of the styles** (`src/engines/css/source.ts`). A control finds its declaration in the text and changes only that, so comments and formatting survive and nothing can disagree. While a bracket or quote is open, controls are off, because there is no safe place to write.
+- **Which rule changes** (`src/engines/css/choose.ts`): in a lesson it is always the same one. In a component it follows the selected element: the rule for its first class, or the last one that applies, or a new one. The browser says which rules apply and to how many elements. Rules under a condition, such as `@media` or `:hover`, are listed but not changed. One rule can be given its original text again without touching the others (`restoreRules`).
+- **Which properties matter** (`src/features/studio/relevant.ts`): decided from the measurement: what kind of box it is, what it is an item of, whether it has text or a border. Not from the code, because the browser is the authority.
 - **Undo and redo** (`src/engines/history`): snapshots of HTML and CSS, capped at 200. One slider drag, or typing without a pause of a second, is one entry. Reset is an entry too.
 - **Validation:** `CSS.supports(property, value)`. An invalid value stays in its field with a reason and is not applied.
 - **Why nothing happened** (`src/engines/diagnostics`): unclosed bracket, no matching rule, hidden element, unknown property, refused value, a rule that wins over the learner's, and the prerequisite rules.
@@ -99,10 +103,14 @@ The app CSP and the sanitiser are both needed. **Tested:** with the sandbox and 
 ### Bridge
 
 - The frame announces it is ready. The app checks that the message came from that exact frame with origin `null`, then hands over a private `MessagePort`. All later traffic uses the port, so other windows cannot inject messages.
-- `src/engines/preview/bridge.js` is the script inside the frame (16.8 KB gzip). `src/app/preview/route.ts` puts it into the page and allows it by its hash.
-- The app sends everything at once: page styles, HTML, CSS and what to measure. The frame works out what changed and answers with one measurement. Each request has a number, and answers to older ones are ignored. The frame measures again when it is resized or scrolled, when a transition ends and when a picture arrives.
+- `src/engines/preview/bridge.js` is the script inside the frame (17.7 KB gzip). `src/app/preview/route.ts` puts it into the page and allows it by its hash.
+- The app sends everything at once: page styles, HTML, CSS and what to measure. The frame works out what changed and answers with one measurement. Each request has a number, and answers to older ones are ignored. The frame measures again when it is resized or scrolled, when a transition ends, when a picture arrives, and in a component when someone uses it, for example by opening a menu.
 - Some questions have no property to read: does another rule win, does a percentage count from nothing? Then the frame forces a value for a moment, measures, and puts everything back (`whileForced`). No transition may start from this.
 - Messages from the frame are checked by hand-written guards in `messages.ts`, which cost far less than Zod. Measurements are never inserted as HTML.
+
+### Pictures in the library
+
+The library shows every component as an iframe with an empty `sandbox`: no scripts, not even ours, and nothing to measure. The content is our own, never a learner's. A picture loads when it is about to be seen, and is `inert`, so nobody ends up inside it.
 
 ### Prototype results (2026-12-26)
 
@@ -175,7 +183,7 @@ The server cannot know these values. A small script in `<head>` (`src/stores/key
 
 ## Search
 
-`src/features/search/entries.ts` lists every feature, module, page and planned tool, plus hand-written problem phrases such as "center a div" (`src/content/phrases.ts`). The build writes the list to `/search-index.json` (15 KB gzip). The dialog, MiniSearch and the list load when search first opens. Components and recipes join when they exist.
+`src/features/search/entries.ts` lists every feature, module, page and planned tool, plus hand-written problem phrases such as "center a div" (`src/content/phrases.ts`). The build writes the list to `/search-index.json` (15 KB gzip). The dialog, MiniSearch and the list load when search first opens. Components are in it; recipes join when they exist.
 
 An exact name comes first, then lessons; deprecated and vendor-specific features come last. Small typing mistakes are tolerated.
 
@@ -246,7 +254,7 @@ Reference conditions: Lighthouse mobile preset (simulated slow 4G, 4x CPU slowdo
 
 The JavaScript budgets come from a measured baseline. A throwaway build of the pinned versions produced 133.6 KB gzip for an empty page and 196.9 KB for a page with a slider, select, tabs and dialog. That leaves about 36 KB and 63 KB for our own code. CI fails when a route exceeds its budget. The other rows are targets until there is something to measure.
 
-After Phase 5, a workspace page needs 244 KB, a reading page 134 to 153 KB, the editor 1,070 KB and the bridge 7.2 KB with the X-Ray. After Phase 6 a workspace page is as large as before and the bridge is 12.5 KB. After Phase 7 the bridge is 16.8 KB, and both Grid editors load only when they are used.
+After Phase 5, a workspace page needs 244 KB, a reading page 134 to 153 KB, the editor 1,070 KB and the bridge 7.2 KB with the X-Ray. After Phase 6 a workspace page is as large as before and the bridge is 12.5 KB. After Phase 7 the bridge is 16.8 KB, and both Grid editors load only when they are used. After Phase 8 a component page needs 248 KB, a lesson with the most code 245 KB, the library 149 KB and the bridge 17.7 KB.
 
 **Control change to painted preview,** measured after Phase 4 on 2026-12-27 in headless Chromium on a quiet laptop (AMD Ryzen AI 7 350), 80 changes of `justify-content`:
 

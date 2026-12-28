@@ -205,7 +205,7 @@ export const forms: Component[] = [
   background-color: #174837;
 }`,
     limit:
-      'Nothing is sent from here. To see an error, choose “Use”, type in a field and leave it.',
+      'Nothing is sent from here. To see an error, choose “Click to use”, type in a field and leave it.',
   },
   {
     id: 'search-field',
@@ -318,6 +318,6 @@ export const forms: Component[] = [
   background-color: #eef2f7;
 }`,
     limit:
-      'Choose “Use” and click into the field to see the suggestions. They do not follow what you type, because that needs JavaScript.',
+      'Choose “Click to use” and click into the field to see the suggestions. They do not follow what you type, because that needs JavaScript.',
   },
 ]

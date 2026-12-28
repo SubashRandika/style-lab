@@ -2,9 +2,9 @@
 
 Read this first when starting a new session.
 
-**Now:** Phase 7 (Grid) is approved and on `main`, which completes the first usable version (MVP). Two changes the owner asked for afterwards are finished on the branch `phase-7-follow-ups`: topics that open and close in the curriculum, and coloured code in the code panel.
+**Now:** Phase 8 (Real-World Studio) is finished on the branch `phase-8-real-world-studio`. Everything before it is on `main`.
 
-**Waiting for:** the pull request from `phase-7-follow-ups` into `main`, and the owner's approval of the Phase 8 plan (Real-World Studio).
+**Waiting for:** the owner's review of Phase 8, the pull request into `main`, and approval of a plan for Phase 9 (Comparison Arena).
 
 | Phase                                  | Status              | Date       |
 | -------------------------------------- | ------------------- | ---------- |
@@ -16,12 +16,13 @@ Read this first when starting a new session.
 | 5 Box model learning module            | Approved, on `main` | 2026-12-27 |
 | 6 Flexbox learning module              | Approved, on `main` | 2026-12-27 |
 | 7 Grid learning module                 | Approved, on `main` | 2026-12-28 |
-| 8 to 20                                | Not started         |            |
+| 8 Real-World Studio                    | Waiting for review  | 2026-12-28 |
+| 9 to 20                                | Not started         |            |
 
 ## Still open
 
 - **K-10:** ten properties were compared with their published specifications on 2026-12-27. 48 of 50 facts are the same. The other two list extra values from newer drafts, which the facts pages do not say yet.
-- `KNOWN_ISSUES.md` lists what is not solved. K-17 and K-19 miss a target: on a slow processor 5% of changes take longer than 100 ms, and so does a Grid layout chosen while the track editor is open.
+- `KNOWN_ISSUES.md` lists what is not solved. K-17 and K-19 miss a target: on a slow processor 5% of changes take longer than 100 ms, and so does about half of the Grid layouts chosen while the track editor is open.
 
 ## Good to know
 
@@ -31,5 +32,6 @@ Read this first when starting a new session.
 - WebKit runs only in CI, so push the phase branch to test it. Its test profile has two image pixels for each CSS pixel.
 - Never merge into `main`. Push the finished branch and give the owner the pull request link (D-42).
 - Every claim in a lesson has a test in `tests/box-model.spec.ts`, `tests/flexbox.spec.ts` or `tests/grid.spec.ts`. The box sizing and `flex-grow` lessons are the patterns for new ones; `tests/lesson.ts` has the helpers.
+- A new component goes into a file in `src/content/components`. The build checks its data, and `tests/studio.spec.ts` checks every component at five widths, with axe, and in the Studio.
 - Fonts differ between computers, and CI has wider ones. Check a lesson about the size of text with a wide font such as Verdana as well.
 - To compare the speed of two versions, build both and measure them in turn. The numbers of one run alone say little on this computer.

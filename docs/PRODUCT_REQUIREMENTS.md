@@ -56,27 +56,27 @@ Practice   Detective, Build, Recipes
 Global     Search (Ctrl K), learning mode, theme, settings, help
 ```
 
-| Screen                     | Route                             | Responsibility                                                       | Phase           |
-| -------------------------- | --------------------------------- | -------------------------------------------------------------------- | --------------- |
-| Welcome                    | `/welcome`                        | Pick a mode and starting point; skippable                            | 2               |
-| Learning home              | `/`                               | Continue where you left off, then explore                            | 2               |
-| Curriculum explorer        | `/learn`                          | Browse modules with honest status                                    | 3               |
-| Module                     | `/learn/[module]`                 | Ordered lessons in one module                                        | 3               |
-| Facts                      | `/reference/[kind]/[name]`        | Facts and support for one CSS feature                                | 3               |
-| Lesson                     | `/learn/[module]/[lesson]`        | Guided lesson around the workspace                                   | 3 shell, 4 live |
-| Property Lab index         | `/lab`                            | Find an experiment or a saved copy                                   | 4               |
-| Property Lab               | `/lab/[experiment]`               | Same workspace without the lesson; one page for each experiment      | 4               |
-| Real-World Studio          | `/studio`, `/studio/[component]`  | Inspect and edit real components                                     | 8               |
-| Comparison Arena           | `/compare`                        | Two isolated previews under equal conditions                         | 9               |
-| X-Ray gallery              | `/x-ray`                          | Curated scenes for each overlay                                      | 10              |
-| Responsive Universe        | `/responsive`                     | Viewport, container and content stress tests                         | 11              |
-| Motion Studio              | `/motion`                         | Transitions, keyframes, easing                                       | 12              |
-| CSS Detective              | `/detective`, `/detective/[case]` | Fix broken interfaces                                                | 15              |
-| Build Studio               | `/build`, `/build/[project]`      | Guided projects                                                      | 16              |
-| Recipes                    | `/recipes`, `/recipes/[recipe]`   | Reusable solutions with limits                                       | 16              |
-| Relationship map           | `/learn/map`                      | See how properties connect                                           | 17              |
-| Saved, bookmarks, progress | `/library`                        | One screen, three tabs. Until then saved copies are on `/lab` (D-33) | 17              |
-| Settings, help             | `/settings`, `/help`              | Preferences, data deletion, shortcuts                                | 2               |
+| Screen                     | Route                                              | Responsibility                                                       | Phase           |
+| -------------------------- | -------------------------------------------------- | -------------------------------------------------------------------- | --------------- |
+| Welcome                    | `/welcome`                                         | Pick a mode and starting point; skippable                            | 2               |
+| Learning home              | `/`                                                | Continue where you left off, then explore                            | 2               |
+| Curriculum explorer        | `/learn`                                           | Browse modules with honest status                                    | 3               |
+| Module                     | `/learn/[module]`                                  | Ordered lessons in one module                                        | 3               |
+| Facts                      | `/reference/[kind]/[name]`                         | Facts and support for one CSS feature                                | 3               |
+| Lesson                     | `/learn/[module]/[lesson]`                         | Guided lesson around the workspace                                   | 3 shell, 4 live |
+| Property Lab index         | `/lab`                                             | Find an experiment or a saved copy                                   | 4               |
+| Property Lab               | `/lab/[experiment]`                                | Same workspace without the lesson; one page for each experiment      | 4               |
+| Real-World Studio          | `/studios/components`, and `/[component]` below it | Inspect and edit real components                                     | 8               |
+| Comparison Arena           | `/compare`                                         | Two isolated previews under equal conditions                         | 9               |
+| X-Ray gallery              | `/x-ray`                                           | Curated scenes for each overlay                                      | 10              |
+| Responsive Universe        | `/responsive`                                      | Viewport, container and content stress tests                         | 11              |
+| Motion Studio              | `/motion`                                          | Transitions, keyframes, easing                                       | 12              |
+| CSS Detective              | `/detective`, `/detective/[case]`                  | Fix broken interfaces                                                | 15              |
+| Build Studio               | `/build`, `/build/[project]`                       | Guided projects                                                      | 16              |
+| Recipes                    | `/recipes`, `/recipes/[recipe]`                    | Reusable solutions with limits                                       | 16              |
+| Relationship map           | `/learn/map`                                       | See how properties connect                                           | 17              |
+| Saved, bookmarks, progress | `/library`                                         | One screen, three tabs. Until then saved copies are on `/lab` (D-33) | 17              |
+| Settings, help             | `/settings`, `/help`                               | Preferences, data deletion, shortcuts                                | 2               |
 
 The four destinations are always in the main menu. Until its tools exist, a destination shows an overview that lists them as "Planned", without links (D-18). Every module and every CSS feature has a page from Phase 3 on; where there is no lesson, the page says so.
 
@@ -90,6 +90,8 @@ One workspace, three levels of disclosure. The experiment lives outside the mode
 | Code        | Closed                                                                 | Open. "Edit" makes HTML and CSS editable (D-35)          | The same                                  |
 | Explanation | What happened, and why nothing happened                                | Plus what it works together with                         | Plus specification facts                  |
 | Extras      | A question before a change; comparison                                 | Comparison                                               | Cascade and diagnostics detail (Phase 15) |
+
+In the Real-World Studio, Explorer lists the few most useful properties of the selected element, Experimenter all that matter for it, and Engineer adds the rules that apply to it and its computed styles.
 
 A value the controls do not offer is never overwritten. The control says "Set to … in the code" and keeps it until the learner chooses something else.
 
