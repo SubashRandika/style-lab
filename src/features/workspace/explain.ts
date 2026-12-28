@@ -2,21 +2,12 @@ import type { Control } from '@/content/experiments/schema'
 import { besides, changeIn, findItem, isLevel, leftOver, sizeOf } from '@/engines/diagnostics/flex'
 import { linesOf, measureAcross, measureFlow } from '@/engines/diagnostics/flow'
 import type { Measurement } from '@/engines/preview/messages'
+import { explainGrid } from './explain-grid'
+import { count, px, range, raw, same, type Part } from './parts'
 
-/** Plain text is ours. An object holds something the browser measured, and is shown differently. */
-export type Part = string | { measured: string }
+export type { Part }
 
-const px = (value: number): Part => ({ measured: `${Math.round(value * 10) / 10}px` })
-const raw = (value: string): Part => ({ measured: value })
-const count = (value: number, one: string, many = `${one}s`) =>
-  `${value} ${value === 1 ? one : many}`
 const round = (value: number) => Math.round(value * 100) / 100
-const same = (values: number[]) => Math.max(...values) - Math.min(...values) <= 0.2
-/** One size, or the smallest and the largest. */
-const range = (values: number[]): Part[] =>
-  same(values)
-    ? [px(values[0]!)]
-    : ['from ', px(Math.min(...values)), ' to ', px(Math.max(...values))]
 const inOrder = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true })
 
 /** What the last change did. Every number is measured, so the text cannot disagree with the page. */
@@ -26,7 +17,8 @@ export function explain(property: string, control: Control, measurement: Measure
   const { rect, margin, border, padding, content, overflow, computed, items } = target
   const value = computed[property] ?? ''
   // Chromium reports flex-start as flow-start, and flex-end as flow-end.
-  const written = value.replace(/^flow-/, 'flex-')
+  // Some browsers write the normal word row as well.
+  const written = value.replace(/^flow-/, 'flex-').replace(/^row dense$/, 'dense')
   const note =
     control.type === 'choice'
       ? control.options.find((option) => option.value === written)?.note
@@ -59,6 +51,9 @@ export function explain(property: string, control: Control, measurement: Measure
       ' above. The space is not the sum of the two, because they have collapsed into one margin.',
     ]
   }
+
+  const grid = explainGrid(property, note ?? '', measurement)
+  if (grid) return grid
 
   switch (property) {
     case 'justify-content': {

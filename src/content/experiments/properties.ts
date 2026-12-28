@@ -15,12 +15,12 @@ const notInline = (id: string, explain: string): Rule => ({
   explain,
   fix: { property: 'display', value: 'inline-block' },
 })
-const needsContainer = (id: string, explain: string, values: string[]): Rule => ({
+const needsContainer = (id: string, explain: string, values: string[], fix = 'flex'): Rule => ({
   id,
   kind: 'context',
   when: { type: 'computed', property: 'display', is: 'none-of', values },
   explain,
-  fix: { property: 'display', value: 'flex' },
+  fix: { property: 'display', value: fix },
 })
 /** For properties of the items. The parent has to change, so there is nothing to fix on the item. */
 const flexItem = (id: string, explain: string): Rule => ({
@@ -30,12 +30,55 @@ const flexItem = (id: string, explain: string): Rule => ({
   explain: `${explain} Its parent needs display: flex.`,
 })
 const flex = ['flex', 'inline-flex']
-const flexOrGrid = [...flex, 'grid', 'inline-grid']
+const grid = ['grid', 'inline-grid']
+const flexOrGrid = [...flex, ...grid]
 
 const size = (max: number, start: number): Control => ({
   type: 'length',
   units: [px(max, start), percent(), rem(max / 16, start / 16)],
   keywords: ['auto', ...fromContent],
+})
+
+const gridContainer = (property: string) =>
+  needsContainer(
+    `${property}-container`,
+    `${property} only affects a grid container.`,
+    grid,
+    'grid',
+  )
+const gridItem = (property: string): Rule => ({
+  id: `${property}-item`,
+  kind: 'context',
+  when: { type: 'found', what: 'no-grid-parent' },
+  explain: `${property} only works on an item of a grid container. Its parent needs display: grid.`,
+})
+type Options = Extract<Control, { type: 'choice' }>['options']
+/** Between which lines an item goes. */
+const line = (property: string, options: Options): PropertyInfo => ({
+  property,
+  control: { type: 'choice', options },
+  requires: [gridItem(property)],
+})
+
+/** The columns or rows of a grid. */
+const tracks = (
+  property: string,
+  layouts?: Extract<Control, { type: 'tracks' }>['layouts'],
+): PropertyInfo => ({
+  property,
+  control: {
+    type: 'tracks',
+    layouts,
+    units: [
+      px(400, 100),
+      percent(100, 25),
+      rem(25, 6),
+      { unit: 'fr', min: 0, max: 6, step: 0.5, start: 1 },
+    ],
+    keywords: ['auto', 'min-content', 'max-content', 'minmax(100px, 1fr)'],
+    added: layouts ? '1fr' : 'auto',
+  },
+  requires: [gridContainer(property)],
 })
 
 const fromContent = ['min-content', 'max-content', 'fit-content']
@@ -480,7 +523,7 @@ export const properties: PropertyInfo[] = [
     requires: [
       {
         ...flexItem('order-item', 'order only works on an item of a flex or grid container.'),
-        limits: 'Items of a grid container also count, but this check does not look for them.',
+        limits: 'Looks for a grid only in experiments that are about one.',
       },
     ],
   },
@@ -502,7 +545,7 @@ export const properties: PropertyInfo[] = [
           'align-self-item',
           'align-self only works on an item of a flex or grid container.',
         ),
-        limits: 'Items of a grid container also count, but this check does not look for them.',
+        limits: 'Looks for a grid only in experiments that are about one.',
       },
     ],
   },
@@ -619,4 +662,165 @@ export const properties: PropertyInfo[] = [
       ),
     ],
   },
+  tracks('grid-template-columns', [
+    {
+      value: '64px 64px 64px',
+      note: 'Three columns of a fixed size. They stay 64px, however much space there is.',
+      recommended: true,
+    },
+    {
+      value: '1fr 1fr 1fr',
+      note: 'Three columns that share the width equally, as long as their content fits.',
+      recommended: true,
+    },
+    {
+      value: '64px 1fr',
+      note: 'The first column stays 64px. The second takes the rest.',
+      recommended: true,
+    },
+    {
+      value: 'auto auto auto',
+      note: 'Each column starts from its content. What is left over is shared out equally.',
+      recommended: true,
+    },
+  ]),
+  tracks('grid-template-rows'),
+  tracks('grid-auto-rows', [
+    {
+      value: 'auto',
+      note: 'Each added row is as tall as its content. This is the normal value.',
+      recommended: true,
+    },
+    { value: '64px', note: 'Every added row is 64px, whatever is in it.', recommended: true },
+    {
+      value: 'minmax(64px, auto)',
+      note: 'At least 64px, and taller when the content needs it.',
+      recommended: true,
+    },
+    { value: '40px 80px', note: 'Added rows take turns: 40px, 80px, 40px and so on.' },
+  ]),
+  tracks('grid-auto-columns'),
+  {
+    property: 'grid-auto-flow',
+    control: {
+      type: 'choice',
+      options: [
+        {
+          value: 'row',
+          note: 'Fills row by row. An item that does not fit leaves a hole.',
+          recommended: true,
+        },
+        {
+          value: 'dense',
+          note: 'Row by row as well, but a later item may fill an earlier hole.',
+          recommended: true,
+        },
+        {
+          value: 'column',
+          note: 'Fills column by column, and adds columns when it needs them.',
+          recommended: true,
+        },
+        { value: 'column dense', note: 'Column by column, and later items may fill holes.' },
+      ],
+    },
+    requires: [gridContainer('grid-auto-flow')],
+  },
+  {
+    property: 'grid-template-areas',
+    control: { type: 'areas' },
+    requires: [gridContainer('grid-template-areas')],
+  },
+  ...['grid-template', 'grid'].map((property): PropertyInfo => ({
+    property,
+    control: {
+      type: 'choice',
+      options: [
+        {
+          value: '64px 64px / repeat(3, 1fr)',
+          note: 'Two rows of 64px, then a slash and three equal columns.',
+          recommended: true,
+        },
+        { value: 'none', note: 'No template. The browser makes what the items need.' },
+      ],
+    },
+    requires: [gridContainer(property)],
+  })),
+  ...['column', 'row'].flatMap((way) => [
+    line(`grid-${way}`, [
+      { value: 'auto', note: `The browser chooses the ${way}.`, recommended: true },
+      { value: '2 / 4', note: 'From line 2 to line 4.', recommended: true },
+      {
+        value: 'span 2',
+        note: `Covers two ${way}s, wherever the browser has room.`,
+        recommended: true,
+      },
+      {
+        value: '1 / -1',
+        note: 'From the first line to the last line of the template.',
+        recommended: true,
+      },
+      { value: '2', note: `Starts at line 2 and covers one ${way}.` },
+      { value: '-2 / -1', note: `The last ${way} of the template.` },
+    ]),
+    ...['start', 'end'].map((side) =>
+      line(`grid-${way}-${side}`, [
+        { value: 'auto', note: 'The browser decides.' },
+        ...['1', '2', '3', '4', '-1'].map((value) => ({ value, note: `Line ${value}.` })),
+        { value: 'span 2', note: `Two ${way}s from the other side.` },
+      ]),
+    ),
+  ]),
+  line('grid-area', [
+    { value: 'auto', note: 'The browser chooses the place.', recommended: true },
+    {
+      value: '1 / 1 / 3 / 3',
+      note: 'First row line, first column line, last row line, last column line.',
+      recommended: true,
+    },
+  ]),
+  ...['justify', 'place'].flatMap((name): PropertyInfo[] => {
+    const both = name === 'place'
+    const where = both ? ', both across and down' : ' from left to right'
+    const options = [
+      { value: 'stretch', note: 'Fills the cell, if it has no size of its own.' },
+      { value: 'start', note: `At the start of the cell${both ? where : ''}.` },
+      { value: 'center', note: `In the middle of the cell${both ? where : ''}.` },
+      { value: 'end', note: `At the end of the cell${both ? where : ''}.` },
+    ].map((option) => ({ ...option, recommended: true }))
+    const mixed = both
+      ? [{ value: 'start end', note: 'At the top, and at the end of the row.' }]
+      : []
+    return [
+      {
+        property: `${name}-items`,
+        control: { type: 'choice', options: [...options, ...mixed] },
+        requires: [
+          both
+            ? needsContainer(
+                'place-items-container',
+                'place-items only affects the children of a flex or grid container.',
+                flexOrGrid,
+                'grid',
+              )
+            : gridContainer('justify-items'),
+        ],
+      },
+      {
+        property: `${name}-self`,
+        control: {
+          type: 'choice',
+          options: [
+            {
+              value: 'auto',
+              note: `Does what ${name}-items of the container says.`,
+              recommended: true,
+            },
+            ...options,
+            ...mixed,
+          ],
+        },
+        requires: [gridItem(`${name}-self`)],
+      },
+    ]
+  }),
 ]

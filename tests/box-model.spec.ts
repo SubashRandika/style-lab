@@ -104,9 +104,19 @@ test('the browser accepts every value the controls offer', async ({ page }) => {
       ? control.options.map(({ value }) => value)
       : control.type === 'length'
         ? [...control.keywords, ...control.units.map(({ unit, start }) => `${start}${unit}`)]
-        : []
+        : control.type === 'tracks'
+          ? [
+              ...(control.layouts ?? []).map(({ value }) => value),
+              ...control.keywords,
+              ...control.units.map(({ unit, start }) => `${start}${unit}`),
+              control.added,
+            ]
+          : []
     ).map((value) => [property, value] as const),
   )
+  for (const { property, values = [] } of experiments)
+    if (known.some((one) => one.property === property))
+      offered.push(...values.map(({ value }) => [property, value] as const))
   const refused = await page.evaluate(
     (all) => all.filter(([property, value]) => !CSS.supports(property, value)),
     offered.filter(([, value]) => value !== 'balance'),

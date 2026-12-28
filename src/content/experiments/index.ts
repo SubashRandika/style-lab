@@ -558,4 +558,620 @@ export const experiments: Experiment[] = [
     also: ['height'],
     basics: ['height'],
   },
+  {
+    id: 'grid-template-columns',
+    property: 'grid-template-columns',
+    summary: 'Lists the columns of a grid. Every size you add makes one more column.',
+    scene: 'products',
+    css: rule('.products', 'display: grid', 'grid-template-columns: 64px 64px 64px', 'gap: 8px'),
+    also: ['grid-template-rows', 'gap', 'width', 'height', 'display'],
+    basics: ['grid-template-rows'],
+  },
+  {
+    id: 'form-labels',
+    title: 'Labels beside their fields',
+    property: 'grid-template-columns',
+    summary:
+      'Both columns are equally wide now. With max-content the first is only as wide as the longest label.',
+    scene: 'delivery-form',
+    css: rule('.delivery', 'display: grid', 'grid-template-columns: 1fr 1fr', 'gap: 8px'),
+    also: ['gap', 'grid-template-rows'],
+  },
+  {
+    id: 'product-grid',
+    title: 'Products beside each other',
+    property: 'grid-template-columns',
+    summary:
+      'Without columns every product gets a row of its own. Columns of 1fr share the width equally.',
+    scene: 'product-pictures',
+    css: rule('.shelf', 'display: grid', 'gap: 16px'),
+    also: ['gap', 'grid-template-rows'],
+  },
+  {
+    id: 'grid-container',
+    title: 'From a block to a grid',
+    property: 'display',
+    summary:
+      'A block puts its children below each other. A grid puts them in columns, which the same rule lists.',
+    scene: 'services',
+    css: rule('.services', 'display: grid', 'grid-template-columns: 1fr 1fr 1fr', 'gap: 8px'),
+    also: ['grid-template-columns', 'gap', 'width'],
+    values: [
+      {
+        value: 'block',
+        note: 'The services are below each other, and the columns do nothing.',
+        recommended: true,
+      },
+      { value: 'grid', note: 'The services are in the columns of the list.', recommended: true },
+      {
+        value: 'inline-grid',
+        note: 'Also a grid, but only as wide as its content needs.',
+        recommended: true,
+      },
+    ],
+  },
+  {
+    id: 'fr-unit',
+    title: 'Shares of the space',
+    property: 'grid-template-columns',
+    summary: 'One fr is one share of the space that is left after the fixed columns and the gaps.',
+    scene: 'products',
+    css: rule('.products', 'display: grid', 'grid-template-columns: 1fr 1fr 1fr', 'gap: 8px'),
+    also: ['gap', 'width'],
+    values: [
+      { value: '1fr 1fr 1fr', note: 'Three equal shares.', recommended: true },
+      {
+        value: '2fr 1fr 1fr',
+        note: 'Four shares, and the first column gets two of them.',
+        recommended: true,
+      },
+      {
+        value: '64px 1fr 1fr',
+        note: '64px is taken off first. The other two share the rest.',
+        recommended: true,
+      },
+      {
+        value: 'auto 1fr',
+        note: 'The first column follows its content. The second takes the rest.',
+        recommended: true,
+      },
+    ],
+  },
+  {
+    id: 'repeat-and-minmax',
+    title: 'Shorter lists and flexible limits',
+    property: 'grid-template-columns',
+    summary:
+      'repeat() writes a list of columns for you. minmax() gives a column a smallest and a largest size.',
+    scene: 'products',
+    css: rule('.products', 'display: grid', 'grid-template-columns: repeat(3, 1fr)', 'gap: 8px'),
+    also: ['gap', 'width'],
+    values: [
+      { value: 'repeat(3, 1fr)', note: 'The same as 1fr 1fr 1fr.', recommended: true },
+      {
+        value: 'repeat(2, 48px 1fr)',
+        note: 'Repeats the pair, so this makes four columns.',
+        recommended: true,
+      },
+      {
+        value: 'repeat(3, minmax(100px, 1fr))',
+        note: 'Equal shares, but never less than 100px.',
+        recommended: true,
+      },
+      {
+        value: 'repeat(3, minmax(48px, 80px))',
+        note: 'Grows with the space, from 48px to 80px at most.',
+        recommended: true,
+      },
+    ],
+  },
+  {
+    id: 'auto-fit-and-auto-fill',
+    title: 'As many columns as fit',
+    property: 'grid-template-columns',
+    summary:
+      'The browser counts how many columns fit. With auto-fit, columns that stay empty take no space.',
+    scene: 'services',
+    css: rule(
+      '.services',
+      'display: grid',
+      'grid-template-columns: repeat(auto-fill, minmax(64px, 1fr))',
+      'gap: 8px',
+    ),
+    also: ['gap', 'width'],
+    values: [
+      {
+        value: 'repeat(auto-fill, minmax(64px, 1fr))',
+        note: 'As many columns of at least 64px as fit. Empty ones stay.',
+        recommended: true,
+      },
+      {
+        value: 'repeat(auto-fit, minmax(64px, 1fr))',
+        note: 'The same, but empty columns take no space and the others grow.',
+        recommended: true,
+      },
+      {
+        value: 'repeat(auto-fit, minmax(200px, 1fr))',
+        note: 'A larger smallest size, so fewer columns fit.',
+        recommended: true,
+      },
+      {
+        value: 'repeat(3, 1fr)',
+        note: 'Always three, however narrow the page is.',
+        recommended: true,
+      },
+    ],
+  },
+  {
+    id: 'responsive-gallery',
+    title: 'A gallery that fits every screen',
+    property: 'grid-template-columns',
+    summary:
+      'Three columns are too narrow on a phone and too wide on a large screen. Let the browser count, then change the width of the preview.',
+    scene: 'gallery',
+    css: rule('.gallery', 'display: grid', 'grid-template-columns: repeat(3, 1fr)', 'gap: 8px'),
+    also: ['gap', 'width'],
+    values: [
+      { value: 'repeat(3, 1fr)', note: 'Always three columns.', recommended: true },
+      {
+        value: 'repeat(auto-fill, minmax(100px, 1fr))',
+        note: 'As many columns of at least 100px as fit.',
+        recommended: true,
+      },
+      {
+        value: 'repeat(auto-fill, minmax(160px, 1fr))',
+        note: 'Larger pictures, so fewer in a row.',
+        recommended: true,
+      },
+    ],
+  },
+  {
+    id: 'content-sized-columns',
+    title: 'Columns that follow their content',
+    property: 'grid-template-columns',
+    summary:
+      'min-content, max-content, fit-content() and auto take the size of a column from what is in it.',
+    scene: 'order-details',
+    css: rule('.details', 'display: grid', 'grid-template-columns: max-content 1fr', 'gap: 8px'),
+    also: ['gap', 'width'],
+    values: [
+      {
+        value: 'max-content 1fr',
+        note: 'The first column is as wide as its longest label on one line.',
+        recommended: true,
+      },
+      {
+        value: 'min-content 1fr',
+        note: 'As narrow as the longest word allows. Labels wrap.',
+        recommended: true,
+      },
+      {
+        value: 'fit-content(100px) 1fr',
+        note: 'Follows the content, but stops at 100px.',
+        recommended: true,
+      },
+      {
+        value: 'minmax(0, 1fr) minmax(0, 1fr)',
+        note: 'Two equal columns, even when the content does not fit.',
+        recommended: true,
+      },
+    ],
+  },
+  {
+    id: 'page-with-menu',
+    title: 'A menu beside the text',
+    property: 'grid-template-columns',
+    summary:
+      'The menu has a fixed width and the text takes the rest. Change the width of the preview to see which one moves.',
+    scene: 'page-columns',
+    css: rule('.page', 'display: grid', 'grid-template-columns: 1fr 1fr', 'gap: 12px'),
+    also: ['gap', 'width'],
+    values: [
+      {
+        value: '1fr 1fr',
+        note: 'Two halves. The menu is wider than it needs to be.',
+        recommended: true,
+      },
+      {
+        value: '112px 1fr',
+        note: 'The menu keeps 112px. The text takes the rest.',
+        recommended: true,
+      },
+      {
+        value: 'max-content 1fr',
+        note: 'The menu is as wide as its longest link.',
+        recommended: true,
+      },
+    ],
+  },
+  {
+    id: 'grid-column',
+    property: 'grid-column',
+    summary:
+      'Says between which lines an item goes. The numbers belong to the lines, not to the columns.',
+    scene: 'new-product',
+    css: rule('.new', 'grid-column: 2 / 4'),
+    also: ['grid-row', 'grid-column-start', 'grid-column-end', 'grid-row-start', 'grid-row-end'],
+    basics: ['grid-row'],
+  },
+  {
+    id: 'dashboard-chart',
+    title: 'A wide panel on a dashboard',
+    property: 'grid-column',
+    summary: 'The chart needs more room than a number. Let it cover two columns.',
+    scene: 'dashboard',
+    css: rule('.chart', 'grid-column: auto'),
+    also: ['grid-row'],
+    values: [
+      { value: 'auto', note: 'One column, at the next free place.', recommended: true },
+      {
+        value: 'span 2',
+        note: 'Two columns, at the next place where two are free.',
+        recommended: true,
+      },
+      {
+        value: '1 / 3',
+        note: 'From line 1 to line 3, so the first two columns.',
+        recommended: true,
+      },
+      { value: '1 / -1', note: 'The full width of the dashboard.', recommended: true },
+    ],
+  },
+  {
+    id: 'named-lines',
+    title: 'Lines with names',
+    property: 'grid-column',
+    summary:
+      'The lines of this page have names, so the picture can go from edge to edge or stay with the text.',
+    scene: 'story-page',
+    css: rule('.photo', 'grid-column: text'),
+    also: ['grid-column-start', 'grid-column-end', 'height'],
+    values: [
+      {
+        value: 'text',
+        note: 'From text-start to text-end, like the paragraphs.',
+        recommended: true,
+      },
+      {
+        value: 'full',
+        note: 'From full-start to full-end, so from edge to edge.',
+        recommended: true,
+      },
+      {
+        value: 'text-start / full-end',
+        note: 'Starts with the text and runs to the right edge.',
+        recommended: true,
+      },
+      {
+        value: '2 / 3',
+        note: 'The same place as text, but written with numbers.',
+        recommended: true,
+      },
+    ],
+  },
+  {
+    id: 'timetable',
+    title: 'A talk in a timetable',
+    property: 'grid-row',
+    summary:
+      'The lines between the rows are named after the hours, so the CSS reads like the timetable.',
+    scene: 'timetable',
+    css: rule('.talk', 'grid-row: nine / ten'),
+    also: ['grid-row-start', 'grid-row-end'],
+    values: [
+      { value: 'nine / ten', note: 'One hour, from nine to ten.', recommended: true },
+      { value: 'nine / eleven', note: 'Two hours.', recommended: true },
+      {
+        value: 'ten / twelve',
+        note: 'Starts an hour later and ends at twelve.',
+        recommended: true,
+      },
+    ],
+  },
+  {
+    id: 'grid-template-areas',
+    property: 'grid-template-areas',
+    summary: 'Draws the page with names. Each line of the text is a row, and each name is a cell.',
+    scene: 'page-areas',
+    css: rule(
+      '.page',
+      'display: grid',
+      'grid-template-columns: 1fr 2fr',
+      'grid-template-areas:\n    "header header"\n    "menu content"\n    "footer footer"',
+      'gap: 8px',
+    ),
+    also: ['grid-template-columns', 'grid-template-rows', 'gap'],
+    values: [
+      {
+        value: '"header header" "menu content" "footer footer"',
+        note: 'The header and the footer cover both columns. The menu is beside the text.',
+        recommended: true,
+      },
+      {
+        value: '"header header" "content menu" "footer footer"',
+        note: 'The menu is on the other side.',
+        recommended: true,
+      },
+      {
+        value: '"menu header" "menu content" "menu footer"',
+        note: 'The menu covers all three rows.',
+        recommended: true,
+      },
+    ],
+  },
+  {
+    id: 'grid-area',
+    property: 'grid-area',
+    summary:
+      'The dashboard has a map of names. Give the chart the name of the place where it belongs.',
+    scene: 'dashboard-areas',
+    css: rule('.chart', 'grid-area: auto'),
+    also: ['grid-column', 'grid-row'],
+    values: [
+      { value: 'auto', note: 'The browser looks for a free cell.', recommended: true },
+      {
+        value: 'wide',
+        note: 'Covers every cell that is called wide in the map.',
+        recommended: true,
+      },
+      {
+        value: 'side',
+        note: 'The same cell as the open repairs, so one hides the other.',
+        recommended: true,
+      },
+    ],
+  },
+  {
+    id: 'grid-auto-rows',
+    property: 'grid-auto-rows',
+    summary: 'Sets the size of the rows that the browser adds when the template has too few.',
+    scene: 'products',
+    css: rule(
+      '.products',
+      'display: grid',
+      'grid-template-columns: 1fr 1fr 1fr',
+      'grid-auto-rows: 64px',
+      'gap: 8px',
+    ),
+    also: ['grid-template-rows', 'grid-auto-columns', 'grid-template-columns', 'gap'],
+    basics: ['grid-template-rows'],
+  },
+  {
+    id: 'calendar',
+    title: 'A month of equal weeks',
+    property: 'grid-auto-rows',
+    summary:
+      'A month has four, five or six weeks. One size for every added row works for all of them.',
+    scene: 'calendar',
+    css: rule('.month', 'display: grid', 'grid-template-columns: repeat(7, 1fr)', 'gap: 4px'),
+    also: ['grid-template-columns', 'gap'],
+    values: [
+      { value: 'auto', note: 'Each week is as tall as its numbers.', recommended: true },
+      { value: '48px', note: 'Every week is 48px tall.', recommended: true },
+      {
+        value: 'minmax(48px, auto)',
+        note: 'At least 48px, and taller when a day needs it.',
+        recommended: true,
+      },
+    ],
+  },
+  {
+    id: 'grid-auto-flow',
+    property: 'grid-auto-flow',
+    summary:
+      'Decides in which order the browser fills the cells, and whether it goes back to fill holes.',
+    scene: 'wall',
+    css: rule(
+      '.wall',
+      'display: grid',
+      'grid-template-columns: 1fr 1fr 1fr',
+      'grid-auto-flow: row',
+      'gap: 8px',
+    ),
+    also: ['grid-template-columns', 'grid-template-rows', 'gap'],
+  },
+  {
+    id: 'gallery-without-holes',
+    title: 'A gallery without holes',
+    property: 'grid-auto-flow',
+    summary:
+      'Wide pictures do not always fit in what is left of a row. With dense, later pictures fill the holes.',
+    scene: 'mixed-gallery',
+    css: rule('.gallery', 'display: grid', 'grid-template-columns: 1fr 1fr 1fr', 'gap: 8px'),
+    also: ['grid-template-columns', 'gap'],
+  },
+  {
+    id: 'justify-items',
+    property: 'justify-items',
+    summary: 'Places every item from left to right inside its own cell.',
+    scene: 'products',
+    css: rule(
+      '.products',
+      'display: grid',
+      'grid-template-columns: 1fr 1fr 1fr',
+      'grid-auto-rows: 80px',
+      'justify-items: stretch',
+      'gap: 8px',
+    ),
+    also: ['align-items', 'place-items', 'gap'],
+    basics: ['align-items'],
+  },
+  {
+    id: 'label-on-picture',
+    title: 'A label in the corner of a picture',
+    property: 'place-self',
+    summary:
+      'The label and the picture are in the same cell. place-self moves the label inside it.',
+    scene: 'picture-label',
+    css: rule('.label', 'place-self: stretch'),
+    also: ['justify-self', 'align-self'],
+    values: [
+      { value: 'stretch', note: 'Fills the cell, so the picture is hidden.', recommended: true },
+      { value: 'start', note: 'At the top left.', recommended: true },
+      { value: 'start end', note: 'At the top right: first down, then across.', recommended: true },
+      { value: 'center', note: 'In the middle.', recommended: true },
+      { value: 'end', note: 'At the bottom right.', recommended: true },
+    ],
+  },
+  {
+    id: 'centre-with-place-items',
+    title: 'A message in the middle of a box',
+    property: 'place-items',
+    summary: 'One declaration puts the message in the middle, both across and down.',
+    scene: 'empty-bag',
+    css: rule('.empty', 'display: grid', 'height: 200px', 'place-items: stretch'),
+    also: ['height', 'justify-items', 'align-items'],
+  },
+  {
+    id: 'aligning-the-grid',
+    title: 'Moving the whole grid',
+    property: 'justify-content',
+    summary:
+      'When the columns do not fill the list, this moves the columns themselves, with everything in them.',
+    scene: 'products',
+    css: rule(
+      '.products',
+      'display: grid',
+      'grid-template-columns: repeat(3, 64px)',
+      'justify-content: start',
+      'gap: 8px',
+    ),
+    also: ['gap', 'row-gap', 'column-gap', 'align-content', 'height', 'grid-template-columns'],
+    basics: ['gap'],
+    values: [
+      { value: 'start', note: 'The free space comes after the last column.', recommended: true },
+      { value: 'center', note: 'Half of the free space on each side.', recommended: true },
+      { value: 'end', note: 'The free space comes before the first column.', recommended: true },
+      {
+        value: 'space-between',
+        note: 'The free space goes between the columns.',
+        recommended: true,
+      },
+      {
+        value: 'space-evenly',
+        note: 'Equal parts everywhere, also at the edges.',
+        recommended: true,
+      },
+    ],
+  },
+  {
+    id: 'keypad',
+    title: 'A keypad in the middle',
+    property: 'justify-content',
+    summary:
+      'The keys have a fixed size, so space is left over. Put the whole keypad in the middle.',
+    scene: 'keypad',
+    css: rule('.keys', 'display: grid', 'grid-template-columns: repeat(3, 56px)', 'gap: 8px'),
+    also: ['gap', 'grid-template-columns'],
+    values: [
+      { value: 'start', note: 'The free space comes after the last column.', recommended: true },
+      { value: 'center', note: 'Half of the free space on each side.', recommended: true },
+      { value: 'end', note: 'The free space comes before the first column.', recommended: true },
+      {
+        value: 'space-between',
+        note: 'The free space goes between the columns.',
+        recommended: true,
+      },
+    ],
+  },
+  {
+    id: 'grid',
+    property: 'grid',
+    summary: 'Sets the rows and the columns together, with a slash between them.',
+    scene: 'products',
+    css: rule('.products', 'display: grid', 'grid: 64px 64px / repeat(3, 1fr)', 'gap: 8px'),
+    also: ['grid-template', 'gap'],
+    values: [
+      {
+        value: '64px 64px / repeat(3, 1fr)',
+        note: 'Two rows, then a slash and three columns.',
+        recommended: true,
+      },
+      {
+        value: 'auto-flow 64px / repeat(3, 1fr)',
+        note: 'Three columns. Every row that is needed gets 64px.',
+        recommended: true,
+      },
+      {
+        value: 'auto-flow / 1fr 1fr',
+        note: 'Two columns, and rows that follow their content.',
+        recommended: true,
+      },
+      {
+        value: '64px 64px / auto-flow 64px',
+        note: 'Two rows, and as many columns of 64px as needed.',
+        recommended: true,
+      },
+    ],
+  },
+  {
+    id: 'page-template',
+    title: 'A whole page in one declaration',
+    property: 'grid-template',
+    summary: 'The map, the heights and the widths of a page in one declaration.',
+    scene: 'page-areas',
+    css: rule(
+      '.page',
+      'display: grid',
+      'grid-template: "header header" auto "menu content" 80px "footer footer" auto / 1fr 2fr',
+      'gap: 8px',
+    ),
+    also: ['gap'],
+    values: [
+      {
+        value: '"header header" auto "menu content" 80px "footer footer" auto / 1fr 2fr',
+        note: 'Each row has its names and then its height. The widths come after the slash.',
+        recommended: true,
+      },
+      {
+        value: '"header header" auto "content menu" 80px "footer footer" auto / 2fr 1fr',
+        note: 'The menu on the other side. The widths change places as well.',
+        recommended: true,
+      },
+      {
+        value: '"menu header" auto "menu content" 80px "menu footer" auto / 1fr 2fr',
+        note: 'The menu from top to bottom.',
+        recommended: true,
+      },
+    ],
+  },
+  {
+    id: 'subgrid',
+    title: 'Cards that share their rows',
+    property: 'grid-template-rows',
+    summary:
+      'Lets the parts of a card use the rows of the grid around it, so they line up from card to card.',
+    scene: 'repair-cards',
+    css: rule('.card', 'display: grid', 'grid-row: span 3', 'grid-template-rows: subgrid'),
+    also: ['grid-row', 'row-gap'],
+    basics: ['grid-row'],
+    values: [
+      { value: 'subgrid', note: 'Uses the rows of the grid around it.', recommended: true },
+      { value: 'auto auto auto', note: 'Has three rows of its own.', recommended: true },
+    ],
+  },
+  {
+    id: 'form-rows',
+    title: 'Rows that share their columns',
+    property: 'grid-template-columns',
+    summary:
+      'Each row of the form is a box of its own. With subgrid they still share the two columns of the form.',
+    scene: 'form-rows',
+    css: rule(
+      '.row',
+      'display: grid',
+      'grid-column: 1 / -1',
+      'grid-template-columns: auto 1fr',
+      'gap: 8px',
+    ),
+    also: ['grid-column', 'gap'],
+    values: [
+      {
+        value: 'auto 1fr',
+        note: 'Every row measures its own label, so the fields start at different places.',
+        recommended: true,
+      },
+      { value: 'subgrid', note: 'Every row uses the columns of the form.', recommended: true },
+    ],
+  },
 ]

@@ -132,6 +132,22 @@ test('shrinking needs too little space, and align-content needs a second line', 
   expect(found('one-line', {}, { 'flex-wrap': 'nowrap', display: 'block' })).toBe(false)
 })
 
+test('placing in a grid needs a grid around the item, and the first reason is the only one', () => {
+  const when = { type: 'found', what: 'no-grid-parent' } as const
+  const requires = [{ id: 'item', when, explain: 'needs a grid around it' }]
+  const say = (targetGrid: object | null) =>
+    diagnose(
+      '.a { grid-column: 2; grid-row: 1 }',
+      '.a',
+      ['grid-column', 'grid-row'].map((property) => ({ property, known: [], requires })),
+      { ...measurement(box()), targetGrid } as Measurement,
+      accepts,
+    ).map(({ message }) => message)
+  expect(say(null)).toEqual(['needs a grid around it'])
+  expect(say({ path: '', items: [{ path: '1' }] })).toEqual(['needs a grid around it'])
+  expect(say({ path: '', items: [{ path: '0' }] })).toEqual([])
+})
+
 test('grid space is measured from its columns', () => {
   const grid = { display: 'grid', 'grid-template-columns': '100px 100px' }
   expect(measureFlow(box({}, grid))!.free).toBe(180)
@@ -152,6 +168,11 @@ test('each reason is found', () => {
   expect(ids('', measurement(full))).toEqual(['space'])
   expect(ids('', measurement(box({ padding: [0, 0, 0, 0] })))).toEqual(['edges'])
   expect(ids('', measurement(box(), [{ name: 'gap', by: '#b' }]))).toEqual(['overridden:gap'])
+})
+
+test('a map the browser refuses gets the rules for a map', () => {
+  const [problem] = diagnose('.a { grid-template-areas: nope }', '.a', [], undefined, accepts)
+  expect(problem!.message).toContain('every area must be a rectangle')
 })
 
 test('a misspelt value gets a suggestion only when one is close', () => {

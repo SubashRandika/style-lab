@@ -5,6 +5,7 @@ import type { Measured, Undrawable } from '@/engines/preview/messages'
 import { useBench, useExperiment, useSource } from './context'
 import { elementName } from './preview'
 import { FlexLayers } from './flex-layers'
+import { GridLayers } from './grid-layers'
 import { Section } from './section'
 import { Swatch, Value } from './xray-parts'
 
@@ -39,8 +40,9 @@ const round = (value: number) => Math.round(value * 100) / 100
 
 export function XRay() {
   const { view } = useBench()
-  const container = useExperiment((state) => state.measurement?.container)
-  return view === 'flex' && typeof container === 'string' ? <FlexLayers /> : <Layers />
+  const layout = useExperiment((state) => state.measurement?.layout)
+  if (view === 'box' || !layout) return <Layers />
+  return layout === 'grid' ? <GridLayers /> : <FlexLayers />
 }
 
 function Layers() {

@@ -8,6 +8,7 @@ import { lessons, type Lesson } from './lessons'
 import { steps } from './lessons/schema'
 import { modules } from './modules'
 import { notes } from './notes'
+import { phrases } from './phrases'
 import { scenes } from './scenes'
 
 const found = lessons.find(({ slug }) => slug === 'justify-content')!
@@ -18,7 +19,7 @@ const lesson: Lesson = {
   predict: undefined,
   done: ['lesson'],
 }
-const all = { lessons, scenes, experiments, properties, notes }
+const all = { lessons, scenes, experiments, properties, notes, phrases: [] as typeof phrases }
 const check = (change: object) => () =>
   checkCurriculum({ ...all, lessons: [{ ...lesson, ...change }] })
 
@@ -79,6 +80,15 @@ test('a broken experiment is refused', () => {
   expect(attempt({ id: 'width', property: 'width' })).toThrow(/two experiments/)
   expect(attempt({ id: 'fills' })).toThrow(/needs a title/)
   expect(attempt({ id: 'fills', title: 'Fills' })).not.toThrow()
+  // A colour has no list of values to replace.
+  expect(
+    attempt({
+      values: [
+        { value: 'a', note: 'x' },
+        { value: 'b', note: 'x' },
+      ],
+    }),
+  ).toThrow(/no list/)
   const rule = { id: 'x', kind: 'context', when: { type: 'guess' }, explain: 'x' }
   expect(() =>
     checkCurriculum({
@@ -98,10 +108,16 @@ test('a lesson counts as complete only when every step is done', () => {
 test('every feature of a finished module has a complete lesson or a note', () => {
   const left = features.filter(
     ({ module, progress }) =>
-      ['box-model', 'flexbox'].includes(module) && !['complete', 'note'].includes(progress),
+      ['box-model', 'flexbox', 'grid'].includes(module) && !['complete', 'note'].includes(progress),
   )
   expect(left).toEqual([])
-  expect(notes).toHaveLength(17)
+  expect(notes).toHaveLength(18)
+})
+
+test('a phrase about nothing is refused', () => {
+  expect(() => checkCurriculum({ ...all, phrases })).not.toThrow()
+  for (const id of ['property:gapp', 'lesson:grid/gone'])
+    expect(() => checkCurriculum({ ...all, phrases: [['x', [id]]] })).toThrow(/refers to unknown/)
 })
 
 test('a note about nothing is refused', () => {

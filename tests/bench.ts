@@ -6,7 +6,7 @@ type Content = {
   base?: string
   css?: string
   target?: string
-  xray?: 'box' | 'flex' | null
+  xray?: 'box' | 'items' | null
   around?: boolean
   declarations?: { name: string; value: string }[]
 }

@@ -100,14 +100,19 @@ Status is one of Passed, Failed, Partial or Not Tested. Nothing is marked Passed
 
 ## Phase 7: CSS Grid Learning Module
 
-| ID      | Acceptance criterion                                            | Status     | Verification evidence |
-| ------- | --------------------------------------------------------------- | ---------- | --------------------- |
-| P7-AC01 | Registered stable Grid properties have interactive lessons.     | Not Tested |                       |
-| P7-AC02 | Grid overlays reflect actual browser geometry.                  | Not Tested |                       |
-| P7-AC03 | Track sizing changes update previews.                           | Not Tested |                       |
-| P7-AC04 | Named areas are editable.                                       | Not Tested |                       |
-| P7-AC05 | Auto-fit and auto-fill differences are demonstrated accurately. | Not Tested |                       |
-| P7-AC06 | Real-world Grid examples work responsively.                     | Not Tested |                       |
+| ID      | Acceptance criterion                                                | Status | Verification evidence                                                                                                                                                                                                                         |
+| ------- | ------------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P7-AC01 | Registered stable Grid properties have interactive lessons.         | Passed | All 20 stable features belong to one of 15 complete Full lessons, each with a live preview, controls, a question, a task and a comparison. A unit test fails when a feature of the module has neither a complete lesson nor a note            |
+| P7-AC02 | Grid overlays reflect actual browser geometry.                      | Passed | `grid-xray.spec.ts` compares tracks, lines, gaps, free space and the cells of every item with positions worked out by hand from the rules of CSS, among them implicit tracks, right-to-left and vertical text and `subgrid`. In three engines |
+| P7-AC03 | Track sizing changes update previews.                               | Passed | Browser tests change, move, add and remove columns and compare the code, the page and the explanation after each step                                                                                                                         |
+| P7-AC04 | Named areas are editable.                                           | Passed | A browser test edits a map with the keyboard alone: cells, rows, columns, an empty cell, undo, and a map the browser refuses, with the reason                                                                                                 |
+| P7-AC05 | Auto-fit and auto-fill differences are demonstrated accurately.     | Passed | At three preview widths: `auto-fill` keeps empty columns, `auto-fit` gives their space away, and both are the same when no column is empty                                                                                                    |
+| P7-AC06 | Real-world Grid examples work responsively.                         | Passed | 14 examples, among them a dashboard, products, galleries, a page with a menu, forms, a calendar and a timetable. Each is solved and measured at 320, 360, 600 and 1200px, and none sticks out of the page                                     |
+| P7-AC07 | The X-Ray has a text version and does not rely on colour. (added)   | Passed | The inspector repeats lines, sizes, areas, items, gaps and free space as text and tables, and each has its own pattern or label. Checked with axe and by test. Not checked with a screen reader                                               |
+| P7-AC08 | Both editors can be used fully without dragging. (added)            | Passed | Both editors work with buttons, radio buttons and number fields. Tests use the keyboard only and check that the focus never gets lost, also at the largest and smallest size                                                                  |
+| P7-AC09 | Every Grid feature has a lesson or a note. (added)                  | Passed | 20 features have a complete lesson and `fit-tolerance` has a short note. The build fails if a feature has both                                                                                                                                |
+| P7-AC10 | Changes appear no slower than in Phase 6, measured in turn. (added) | Passed | The same change, four times slower, in turn: median 72 to 82 ms, and 75 to 82 ms in Phase 6. New in this phase and much slower: a Grid layout chosen while the track editor is open, 208 to 212 ms (K-19)                                     |
+| P7-AC11 | The MVP path works from start to finish in three engines. (added)   | Passed | `mvp.spec.ts` goes from the welcome page through all three modules with X-Ray, a task, a comparison, search and a saved copy, in Explorer mode. In three engines                                                                              |
 
 ## Phase 8: Real-World Studio
 

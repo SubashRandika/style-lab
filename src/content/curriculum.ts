@@ -9,6 +9,7 @@ import { lessonPath } from './lessons/path'
 import { lessonSchema, sections, steps, type Lesson } from './lessons/schema'
 import { modules } from './modules'
 import { notes, type Note } from './notes'
+import { withValues } from './experiments/data'
 import { phrases } from './phrases'
 import { scenes } from './scenes'
 
@@ -36,6 +37,7 @@ type Input = {
   experiments: unknown
   properties: unknown
   notes: Note[]
+  phrases: typeof phrases
 }
 
 export const progressOf = (lesson: Lesson | undefined): Progress =>
@@ -49,11 +51,11 @@ export function checkCurriculum(input: Input) {
       .parse(input.scenes)
       .map((scene) => [scene.id, scene]),
   )
-  const controlled = new Set(
+  const controlled = new Map(
     propertySchema
       .array()
       .parse(input.properties)
-      .map(({ property }) => property),
+      .map(({ property, control }) => [property, control]),
   )
   /** Experiments by id, with the selector their CSS has to start with. */
   const tried = new Map<string, string>()
@@ -67,7 +69,7 @@ export function checkCurriculum(input: Input) {
 
   for (const fact of facts)
     if (!moduleSlugs.has(fact.module)) fail(`${fact.id} is in unknown module "${fact.module}"`)
-  for (const property of controlled)
+  for (const property of controlled.keys())
     if (!factById.has(`property:${property}`)) fail(`there is a control for unknown "${property}"`)
   for (const one of experimentSchema.array().parse(input.experiments)) {
     const { id, title, property, scene, css, also } = one
@@ -77,6 +79,7 @@ export function checkCurriculum(input: Input) {
       if (!controlled.has(name)) fail(`the ${id} experiment has no control for ${name}`)
     for (const name of one.basics ?? [])
       if (!also.includes(name)) fail(`the ${id} experiment does not list ${name} in also`)
+    withValues(controlled.get(property)!, one.values)
     const target = sceneById.get(scene)?.target
     if (!target) fail(`the ${id} experiment uses unknown scene "${scene}"`)
     if (!isComplete(css) || (also.length > 0 && !css.startsWith(`${target} {`)))
@@ -114,13 +117,22 @@ export function checkCurriculum(input: Input) {
   for (const { id, instead } of input.notes)
     for (const one of [id, ...instead])
       if (!factById.has(one)) fail(`a note refers to unknown feature "${one}"`)
-  for (const [phrase, ids] of phrases)
-    for (const id of ids) if (!factById.has(id)) fail(`"${phrase}" refers to unknown "${id}"`)
+  for (const [phrase, ids] of input.phrases)
+    for (const id of ids)
+      if (!factById.has(id) && !paths.has(id.replace('lesson:', '/learn/')))
+        fail(`"${phrase}" refers to unknown "${id}"`)
   return owners
 }
 
 /** The lesson responsible for each feature that has one. */
-export const lessonByFact = checkCurriculum({ lessons, scenes, experiments, properties, notes })
+export const lessonByFact = checkCurriculum({
+  lessons,
+  scenes,
+  experiments,
+  properties,
+  notes,
+  phrases,
+})
 export const noteByFact = new Map(notes.map((note) => [note.id, note]))
 
 export const features: Feature[] = facts.map((fact) => {

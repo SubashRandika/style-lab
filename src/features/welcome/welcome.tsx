@@ -7,7 +7,9 @@ import { modes } from '@/content/modes'
 import { ModeSelect } from '@/features/shell/mode-select'
 import { usePreferences } from '@/stores/preferences'
 
-export function Welcome({ boxModel, flexbox }: { boxModel: string; flexbox: string }) {
+type Props = { boxModel: string; flexbox: string; grid: string }
+
+export function Welcome({ boxModel, flexbox, grid }: Props) {
   const mode = usePreferences((state) => state.mode)
   const done = () => usePreferences.setState({ welcomeSeen: true })
   return (
@@ -28,8 +30,8 @@ export function Welcome({ boxModel, flexbox }: { boxModel: string; flexbox: stri
       <div>
         <h2 className="mb-2 text-section font-semibold">Where do you want to start?</h2>
         <p className="mb-4 max-w-[52ch] text-fg-2">
-          Every element is a box, and Flexbox arranges boxes. Go straight to Flexbox if width,
-          padding and margin hold no surprises for you.
+          Every element is a box. Flexbox arranges boxes in one row or column, and Grid in rows and
+          columns together. Start with the boxes if width, padding or margin still surprise you.
         </p>
         <div className="flex flex-wrap gap-3">
           <ButtonLink variant="primary" href={boxModel} onClick={done}>
@@ -37,6 +39,9 @@ export function Welcome({ boxModel, flexbox }: { boxModel: string; flexbox: stri
           </ButtonLink>
           <ButtonLink href={flexbox} onClick={done}>
             Start with Flexbox
+          </ButtonLink>
+          <ButtonLink href={grid} onClick={done}>
+            Start with Grid
           </ButtonLink>
           <ButtonLink href="/" onClick={done}>
             Skip to the home page

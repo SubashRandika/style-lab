@@ -21,7 +21,14 @@ const condition = z.discriminatedUnion('type', [
   }),
   z.strictObject({
     type: z.literal('found'),
-    what: z.enum(['empty-percentage', 'other-shape', 'no-flex-parent', 'fits', 'one-line']),
+    what: z.enum([
+      'empty-percentage',
+      'other-shape',
+      'no-flex-parent',
+      'no-grid-parent',
+      'fits',
+      'one-line',
+    ]),
   }),
 ])
 
@@ -37,29 +44,43 @@ export const ruleSchema = z.strictObject({
 })
 
 const range = { min: number, max: number, step: number }
-const units = z
-  .array(
-    z.strictObject({
-      unit: z.enum(['px', '%', 'rem']),
-      ...range,
-      /** Where the slider starts when this unit is chosen. */
-      start: number,
-    }),
-  )
-  .min(1)
+const unitsFrom = <T extends [string, ...string[]]>(names: T) =>
+  z
+    .array(
+      z.strictObject({
+        unit: z.enum(names),
+        ...range,
+        /** Where the slider starts when this unit is chosen. */
+        start: number,
+      }),
+    )
+    .min(1)
+const units = unitsFrom(['px', '%', 'rem'])
+const options = z
+  .array(z.strictObject({ value: text, note: text, recommended: z.boolean().optional() }))
+  .min(2)
 
 export const controlSchema = z.discriminatedUnion('type', [
   z.strictObject({
     type: z.literal('choice'),
-    options: z
-      .array(z.strictObject({ value: text, note: text, recommended: z.boolean().optional() }))
-      .min(2),
+    options,
   }),
   z.strictObject({ type: z.literal('length'), units, keywords: z.array(text) }),
   z.strictObject({ type: z.literal('sides'), ...range }),
   /** A plain number, with the value the browser uses when it is not set. */
   z.strictObject({ type: z.literal('number'), ...range, initial: number }),
   z.strictObject({ type: z.literal('color') }),
+  /** The columns or rows of a grid: whole layouts to choose from, and each track on its own. */
+  z.strictObject({
+    type: z.literal('tracks'),
+    layouts: options.optional(),
+    units: unitsFrom(['px', '%', 'rem', 'fr']),
+    keywords: z.array(text),
+    /** What a new track starts with. */
+    added: text,
+  }),
+  /** The map of a grid's named areas. */
+  z.strictObject({ type: z.literal('areas'), layouts: options.optional() }),
 ])
 
 export const propertySchema = z.strictObject({
@@ -92,6 +113,8 @@ export const experimentSchema = z.strictObject({
   also: z.array(property),
   /** Those the experiment makes no sense without, so Explorer mode shows them as well. */
   basics: z.array(property).optional(),
+  /** Offered for the main property, in place of its usual values. */
+  values: options.optional(),
 })
 
 export type Rule = z.infer<typeof ruleSchema>

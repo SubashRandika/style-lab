@@ -87,6 +87,28 @@ First the container, then the items. All are Full, except the last one, which is
 
 Together they cover 17 of the 25 features of the module: all 16 stable ones, and `flex-line-count`, which only new versions of Chrome and Edge have. The other eight are the `box-*` properties of the first Flexbox from 2009. Each has a short note that says what to use instead.
 
+## The Grid lessons
+
+First the tracks, then the items. All are Full. Number 2 is the pattern the owner approved for the others.
+
+1. Grid containers and items
+2. Columns and rows
+3. The `fr` unit
+4. `repeat()` and `minmax()`
+5. `auto-fit` and `auto-fill`
+6. Tracks sized by their content
+7. Placing items by line
+8. Named lines
+9. Named areas
+10. Rows and columns the browser adds
+11. Automatic placement
+12. Aligning items in their cells
+13. Gaps, and aligning the whole grid
+14. The shorthands `grid-template` and `grid`
+15. `subgrid`
+
+Together they cover all 20 stable features of the module. `fit-tolerance`, the only other one, has a short note, because it belongs to a layout that only Safari has released.
+
 ## Writing a new lesson
 
 `src/content/lessons/box-sizing.ts` is the pattern the owner approved. Write the text, then a test for every claim in it, and only then list "tests" as done. `flex-grow.ts` is the pattern for a property of an item. Three rules came out of these modules:

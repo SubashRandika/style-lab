@@ -99,12 +99,16 @@ test('a module opens by keyboard and leads to its neighbours', async ({ page }) 
   await expect(page.getByRole('link', { name: 'grid-area', exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Open the CSS Grid module' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('CSS Grid')
-  await expect(page.getByText('No lessons yet.')).toBeVisible()
+  await expect(
+    page.getByRole('main').getByRole('link', { name: 'Columns and rows' }).first(),
+  ).toBeVisible()
   await page
     .getByRole('navigation', { name: 'Modules' })
     .getByRole('link', { name: 'Flexbox' })
     .click()
   await expect(page.getByRole('main').getByRole('link', { name: 'justify-content' })).toHaveCount(2)
+  await page.goto('/learn/multi-column')
+  await expect(page.getByText('No lessons yet.')).toBeVisible()
 })
 
 test('facts pages show facts, gaps and warnings', async ({ page }) => {
@@ -158,6 +162,8 @@ test('search tolerates typing mistakes and explains a failure to load', async ({
   await expect(page.getByRole('option').first()).toBeVisible()
   await page.keyboard.type('justfy')
   await expect(page.getByRole('option').first()).toContainText('justify-content')
-  await expect(page.getByRole('option').nth(1)).toContainText('no lesson yet')
+  await page.getByRole('combobox').or(page.getByRole('searchbox')).fill('text-algn')
+  await expect(page.getByRole('option').first()).toContainText('text-align')
+  await expect(page.getByRole('option').first()).toContainText('no lesson yet')
   errors = errors.filter((error) => !/search-index|ERR_FAILED/.test(error))
 })

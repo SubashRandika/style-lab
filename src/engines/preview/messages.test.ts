@@ -29,6 +29,7 @@ const good = {
   overridden: [],
   emptyPercentage: false,
   container: '0',
+  layout: 'flex',
   flex: {
     path: '0',
     rect: box.rect,
@@ -58,6 +59,35 @@ const good = {
       },
     ],
   },
+  grid: null,
+  targetGrid: {
+    path: '0',
+    rect: box.rect,
+    content: box.rect,
+    columns: {
+      way: 'right',
+      gap: null,
+      subgrid: false,
+      lead: 0,
+      explicit: 1,
+      names: [['a'], []],
+      tracks: [{ start: 0, size: 10 }],
+    },
+    rows: { way: 'down', gap: 0, subgrid: false, lead: 0, explicit: 0, names: [[]], tracks: [] },
+    areas: [{ name: 'a', columns: [0, 1], rows: [0, 1] }],
+    loose: false,
+    items: [
+      {
+        path: '0.0',
+        rect: box.rect,
+        margin: [0, 0, 0, 0],
+        columns: [0, 1],
+        rows: null,
+        auto: [true, false],
+        subgrid: false,
+      },
+    ],
+  },
   itemOf: null,
   around: null,
 }
@@ -83,6 +113,11 @@ test.each([
   ['too many elements', { ...good, elements: Array(201).fill(good.elements[0]) }],
   ['very long text', { ...good, removed: ['x'.repeat(10_001)] }],
   ['an unknown direction', { ...good, flex: { ...good.flex, main: 'sideways' } }],
+  ['an unknown layout', { ...good, layout: 'table' }],
+  [
+    'an area that ends nowhere',
+    { ...good, grid: { ...good.targetGrid, areas: [{ name: 'a', columns: [0], rows: [0, 1] }] } },
+  ],
   ['a container without an address', { ...good, itemOf: '<b>' }],
   ['an address with something else in it', { type: 'picked', path: '0"]' }],
 ])('a message with %s is ignored', (_, message) => {

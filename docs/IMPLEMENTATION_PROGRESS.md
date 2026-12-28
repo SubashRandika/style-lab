@@ -2,11 +2,9 @@
 
 Read this first when starting a new session.
 
-**Now:** Phase 6 (Flexbox) is finished on the branch `phase-6-flexbox`. The plan is at the end of `IMPLEMENTATION_ROADMAP.md`.
+**Now:** Phase 7 (Grid) is finished on the branch `phase-7-grid`. It completes the first usable version (MVP).
 
-**Waiting on the owner:** a review of Phase 6 and its pull request.
-
-**Next, after that review:** a plan for Phase 7 (Grid). Do not start it without approval.
+**Waiting for:** the owner's review of Phase 7, and the pull request from `phase-7-grid` into `main`. Phase 8 (Real-World Studio) needs a plan and approval first.
 
 | Phase                                  | Status              | Date       |
 | -------------------------------------- | ------------------- | ---------- |
@@ -16,13 +14,14 @@ Read this first when starting a new session.
 | 3 CSS registry and curriculum engine   | Approved, on `main` | 2026-12-27 |
 | 4 CSS experiment and preview engine    | Approved, on `main` | 2026-12-27 |
 | 5 Box model learning module            | Approved, on `main` | 2026-12-27 |
-| 6 Flexbox learning module              | Waiting for review  | 2026-12-27 |
-| 7 to 20                                | Not started         |            |
+| 6 Flexbox learning module              | Approved, on `main` | 2026-12-27 |
+| 7 Grid learning module                 | Finished, in review | 2026-12-28 |
+| 8 to 20                                | Not started         |            |
 
 ## Still open
 
 - **K-10:** ten properties were compared with their published specifications on 2026-12-27. 48 of 50 facts are the same. The other two list extra values from newer drafts, which the facts pages do not say yet.
-- `KNOWN_ISSUES.md` lists what is not solved. K-17 is the one that misses a target: 5% of changes take longer than 100 ms on a slow processor.
+- `KNOWN_ISSUES.md` lists what is not solved. K-17 and K-19 miss a target: on a slow processor 5% of changes take longer than 100 ms, and so does a Grid layout chosen while the track editor is open.
 
 ## Good to know
 
@@ -31,5 +30,6 @@ Read this first when starting a new session.
 - `npx playwright test workspace` runs everything, because the folder "My Workspace" matches. Use `workspace.spec`.
 - WebKit runs only in CI, so push the phase branch to test it. Its test profile has two image pixels for each CSS pixel.
 - Never merge into `main`. Push the finished branch and give the owner the pull request link (D-42).
-- Every claim in a lesson has a test in `tests/box-model.spec.ts` or `tests/flexbox.spec.ts`. The box sizing and `flex-grow` lessons are the patterns for new ones; `tests/lesson.ts` has the helpers.
+- Every claim in a lesson has a test in `tests/box-model.spec.ts`, `tests/flexbox.spec.ts` or `tests/grid.spec.ts`. The box sizing and `flex-grow` lessons are the patterns for new ones; `tests/lesson.ts` has the helpers.
+- Fonts differ between computers, and CI has wider ones. Check a lesson about the size of text with a wide font such as Verdana as well.
 - To compare the speed of two versions, build both and measure them in turn. The numbers of one run alone say little on this computer.

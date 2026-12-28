@@ -8,13 +8,20 @@ import {
 import type { Measured, Measurement } from '@/engines/preview/messages'
 import { findItem } from './flex'
 import { measureFlow } from './flow'
+import { freeSpace } from './grid'
 
 type Condition =
   | { type: 'computed'; property: string; is: 'one-of' | 'none-of'; values: string[] }
   | { type: 'measured'; what: 'free-space' | 'padding-and-border' | 'room'; atMost: number }
   | {
       type: 'found'
-      what: 'empty-percentage' | 'other-shape' | 'no-flex-parent' | 'fits' | 'one-line'
+      what:
+        | 'empty-percentage'
+        | 'other-shape'
+        | 'no-flex-parent'
+        | 'no-grid-parent'
+        | 'fits'
+        | 'one-line'
     }
 type Rule = {
   id: string
@@ -42,11 +49,14 @@ function otherShape({ computed, rect, content }: Measured) {
 
 const applies = (when: Condition, measurement: Measurement) => {
   const target = measurement.target!
+  const { targetGrid } = measurement
+  const inGrid = targetGrid?.items.some(({ path }) => path === target.path) ?? false
   if (when.type === 'found')
     return {
       'other-shape': () => otherShape(target),
       'empty-percentage': () => measurement.emptyPercentage,
-      'no-flex-parent': () => measurement.itemOf === null,
+      'no-flex-parent': () => measurement.itemOf === null && !inGrid,
+      'no-grid-parent': () => !inGrid && targetGrid?.path !== target.path,
       fits: () => (findItem(measurement.around, target.path)?.line.room ?? -1) >= 0,
       'one-line': () =>
         /flex/.test(target.computed.display ?? '') && target.computed['flex-wrap'] === 'nowrap',
@@ -58,6 +68,8 @@ const applies = (when: Condition, measurement: Measurement) => {
   if (when.type === 'measured' && when.what === 'padding-and-border')
     return Math.max(...target.padding, ...target.border) <= when.atMost
   if (when.type === 'measured') {
+    if (targetGrid?.path === target.path)
+      return (freeSpace(targetGrid, targetGrid.columns) ?? 1) <= when.atMost
     const flow = measureFlow(target)
     // Each line of a wrapping flex container has its own free space, and only the first is measured.
     if (!flow || (flow.lines > 1 && /flex/.test(target.computed.display ?? ''))) return false
@@ -97,7 +109,11 @@ export function invalidValue(property: string, value: string, known: string[]): 
     id: `invalid:${property}`,
     message:
       `This browser does not accept “${value}” for ${property}, so it ignores the declaration.` +
-      (close ? ` Did you mean ${close}?` : ' Check the spelling, the unit and the brackets.'),
+      (close
+        ? ` Did you mean ${close}?`
+        : property === 'grid-template-areas'
+          ? ' Every row needs the same number of names, and every area must be a rectangle.'
+          : ' Check the spelling, the unit and the brackets.'),
     fix: close ? { property, value: close } : undefined,
   }
 }

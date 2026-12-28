@@ -46,4 +46,9 @@ export const notes: Note[] = [
     instead: ['property:flex-direction', 'property:line-clamp'],
   },
   first('box-pack', 'justify-content', 'It shared out the free space along the line.'),
+  {
+    id: 'property:fit-tolerance',
+    text: 'Belongs to a new kind of grid that packs items of different heights closely together, called grid lanes or masonry. It says how much taller one column may be before the next item goes to another one. Hardly any browser has this layout yet, so use an ordinary grid.',
+    instead: ['property:grid-auto-flow', 'property:grid-template-columns'],
+  },
 ]

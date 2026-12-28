@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Phase 7: Grid, which completes the first usable version. Fifteen lessons, from containers and items to `subgrid`, with fourteen examples from real pages, and a short note for `fit-tolerance`. An X-Ray for grid containers that draws the tracks, line numbers, names, gaps and free space. Editors for columns and rows and for a map of named areas, neither of which needs dragging. A control for the width of the preview. The welcome page also offers Grid.
+- Fixed: the header and the main part of the app have a name, so a screen reader can tell them from those of the page in a preview.
 - Phase 6: Flexbox. Fifteen lessons, from containers and items to items that refuse to shrink, with twelve examples from real pages, and short notes for the eight properties of the first Flexbox. An X-Ray for flex containers that draws both axes, lines, gaps and free space and measures how much every item grew or shrank. The welcome page asks where to start. Changes appear faster.
 - Fixed: a control said that the browser uses 0 for `flex-grow` when the `flex` shorthand had set it.
 - Fixed: search now shows the best answer for a known question first.

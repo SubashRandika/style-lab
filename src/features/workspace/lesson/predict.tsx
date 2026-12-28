@@ -12,9 +12,15 @@ import { Section } from '../section'
 
 const changes = ['more', 'same', 'less'] as const
 const same = 'It stays the same'
+const COUNTED = ['columns', 'rows']
 const ANSWERS: Record<string, Record<Change, string>> = {
   width: { more: 'It gets wider', same, less: 'It gets narrower' },
   height: { more: 'It gets taller', same, less: 'It gets shorter' },
+}
+const number: Record<Change, string> = {
+  more: 'There are more',
+  same: 'As many as before',
+  less: 'There are fewer',
 }
 const OTHER: Record<Change, string> = { more: 'It gets larger', same, less: 'It gets smaller' }
 
@@ -36,7 +42,7 @@ const measure = (store: ExperimentStore, source: Source) =>
 export function Predict({ text, css, what, why }: NonNullable<Lesson['predict']>) {
   const { store, experiment, scene } = useBench()
   const [result, setResult] = useState<{ guess: Change } & ReturnType<typeof changeOf>>()
-  const answers = ANSWERS[what] ?? OTHER
+  const answers = COUNTED.includes(what) ? number : (ANSWERS[what] ?? OTHER)
 
   async function reveal(guess: Change) {
     // The question is about the experiment as it starts, whatever was changed in the meantime.
