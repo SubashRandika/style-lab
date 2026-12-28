@@ -103,6 +103,13 @@ test('complete messages are accepted', () => {
   })
 })
 
+test('places and scrolling are accepted from a page that is compared', () => {
+  const measured = { ...good, rects: [box.rect] }
+  expect(readFrameMessage(measured)).toBe(measured)
+  const scrolled = { type: 'scrolled', x: 0, y: 120 }
+  expect(readFrameMessage(scrolled)).toBe(scrolled)
+})
+
 test.each([
   ['nothing', null],
   ['text', 'measured'],
@@ -121,9 +128,11 @@ test.each([
     'an area that ends nowhere',
     { ...good, grid: { ...good.targetGrid, areas: [{ name: 'a', columns: [0], rows: [0, 1] }] } },
   ],
+  ['an element without a place', { ...good, rects: [{ x: 0, y: 0, width: 1 }] }],
   ['a rule without a count', { ...good, rules: [{ selector: '.a', within: '', own: true }] }],
   ['an unknown container', { ...good, inside: 'table' }],
   ['a container without an address', { ...good, itemOf: '<b>' }],
+  ['scrolling without a distance', { type: 'scrolled', x: 0, y: null }],
   ['an address with something else in it', { type: 'picked', path: '0"]' }],
 ])('a message with %s is ignored', (_, message) => {
   expect(readFrameMessage(message)).toBeUndefined()
