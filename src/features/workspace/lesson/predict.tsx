@@ -86,7 +86,7 @@ export function Predict({ text, css, what, why }: NonNullable<Lesson['predict']>
       </div>
       <p className="mt-3 text-fg-2">
         You can turn these questions off in{' '}
-        <Link href="/settings" className="text-accent underline underline-offset-4">
+        <Link href="/settings" className="text-fg underline underline-offset-4">
           Settings
         </Link>
         .

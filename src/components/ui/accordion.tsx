@@ -40,7 +40,7 @@ export function Accordion({ items, defaultOpen, multiple = true }: Props) {
             </Button>
           </Heading>
           <DisclosurePanel>
-            <div className="max-w-[70ch] pb-3 pl-7 pr-1 text-fg-2">{item.content}</div>
+            <div className="max-w-text pb-3 pl-7 pr-1 text-fg-2">{item.content}</div>
           </DisclosurePanel>
         </Disclosure>
       ))}

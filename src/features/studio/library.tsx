@@ -134,27 +134,28 @@ function Item({ path, title, summary, pages }: Card) {
   return (
     <li className="group relative flex flex-col gap-3">
       {/* The page itself, small. Inert, so that nobody ends up inside it. */}
-      <div
-        inert
-        className={`flex divide-x divide-line overflow-hidden rounded-panel border border-line group-hover:border-fg-2 ${pages.length > 1 ? 'aspect-[2/1]' : 'aspect-[8/5]'}`}
-      >
-        {pages.map((page) => (
-          <div key={page} className="flex-1 overflow-hidden">
-            <iframe
-              title=""
-              sandbox=""
-              loading="lazy"
-              srcDoc={page}
-              className={`origin-top-left ${pages.length > 1 ? 'size-[222.3%] scale-45' : 'size-[166.7%] scale-60'}`}
-            />
-          </div>
-        ))}
+      <div inert className="rounded-panel bg-mat p-4 group-hover:bg-mat/85">
+        <div
+          className={`paper flex divide-x divide-line overflow-hidden ${pages.length > 1 ? 'aspect-[2/1]' : 'aspect-[8/5]'}`}
+        >
+          {pages.map((page) => (
+            <div key={page} className="flex-1 overflow-hidden">
+              <iframe
+                title=""
+                sandbox=""
+                loading="lazy"
+                srcDoc={page}
+                className={`origin-top-left ${pages.length > 1 ? 'size-[222.3%] scale-45' : 'size-[166.7%] scale-60'}`}
+              />
+            </div>
+          ))}
+        </div>
       </div>
       <div>
         <h3 className="font-medium">
           <Link
             href={path}
-            className="text-accent underline underline-offset-4 after:absolute after:inset-0"
+            className="text-fg underline underline-offset-4 after:absolute after:inset-0"
           >
             {title}
           </Link>

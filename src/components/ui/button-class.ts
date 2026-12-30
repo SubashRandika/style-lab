@@ -8,11 +8,13 @@ const variants: Record<ButtonVariant, string> = {
 }
 
 /** Exported so the design-system page can show each state without waiting for a pointer. */
-export const buttonClass = (variant: ButtonVariant, shape: 'text' | 'icon' = 'text') =>
+export const buttonClass = (variant: ButtonVariant, shape: 'text' | 'icon' | 'large' = 'text') =>
   [
     'inline-flex min-h-8 cursor-pointer items-center justify-center gap-2 rounded-control border transition-colors',
     'pointer-coarse:min-h-11 unavailable:cursor-not-allowed unavailable:opacity-50',
-    shape === 'icon' ? 'min-w-8 pointer-coarse:min-w-11' : 'px-3',
+    { icon: 'min-w-8 pointer-coarse:min-w-11', text: 'px-3', large: 'min-h-12 px-5 text-lesson' }[
+      shape
+    ],
     variants[variant],
   ].join(' ')
 

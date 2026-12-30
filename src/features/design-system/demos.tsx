@@ -15,6 +15,8 @@ import { Slider } from '@/components/ui/slider'
 import { SplitPanels } from '@/components/ui/split-panels'
 import { Switch } from '@/components/ui/switch'
 import { Tabs } from '@/components/ui/tabs'
+import { hasPicture, Picture, type Layout } from '@/components/ui/picture'
+import { ValueTiles } from '@/components/ui/value-tiles'
 import { Highlighted } from '@/features/workspace/highlighted'
 
 const variants: { variant: ButtonVariant; label: string }[] = [
@@ -193,6 +195,123 @@ export function SegmentedDemo() {
         onChange={() => {}}
         isDisabled
       />
+    </div>
+  )
+}
+
+const tiles: { property: string; layout: Layout; options: { value: string; note?: string }[] }[] = [
+  {
+    property: 'align-items',
+    layout: 'flex',
+    options: [
+      { value: 'stretch', note: 'As tall as the line.' },
+      { value: 'flex-start', note: 'At the start of the line.' },
+      { value: 'center', note: 'In the middle.' },
+      { value: 'flex-end', note: 'At the end of the line.' },
+    ],
+  },
+  {
+    property: 'justify-content',
+    layout: 'flex',
+    options: [
+      { value: 'flex-start', note: 'All the free space goes after the last item.' },
+      { value: 'center', note: 'Half goes before the first item, half after the last.' },
+      { value: 'flex-end', note: 'All the free space goes before the first item.' },
+      { value: 'space-between', note: 'Shared equally between items.' },
+      { value: 'space-around', note: 'The same amount on both sides of each item.' },
+      { value: 'space-evenly', note: 'The same amount everywhere.' },
+    ],
+  },
+  ...[
+    { property: 'flex-direction', values: ['row', 'row-reverse', 'column', 'column-reverse'] },
+    { property: 'flex-wrap', values: ['nowrap', 'wrap', 'wrap-reverse'] },
+    { property: 'align-content', values: ['flex-start', 'center', 'space-between', 'stretch'] },
+    { property: 'align-self', values: ['auto', 'flex-start', 'center', 'flex-end'] },
+  ].map(({ property, values }) => ({
+    property,
+    layout: 'flex' as const,
+    options: values.map((value) => ({ value })),
+  })),
+  ...[
+    { property: 'justify-items', values: ['stretch', 'start', 'center', 'end'] },
+    { property: 'place-items', values: ['stretch', 'start', 'center', 'end'] },
+    { property: 'grid-auto-flow', values: ['row', 'column'] },
+    { property: 'justify-content', values: ['stretch', 'start', 'space-between'] },
+  ].map(({ property, values }) => ({
+    property,
+    layout: 'grid' as const,
+    options: values.map((value) => ({ value })),
+  })),
+  {
+    property: 'box-sizing',
+    layout: 'flex',
+    options: [
+      { value: 'content-box', note: 'The width is only the content.' },
+      { value: 'border-box', note: 'The width includes padding and border.' },
+    ],
+  },
+]
+
+function TileGroup({ property, layout, options }: (typeof tiles)[number]) {
+  const [value, setValue] = useState(options[0]!.value)
+  return (
+    <div>
+      <p className="mb-2 font-mono">
+        {property}
+        {layout === 'grid' && ', in a grid'}
+      </p>
+      <ValueTiles
+        label={layout === 'grid' ? `${property}, in a grid` : property}
+        options={options}
+        value={value}
+        onChange={setValue}
+        picture={
+          hasPicture(property)
+            ? (one) => <Picture property={property} value={one} layout={layout} />
+            : undefined
+        }
+      />
+    </div>
+  )
+}
+
+export function TilesDemo() {
+  return (
+    <div className="flex flex-col gap-6">
+      {tiles.map((one) => (
+        <TileGroup key={one.property + one.layout} {...one} />
+      ))}
+    </div>
+  )
+}
+
+/** The same controls with the colours of the mat, and a panel that gets the usual ones back. */
+export function MatDemo() {
+  return (
+    <div className="mat flex flex-col gap-5 rounded-panel p-5">
+      <p>
+        Text on the mat, with{' '}
+        <a href="#on-the-mat" className="underline underline-offset-4">
+          a link
+        </a>
+        .
+      </p>
+      <ButtonDemo />
+      <IconButtonDemo />
+      <SegmentedDemo />
+      <SwitchDemo />
+      <SelectDemo />
+      <div className="panel flex flex-col gap-5 rounded-panel p-5">
+        <p>
+          A panel on the mat, with a measured value of{' '}
+          <span className="font-mono text-measure">284.9px</span>.
+        </p>
+        <ButtonDemo />
+        <SwitchDemo />
+      </div>
+      <div className="paper grid min-h-20 place-items-center bg-fg text-mat">
+        Paper, where a preview is
+      </div>
     </div>
   )
 }

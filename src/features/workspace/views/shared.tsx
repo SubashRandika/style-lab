@@ -49,7 +49,7 @@ export function Pick({ path }: { path: string | null }) {
       onPointerLeave={() => hover(null)}
       onFocus={() => hover(path)}
       onBlur={() => hover(null)}
-      className="inline-block min-h-6 cursor-pointer rounded-control text-left font-mono text-accent underline underline-offset-4 wrap-anywhere"
+      className="inline-block min-h-6 cursor-pointer rounded-control text-left font-mono text-fg underline underline-offset-4 wrap-anywhere"
     >
       <Name path={path} />
     </button>

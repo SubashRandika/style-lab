@@ -52,9 +52,14 @@ const habits = [
   ],
 ] as const
 
-const Piece = ({ code, label }: { code: string; label: string }) => (
+/** The value is yellow, like everywhere else: it is the part you change. */
+const Piece = ({ code, label, value }: { code: string; label: string; value?: boolean }) => (
   <span className="flex flex-col">
-    <code className="text-title">{code}</code>
+    <code
+      className={`mb-1 self-start text-section font-medium sm:text-title sm:leading-tight ${value ? 'rounded-control bg-accent px-1 text-on-accent' : ''}`}
+    >
+      {code}
+    </code>
     <span className="border-t border-control pt-1 pr-2 text-fg-2">{label}</span>
   </span>
 )
@@ -66,14 +71,14 @@ const Heading = ({ children }: { children: string }) => (
 export default function PrimerPage() {
   return (
     <Page title={title} summary={summary}>
-      <div className="flex flex-col gap-4 rounded-float border border-line bg-surface-1 p-4 sm:p-5">
+      <div className="flex flex-col gap-4 rounded-panel bg-surface-2 p-4 sm:p-6">
         <p className="flex gap-3">
           <Piece code=".note" label="selector" />
           <Piece code="{" label="opening brace" />
         </p>
         <p className="flex gap-2 pl-4 sm:gap-3 sm:pl-10">
           <Piece code="padding:" label="property" />
-          <Piece code="16px" label="value" />
+          <Piece code="16px" label="value" value />
           <Piece code=";" label="semicolon" />
         </p>
         <p className="flex">
@@ -89,17 +94,17 @@ export default function PrimerPage() {
             <dt className="font-medium">
               {name} <code className="ml-1 font-normal">{code}</code>
             </dt>
-            <dd className="max-w-[70ch] text-fg-2">{text}</dd>
+            <dd className="max-w-text text-fg-2">{text}</dd>
           </div>
         ))}
       </dl>
-      <p className="mt-2 max-w-[70ch]">
+      <p className="mt-2 max-w-text">
         A property together with its value is called a declaration. A rule can hold as many as you
         like, one below the other.
       </p>
 
       <Heading>What this rule does</Heading>
-      <p className="mb-4 max-w-[70ch]">
+      <p className="mb-4 max-w-text">
         The HTML says what is on the page: <code>{'<p class="note">Closed on Mondays</p>'}</code>.
         The rule only changes how it looks.
       </p>
@@ -138,7 +143,7 @@ export default function PrimerPage() {
             className="grid gap-x-6 border-t border-line py-3 sm:grid-cols-[11rem_1fr]"
           >
             <dt className="font-medium">{name}</dt>
-            <dd className="max-w-[70ch] text-fg-2">{text}</dd>
+            <dd className="max-w-text text-fg-2">{text}</dd>
           </div>
         ))}
       </dl>

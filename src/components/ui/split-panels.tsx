@@ -127,7 +127,7 @@ export function SplitPanels({
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
         onKeyDown={onKeyDown}
-        className={`relative touch-none bg-line transition-colors before:absolute hover:bg-accent focus-visible:bg-accent max-md:hidden ${right ? 'cursor-col-resize before:inset-y-0 before:-inset-x-1' : 'cursor-row-resize before:inset-x-0 before:-inset-y-1'}`}
+        className={`relative touch-none bg-line transition-colors before:absolute hover:bg-fg focus-visible:bg-fg max-md:hidden ${right ? 'cursor-col-resize before:inset-y-0 before:-inset-x-1' : 'cursor-row-resize before:inset-x-0 before:-inset-y-1'}`}
       />
       <section
         aria-label={title}

@@ -496,19 +496,16 @@ for (const colorScheme of ['light', 'dark'] as const)
     }) => {
       test.setTimeout(120_000)
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
-      const check = async (what: string) => {
+      const found = async () => {
         const { violations } = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
           // The code of the learner is checked where it is written.
           .exclude('iframe')
           .analyze()
-        expect
-          .soft(
-            violations.map(({ id, nodes }) => `${id}: ${nodes[0]!.html}`),
-            what,
-          )
-          .toEqual([])
+        return violations.map(({ id, nodes }) => `${id}: ${nodes[0]!.html}`)
       }
+      // Again when it finds something: a button that is replaced during the check has no name (K-33).
+      const check = (what: string) => expect.soft.poll(found, { message: what }).toEqual([])
       for (const { id } of examples) {
         await example(page, id, mode)
         await expect(xray(page)).toBeVisible()

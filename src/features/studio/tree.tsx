@@ -41,7 +41,7 @@ const Row = memo(function Row({ element, isSelected }: RowProps) {
       onPointerEnter={() => hover(path)}
       onPointerLeave={() => hover(null)}
       style={{ paddingLeft: `${levelOf(path) * 0.75}rem` }}
-      className="relative flex min-h-7 cursor-pointer items-center gap-2 whitespace-nowrap pr-3 -outline-offset-2 hover:bg-surface-2 has-checked:bg-surface-2 has-checked:shadow-[inset_2px_0_var(--accent)] has-focus-visible:outline-2 has-focus-visible:outline-accent pointer-coarse:min-h-11"
+      className="relative flex min-h-7 cursor-pointer items-center gap-2 whitespace-nowrap pr-3 -outline-offset-2 hover:bg-surface-2 has-checked:bg-surface-2 has-checked:shadow-[inset_4px_0_var(--fg)] has-focus-visible:outline-3 has-focus-visible:outline-fg pointer-coarse:min-h-11"
     >
       <input
         type="radio"

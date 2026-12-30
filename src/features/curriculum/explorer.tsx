@@ -120,7 +120,7 @@ export function ExplorerView({ features, modules, filters }: Props & { filters: 
             className="group border-t border-line"
           >
             <summary className="flex min-h-12 cursor-pointer flex-wrap items-center gap-x-4 px-1 -outline-offset-2 hover:bg-surface-2">
-              <h2 className="font-medium">{module.title}</h2>
+              <h3 className="font-medium">{module.title}</h3>
               <span className="text-fg-2">
                 {count(list.length, 'feature')},{' '}
                 {lessons ? count(lessons, 'lesson') : 'no lessons yet'}
@@ -131,7 +131,7 @@ export function ExplorerView({ features, modules, filters }: Props & { filters: 
                 {module.summary}{' '}
                 <Link
                   href={`/learn/${module.slug}`}
-                  className="text-accent underline underline-offset-4"
+                  className="text-fg underline underline-offset-4"
                 >
                   Open the {module.title} module
                 </Link>

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { factById, facts } from '@/registry'
 import { factSchema } from '@/registry/schema'
-import { checkCurriculum, features, progressOf } from './curriculum'
+import { checkCurriculum, features, modulesByLessons, progressOf } from './curriculum'
 import { experiments } from './experiments'
 import { properties } from './experiments/properties'
 import { lessons, type Lesson } from './lessons'
@@ -112,6 +112,16 @@ test('every feature of a finished module has a complete lesson or a note', () =>
   )
   expect(left).toEqual([])
   expect(notes).toHaveLength(18)
+})
+
+test('modules with lessons come first, with how many they have', () => {
+  const { ready, later } = modulesByLessons()
+  expect(ready.map(({ module, count }) => [module.slug, count])).toEqual([
+    ['box-model', 13],
+    ['flexbox', 15],
+    ['grid', 15],
+  ])
+  expect(later).toHaveLength(21)
 })
 
 test('a phrase about nothing is refused', () => {

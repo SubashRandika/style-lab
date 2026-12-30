@@ -23,7 +23,7 @@ export function FeatureList({ features }: { features: Feature[] }) {
           <Link
             href={feature.path}
             prefetch={false}
-            className={`flex min-h-8 items-center justify-self-start wrap-anywhere text-accent underline underline-offset-4 pointer-coarse:min-h-11 ${nameFont(feature.name)}`}
+            className={`flex min-h-8 items-center justify-self-start wrap-anywhere text-fg underline underline-offset-4 pointer-coarse:min-h-11 ${nameFont(feature.name)}`}
           >
             {feature.name}
           </Link>

@@ -5,8 +5,8 @@ const theme = (page: Page) =>
   page.evaluate(() => document.documentElement.dataset.theme ?? 'system')
 const background = (page: Page) =>
   page.evaluate(() => getComputedStyle(document.body).backgroundColor)
-const LIGHT = 'rgb(238, 241, 246)'
-const DARK = 'rgb(12, 17, 27)'
+const LIGHT = 'rgb(255, 255, 255)'
+const DARK = 'rgb(19, 32, 27)'
 
 let errors: string[] = []
 test.beforeEach(async ({ page }) => {

@@ -48,7 +48,7 @@ export function AboutExample({ answer, tries, related }: About) {
               key={path}
               href={path}
               prefetch={false}
-              className={`${code ? 'font-mono' : ''} inline-block py-0.5 text-accent underline underline-offset-4`}
+              className={`${code ? 'font-mono' : ''} inline-block py-0.5 text-fg underline underline-offset-4`}
             >
               {name}
             </Link>

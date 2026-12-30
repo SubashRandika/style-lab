@@ -1,20 +1,28 @@
 import type { ReactNode } from 'react'
 
-/** A reading page: title, one-line summary and content. */
+/** A reading page: its title and one-line summary on a strip of the mat, then the content. */
 export function Page({
+  above,
   title,
   summary,
   children,
 }: {
-  title: string
-  summary: string
+  /** What stands above the title, such as the logo on a page without a header. */
+  above?: ReactNode
+  title: ReactNode
+  summary: ReactNode
   children?: ReactNode
 }) {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-      <h1 className="mb-2 text-title font-semibold">{title}</h1>
-      <p className="mb-8 max-w-[70ch] text-lesson text-fg-2">{summary}</p>
-      {children}
-    </div>
+    <>
+      <div className="mat">
+        <div className="mx-auto max-w-5xl px-4 pt-7 pb-9 sm:px-6">
+          {above}
+          <h1 className="mb-2 text-title font-bold wrap-anywhere">{title}</h1>
+          <p className="max-w-text text-lesson">{summary}</p>
+        </div>
+      </div>
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">{children}</div>
+    </>
   )
 }

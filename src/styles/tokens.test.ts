@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { expect, test } from 'vitest'
 
 const css = readFileSync('src/styles/tokens.css', 'utf8')
@@ -21,8 +22,8 @@ function contrast(a: string, b: string) {
   return (high + 0.05) / (low + 0.05)
 }
 
-const surfaces = ['bg', 'surface-1', 'surface-2', 'bench']
-const text = ['fg', 'fg-2', 'accent', 'measure', 'success', 'warning', 'error']
+const surfaces = ['bg', 'surface-1', 'surface-2']
+const text = ['fg', 'fg-2', 'measure', 'success', 'warning', 'error']
 const code = ['code-name', 'code-property', 'code-value', 'code-string']
 const layers = [
   'box-margin',
@@ -41,6 +42,7 @@ const pairs = surfaces.flatMap((on) => [
 for (const on of ['accent', 'accent-hover', 'accent-pressed']) {
   pairs.push({ name: 'on-accent', on, min: 4.5 })
 }
+pairs.push({ name: 'on-mat', on: 'mat', min: 4.5 }, { name: 'accent', on: 'mat', min: 3 })
 
 test.each(pairs)('$name on $on is at least $min:1 in both themes', ({ name, on, min }) => {
   for (const theme of ['light', 'dark'] as const) {
@@ -50,6 +52,19 @@ test.each(pairs)('$name on $on is at least $min:1 in both themes', ({ name, on, 
 
 test('the X-Ray in the preview uses the light layer colours, because example pages are light', () => {
   const bridge = readFileSync('src/engines/preview/bridge.js', 'utf8')
-  for (const name of [...layers, 'accent', 'fg'])
-    expect(bridge).toContain(`'${tokens[name]!.light}'`)
+  for (const name of [...layers, 'fg']) expect(bridge).toContain(`'${tokens[name]!.light}'`)
+})
+
+test('yellow is only a fill, because lines and text in it cannot be read on white', () => {
+  const files = readdirSync('src', { recursive: true, encoding: 'utf8' })
+  const offenders = files
+    .filter((file) => /\.(tsx|ts|css)$/.test(file) && !file.includes('.test.'))
+    .flatMap((file) =>
+      [
+        ...readFileSync(join('src', file), 'utf8').matchAll(
+          /(?:text|border|outline|ring|decoration|stroke)-accent\b|(?:solid|dashed|shadow-\[[^\]]*)[ _(]*var\(--accent\)/g,
+        ),
+      ].map(([found]) => `${file}: ${found}`),
+    )
+  expect(offenders).toEqual([])
 })

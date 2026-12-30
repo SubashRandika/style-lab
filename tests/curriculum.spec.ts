@@ -60,6 +60,7 @@ test('fast typing in the filter loses nothing, and other links reset it', async 
   await expect(field).toHaveValue('scroll-margin-block')
   await expect(page).toHaveURL('/learn?q=scroll-margin-block')
   await expect(total(page)).toHaveText('3 features')
+  await page.getByRole('button', { name: 'Open curriculum' }).click()
   await page.getByRole('link', { name: 'All CSS features' }).click()
   await expect(total(page)).toHaveText('936 features')
   await expect(field).toHaveValue('')
@@ -109,6 +110,34 @@ test('a module opens by keyboard and leads to its neighbours', async ({ page }) 
   await expect(page.getByRole('main').getByRole('link', { name: 'justify-content' })).toHaveCount(2)
   await page.goto('/learn/multi-column')
   await expect(page.getByText('No lessons yet.')).toBeVisible()
+})
+
+test('what can be used now comes first', async ({ page }) => {
+  await page.goto('/learn')
+  const ready = page.getByRole('region', { name: 'Ready to learn' })
+  await expect(ready.getByRole('listitem')).toHaveCount(3)
+  await expect(ready.getByRole('listitem').first()).toContainText('13 lessons')
+  await ready.getByRole('link', { name: 'Flexbox' }).click()
+  await expect(page).toHaveURL('/learn/flexbox')
+  // The number of a lesson is its place in the topic.
+  const lessons = page.getByRole('region', { name: 'Lessons' }).getByRole('listitem')
+  await expect(lessons).toHaveCount(15)
+  await expect(lessons.nth(2)).toContainText('3')
+  await expect(lessons.nth(2)).toContainText('justify-content')
+
+  const headings = (path: string) =>
+    page.goto(path).then(() => page.getByRole('main').getByRole('heading', { level: 2 }))
+  await expect(await headings('/lab')).toHaveText([
+    'Saved experiments',
+    'Property Lab',
+    'What is coming',
+  ])
+  await expect(await headings('/studios')).toHaveText([
+    'Real-World Studio',
+    'CSS X-Ray',
+    'Comparison Arena',
+    'What is coming',
+  ])
 })
 
 test('facts pages show facts, gaps and warnings', async ({ page }) => {

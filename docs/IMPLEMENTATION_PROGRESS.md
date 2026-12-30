@@ -2,9 +2,13 @@
 
 Read this first when starting a new session.
 
-**Now:** Phase 10 (CSS X-Ray Advanced) is finished on the branch `phase-10-xray`. Everything before it is on `main`.
+**Now:** the redesign, a phase of its own before Phase 11. Phases 0 to 10 are approved and on `main`. Stage 1 (look, header, home and reading pages) is finished on the branch `redesign-1-look` and waits for the owner's review and merge.
 
-**Waiting for:** the owner's review of Phase 10, the pull request into `main`, and approval of a plan for Phase 11 (Responsive Universe).
+**Next:** when the owner approves stage 1, start stage 2 (lessons and Lab, Tasks 7 to 13) on a new branch `redesign-2-lessons`. Stage 3 needs its own approval as well. Phase 11 waits until the redesign is finished, and has no plan yet.
+
+- Design: `docs/superpowers/specs/2026-12-30-redesign-design.md`. Plan with every task: `docs/superpowers/plans/2026-12-30-redesign.md`. The draft to compare with: `docs/wireframes/redesign/mat-with-steps.html?look=green`.
+- Phase 10 is built in the folder `../style-lab-phase10` beside this one, to compare speed. Task 16 removes it with `git worktree remove`.
+- The button "Open curriculum" gets a second entrance, `OpenCurriculum`, in Task 10: the line "Flexbox, lesson 3 of 15".
 
 | Phase                                  | Status              | Date       |
 | -------------------------------------- | ------------------- | ---------- |
@@ -18,18 +22,28 @@ Read this first when starting a new session.
 | 7 Grid learning module                 | Approved, on `main` | 2026-12-28 |
 | 8 Real-World Studio                    | Approved, on `main` | 2026-12-28 |
 | 9 Comparison Arena                     | Approved, on `main` | 2026-12-28 |
-| 10 CSS X-Ray Advanced                  | Waiting for review  | 2026-12-28 |
+| 10 CSS X-Ray Advanced                  | Approved, on `main` | 2026-12-28 |
+| R Redesign, stage 1 of 3               | Waiting for review  | 2026-12-30 |
 | 11 to 20                               | Not started         |            |
+
+## Before the plan for Phase 11
+
+- Read sections 6.5 and "PHASE 11" of `MASTER_BRIEF.md`, and P11-AC01 to P11-AC05 in `ACCEPTANCE_CRITERIA.md`. The page is planned at `/responsive`.
+- Already there: a slider and an exact number for the width of the preview (D-55), and the Responsive view of the X-Ray, which shows the conditions that apply and the containers. Device presets were left for this phase.
+- K-04: `color-scheme` on the frame cannot simulate dark mode in Chromium. The idea so far is to rewrite the media queries in the preview.
+- K-23: container queries have no control yet.
+- Room that is left, in KB gzip: a component or example page 252.5 of 260, the first preview script 13.6 of 20, the second 9.9 of 12. New tools have to load separately. A limit is not raised without asking the owner.
 
 ## Still open
 
 - **K-10:** ten properties were compared with their published specifications on 2026-12-27. 48 of 50 facts are the same. The other two list extra values from newer drafts, which the facts pages do not say yet.
-- `KNOWN_ISSUES.md` lists what is not solved. K-17 and K-19 miss a target: on a slow processor 5% of changes take longer than 100 ms, and so does about half of the Grid layouts chosen while the track editor is open.
+- `KNOWN_ISSUES.md` lists what is not solved. K-17 and K-19 miss a target: on a slow processor 5% of changes take longer than 100 ms, and so does about half of the Grid layouts chosen while the track editor is open. K-25 is the same for the Studio and the Arena. All three are planned for Phase 18.
+- Nothing has been checked with a real screen reader in Phase 10.
 
 ## Good to know
 
-- Ports 3000, 3001 and 3100 belong to the owner's own programs. Browser tests use 3217. Use 3218 for manual runs.
-- Run browser tests on their own. On a busy computer some of them run out of time.
+- Ports 3000, 3001, 3100 and 3101 belong to the owner's own programs. Browser tests use 3217. Use 3218 for manual runs.
+- Run browser tests on their own. On a busy computer some of them run out of time. Repeat what failed, also with `--repeat-each` under load, before calling it load: in Phase 10 one of 19 such failures was a real fault.
 - `npx playwright test workspace` runs everything, because the folder "My Workspace" matches. Use `workspace.spec`.
 - WebKit runs only in CI, so push the phase branch to test it. Its test profile has two image pixels for each CSS pixel.
 - Never merge into `main`. Push the finished branch and give the owner the pull request link (D-42).
@@ -39,4 +53,4 @@ Read this first when starting a new session.
 - A new example for the X-Ray gallery goes into a file in `src/content/examples`. The build checks its data. Its answer and its steps make claims, so give it a test in `tests/xray-views.spec.ts`; a test fails until it has one.
 - The scripts for the preview are built into the app. After a change in `bridge.js` or `lens.js`, build again before running a browser test.
 - Fonts differ between computers, and CI has wider ones. Check a lesson about the size of text with a wide font such as Verdana as well.
-- To compare the speed of two versions, build both and measure them in turn. The numbers of one run alone say little on this computer.
+- To compare the speed of two versions, build both, open both, and let single clicks take turns. Also measure one version against itself, to see how much is noise. The numbers of one run alone say little on this computer.

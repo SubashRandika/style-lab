@@ -378,6 +378,8 @@ test('work on a component is compared with the original, and stays the same work
   await expect.poll(() => style(page, 'B', '.price', 'font-size')).toBe(before)
   await undo(page).click()
   await page.getByRole('link', { name: 'Back to Pricing table' }).click()
+  // The Arena shows “Size on screen” too, so only the title says that the page has changed.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pricing table')
   await expect(page.getByText('Size on screen')).toBeAttached()
   await expect
     .poll(() =>
@@ -529,6 +531,7 @@ test('everything works with the keyboard alone', async ({ page }) => {
 
 test('search and lessons lead to the comparisons', async ({ page }) => {
   await page.goto('/')
+  await page.waitForLoadState('networkidle')
   await page.keyboard.press('Control+k')
   await page.getByRole('combobox').or(page.getByRole('searchbox')).first().fill('flexbox vs grid')
   await expect(page.getByRole('option').first()).toContainText('Flexbox or Grid')

@@ -7,11 +7,13 @@ import { Accordion } from './accordion'
 import { Button } from './button'
 import { IconButton } from './icon-button'
 import { NumberField, TextField } from './field'
+import { hasPicture, Picture } from './picture'
 import { SegmentedControl } from './segmented-control'
 import { Select } from './select'
 import { Slider } from './slider'
 import { Switch } from './switch'
 import { Tabs } from './tabs'
+import { ValueTiles } from './value-tiles'
 
 test('Button works by keyboard and ignores presses when disabled', async () => {
   const onPress = vi.fn()
@@ -141,4 +143,93 @@ test('Accordion exposes and toggles its expanded state', async () => {
   await userEvent.tab()
   await userEvent.keyboard('{Enter}')
   expect(trigger.getAttribute('aria-expanded')).toBe('true')
+})
+
+const notes = { start: 'At the front', center: 'In the middle', end: 'At the back' }
+const tiles = Object.entries(notes).map(([value, note]) => ({ value, note }))
+
+function Align({ options = tiles, first = 'start' }) {
+  const [value, setValue] = useState<string | undefined>(first)
+  return <ValueTiles label="align-items" options={options} value={value} onChange={setValue} />
+}
+
+test('ValueTiles are radio buttons that arrow keys move through', async () => {
+  render(<Align />)
+  expect(screen.getByRole('radiogroup', { name: 'align-items' })).toBeTruthy()
+  await userEvent.tab()
+  await userEvent.keyboard('{ArrowRight}')
+  expect(screen.getByRole('radio', { name: /center/ }).matches(':checked')).toBe(true)
+})
+
+test('up to four ValueTiles each show their note', () => {
+  render(<Align />)
+  for (const note of Object.values(notes))
+    expect(screen.getByText(note).closest('.sr-only')).toBeNull()
+})
+
+test('with more ValueTiles only the chosen note shows, but every tile is still named by its own', async () => {
+  const more = [
+    ...tiles,
+    { value: 'stretch', note: 'As tall as all' },
+    { value: 'baseline', note: 'By text' },
+  ]
+  render(<Align options={more} />)
+  const visible = () =>
+    more.filter(({ note }) => screen.getAllByText(note).some((one) => !one.closest('.sr-only')))
+  expect(visible().map(({ value }) => value)).toEqual(['start'])
+  for (const { value, note } of more)
+    expect(screen.getByRole('radio', { name: `${value} ${note}` })).toBeTruthy()
+  await userEvent.click(screen.getByRole('radio', { name: /baseline/ }))
+  expect(visible().map(({ value }) => value)).toEqual(['baseline'])
+})
+
+test('a value that no tile has leaves all of them open', () => {
+  render(<Align first="calc(1px)" />)
+  expect(screen.getAllByRole('radio').some((one) => one.matches(':checked'))).toBe(false)
+})
+
+test('a Picture is laid out by the value it stands for, and as a grid where that matters', () => {
+  const { container, rerender } = render(
+    <Picture property="justify-content" value="center" layout="flex" />,
+  )
+  const box = () => container.firstElementChild as HTMLElement
+  expect(box().style.justifyContent).toBe('center')
+  expect(box().style.display).toBe('flex')
+  expect(box().getAttribute('aria-hidden')).toBe('true')
+  rerender(<Picture property="justify-content" value="stretch" layout="grid" />)
+  expect(box().style.display).toBe('grid')
+  rerender(<Picture property="align-self" value="end" layout="flex" />)
+  expect([...box().children].map((bar) => (bar as HTMLElement).style.alignSelf)).toEqual([
+    '',
+    'end',
+    '',
+  ])
+  expect(hasPicture('flex-wrap')).toBe(true)
+  expect(hasPicture('box-sizing')).toBe(false)
+})
+
+test('Tabs can be opened from outside, and keep what was typed in a kept tab', async () => {
+  function Steps() {
+    const [at, setAt] = useState('try')
+    return (
+      <>
+        <button onClick={() => setAt('why')}>Next</button>
+        <Tabs
+          label="Steps"
+          selected={at}
+          onSelect={setAt}
+          tabs={[
+            { id: 'try', title: 'Try', content: <input aria-label="Answer" />, keep: true },
+            { id: 'why', title: 'Why', content: 'Because' },
+          ]}
+        />
+      </>
+    )
+  }
+  render(<Steps />)
+  await userEvent.type(screen.getByRole('textbox', { name: 'Answer' }), 'wider')
+  await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+  expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Why')
+  await userEvent.click(screen.getByRole('tab', { name: 'Try' }))
+  expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Answer' }).value).toBe('wider')
 })

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Page } from '@/components/layout/page'
+import { Wordmark } from '@/components/layout/wordmark'
 import { buttonClass } from '@/components/ui/button-class'
 
 export const metadata: Metadata = { title: 'Page not found' }
@@ -9,6 +10,11 @@ export default function NotFound() {
   return (
     <main>
       <Page
+        above={
+          <div className="mb-8">
+            <Wordmark />
+          </div>
+        }
         title="Page not found"
         summary="Nothing exists at this address. The link may be old or mistyped."
       >

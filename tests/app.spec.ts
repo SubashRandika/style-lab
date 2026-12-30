@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const LESSON = '/learn/flexbox/justify-content'
 const screens = [
@@ -31,6 +31,8 @@ const screens = [
   '/studios/components/data-table',
   '/studios/components/pricing-table?property=font-size',
   '/lab/font-size?component=pricing-table&at=0.0.2',
+  '/studios/x-ray',
+  '/studios/x-ray/which-lines',
   '/studios/compare',
   '/studios/compare/fixed-or-sticky',
   '/studios/compare/transition-or-animation',
@@ -66,7 +68,7 @@ test('a new visitor can choose a mode and reach the lesson, then continue later'
   page,
 }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'Get started' }).click()
+  await page.getByRole('link', { name: 'Choose how you learn' }).click()
   await page.getByRole('radio', { name: 'Engineer' }).check()
   await page.getByRole('link', { name: 'Start with Flexbox' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Flex containers and items')
@@ -78,8 +80,76 @@ test('a new visitor can choose a mode and reach the lesson, then continue later'
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('The box and its layers')
   await expect(page.getByRole('heading', { name: 'Specification facts' })).toBeVisible()
   await page.goto('/')
-  await page.getByRole('link', { name: 'Continue lesson' }).click()
+  await page.getByRole('link', { name: 'Continue: The box and its layers' }).click()
   await expect(page).toHaveURL('/learn/box-model/the-box')
+})
+
+test('the headline is a real flex container that can be changed and measured', async ({ page }) => {
+  await page.goto('/')
+  await ready(page)
+  const words = page.getByRole('heading', { level: 1, name: 'See what CSS really does' })
+  const rule = page.getByRole('group', { name: 'The rule of the headline' })
+  /** What the page says is left over, and what the boxes themselves say. */
+  const free = async () => [
+    parseFloat(await page.getByTestId('free').innerText()),
+    await words.evaluate((box) => {
+      const all = [...box.children].map((word) => word.getBoundingClientRect())
+      const line = all.filter(({ top }) => top === all[0]!.top)
+      const { width } = box.getBoundingClientRect()
+      const gaps = parseFloat(getComputedStyle(box).columnGap) * (line.length - 1)
+      return Math.max(0, width - gaps - line.reduce((sum, word) => sum + word.width, 0))
+    }),
+  ]
+  const agrees = async () => {
+    const [said, real] = await free()
+    expect(Math.abs(said! - real!)).toBeLessThanOrEqual(1)
+  }
+  await expect(agrees).toPass()
+  await page.getByRole('radio', { name: 'center' }).check()
+  await expect(words).toHaveCSS('justify-content', 'center')
+  await expect(rule).toContainText('justify-content: center;')
+  await agrees()
+
+  const before = (await free())[0]!
+  await page.getByRole('slider', { name: 'gap' }).fill('40')
+  await expect(words).toHaveCSS('gap', '40px')
+  await expect(rule).toContainText('gap: 40px;')
+  await expect.poll(async () => (await free())[0]).toBeLessThan(before)
+  await agrees()
+  const exact = page.getByRole('spinbutton', { name: 'gap, exact value' })
+  await expect(exact).toHaveValue('40')
+  await exact.fill('')
+  await exact.fill('500')
+  await expect(words).toHaveCSS('gap', '64px')
+  await exact.blur()
+  await expect(exact).toHaveValue('64')
+  for (const width of [1100, 390]) {
+    await page.setViewportSize({ width, height: 800 })
+    await expect(agrees).toPass()
+  }
+  await expect(page.locator('iframe')).toHaveCount(0)
+})
+
+test('a returning visitor never sees the text for a first visit', async ({ page }) => {
+  await save(page, { mode: 'explorer', welcomeSeen: true, lastLesson: LESSON })
+  await page.addInitScript(() => {
+    const seen: string[] = ((window as unknown as { seen: string[] }).seen = [])
+    const look = () => {
+      const button = [...document.querySelectorAll('main a')].find((link) =>
+        /^(Start|Continue)/.test(link.textContent),
+      )
+      if (button?.checkVisibility({ visibilityProperty: true })) seen.push(button.textContent)
+      requestAnimationFrame(look)
+    }
+    look()
+  })
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: 'Continue: justify-content' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Choose how you learn' })).toBeHidden()
+  // The next frame records it, and what an earlier frame has seen stays in the list.
+  await expect
+    .poll(() => page.evaluate(() => [...new Set((window as unknown as { seen: string[] }).seen)]))
+    .toEqual(['Continue: justify-content'])
 })
 
 test('someone who has never seen CSS finds out how to read it first', async ({ page }) => {
@@ -110,8 +180,16 @@ test('the main navigation marks where you are', async ({ page }) => {
     await expect(nav(page).locator('[aria-current]')).toHaveText(name)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   }
-  await page.goto(LESSON)
-  await expect(nav(page).locator('[aria-current]')).toHaveText('Learn')
+  for (const [path, name] of [
+    [LESSON, 'Learn'],
+    ['/reference/property/margin', 'Learn'],
+    ['/lab/padding', 'Lab'],
+    ['/studios/components', 'Studios'],
+    ['/studios/components/data-table', 'Studios'],
+  ] as const) {
+    await page.goto(path)
+    await expect(nav(page).locator('[aria-current]')).toHaveText(name)
+  }
 })
 
 for (const screen of screens) {
@@ -160,7 +238,7 @@ test('mode changes what the lesson shows, and is remembered', async ({ page }) =
   await expect(facts).toBeAttached()
 })
 
-test('panels and the curriculum keep their state after a reload', async ({ page }) => {
+test('panels keep their state after a reload', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(LESSON)
   const inspector = page.getByRole('region', { name: 'Inspector' })
@@ -171,14 +249,10 @@ test('panels and the curriculum keep their state after a reload', async ({ page 
   await expect.poll(width).toBeGreaterThan(start + 50)
   const wider = await width()
   await page.getByRole('button', { name: 'Show code' }).click()
-  await page.getByRole('button', { name: 'Hide curriculum' }).click()
-  const beforeReload = await width()
-  expect(beforeReload).toBeGreaterThan(wider)
 
   await page.reload()
-  await expect(page.getByRole('button', { name: 'Show curriculum' })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'CSS' })).toBeVisible()
-  await expect.poll(async () => Math.abs((await width()) - beforeReload)).toBeLessThanOrEqual(2)
+  await expect.poll(async () => Math.abs((await width()) - wider)).toBeLessThanOrEqual(2)
 
   await page.goto('/settings')
   await page.getByRole('button', { name: 'Reset layout' }).click()
@@ -276,7 +350,11 @@ test('topics in the curriculum open and close, and the current one starts open',
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(LESSON)
   await ready(page)
-  const list = page.getByRole('navigation', { name: 'Curriculum' })
+  const open = page.getByRole('button', { name: 'Open curriculum' })
+  const list = page
+    .getByRole('dialog', { name: 'Curriculum' })
+    .getByRole('navigation', { name: 'Curriculum' })
+  await open.click()
   const flexbox = list.getByRole('button', { name: 'Flexbox lessons' })
   const grid = list.getByRole('button', { name: 'CSS Grid lessons' })
   const lesson = list.getByRole('link', { name: 'justify-content' })
@@ -292,36 +370,135 @@ test('topics in the curriculum open and close, and the current one starts open',
   await expect(grid).toHaveAttribute('aria-expanded', 'true')
   await list.getByRole('link', { name: 'subgrid' }).click()
   await expect(page).toHaveURL('/learn/grid/subgrid')
+  await expect(list).toBeHidden()
+  await open.click()
   await expect(flexbox).toHaveAttribute('aria-expanded', 'false')
 
   // Arriving in a closed topic opens it.
   await list.getByRole('link', { name: 'Flexbox', exact: true }).click()
   await expect(page).toHaveURL('/learn/flexbox')
+  await open.click()
   await expect(lesson).toBeVisible()
   // A topic without lessons has nothing to open.
   await expect(list.getByRole('button', { name: 'Selectors lessons' })).toHaveCount(0)
 })
 
-test('on a phone the curriculum opens over the page and closes on arrival', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
+/** Goes through everything with the keyboard and names what is under a bar when it has the focus. */
+async function covered(page: Page, key: 'Tab' | 'Shift+Tab', within: string, stops: number) {
+  const hidden: string[] = []
+  for (let stop = 0; stop < stops; stop++) {
+    await page.keyboard.press(key)
+    const name = await page.evaluate((selector) => {
+      const one = document.activeElement!
+      if (!one.closest(selector)) return null
+      // The middle, because Firefox scrolls only when nothing of it can be seen.
+      const { left, top, width, height } = one.getBoundingClientRect()
+      const at = document.elementFromPoint(left + width / 2, top + height / 2)
+      const seen = at?.closest(selector)
+      return seen ? null : (one.getAttribute('aria-label') ?? one.textContent!.trim().slice(0, 30))
+    }, within)
+    if (name) hidden.push(name)
+  }
+  return hidden
+}
+
+for (const [width, height] of [
+  [390, 844],
+  [1440, 600],
+] as const)
+  test(`no bar covers what has the focus at ${width}px`, async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'There the Tab key skips links')
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    await ready(page)
+    expect(await covered(page, 'Tab', 'main', 60)).toEqual([])
+    expect(await covered(page, 'Shift+Tab', 'main', 60)).toEqual([])
+    // The bars are always in view, so what is in them never moves the page.
+    await page.evaluate(() => scrollTo(0, 500))
+    for (const bar of ['banner', 'navigation'] as const)
+      for (const link of await page.getByRole(bar).first().getByRole('link').all()) {
+        if (await link.isVisible()) await link.focus()
+        expect(await page.evaluate(() => scrollY)).toBe(500)
+      }
+    await page.goto('/learn/grid/subgrid')
+    await ready(page)
+    await page.getByRole('button', { name: 'Open curriculum' }).click()
+    await page.getByRole('dialog').getByRole('link', { name: 'subgrid' }).focus()
+    expect(await covered(page, 'Shift+Tab', 'dialog nav', 40)).toEqual([])
+  })
+
+test('forced colours show what is chosen, in the colours of the system', async ({ page }) => {
+  // The theme of the app can be the opposite of the one of the system.
+  await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' })
+  await page.addInitScript(() => localStorage.setItem('stylelab:theme', 'light'))
+  const look = (one: Locator) => one.evaluate((node) => getComputedStyle(node).backgroundColor)
+  const system = (name: string) =>
+    page.evaluate((colour) => {
+      const one = document.body.appendChild(document.createElement('i'))
+      one.style.cssText = `forced-color-adjust: none; background-color: ${colour}`
+      const found = getComputedStyle(one).backgroundColor
+      one.remove()
+      return found
+    }, name)
+  await page.goto('/design-system')
+  await ready(page)
+  const [text, highlight] = [await system('CanvasText'), await system('Highlight')]
+  const section = (name: string) =>
+    page.locator('section').filter({ has: page.getByRole('heading', { name, exact: true }) })
+  const handles = [
+    page.getByRole('switch').first().locator('xpath=ancestor::label').locator('span > span'),
+    section('Slider').getByRole('slider').first().locator('xpath=ancestor::div[2]'),
+  ]
+  for (const handle of handles) expect(await look(handle.first())).toBe(text)
+  expect(await look(page.getByRole('tab', { selected: true }).first())).toBe(highlight)
   await page.goto('/')
   await ready(page)
-  const open = page.getByRole('button', { name: 'Open curriculum' })
-  await open.click()
-  const drawer = page.getByRole('dialog', { name: 'Curriculum' })
-  await expect(drawer).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(drawer).toBeHidden()
-  await expect(open).toBeFocused()
-  await open.click()
-  await expect(drawer.getByRole('link', { name: 'justify-content' })).toBeHidden()
-  await drawer.getByRole('button', { name: 'Flexbox lessons' }).click()
-  await drawer.getByRole('link', { name: 'justify-content' }).click()
-  await expect(page).toHaveURL(LESSON)
-  await expect(drawer).toBeHidden()
-  const bar = (await nav(page).boundingBox())!
-  expect(Math.round(bar.y + bar.height)).toBe(844)
+  const tiles = page.getByRole('radiogroup', { name: 'justify-content' }).locator('label')
+  const chosen = tiles.filter({ has: page.locator(':checked') })
+  expect(await look(chosen)).toBe(highlight)
+  expect(await look(chosen.locator('[aria-hidden] > span').first())).toBe(
+    await system('HighlightText'),
+  )
+  expect(await look(tiles.first().locator('[aria-hidden] > span').first())).toBe(text)
+  expect(await look(nav(page).locator('[aria-current]'))).toBe(highlight)
 })
+
+for (const [width, height] of [
+  [390, 844],
+  [1440, 600],
+] as const)
+  test(`the curriculum opens over the page at ${width}px, at the current lesson`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    await ready(page)
+    const open = page.getByRole('button', { name: 'Open curriculum' })
+    await open.click()
+    const drawer = page.getByRole('dialog', { name: 'Curriculum' })
+    await expect(drawer).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(drawer).toBeHidden()
+    await expect(open).toBeFocused()
+    await open.click()
+    // The last lesson of a topic is far below the first screen of the list.
+    const last = drawer.getByRole('link', { name: 'subgrid' })
+    await expect(last).toBeHidden()
+    await drawer.getByRole('button', { name: 'CSS Grid lessons' }).click()
+    await last.click()
+    await expect(page).toHaveURL('/learn/grid/subgrid')
+    await expect(drawer).toBeHidden()
+    // Also after a fresh start, when nothing has been scrolled yet.
+    await page.reload()
+    await ready(page)
+    await open.click()
+    await expect(last).toHaveAttribute('aria-current', 'page')
+    await expect(last).toBeInViewport({ ratio: 1 })
+    if (width > 390) return
+    await page.keyboard.press('Escape')
+    const bar = (await nav(page).boundingBox())!
+    expect(Math.round(bar.y + bar.height)).toBe(height)
+  })
 
 for (const colorScheme of ['light', 'dark'] as const) {
   for (const screen of [...screens, 'search']) {
@@ -366,10 +543,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
   }
 }
 
-for (const width of [320, 375, 768, 1024, 1440]) {
+for (const width of [320, 375, 390, 768, 1024, 1100, 1440]) {
   test(`nothing overflows sideways at ${width}px, and the lesson stays usable`, async ({
     page,
   }) => {
+    test.slow() // It opens every type of page, one after the other.
     await page.setViewportSize({ width, height: 800 })
     await save(page, { mode: 'engineer', code: { open: true, size: 35 }, xray: true })
     for (const screen of screens) {
@@ -391,7 +569,6 @@ test('saved sizes do not make the page jump while loading', async ({ page, brows
   await save(page, {
     mode: 'engineer',
     welcomeSeen: true,
-    sidebarOpen: false,
     inspector: { open: true, size: 55 },
     code: { open: true, size: 50 },
     lastLesson: LESSON,

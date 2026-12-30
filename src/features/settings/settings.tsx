@@ -16,7 +16,7 @@ function Row({ title, text, children }: { title: string; text: string; children:
   return (
     <section className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-line py-5">
       <div className="max-w-[52ch]">
-        <h2 className="font-medium">{title}</h2>
+        <h2 className="text-lesson font-bold">{title}</h2>
         <p className="text-fg-2">{text}</p>
       </div>
       {children}

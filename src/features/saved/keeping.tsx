@@ -119,7 +119,7 @@ export function Keeping(props: Props) {
         {state === 'missing' && (
           <>
             This saved copy is not on this device any more, so changes here are not kept.{' '}
-            <Link href={path} className="text-accent underline underline-offset-4">
+            <Link href={path} className="text-fg underline underline-offset-4">
               Open the experiment without it
             </Link>
           </>
@@ -132,7 +132,7 @@ export function Keeping(props: Props) {
         {typeof result === 'object' && (
           <>
             Saved “{result.name}”.{' '}
-            <Link href="/lab" className="text-accent underline underline-offset-4">
+            <Link href="/lab" className="text-fg underline underline-offset-4">
               See saved work
             </Link>
           </>

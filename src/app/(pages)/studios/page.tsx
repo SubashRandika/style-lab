@@ -11,83 +11,80 @@ import { Overview } from '@/features/overview/overview'
 
 export const metadata: Metadata = { title: areas.studios.title, description: areas.studios.summary }
 
+type Entry = { path: string; title: string; text: string }
+
+/** A way in, with what is behind it beside it. */
+function Entrance({
+  path,
+  title,
+  summary,
+  entries,
+}: {
+  path: string
+  title: string
+  summary: string
+  entries: Entry[]
+}) {
+  return (
+    <section className="grid gap-x-10 gap-y-4 md:grid-cols-[17rem_1fr]">
+      <div>
+        <h2 className="mb-2 text-section font-bold">
+          <Link href={path} className="underline underline-offset-4">
+            {title}
+          </Link>
+        </h2>
+        <p>{summary}</p>
+      </div>
+      <ul className="grid gap-x-8 sm:grid-cols-2">
+        {entries.map((entry) => (
+          <li key={entry.path} className="border-t border-line py-3">
+            <Link
+              href={entry.path}
+              prefetch={false}
+              className="font-medium underline underline-offset-4"
+            >
+              {entry.title}
+            </Link>
+            <p className="text-fg-2">{entry.text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+const names = (list: { title: string }[]) => list.map(({ title }) => title).join(', ')
+
 export default function Page() {
   return (
     <Overview area="studios">
-      <section>
-        <h2 className="mb-1 text-section font-semibold">
-          <Link href="/studios/components" className="text-accent underline underline-offset-4">
-            {studio.title}
-          </Link>
-        </h2>
-        <p className="mb-4 max-w-[62ch] text-fg-2">{studio.summary}</p>
-        <ul className="grid gap-x-8 sm:grid-cols-2">
-          {categories.map(({ id, title }) => (
-            <li key={id} className="border-t border-line py-3">
-              <Link
-                href={`/studios/components?category=${id}`}
-                className="font-medium text-accent underline underline-offset-4"
-              >
-                {title}
-              </Link>
-              <p className="text-fg-2">
-                {components
-                  .filter(({ category }) => category === id)
-                  .map((one) => one.title)
-                  .join(', ')}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section>
-        <h2 className="mb-1 text-section font-semibold">
-          <Link href="/studios/x-ray" className="text-accent underline underline-offset-4">
-            {gallery.title}
-          </Link>
-        </h2>
-        <p className="mb-4 max-w-[62ch] text-fg-2">{gallery.summary}</p>
-        <ul className="grid gap-x-8 sm:grid-cols-2">
-          {examples.map(({ id, title, summary }) => (
-            <li key={id} className="border-t border-line py-3">
-              <Link
-                href={examplePath(id)}
-                prefetch={false}
-                className="font-medium text-accent underline underline-offset-4"
-              >
-                {title}
-              </Link>
-              <p className="text-fg-2">{summary}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section>
-        <h2 className="mb-1 text-section font-semibold">
-          <Link href="/studios/compare" className="text-accent underline underline-offset-4">
-            {arena.title}
-          </Link>
-        </h2>
-        <p className="mb-4 max-w-[62ch] text-fg-2">{arena.summary}</p>
-        <ul className="grid gap-x-8 sm:grid-cols-2">
-          {kinds.map(({ id, title }) => (
-            <li key={id} className="border-t border-line py-3">
-              <Link
-                href={`/studios/compare?category=${id}`}
-                className="font-medium text-accent underline underline-offset-4"
-              >
-                {title}
-              </Link>
-              <p className="text-fg-2">
-                {comparisons
-                  .filter(({ kind }) => kind === id)
-                  .map((one) => one.title)
-                  .join(', ')}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Entrance
+        path="/studios/components"
+        {...studio}
+        entries={categories.map(({ id, title }) => ({
+          path: `/studios/components?category=${id}`,
+          title,
+          text: names(components.filter(({ category }) => category === id)),
+        }))}
+      />
+      <Entrance
+        path="/studios/x-ray"
+        {...gallery}
+        entries={examples.map(({ id, title, summary }) => ({
+          path: examplePath(id),
+          title,
+          text: summary,
+        }))}
+      />
+      <Entrance
+        path="/studios/compare"
+        {...arena}
+        entries={kinds.map(({ id, title }) => ({
+          path: `/studios/compare?category=${id}`,
+          title,
+          text: names(comparisons.filter(({ kind }) => kind === id)),
+        }))}
+      />
     </Overview>
   )
 }

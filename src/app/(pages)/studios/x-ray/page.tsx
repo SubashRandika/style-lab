@@ -23,7 +23,7 @@ const cards = examples.map((one): Card => {
   }
 })
 const props = { cards, categories: groups, one: 'example', filter: 'About' }
-const link = 'text-accent underline underline-offset-4'
+const link = 'text-fg underline underline-offset-4'
 
 export default function GalleryPage() {
   return (
@@ -33,7 +33,7 @@ export default function GalleryPage() {
       </Suspense>
       <section className="border-t border-line py-6">
         <h2 className="mb-1 text-section font-semibold">Everywhere else</h2>
-        <p className="max-w-[62ch] text-fg-2">
+        <p className="max-w-text text-fg-2">
           The same views work in every lesson, in the{' '}
           <Link href="/lab" className={link}>
             Property Lab

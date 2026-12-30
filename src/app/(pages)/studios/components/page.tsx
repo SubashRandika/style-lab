@@ -30,7 +30,7 @@ export default function LibraryPage() {
       </Suspense>
       <p className="border-t border-line py-6 text-fg-2">
         Copies you save are kept in this browser.{' '}
-        <Link href="/lab" className="text-accent underline underline-offset-4">
+        <Link href="/lab" className="text-fg underline underline-offset-4">
           See saved work
         </Link>
       </p>

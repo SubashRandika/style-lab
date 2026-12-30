@@ -42,7 +42,7 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
       // Strict Mode closes and reopens it once; only a dialog that stayed closed counts.
       onClose={() => !dialog.current?.open && onClose()}
       onClick={(event) => event.target === event.currentTarget && onClose()}
-      className="mx-auto mb-auto mt-4 w-[calc(100vw-2rem)] max-w-xl rounded-float border border-line bg-surface-1 text-fg backdrop:bg-scrim sm:mt-[12dvh]"
+      className="panel mx-auto mb-auto mt-4 w-[calc(100vw-2rem)] max-w-xl rounded-float border border-line bg-surface-1 text-fg backdrop:bg-scrim sm:mt-[12dvh]"
     >
       <div className="flex max-h-[70dvh] flex-col">
         <Autocomplete inputValue={query} onInputChange={setQuery}>

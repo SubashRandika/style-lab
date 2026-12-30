@@ -227,7 +227,7 @@ export function Properties({
 
 const Plain = ({ children }: { children: ReactNode }) => children
 
-const link = 'inline-block py-0.5 text-accent underline underline-offset-4'
+const link = 'inline-block py-0.5 text-fg underline underline-offset-4'
 
 function Property({
   info,

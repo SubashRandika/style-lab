@@ -1,64 +1,73 @@
 # Design system
 
-Status: approved 2026-12-26.
+Status: the look below was approved on 2026-12-30 and replaces sections 10.3 and 10.4 of the brief (D-79 to D-90). The full design is `docs/superpowers/specs/2026-12-30-redesign-design.md`, and `docs/wireframes/redesign/mat-with-steps.html?look=green` shows it working.
 
-Open `docs/wireframes/workspace.html` in a browser to see this direction working: change values, drag the gap slider, switch theme, and narrow the window to phone width. It is a throwaway reference, not application code. It loads Geist and JetBrains Mono from Google Fonts; the app will host its own fonts.
+It is built in three stages. **Stage 1 is in the code:** colours, fonts, header, curriculum, home and reading pages. The workspace still has the arrangement of Phase 10, described below; stages 2 and 3 change it.
 
 ## The idea
 
-StyleLab makes invisible layout visible, so the interface behaves like a measuring instrument. The preview sits on a bench with rulers, and dimension lines show what the browser did.
+StyleLab is a cutting mat. Paper lies on green rubber with a grid that is true to scale, the browser's measurements are drawn in blue, and what you can move is as yellow as the blade of a knife.
 
 Colour is the main signal, and it has one job: **telling you what kind of thing you are looking at.**
 
 | Mark                            | Meaning                                    |
 | ------------------------------- | ------------------------------------------ |
-| Indigo                          | You can change this                        |
-| Cyan, solid line with end ticks | The browser measured this                  |
-| Grey, dashed line               | This is our explanation, not a measurement |
+| Yellow, only as a fill          | You can change this, or you have chosen it |
+| Blue, solid line with end ticks | The browser measured this                  |
+| Grey-green, dashed line         | This is our explanation, not a measurement |
 
-Section 6.3 of the brief requires measured and inferred information to be distinguishable. Here that rule is the visual identity. The line style repeats the meaning, so it does not depend on colour vision. Cyan is therefore never used for decoration, buttons or links.
+Section 6.3 of the brief requires measured and inferred information to be distinguishable. Here that rule is the visual identity. The line style repeats the meaning, so it does not depend on colour vision. Blue is therefore never used for decoration, buttons or links, and always comes with the code font. Yellow cannot be read on white, so it is never text or a line; a test fails when it is. Links and focus use the text colour, and something chosen has a dark border as well.
 
-Everything else stays quiet: no glows, gradients, glass effects or card grids, and few boxes. Panels are separated by lines.
+Everything else stays quiet: no glows, gradients, glass effects, capital-letter labels or decorative icons.
+
+## The mat, the panel and the paper
+
+| Class    | What it is                                                                                                                                                                                   |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.mat`   | The workbench: header, page titles, the top of the home page, behind the preview. A square is 20px and a stronger line comes every 100px. Text and controls on it become white by themselves |
+| `.panel` | A page or panel on the mat. Gives everything in it the normal colours back. Every dialog that opens from the header needs it, because it would inherit the mat                               |
+| `.paper` | What is being worked on: corners of 3px and the only shadow besides floating things                                                                                                          |
+
+The grid is hidden wherever the scale is not 100%, because it would lie. The small pictures of pages in the libraries lie on plain green for that reason. In forced colours there is no grid. What is chosen takes the highlight colour of the system there, and anything drawn with a background, such as a handle or the bars of a picture, has the class `drawn` and takes its text colour.
 
 ## Colour tokens
 
-Components use the token names only. The values live in `src/styles/tokens.css`, where each token holds both themes through `light-dark()`. Lint blocks raw hex values anywhere else, and a unit test recalculates the contrast of every pair.
+Components use the token names only. The values live in `src/styles/tokens.css`, where each token holds both themes through `light-dark()`. Lint blocks raw hex values anywhere else, and `src/styles/tokens.test.ts` recalculates the contrast of every pair: 4.5:1 for text, 3:1 for the borders of controls.
 
-See every token and control working at `/design-system`.
+See every token and control working at `/design-system`, also on the mat.
 
-| Token            | Dark      | Light     | Use                                                             |
-| ---------------- | --------- | --------- | --------------------------------------------------------------- |
-| `bg`             | `#0C111B` | `#EEF1F6` | App background                                                  |
-| `surface-1`      | `#171E2B` | `#FFFFFF` | Popovers, raised areas                                          |
-| `surface-2`      | `#1E293B` | `#E3E8F0` | Selected and hovered rows                                       |
-| `bench`          | `#171E2B` | `#E3E8F0` | Behind the preview; keeps white previews visible in light theme |
-| `fg`             | `#F1F5F9` | `#131A26` | Primary text                                                    |
-| `fg-2`           | `#94A3B8` | `#4A5669` | Secondary text                                                  |
-| `accent`         | `#818CF8` | `#4F46E5` | Interactive and selected                                        |
-| `accent-hover`   | `#A5B4FC` | `#4338CA` | Hovered primary button                                          |
-| `accent-pressed` | `#C7D2FE` | `#3730A3` | Pressed primary button                                          |
-| `on-accent`      | `#0C111B` | `#FFFFFF` | Text on accent                                                  |
-| `measure`        | `#22D3EE` | `#0E6F86` | Browser measurements only                                       |
-| `success`        | `#34D399` | `#036B4B` | Status                                                          |
-| `warning`        | `#FBBF24` | `#92520A` | Status                                                          |
-| `error`          | `#F87171` | `#B42318` | Status                                                          |
-| `control`        | `#6B7A93` | `#75829A` | Borders of inputs and controls                                  |
-| `line`           | `#2B374B` | `#CBD3DF` | Decorative dividers only                                        |
+| Token            | Light     | Dark      | Use                                             |
+| ---------------- | --------- | --------- | ----------------------------------------------- |
+| `mat`            | `#17604D` | `#0B2F26` | The workbench                                   |
+| `on-mat`         | `#FFFFFF` | `#FFFFFF` | Text on the mat                                 |
+| `bg`             | `#FFFFFF` | `#13201B` | Pages and panels                                |
+| `surface-1`      | `#FFFFFF` | `#1A2A24` | Popovers, dialogs                               |
+| `surface-2`      | `#E9F0ED` | `#253830` | Hovered rows, quiet areas                       |
+| `fg`             | `#10201A` | `#EEF6F2` | Primary text, links, focus                      |
+| `fg-2`           | `#44564E` | `#B3C6BD` | Secondary text                                  |
+| `accent`         | `#FFD21F` | `#FFD21F` | What you can change or have chosen; only a fill |
+| `accent-hover`   | `#FFDF5C` | `#FFDF5C` | Hovered primary button                          |
+| `accent-pressed` | `#F2C200` | `#F2C200` | Pressed primary button                          |
+| `on-accent`      | `#191500` | `#191500` | Text on yellow                                  |
+| `measure`        | `#0A56AD` | `#8CC4FF` | Browser measurements only                       |
+| `success`        | `#036B4B` | `#34D399` | Status                                          |
+| `warning`        | `#92520A` | `#FFAB70` | Status                                          |
+| `error`          | `#B42318` | `#FF9A90` | Status                                          |
+| `control`        | `#6D8278` | `#86A195` | Borders of inputs and controls                  |
+| `line`           | `#CFDBD5` | `#2C4037` | Decorative dividers only                        |
 
-The dark values you supplied are unchanged. I added `bench`, `on-accent`, `control`, `line` and the whole light theme.
-
-**Contrast, calculated for each token on `bg`, `surface-1` and `surface-2`:** the lowest text result is 4.69:1 (`measure`, light) against a 4.5:1 requirement. The lowest control border is 3.15:1 against 3:1. `line` is below 3:1 in both themes, so it must never be the only sign that something is a control.
+`line` is below 3:1 in both themes, so it must never be the only sign that something is a control.
 
 ### Code
 
 The code panel and the editor use the same four colours. Comments and punctuation use `fg-2`, everything else `fg`. They are tokens of their own, so they can change without changing an X-Ray layer.
 
-| Token           | Dark      | Light     | Use                              |
+| Token           | Light     | Dark      | Use                              |
 | --------------- | --------- | --------- | -------------------------------- |
-| `code-name`     | `#D9A4EA` | `#7A2E8E` | Selectors, at-rules and tags     |
-| `code-property` | `#7DB4F0` | `#1D5FA8` | Properties and attributes        |
-| `code-value`    | `#F0A46B` | `#9A450A` | Values in CSS                    |
-| `code-string`   | `#8CCB7E` | `#2C6620` | Quoted text and attribute values |
+| `code-name`     | `#7A2E8E` | `#D9A4EA` | Selectors, at-rules and tags     |
+| `code-property` | `#0B6B66` | `#6FD0C8` | Properties and attributes        |
+| `code-value`    | `#9A450A` | `#F0A46B` | Values in CSS                    |
+| `code-string`   | `#2C6620` | `#8CCB7E` | Quoted text and attribute values |
 
 The declaration a lesson is about is bold on `surface-2`, so it does not depend on colour.
 
@@ -66,22 +75,22 @@ The declaration a lesson is about is bold on `surface-2`, so it does not depend 
 
 These follow the familiar browser developer tools colours, so what learners see here carries over to real debugging. Layers also carry a text label.
 
-| Layer   | Dark      | Light     |
+| Layer   | Light     | Dark      |
 | ------- | --------- | --------- |
-| Margin  | `#F0A46B` | `#9A450A` |
-| Border  | `#E8CF6B` | `#6E5600` |
-| Padding | `#8CCB7E` | `#2C6620` |
-| Content | `#7DB4F0` | `#1D5FA8` |
+| Margin  | `#9A450A` | `#F0A46B` |
+| Border  | `#6E5600` | `#E8CF6B` |
+| Padding | `#2C6620` | `#8CCB7E` |
+| Content | `#1D5FA8` | `#7DB4F0` |
 
 The Flexbox X-Ray uses the content colour for items and the margin colour for margins, and adds three. Each has its own pattern or label. The axes are dashed lines in the text colour.
 
 The Grid X-Ray uses the same colours and patterns. Line numbers stand at the top and left, sizes at the bottom and right. Columns and rows that the browser added to a template are hatched.
 
-| Part          | Dark      | Light     | Drawn as         |
+| Part          | Light     | Dark      | Drawn as         |
 | ------------- | --------- | --------- | ---------------- |
-| Line of items | `#D9A4EA` | `#7A2E8E` | Outline, "line"  |
-| Free space    | `#6FD0C8` | `#0B6B66` | Dots             |
-| Gap           | `#F59AC0` | `#A3195B` | Horizontal lines |
+| Line of items | `#7A2E8E` | `#D9A4EA` | Outline, "line"  |
+| Free space    | `#0B6B66` | `#6FD0C8` | Dots             |
+| Gap           | `#A3195B` | `#F59AC0` | Horizontal lines |
 
 The other views use the same colours again. A solid line is measured, a dashed one is worked out from the CSS.
 
@@ -95,45 +104,63 @@ The other views use the same colours again. A solid line is measured, a dashed o
 
 ## Type
 
-- **Geist** for the interface, weights 400, 500 and 600.
-- **JetBrains Mono** only for things that are code or measured values: property names, values, pixel sizes. A property lesson's title is in mono because the title _is_ code. A concept lesson, such as "Margin collapsing", uses Geist.
+- **Barlow** for reading and the interface, weights 400, 500 and 600.
+- **Barlow Semi Condensed**, weight 700, for titles and headings (`h1` and `h2` by themselves, `font-display` elsewhere).
+- **Red Hat Mono** only for things that are code or measured values: property names, values, pixel sizes. A property lesson's title is in this font because the title _is_ code.
 
-| Role                     | Size / line height                                    |
-| ------------------------ | ----------------------------------------------------- |
-| Page title               | 24 / 29                                               |
-| Section title            | 18 / 26                                               |
-| Lesson text              | 16 / 26, at most 70 characters wide                   |
-| Interface text           | 14 / 21                                               |
-| Ruler and overlay labels | 11; always repeated in readable text in the inspector |
+The app serves the fonts itself, and fetches only the one of the titles ahead (D-91). Sizes are set in `rem`, so browser text settings work.
 
-Sizes are set in `rem` so browser text settings work. Labels use sentence case, not capitals.
+| Class           | Size in px | Use                                                                            |
+| --------------- | ---------- | ------------------------------------------------------------------------------ |
+| `text-headline` | 34 to 78   | The headline of the home page                                                  |
+| `text-title`    | 34 to 46   | Page title                                                                     |
+| `text-step`     | 38         | Title of a step (stage 2)                                                      |
+| `text-section`  | 23         | Section title                                                                  |
+| `text-lesson`   | 19         | Lesson text, summaries                                                         |
+| `text-ui`       | 16         | The interface, and the default                                                 |
+| `text-label`    | 14         | Small labels; the smallest text outside a drawing                              |
+| `text-tick`     | 12         | Only ruler numbers and labels in a drawing; the inspector repeats them as text |
+
+A column of text has the class `max-w-text`: about 75 characters of Barlow, whose 0 is wider than its letters. Labels use sentence case, not capitals.
 
 ## Space, shape, motion
 
 - 4px base: 4, 8, 12, 16, 24, 32, 48.
-- Radius 6 for controls, 8 for floating toolbars and dialogs, 0 for panels.
+- Corners: 3px for paper, 6px for controls, 10px for panels and floating things.
 - Pointer targets are at least 32px on desktop and 44px on touch.
-- Motion only shows a change the user caused: 120 ms for controls, 200 ms for panels. Nothing animates on page load or scroll. Reduced motion removes movement and keeps the state change.
+- Motion only shows a change the user caused, for at most 150 ms. Nothing animates on page load or scroll. Reduced motion removes movement and keeps the state change.
 - In lessons, the browser's own rendering of the CSS is the animation. We don't add tweening to the preview, because it would show behaviour CSS does not have.
 
+## The frame
+
+The header is 60px high (`--header`; everything that sticks below it uses this) and lies on the mat. The current area is yellow, also on the pages inside it. On a phone the four areas are in a bar at the bottom. The curriculum opens from a button at every width, over the page and scrolled to the current lesson.
+
+A **reading page** (`Page`) has its title and summary on a strip of mat and its content below on a white page.
+
+**Home** starts with its headline, which is a real flex container. Six pictures change `justify-content`, a slider changes `gap`, and the distances and the free space are measured. Below it is one main button: start, or continue with the last lesson. The numbers of lessons, components, questions and comparisons come from the content.
+
+**Value tiles** (`ValueTiles`) are a group of radio buttons drawn as tiles, with a picture (`Picture`) for properties that three bars can show. The picture is laid out by the browser with the value itself, so it cannot be wrong. The same word can mean something else in a grid, so the picture knows which layout it is about.
+
 ## Workspace layout
+
+As it is until stage 2, without the list of modules on the left, which now opens from the header.
 
 ```text
 Desktop, 1280 and up
 +--------------------------------------------------------------------------+
 | StyleLab  Learn Lab Studios Practice     [Search]  [Mode]  theme settings |
-+-----------+--------------------------------------------+-----------------+
-| Module    | justify-content                            | Value           |
-|  lessons  | One-sentence explanation                   |  flex-start  [] |
-|  with     +--------------------------------------------+  center      [] |
-|  progress | ruler 0    100    200    300               |  ...            |
-|           |  +--------------------------------------+  | What happened   |
-| Other     |  | live preview with measurements       |  |  284.9px left.. |
-|  modules  |  +--------------------------------------+  | Works with      |
-|           |               [X-Ray] [Compare] [680] [100%]|  gap  ----o--- |
-|           +--------------------------------------------+                 |
-|           | CSS  HTML  Computed  Diagnostics  History  |                 |
-+-----------+--------------------------------------------+-----------------+
++--------------------------------------------------------+-----------------+
+| justify-content                                        | Value           |
+| One-sentence explanation                               |  flex-start  [] |
++--------------------------------------------------------+  center      [] |
+| ruler 0    100    200    300    400    500             |  ...            |
+|  +--------------------------------------------------+  | What happened   |
+|  | live preview with measurements                   |  |  284.9px left.. |
+|  +--------------------------------------------------+  | Works with      |
+|  [X-Ray] [Compare] [Set width]                         |  gap  ----o---  |
++--------------------------------------------------------+                 |
+| CSS  HTML  Computed                                    |                 |
++--------------------------------------------------------+-----------------+
 
 Tablet, 760 to 1279                 Phone, under 760
 +-------------------------------+   +-----------------------+
@@ -143,7 +170,7 @@ Tablet, 760 to 1279                 Phone, under 760
 |                   |           |   | Preview (stays put)   |
 | Code tabs         |           |   +-----------------------+
 +-------------------+-----------+   | Values, 44px rows     |
-  Lessons open in a drawer          | What happened         |
+                                    | What happened         |
                                     | Works with            |
                                     | Code                  |
                                     +-----------------------+
@@ -156,17 +183,6 @@ On a phone the preview stays pinned while the controls scroll, so a change is al
 ## Other key screens
 
 ```text
-Learning home                               Curriculum explorer
-+----------------------------------------+  +------------------------------------------+
-| Continue: Justify content   [Continue] |  | [Filter by name]  Status [All v]         |
-|  live miniature of your experiment     |  | Box model and sizing     14 of 18 ready  |
-| Next in Flexbox: Align items           |  |   width        Ready     Widely available|
-|                                        |  |   margin       Ready     Widely available|
-| Explore a question                     |  | CSS Grid                  Planned        |
-|  Why won't this item shrink?           |  |   subgrid      Planned   Newly available |
-|  Margin or gap?                        |  +------------------------------------------+
-+----------------------------------------+   Example numbers, not real progress
-
 Comparison Arena                            CSS Detective
 +----------------------------------------+  +------------------------------------------+
 | Same width [on]   Same controls [off]  |  | The modal is hidden behind the header    |
@@ -203,7 +219,7 @@ The X-Ray has one list, "Show", for its views. In the inspector every fact stand
 
 The components have colours of their own, like the pages in lessons, so that nobody takes them for a part of StyleLab.
 
-The home page shows no statistics. Its first element is whatever the learner was last working on.
+The home page shows no statistics about the learner.
 
 ## Writing
 
@@ -222,7 +238,7 @@ An example that shows a mistake must look wrong at a glance. If it does not, cho
 ## Accessibility rules for every component
 
 - An area that scrolls and may hold only text can be focused, so the keyboard can scroll it.
-- Works by keyboard, with a 2px visible focus outline that sticky areas never cover.
+- Works by keyboard, with a 3px visible focus outline in the text colour that sticky areas never cover.
 - Lists of options on reading pages use the browser's own select; the workspace uses the styled one (D-25).
 - Every drag has a non-drag alternative: number fields for sliders, arrow keys and buttons for panel edges and grid tracks.
 - Overlays have a text equivalent, announced politely and at most once per completed change.
@@ -231,6 +247,6 @@ An example that shows a mistake must look wrong at a glance. If it does not, cho
 
 ## Where the direction came from
 
-- **From your brief:** palette, fonts, canvas-first layout, the measured/inferred rule.
-- **From the ui-ux-pro-max database:** dense dark workspace, 4.5:1 text minimum, visible focus, drag alternatives. I did not use its suggested green accent, text glow, scroll reveals or FAQ-style landing page, because they conflict with the brief.
-- **From the frontend-design guidance:** one memorable element (the measured bench) with everything around it kept quiet.
+- **From the subject:** a cutting mat is where people measure and cut real material, and its grid is a ruler. The owner chose it from three drafts, then green and yellow from six colourings.
+- **From your brief:** canvas-first layout, and the rule that measured and explained things look different.
+- **Kept from the first design:** one memorable thing, here the mat, and everything around it quiet.

@@ -25,7 +25,7 @@ const cards = comparisons.map((one): Card => {
   }
 })
 const props = { cards, categories: kinds, one: 'comparison', filter: 'Type' }
-const link = 'text-accent underline underline-offset-4'
+const link = 'text-fg underline underline-offset-4'
 
 export default function ArenaPage() {
   return (
@@ -35,7 +35,7 @@ export default function ArenaPage() {
       </Suspense>
       <section className="border-t border-line py-6">
         <h2 className="mb-1 text-section font-semibold">Your own work</h2>
-        <p className="max-w-[62ch] text-fg-2">
+        <p className="max-w-text text-fg-2">
           Change something in the{' '}
           <Link href="/lab" className={link}>
             Property Lab

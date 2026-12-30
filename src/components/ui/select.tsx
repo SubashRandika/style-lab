@@ -65,7 +65,7 @@ export function Select<T extends string>({
               <Check
                 size={16}
                 aria-hidden
-                className="invisible text-accent group-data-selected:visible"
+                className="invisible text-fg group-data-selected:visible"
               />
             </ListBoxItem>
           ))}
