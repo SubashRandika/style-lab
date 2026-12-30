@@ -4,7 +4,8 @@ import type { ReactNode } from 'react'
 import { headScript } from '@/stores/keys'
 import '@/styles/globals.css'
 
-// Five files fetched before the stylesheet delay the first paint by a third on a slow phone.
+// Only the font of the titles is fetched before the stylesheet. All five files delay the first paint
+// by half a second on a slow phone, and with none the headline of the home page can wrap and jump.
 const barlow = Barlow({
   subsets: ['latin'],
   preload: false,
@@ -13,7 +14,6 @@ const barlow = Barlow({
 })
 const condensed = Barlow_Semi_Condensed({
   subsets: ['latin'],
-  preload: false,
   weight: '700',
   variable: '--font-condensed',
 })
