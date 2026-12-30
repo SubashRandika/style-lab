@@ -1,9 +1,10 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { baseOf, components } from '../src/content/components'
 import { componentPath } from '../src/content/components/path'
 import { categories } from '../src/content/components/schema'
 import { bench, resize, show, start } from './bench'
+import { pixels } from './lesson'
 
 const PRICING = componentPath('pricing-table')
 type Mode = 'explorer' | 'experimenter' | 'engineer'
@@ -231,6 +232,36 @@ test('the pointer on a name outlines the element in the preview', async ({ page 
   await expect
     .poll(async () => (await page.locator('iframe').screenshot()).equals(before))
     .toBe(false)
+})
+
+const light = (colour: string) => {
+  const [r, g, b] = colour.split(',').map((part) => {
+    const value = Number(part) / 255
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+}
+/** The contrast between the lightest and the darkest point just outside the left edge of a box. */
+async function contrastBeside(page: Page, one: Locator) {
+  const { x, y, height } = (await one.boundingBox())!
+  const points = await pixels(page, { x: x - 7, y: y + 4, width: 7, height: height - 8 })
+  const all = points.flat().map(light)
+  return (Math.max(...all) + 0.05) / (Math.min(...all) + 0.05)
+}
+
+test('the outlines can be seen on a dark element as well', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1200 })
+  await open(page, componentPath('sidebar'))
+  const dark = preview(page).getByText('Zips')
+  expect(await contrastBeside(page, dark)).toBeLessThan(1.5)
+  const name = element(page, /Zips/).first()
+  await name.hover()
+  await expect.poll(() => contrastBeside(page, dark)).toBeGreaterThan(3)
+  await page.mouse.move(0, 0)
+  await expect.poll(() => contrastBeside(page, dark)).toBeLessThan(1.5)
+  await name.check()
+  await page.mouse.move(0, 0)
+  await expect.poll(() => contrastBeside(page, dark)).toBeGreaterThan(3)
 })
 
 test('the component can be used as well as selected', async ({ page }) => {

@@ -8,7 +8,7 @@
     'script, meta, base, link, iframe, frame, frameset, object, embed, portal, fencedframe'
   const LINK_ATTRIBUTES = ['href', 'xlink:href', 'action', 'formaction']
   const MAX_ELEMENTS = 200
-  /** The text colour of the light theme, because example pages are light. */
+  /** The text colour of the light theme. White goes with it, because examples have dark parts too. */
   const OUTLINE = '#10201a'
   /** The layers of a box, from the outside in: colour and pattern. A test compares them with the tokens. */
   const LAYERS = /** @type {const} */ ([
@@ -1290,7 +1290,12 @@
             : (shown.xray === 'box' || (shown.xray === 'items' && !container)) && !chosen.undrawable
               ? xray(chosen)
               : seen?.html ||
-                `<div style="${at(around(chosen.rect, [4, 4, 4, 4]))}border:1.5px dashed ${OUTLINE}"></div>`
+                [`solid #fff`, `dashed ${OUTLINE}`]
+                  .map(
+                    (line) =>
+                      `<div style="${at(around(chosen.rect, [4, 4, 4, 4]))}border:1.5px ${line}"></div>`,
+                  )
+                  .join('')
   }
 
   const hover = (/** @type {Element | undefined} */ element) => {
@@ -1299,7 +1304,7 @@
     const name = [element.localName, ...element.classList].join('.').slice(0, 40)
     const middle = Math.min(innerWidth - widthOf(name) / 2, rect.x + widthOf(name) / 2)
     const above = rect.y > 16 ? rect.y - 8 : Math.min(innerHeight - 8, rect.y + rect.height + 8)
-    hovered.innerHTML = `<div style="${at(rect)}outline:2px solid ${OUTLINE};background:${OUTLINE}1f"></div>${label(Math.max(widthOf(name) / 2, middle), above, OUTLINE, escape(name))}`
+    hovered.innerHTML = `<div style="${at(rect)}outline:2px solid ${OUTLINE};box-shadow:0 0 0 3.5px #fff;background:${OUTLINE}1f"></div>${label(Math.max(widthOf(name) / 2, middle), above, OUTLINE, escape(name))}`
   }
 
   const isText = (/** @type {unknown} */ value) => typeof value === 'string'

@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const LESSON = '/learn/flexbox/justify-content'
 const screens = [
@@ -104,7 +104,7 @@ test('the headline is a real flex container that can be changed and measured', a
     const [said, real] = await free()
     expect(Math.abs(said! - real!)).toBeLessThanOrEqual(1)
   }
-  await agrees()
+  await expect(agrees).toPass()
   await page.getByRole('radio', { name: 'center' }).check()
   await expect(words).toHaveCSS('justify-content', 'center')
   await expect(rule).toContainText('justify-content: center;')
@@ -146,8 +146,10 @@ test('a returning visitor never sees the text for a first visit', async ({ page 
   await page.goto('/')
   await expect(page.getByRole('link', { name: 'Continue: justify-content' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Choose how you learn' })).toBeHidden()
-  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen)
-  expect([...new Set(seen)]).toEqual(['Continue: justify-content'])
+  // The next frame records it, and what an earlier frame has seen stays in the list.
+  await expect
+    .poll(() => page.evaluate(() => [...new Set((window as unknown as { seen: string[] }).seen)]))
+    .toEqual(['Continue: justify-content'])
 })
 
 test('someone who has never seen CSS finds out how to read it first', async ({ page }) => {
@@ -178,8 +180,16 @@ test('the main navigation marks where you are', async ({ page }) => {
     await expect(nav(page).locator('[aria-current]')).toHaveText(name)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   }
-  await page.goto(LESSON)
-  await expect(nav(page).locator('[aria-current]')).toHaveText('Learn')
+  for (const [path, name] of [
+    [LESSON, 'Learn'],
+    ['/reference/property/margin', 'Learn'],
+    ['/lab/padding', 'Lab'],
+    ['/studios/components', 'Studios'],
+    ['/studios/components/data-table', 'Studios'],
+  ] as const) {
+    await page.goto(path)
+    await expect(nav(page).locator('[aria-current]')).toHaveText(name)
+  }
 })
 
 for (const screen of screens) {
@@ -371,6 +381,79 @@ test('topics in the curriculum open and close, and the current one starts open',
   await expect(lesson).toBeVisible()
   // A topic without lessons has nothing to open.
   await expect(list.getByRole('button', { name: 'Selectors lessons' })).toHaveCount(0)
+})
+
+/** Goes through everything with the keyboard and names what is under a bar when it has the focus. */
+async function covered(page: Page, key: 'Tab' | 'Shift+Tab', within: string, stops: number) {
+  const hidden: string[] = []
+  for (let stop = 0; stop < stops; stop++) {
+    await page.keyboard.press(key)
+    const name = await page.evaluate((selector) => {
+      const one = document.activeElement!
+      if (!one.closest(selector)) return null
+      // The middle, because Firefox scrolls only when nothing of it can be seen.
+      const { left, top, width, height } = one.getBoundingClientRect()
+      const at = document.elementFromPoint(left + width / 2, top + height / 2)
+      const seen = at?.closest(selector)
+      return seen ? null : (one.getAttribute('aria-label') ?? one.textContent!.trim().slice(0, 30))
+    }, within)
+    if (name) hidden.push(name)
+  }
+  return hidden
+}
+
+for (const [width, height] of [
+  [390, 844],
+  [1440, 600],
+] as const)
+  test(`no bar covers what has the focus at ${width}px`, async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'There the Tab key skips links')
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    await ready(page)
+    expect(await covered(page, 'Tab', 'main', 60)).toEqual([])
+    expect(await covered(page, 'Shift+Tab', 'main', 60)).toEqual([])
+    await page.goto('/learn/grid/subgrid')
+    await ready(page)
+    await page.getByRole('button', { name: 'Open curriculum' }).click()
+    await page.getByRole('dialog').getByRole('link', { name: 'subgrid' }).focus()
+    expect(await covered(page, 'Shift+Tab', 'dialog nav', 40)).toEqual([])
+  })
+
+test('forced colours show what is chosen, in the colours of the system', async ({ page }) => {
+  // The theme of the app can be the opposite of the one of the system.
+  await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' })
+  await page.addInitScript(() => localStorage.setItem('stylelab:theme', 'light'))
+  const look = (one: Locator) => one.evaluate((node) => getComputedStyle(node).backgroundColor)
+  const system = (name: string) =>
+    page.evaluate((colour) => {
+      const one = document.body.appendChild(document.createElement('i'))
+      one.style.cssText = `forced-color-adjust: none; background-color: ${colour}`
+      const found = getComputedStyle(one).backgroundColor
+      one.remove()
+      return found
+    }, name)
+  await page.goto('/design-system')
+  await ready(page)
+  const [text, highlight] = [await system('CanvasText'), await system('Highlight')]
+  const section = (name: string) =>
+    page.locator('section').filter({ has: page.getByRole('heading', { name, exact: true }) })
+  const handles = [
+    page.getByRole('switch').first().locator('xpath=ancestor::label').locator('span > span'),
+    section('Slider').getByRole('slider').first().locator('xpath=ancestor::div[2]'),
+  ]
+  for (const handle of handles) expect(await look(handle.first())).toBe(text)
+  expect(await look(page.getByRole('tab', { selected: true }).first())).toBe(highlight)
+  await page.goto('/')
+  await ready(page)
+  const tiles = page.getByRole('radiogroup', { name: 'justify-content' }).locator('label')
+  const chosen = tiles.filter({ has: page.locator(':checked') })
+  expect(await look(chosen)).toBe(highlight)
+  expect(await look(chosen.locator('[aria-hidden] > span').first())).toBe(
+    await system('HighlightText'),
+  )
+  expect(await look(tiles.first().locator('[aria-hidden] > span').first())).toBe(text)
+  expect(await look(nav(page).locator('[aria-current]'))).toBe(highlight)
 })
 
 for (const [width, height] of [

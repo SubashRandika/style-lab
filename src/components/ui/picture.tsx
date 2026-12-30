@@ -62,7 +62,7 @@ export function Picture({
         <span
           key={size}
           style={property === 'align-self' && index === 1 ? own : undefined}
-          className={`rounded-[1px] bg-current ${ORDERED.includes(property) && index === 0 ? 'opacity-50' : ''} ${
+          className={`drawn rounded-[1px] bg-current ${ORDERED.includes(property) && index === 0 ? 'opacity-50' : ''} ${
             lines
               ? 'min-h-2 min-w-[45%]'
               : ORDERED.includes(property)

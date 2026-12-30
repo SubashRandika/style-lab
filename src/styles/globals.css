@@ -166,6 +166,31 @@
   }
 }
 
+/*
+  The browser replaces every background with its own, so what we say with one needs a system colour.
+  Outside the layers, because it has to win from the classes of a component.
+*/
+@media (forced-colors: active) {
+  .drawn {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+  nav [aria-current],
+  [role='tab'][aria-selected='true'],
+  [role='radiogroup'] label:has(:checked) {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background-color: Highlight;
+  }
+  :checked ~ * {
+    color: inherit;
+    background-color: transparent;
+  }
+  :checked ~ * > .drawn {
+    background-color: HighlightText;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -199,6 +224,16 @@
   }
 }
 
+/* Keeps a focused control out from under the header, and on a phone the bottom bar. */
+html {
+  scroll-padding: calc(var(--header) + 0.5rem) 0 0.5rem;
+}
+@media (width < 48rem) {
+  html {
+    scroll-padding-bottom: 4rem;
+  }
+}
+
 /* The preview takes the space the lesson leaves. On a phone it stays below the header instead. */
 .bench {
   flex: 1 0 20rem;
@@ -218,8 +253,7 @@
     z-index: 10;
     height: 45dvh;
   }
-  /* Keeps a focused control out from under the preview and the bottom bar. */
   html:has(.bench) {
-    scroll-padding: calc(var(--header) + 45dvh + 0.5rem) 0 4rem;
+    scroll-padding-top: calc(var(--header) + 45dvh + 0.5rem);
   }
 }
