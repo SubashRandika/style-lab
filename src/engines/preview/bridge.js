@@ -1378,7 +1378,14 @@
     },
     true,
   )
-  addEventListener('pointerover', ({ target }) => {
+  addEventListener('pointerover', (event) => {
+    let target
+    try {
+      target = event.target
+    } catch {
+      // Firefox still reports the pointer to a page that is being left, but keeps the event closed.
+      return
+    }
     if (shown?.clicks === 'select' && target instanceof Element && target !== document.body)
       hover(document.body.contains(target) ? target : undefined)
   })
