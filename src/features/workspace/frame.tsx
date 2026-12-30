@@ -60,14 +60,13 @@ export function WorkspaceFrame({ panelTitle, title, stage, readout, panel, dock,
       {stage}
       {readout}
       {panelTitle === 'Inspector' && dock}
-      <div className="work-edge max-wide:hidden">
-        <Edge
-          {...left}
-          controls={id}
-          open={beside.open}
-          onOpenChange={(open) => setPanel('inspector', { open })}
-        />
-      </div>
+      <Edge
+        {...left}
+        controls={id}
+        open={beside.open}
+        onOpenChange={(open) => setPanel('inspector', { open })}
+        className="work-edge max-wide:hidden"
+      />
       <section
         id={id}
         aria-label={panelTitle}
@@ -102,14 +101,13 @@ export function WorkspaceFrame({ panelTitle, title, stage, readout, panel, dock,
         </div>
       </section>
       {panelTitle === 'Lesson' && dock}
-      <div className="max-wide:hidden">
-        <Edge
-          {...bottom}
-          controls={CODE}
-          open={below.open}
-          onOpenChange={(open) => setPanel('code', { open })}
-        />
-      </div>
+      <Edge
+        {...bottom}
+        controls={CODE}
+        open={below.open}
+        onOpenChange={(open) => setPanel('code', { open })}
+        className="max-wide:hidden"
+      />
       <section
         id={CODE}
         aria-label="Code"

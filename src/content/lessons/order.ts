@@ -20,7 +20,7 @@ export const order: Lesson = {
     why: 'The other items have order 0, so -1 comes before them and the photo moves to the top. In the HTML the heading still comes first, which is good here: a screen reader starts with it.',
   },
   visual:
-    'Turn on X-Ray. The table in the panel lists the items in the order they are placed. Change the number and the photo changes rows.',
+    'Look at the X-Ray. Its table lists the items in the order they are placed. Change the number and the photo changes rows.',
   examples: [
     {
       experiment: 'toolbar-order',

@@ -62,7 +62,8 @@ test('a lesson can be completed with the keyboard alone', async ({ page }) => {
   const solved = page.getByText('Solved. The page measures')
   for (let press = 0; press < 7 && !(await solved.isVisible()); press++) {
     await page.keyboard.press('ArrowRight')
-    await page.waitForTimeout(300)
+    // Until the preview has answered for this value, which takes longer on a slow computer.
+    await solved.waitFor({ timeout: 1500 }).catch(() => {})
   }
   await expect(solved).toBeVisible()
 })

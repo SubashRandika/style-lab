@@ -21,7 +21,7 @@ export const alignContent: Lesson = {
     why: 'The first line stays at the top and the last one goes to the bottom. The free space ends up between them, on top of the gap.',
   },
   visual:
-    'Turn on X-Ray. Each line has its own frame. With stretch the frames grow until they fill the list, and with center they stay small and move to the middle.',
+    'Look at the X-Ray. Each line has its own frame. With stretch the frames grow until they fill the list, and with center they stay small and move to the middle.',
   examples: [
     {
       experiment: 'middle-of-a-block',

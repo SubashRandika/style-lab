@@ -283,7 +283,7 @@ function Property({
               <p className="mt-3 flex flex-wrap gap-x-5">
                 {lab && address && (
                   <Link href={`${lab}?${address}`} className={link}>
-                    Open in the Property Lab
+                    Open in the Lab
                   </Link>
                 )}
                 <Link href={about.path} className={link}>

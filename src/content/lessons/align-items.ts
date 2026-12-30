@@ -21,7 +21,7 @@ export const alignItems: Lesson = {
     why: 'The line is still as tall as the photo. Only the other items change: they get their own height back and move to the middle.',
   },
   visual:
-    'Turn on X-Ray. The solid line around the items shows how tall the line is, and the panel lists the space before and after each item. Choose center: the two numbers become equal.',
+    'Look at the X-Ray. The solid line around the items shows how tall the line is, and the X-Ray tab lists the space before and after each item. Choose center: the two numbers become equal.',
   examples: [
     {
       experiment: 'align-self',

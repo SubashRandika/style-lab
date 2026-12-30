@@ -21,7 +21,7 @@ export const containersAndItems: Lesson = {
     why: 'Words in a sentence do not push the line apart, so the padding above and below the links did not count. As flex items the links are real boxes, and the container is as tall as the tallest one, padding included.',
   },
   visual:
-    'Choose flex and turn on X-Ray. Next to that switch, change Box to Flex: each link has its own frame, and the arrows show the two directions a flex container works in.',
+    'Choose flex, and next to the X-Ray switch change Box to Flex: each link has its own frame, and the arrows show the two directions a flex container works in.',
   examples: [
     {
       experiment: 'card-buttons',

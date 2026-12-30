@@ -112,7 +112,7 @@ export function Computed() {
     <>
       <p className="mb-3 text-fg-2">
         What the browser uses for <code className="font-mono text-fg">{elementName(element)}</code>.
-        Click an element in the preview, or choose one below it, to see another.
+        Click an element in the preview, or choose one above it, to see another.
       </p>
       <dl className="grid max-w-2xl grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-x-4 gap-y-1 font-mono">
         {COMPUTED.map((property) => (

@@ -280,7 +280,7 @@ function Frame({
         <Ruler axis="y" />
         <div
           style={{ maxWidth: width }}
-          className="mat-lines relative col-start-2 row-start-2 max-h-[34rem] min-h-0 wide:min-h-80 max-md:h-full"
+          className="mat-lines relative col-start-2 row-start-2 max-h-[34rem] min-h-0 max-md:h-full"
         >
           {/* connectPreview loads it: content must never arrive before the page is listening. */}
           <iframe

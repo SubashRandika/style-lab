@@ -18,6 +18,7 @@ type Props = {
   /** In percent: of the element around both for a panel on the left, of the window for one at the bottom. */
   size: number
   onSizeChange: (size: number) => void
+  className?: string
 }
 
 const STEP = 10
@@ -28,10 +29,20 @@ const clamp = (size: number) => Math.round(Math.min(MAX, Math.max(MIN, size)))
 
 /**
  * The movable edge of a panel. It can be dragged or moved with arrow keys, and EdgeButtons do the
- * same, so dragging is never required. While it is dragged, the element around it has the size as
- * --left or --bottom, so that nothing else has to be drawn again for every movement.
+ * same, so dragging is never required. While it is dragged, its parent has the size as --left or
+ * --bottom, so that nothing else has to be drawn again for every movement. That parent has to be
+ * the element that uses them, and for a panel on the left the one that the size is a share of.
  */
-export function Edge({ name, position, controls, open, onOpenChange, size, onSizeChange }: Props) {
+export function Edge({
+  name,
+  position,
+  controls,
+  open,
+  onOpenChange,
+  size,
+  onSizeChange,
+  className = '',
+}: Props) {
   const [dragged, setDragged] = useState<number>()
   /** Where the drag began, and the last size, which may not be drawn yet when it ends. */
   const drag = useRef<{ from: number; size: number; last?: number }>(null)
@@ -57,8 +68,12 @@ export function Edge({ name, position, controls, open, onOpenChange, size, onSiz
     around.style.setProperty(`--${position}`, `${clamp(next)}`)
     setDragged(clamp(next))
   }
-  function onPointerEnd() {
-    if (drag.current?.last !== undefined && open) onSizeChange(drag.current.last)
+  function onPointerEnd(event: PointerEvent<HTMLElement>) {
+    if (drag.current?.last !== undefined) {
+      if (open) onSizeChange(drag.current.last)
+      // Closed by the drag, so it opens again with the size from before.
+      else event.currentTarget.parentElement!.style.setProperty(`--${position}`, `${size}`)
+    }
     drag.current = null
     setDragged(undefined)
   }
@@ -91,7 +106,7 @@ export function Edge({ name, position, controls, open, onOpenChange, size, onSiz
       onPointerUp={onPointerEnd}
       onPointerCancel={onPointerEnd}
       onKeyDown={onKeyDown}
-      className={`group relative grid touch-none place-items-center before:absolute ${left ? 'h-full cursor-col-resize before:inset-y-0 before:-inset-x-2.5' : 'w-full cursor-row-resize before:inset-x-0 before:-inset-y-2.5'}`}
+      className={`group relative grid touch-none place-items-center before:absolute ${left ? 'h-full cursor-col-resize before:inset-y-0 before:-inset-x-2.5' : 'w-full cursor-row-resize before:inset-x-0 before:-inset-y-2.5'} ${className}`}
     >
       <span
         className={`drawn rounded-full bg-control transition-colors group-hover:bg-fg ${left ? 'h-12 w-1' : 'h-1 w-12'}`}

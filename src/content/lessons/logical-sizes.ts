@@ -39,7 +39,7 @@ export const logicalSizes: Lesson = {
     why: 'padding-inline-start is the space where a line starts. That is now the right side, so the padding moved there. The rest of the CSS stayed the same.',
   },
   visual:
-    'Turn on X-Ray and change the direction: the padding and the dark line move to the other side. With writing-mode: vertical-rl the lines run downwards, so they start at the top.',
+    'With X-Ray on, change the direction: the padding and the dark line move to the other side. With writing-mode: vertical-rl the lines run downwards, so they start at the top.',
   examples: [
     {
       experiment: 'two-languages',

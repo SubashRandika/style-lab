@@ -166,13 +166,14 @@ Below 1100px, one column in the same order:
 title, preview, readout, panel, dock, code
 ```
 
-- **One grid, one order.** `WorkspaceFrame` holds every workspace. Its order in the page is the order for the keyboard and on small screens. Only on a wide screen does the panel move to the left. In the Lab the values come before the Inspector, because no steps lead to them and its X-Ray tables are long.
+- **One column, one order.** `WorkspaceFrame` holds every workspace. Its order in the page is the order for the keyboard and on small screens. Only on a wide screen does the panel move to the left. In the Lab the values come before the Inspector, because no steps lead to them and its X-Ray tables are long.
 - **The panel** starts at 36% of the width. It can be made wider or hidden with the edge, with keys and with buttons (`Edge`, `EdgeButtons`). It scrolls inside itself; the rest scrolls with the page, and only when the window is too low.
 - **The mat's grid starts at the corner of the paper,** so it can be measured with, like the rulers.
 - **The readout** says once what happened, or why nothing did, directly below the preview.
 - **The dock** holds the rule with the values that can be changed marked in yellow, Undo, Redo, Reset and the code button, the main value as tiles or a slider, and one other property at a time (D-82, D-84). It never scrolls inside itself.
 - **At 1440 by 900** the preview, the readout and the main value of every lesson fit together. A test checks all 43 lessons. Editors of whole grids are taller, and there the page scrolls.
-- **On a small screen** the preview stays in view with at most 45% of the height. In a window lower than 500px, as at 200% zoom, it scrolls away. On a phone its bar is folded to the X-Ray and "More".
+- **While the code is open** the preview stays in view above it, with 45% of the height, so you see what you write (D-97). The lines of the mat are then only around the preview.
+- **On a small screen** the preview always stays in view, with the same height. In a window lower than 500px, as at 200% zoom, it scrolls away. On a phone its bar is folded to the X-Ray and "More".
 - What stays in view must never cover the focus. Controls have a `scroll-margin` for that. Padding on the page would also move it when something in a bar gets the focus.
 
 ## Other key screens

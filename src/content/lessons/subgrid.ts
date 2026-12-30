@@ -22,7 +22,7 @@ export const subgrid: Lesson = {
     why: 'The first card no longer knows that its neighbour has a longer heading, so its first row only has to fit its own.',
   },
   visual:
-    'Turn on X-Ray and choose Grid. With subgrid the row lines of the card are those of the outer grid. Choose div.cards in the list of elements to see the outer grid.',
+    'Look at the X-Ray. With subgrid the row lines of the card are those of the outer grid. Choose div.cards in the list of elements to see the outer grid.',
   examples: [
     {
       experiment: 'form-rows',

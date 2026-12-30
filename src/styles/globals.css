@@ -221,8 +221,8 @@
 }
 
 /*
-  The workspace. One column on small screens. On wide ones the panel is on the left and stays in
-  view; when the rest needs more than the window, the page scrolls. The frame sets --left and --bottom.
+  The workspace: one column. On wide screens the panel stands beside it and stays in view; when the
+  rest needs more than the window, the page scrolls. The frame sets --left and --bottom.
 */
 .work {
   isolation: isolate;
@@ -235,39 +235,25 @@
 @media (width >= 68.75rem) {
   .work {
     /* An even number, so that two previews side by side are equally wide to the last pixel. */
-    --panel: round(var(--left) * 1%, 2px);
-    --in-view: calc(100dvh - var(--header) - 1rem);
-    display: grid;
-    grid-template: auto minmax(auto, 1fr) / var(--panel) 1.25rem minmax(0, 1fr);
-    gap: 0;
+    --panel: round((100% - 2.25rem) * var(--left) / 100, 2px);
+    gap: 0.5rem;
     min-height: calc(100dvh - var(--header));
-    padding: 0.5rem 1.25rem 0.5rem 1rem;
+    padding: 0.5rem 1.25rem 0.5rem calc(var(--panel) + 2.25rem);
   }
   .work-narrow {
     --panel: 3rem;
   }
-  /* Margins, because the rows that the panel crosses and nothing else uses would have gaps too. */
-  .work > * {
-    grid-column: 3;
-    margin-top: 0.5rem;
-  }
-  .work > .work-panel,
-  .work > .work-edge {
-    grid-row: 1 / span 6;
-    margin-top: 0;
-    position: sticky;
+  .work-panel,
+  .work-edge {
+    position: fixed;
     top: calc(var(--header) + 0.5rem);
-    height: var(--in-view);
+    left: 1rem;
+    width: var(--panel);
+    height: calc(100dvh - var(--header) - 1rem);
   }
-  .work > header {
-    margin-top: 0;
-  }
-  .work > .work-edge {
-    grid-column: 2;
-    place-self: start center;
-  }
-  .work > .work-panel {
-    grid-column: 1;
+  .work-edge {
+    left: calc(var(--panel) + 1rem);
+    width: 1.25rem;
   }
   .work-code {
     height: calc(var(--bottom) * 1dvh);
@@ -275,37 +261,18 @@
 }
 
 /*
-  Keeps a focused control out from under whatever stays in view: the header, the preview of a small
-  screen, and on a phone the bottom bar. Not as padding of the page: then the page also scrolls when
-  something in those bars gets the focus.
+  The preview stays below the header, beside whatever changes it: always on a small screen, and on a
+  wide one while the code is open. Not in a low window, as at high zoom, where it would leave no room
+  for the text.
 */
-main :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist']) {
-  scroll-margin: calc(var(--header) + var(--kept, 0px) + 0.5rem) 0 0.5rem;
+.bench {
+  height: 18rem;
+  /* A strip of mat below the paper, or it would run into what is scrolled under it. */
+  padding-bottom: 0.5rem;
+  overflow: clip;
+  background: var(--mat);
 }
-@media (width < 48rem) {
-  main :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist']) {
-    scroll-margin-bottom: 4rem;
-  }
-}
-/* Here the values end close to the edge of the window, and choosing one must not move the page. */
-@media (width >= 68.75rem) {
-  .work :is(a, button, input, select, textarea, summary, [tabindex]) {
-    scroll-margin-bottom: 0;
-  }
-}
-
-/* On a small screen the preview stays below the header, beside whatever changes it. */
-@media (width < 68.75rem) {
-  .bench {
-    height: 18rem;
-    /* A strip of mat below the paper, or it would run into what is scrolled under it. */
-    padding-bottom: 0.5rem;
-    overflow: clip;
-    background: var(--mat);
-  }
-}
-/* Not in a low window, as at high zoom, where it would leave no room for the text. */
-@media (width < 68.75rem) and (height >= 31.25rem) {
+@media (height >= 31.25rem) {
   .work {
     --kept: 45dvh;
   }
@@ -315,7 +282,52 @@ main :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist
     z-index: 10;
     height: var(--kept);
   }
-  .bench :is(a, button, input, select, [tabindex]) {
-    scroll-margin-top: var(--header);
+}
+@media (width >= 68.75rem) {
+  .work:not([data-code]) {
+    --kept: 0px;
+    .bench {
+      position: static;
+      /* So that the lines of the mat reach around the panels as well. */
+      z-index: auto;
+      flex: 1 0 auto;
+      height: auto;
+      padding: 0;
+      overflow: visible;
+      background: none;
+    }
+    .mat-lines {
+      min-height: 20rem;
+    }
   }
+}
+
+/*
+  Keeps a focused control out from under whatever stays in view: the header, the preview, and on a
+  phone the bottom bar. Not as padding of the page: then the page also scrolls when something in
+  those bars gets the focus.
+*/
+main :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist']) {
+  scroll-margin: calc(var(--header) + var(--kept, 0px) + 0.5rem) 0 0.5rem;
+}
+@media (width < 48rem) {
+  main :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist']) {
+    scroll-margin-bottom: 4rem;
+  }
+}
+@media (width >= 68.75rem) {
+  /* Here the values end close to the edge of the window, and choosing one must not move the page. */
+  .work :is(a, button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-bottom: 0;
+  }
+  .work-panel :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist']) {
+    scroll-margin-top: 0.5rem;
+  }
+}
+.bench :is(a, button, input, select, [tabindex]) {
+  scroll-margin-top: var(--header);
+}
+/* It scrolls its own lines, and with a margin a click would land on another one. */
+.monaco-editor :is(textarea, [tabindex]) {
+  scroll-margin: 0;
 }

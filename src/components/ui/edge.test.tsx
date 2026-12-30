@@ -60,6 +60,15 @@ for (const { position, at, bigger, smaller } of cases) {
     expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
   })
 
+  test(`${position}: closed by a drag, it keeps the size for the next time`, () => {
+    const { edge, onSizeChange } = setUp(position, false)
+    fireEvent.pointerDown(edge, { button: 0, ...pointer(position, 0) })
+    fireEvent.pointerMove(edge, pointer(position, 4))
+    fireEvent.pointerUp(edge)
+    expect(onSizeChange).not.toHaveBeenCalled()
+    expect(edge.parentElement!.style.getPropertyValue(`--${position}`)).toBe('35')
+  })
+
   test(`${position}: a closed one can be pulled out again`, () => {
     const { edge, onOpenChange } = setUp(position, false)
     fireEvent.pointerDown(edge, { button: 0, ...pointer(position, 0) })

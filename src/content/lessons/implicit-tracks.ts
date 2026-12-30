@@ -25,7 +25,7 @@ export const implicitTracks: Lesson = {
     why: 'The template sets only the first row. The second is added, has no size any more and becomes as tall as its content, which is less.',
   },
   visual:
-    'Turn on X-Ray and choose Grid. The table in the inspector says for each row whether it is implicit. When a template has some of the rows, the added ones have stripes.',
+    'Look at the X-Ray. Its table says for each row whether it is implicit. When a template has some of the rows, the added ones have stripes.',
   examples: [
     {
       experiment: 'calendar',

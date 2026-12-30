@@ -25,7 +25,7 @@ export const padding: Lesson = {
     why: 'The width sets the content, and padding comes on top. 20px more on the left and on the right make the box 40px wider. With box-sizing: border-box it would keep its width.',
   },
   visual:
-    'Turn on X-Ray: padding is the striped area around the content. Switch off “Same on every side” and change one side at a time.',
+    'In the X-Ray, padding is the striped area around the content. Switch off “Same on every side” and change one side at a time.',
   examples: [
     {
       experiment: 'easy-button',

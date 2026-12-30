@@ -20,7 +20,7 @@ export const flexBasis: Lesson = {
     why: 'When flex-basis has a size, it wins over width. The width is only used when flex-basis is auto.',
   },
   visual:
-    'Turn on X-Ray and look at the table in the panel. The column Start is the flex-basis of each item, and Change is what growing or shrinking did to it.',
+    'Look at the table in the X-Ray. The column Start is the flex-basis of each item, and Change is what growing or shrinking did to it.',
   examples: [
     {
       experiment: 'last-row',

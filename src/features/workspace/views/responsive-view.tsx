@@ -85,7 +85,7 @@ function Found({ width, height, breakpoints, conditions, containers }: Responsiv
             {breakpoints.map((one) => px(one)).join(', ')}.{' '}
             {next !== undefined && `The next one is ${px(next - width)} wider than this page.`}
           </p>
-          <p className="mt-2 text-fg-2">Turn on “Set width” below the preview to try them.</p>
+          <p className="mt-2 text-fg-2">Turn on “Set width” above the preview to try them.</p>
         </>
       )}
     </>

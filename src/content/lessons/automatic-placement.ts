@@ -25,7 +25,7 @@ export const automaticPlacement: Lesson = {
     why: 'Coast moves up into the hole and Dale follows, so the third row is no longer needed.',
   },
   visual:
-    'Turn on X-Ray and choose Grid. auto 1, auto 2 and so on show the order in the HTML. With dense the numbers are no longer in order on the page.',
+    'Look at the X-Ray. auto 1, auto 2 and so on show the order in the HTML. With dense the numbers are no longer in order on the page.',
   examples: [
     {
       experiment: 'gallery-without-holes',

@@ -43,6 +43,12 @@ test('a broken fact is refused', () => {
     expect(factSchema.safeParse({ ...fact, ...change }).success, JSON.stringify(change)).toBe(false)
 })
 
+test('no lesson tells you to turn on the X-Ray, because it can be on already', () => {
+  // The button below the text does it when it is off.
+  const telling = lessons.filter((one) => /turn on x-ray/i.test(JSON.stringify(one)))
+  expect(telling.map(({ slug }) => slug)).toEqual([])
+})
+
 test('a broken lesson is refused', () => {
   expect(check({})).not.toThrow()
   expect(check({ summary: ' ' })).toThrow()

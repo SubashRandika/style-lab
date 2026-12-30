@@ -168,7 +168,7 @@ The left panel starts at 36% of the width. It can be resized by dragging, with k
 3. "Change it together with": the names of the other properties. One is open at a time, and the first is open from the start.
 4. "Type any value", for Experimenter and Engineer, and for everyone during a task.
 
-**Code.** Opens below the dock with its three tabs, Edit, Copy and resizing. While it is open, the summary under the title is hidden, which leaves the preview about its present height. The steps stay visible beside it, because a practice task is often solved in code.
+**Code.** Opens below the dock with its three tabs, Edit, Copy and resizing. While it is open, the summary under the title is hidden, which leaves the preview about its present height, and the preview stays in view when the page scrolls to the code. The steps stay visible beside it, because a practice task is often solved in code.
 
 ## How the dock shows each kind of control
 

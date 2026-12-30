@@ -59,7 +59,7 @@ type Arena = {
   main: Side
   /** Where that work is opened again. */
   path: string
-  /** Added to the bar below the previews. */
+  /** Added to the bar above the previews. */
   bar: ReactNode
   /** In place of the code of one side. */
   code: ReactNode

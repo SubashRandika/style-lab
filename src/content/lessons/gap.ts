@@ -20,7 +20,7 @@ export const gap: Lesson = {
     why: 'A gap only goes between items. The space at the edge is the padding of the list, and that has not changed.',
   },
   visual:
-    'Turn on X-Ray. The striped areas are the gaps: upright ones between the items, and flat ones between the lines. There are none at the outer edges.',
+    'Look at the X-Ray. The striped areas are the gaps: upright ones between the items, and flat ones between the lines. There are none at the outer edges.',
   examples: [
     {
       experiment: 'question-buttons',

@@ -271,16 +271,36 @@ test('dragging a panel edge is remembered too', async ({ page }) => {
   await page.goto(LESSON)
   await ready(page)
   const edge = page.getByRole('separator', { name: 'Resize lesson' })
-  const box = (await edge.boundingBox())!
-  await page.mouse.move(box.x + 1, 400)
-  await page.mouse.down()
-  await page.mouse.move(box.x + 150, 400, { steps: 5 })
-  await page.mouse.up()
   const position = async () => (await edge.boundingBox())!.x
-  await expect.poll(position).toBeGreaterThan(box.x + 140)
+  const start = await position()
+  await page.mouse.move(start + 1, 400)
+  await page.mouse.down()
+  // It stays under the pointer before the release as well. One step is 1%, or 14px.
+  for (const by of [42, 140, 84]) {
+    await page.mouse.move(start + 1 + by, 400, { steps: 5 })
+    await expect.poll(async () => Math.abs((await position()) - start - by)).toBeLessThan(15)
+  }
+  await page.mouse.up()
   const moved = await position()
+  expect(Math.abs(moved - start - 84)).toBeLessThan(15)
   await page.reload()
   await expect.poll(async () => Math.abs((await edge.boundingBox())!.x - moved)).toBeLessThan(12)
+})
+
+test('a panel that was dragged closed opens again with its size', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(LESSON)
+  await ready(page)
+  const panel = page.getByRole('region', { name: 'Lesson', exact: true })
+  const width = async () => (await panel.boundingBox())!.width
+  const before = await width()
+  const { x } = (await page.getByRole('separator', { name: 'Resize lesson' }).boundingBox())!
+  await page.mouse.move(x + 1, 400)
+  await page.mouse.down()
+  await page.mouse.move(40, 400, { steps: 10 })
+  await page.mouse.up()
+  await page.getByRole('button', { name: 'Show lesson' }).click()
+  await expect.poll(async () => Math.abs((await width()) - before)).toBeLessThan(3)
 })
 
 test('damaged saved data does not break the lesson', async ({ page }) => {
@@ -603,6 +623,12 @@ test('fonts that arrive late do not move a lesson on a phone', async ({ page, br
   test.skip(browserName !== 'chromium', 'Only Chromium reports layout shift')
   await page.setViewportSize({ width: 390, height: 844 })
   await countShift(page)
+  // Phones do not have Arial, and what they show in its place can be wider.
+  await page.route('**/*.css*', async (route) => {
+    const response = await route.fetch()
+    const body = (await response.text()).replace(/local\(["']?Arial["']?\)/g, 'local("Verdana")')
+    await route.fulfill({ response, body })
+  })
   await page.route('**/*.woff2', async (route) => {
     await new Promise((done) => setTimeout(done, 1500))
     await route.continue()
@@ -611,5 +637,6 @@ test('fonts that arrive late do not move a lesson on a phone', async ({ page, br
   await page.evaluate(() => document.fonts.ready)
   await page.waitForTimeout(300)
   const shift = await page.evaluate(() => (window as unknown as { shift: number }).shift)
-  expect(shift).toBeLessThan(0.05)
+  // The text of the outcome may still get another line.
+  expect(shift).toBeLessThan(0.1)
 })

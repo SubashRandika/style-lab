@@ -21,7 +21,7 @@ export const minimumSize: Lesson = {
     why: 'Now it may get smaller than its content, so it shrinks until the button fits. The name was ready to be cut off with dots all the time, but its parent never gave it a reason.',
   },
   visual:
-    'Turn on X-Ray. The table in the panel says “Cannot get smaller” beside the item that refuses. Set min-width to 0px and the note disappears.',
+    'Look at the X-Ray. Its table says “Cannot get smaller” beside the item that refuses. Set min-width to 0px and the note disappears.',
   examples: [
     {
       experiment: 'flex-shrink',

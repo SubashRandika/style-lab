@@ -28,7 +28,7 @@ export const placingItems: Lesson = {
     why: '−1 is the last line, so the first row is full. The other five products need two more rows.',
   },
   visual:
-    'Turn on X-Ray and choose Grid. The numbers above are the column lines, and those on the left are the row lines. The product starts at the first number you give and ends at the second.',
+    'Look at the X-Ray. The numbers above are the column lines, and those on the left are the row lines. The product starts at the first number you give and ends at the second.',
   examples: [
     {
       experiment: 'dashboard-chart',

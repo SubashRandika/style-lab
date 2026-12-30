@@ -20,7 +20,7 @@ export const frUnit: Lesson = {
     why: 'Every column has two shares now, but there are six shares instead of three. A third of the space is still a third.',
   },
   visual:
-    'Turn on X-Ray and choose Grid. The sizes are at the bottom. Turn on Set width and make the preview narrower: the fr columns get smaller, and a column in px does not.',
+    'Look at the X-Ray. The sizes are at the bottom. Turn on Set width and make the preview narrower: the fr columns get smaller, and a column in px does not.',
   examples: [
     {
       experiment: 'page-with-menu',

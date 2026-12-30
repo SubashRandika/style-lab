@@ -21,7 +21,7 @@ export const boxLayers: Lesson = {
     why: 'Margin is outside the border. It moves the card and keeps other things away from it, but the card itself stays as it is.',
   },
   visual:
-    'Turn on X-Ray. It draws the layers from the outside in: margin, border, padding and content, each with its own pattern and its size in pixels. The background fills everything up to the border, but never the margin.',
+    'The X-Ray draws the layers from the outside in: margin, border, padding and content, each with its own pattern and its size in pixels. The background fills everything up to the border, but never the margin.',
   examples: [
     {
       experiment: 'easy-button',
@@ -84,7 +84,7 @@ export const boxLayers: Lesson = {
       { what: 'border', is: 'exactly', value: 2 },
       { what: 'margin', is: 'exactly', value: 32 },
     ],
-    hint: 'Each layer has a property of its own. Turn on X-Ray to see which one you are changing.',
+    hint: 'Each layer has a property of its own. The X-Ray shows which one you are changing.',
   },
   remember: [
     'From the inside out: content, padding, border, margin.',

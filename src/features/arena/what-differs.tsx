@@ -90,7 +90,7 @@ export function WhatDiffers({ plays }: { plays: boolean }) {
       )}
       {boxes.length === 0 && moves && (
         <p className="mb-2">
-          They only differ while something moves. Choose “Play again” below the previews.
+          They only differ while something moves. Choose “Play again” above the previews.
         </p>
       )}
       {boxes.length === 0 && rows.length === 0 && !moves && (

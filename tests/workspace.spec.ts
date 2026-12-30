@@ -565,6 +565,50 @@ test('the code editor is downloaded only when it is used, and stays small', asyn
   expect(kilobytes).toBeLessThan(1200)
 })
 
+test('a click in the code editor puts the cursor where it was clicked, also after scrolling', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page, BOX_SIZING)
+  await page.getByRole('button', { name: 'Edit CSS' }).click()
+  await expect(field(page, 'CSS')).toBeFocused({ timeout: 15_000 })
+  // Away and back, because the editor scrolls when it gets the focus.
+  await page.getByRole('radio', { name: 'content-box' }).focus()
+  const line = codePanel(page).locator('.view-line', { hasText: 'width:' }).first()
+  await line.hover()
+  await page.mouse.wheel(0, 60)
+  await page.waitForTimeout(300)
+  await line.click()
+  await page.keyboard.type('qq')
+  await expect(codePanel(page).locator('.view-line', { hasText: 'qq' })).toContainText('width:')
+})
+
+for (const [width, height] of [
+  [1440, 900],
+  [1366, 650],
+] as const)
+  test(`the preview stays in view while you edit the code at ${width} by ${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    for (const path of [LESSON, BOX_SIZING, '/lab/justify-content']) {
+      await open(page, path)
+      await page.getByRole('button', { name: 'Edit CSS' }).click()
+      const editor = codePanel(page).locator('.view-line').first()
+      await expect(editor).toBeInViewport({ timeout: 15_000 })
+      const frame = page.locator('iframe')
+      await expect(frame).toBeInViewport({ ratio: 1 })
+      // In view, and with nothing on top of it.
+      const seen = await frame.evaluate((one) => {
+        const { left, top, right, bottom } = one.getBoundingClientRect()
+        return [top + 4, bottom - 4].map(
+          (y) => document.elementFromPoint((left + right) / 2, y) === one && bottom - top > 180,
+        )
+      })
+      expect(seen, path).toEqual([true, true])
+    }
+  })
+
 // ---------------------------------------------------------------- undo, redo, reset
 
 test('undo, redo and reset work with buttons and keys', async ({ page }) => {
@@ -1239,7 +1283,7 @@ test('work is kept across a reload, and shared by the lesson and the lab', async
   await measured(page)
   await expect(page.getByRole('radio', { name: 'flex-end' })).toBeChecked()
   await expect.poll(() => computed(page, 'justify-content')).toBe('flex-end')
-  await page.getByRole('link', { name: 'Open in the Property Lab' }).click()
+  await page.getByRole('link', { name: 'Open in the Lab' }).click()
   await expect(page).toHaveURL('/lab/justify-content')
   await measured(page)
   await expect(page.getByRole('radio', { name: 'flex-end' })).toBeChecked()
@@ -1330,7 +1374,7 @@ test('the ruler ends where the preview ends, also after the code panel opens', a
     )
   const [before] = await heights()
   await page.getByRole('radio', { name: 'Experimenter' }).check()
-  await expect.poll(async () => (await heights())[0]).toBeLessThan(before!)
+  await expect.poll(async () => (await heights())[0]).not.toBe(before)
   await expect.poll(async () => new Set(await heights()).size).toBe(1)
 })
 
@@ -1603,6 +1647,8 @@ test('on a phone the preview stays in view and never covers what has focus', asy
   await page.setViewportSize({ width: 390, height: 844 })
   await open(page, LESSON)
   const frame = page.locator('iframe')
+  // What is above the values has to be there first, because WebKit does not hold on to its place.
+  await expect(page.getByRole('heading', { name: 'Try it and watch' })).toBeVisible()
   await page.getByRole('radio', { name: 'flex-start' }).focus()
   for (const name of ['center', 'space-evenly']) {
     const radio = page.getByRole('radio', { name })

@@ -19,7 +19,7 @@ export const gridShorthands: Lesson = {
     why: 'Six products in three columns need two rows either way, and each is 64px. The difference would show with a seventh product.',
   },
   visual:
-    'Turn on X-Ray and choose Grid. The table in the inspector says which rows are implicit. With auto-flow all of them are.',
+    'Look at the X-Ray. Its table says which rows are implicit. With auto-flow all of them are.',
   examples: [
     {
       experiment: 'page-template',

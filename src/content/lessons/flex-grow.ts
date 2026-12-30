@@ -20,7 +20,7 @@ export const flexGrow: Lesson = {
     why: 'The number is a share, not a size. The field already had the only share, so it took all the space before and still does. The numbers matter when several items grow.',
   },
   visual:
-    'Turn on X-Ray. The number under an item is its width, and in brackets you see how much of that it gained. Set flex-grow to 0: the dotted area is the space that the field no longer takes.',
+    'Look at the X-Ray. The number under an item is its width, and in brackets you see how much of that it gained. Set flex-grow to 0: the dotted area is the space that the field no longer takes.',
   examples: [
     {
       experiment: 'form-row',
