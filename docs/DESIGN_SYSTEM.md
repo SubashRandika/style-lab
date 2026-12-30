@@ -2,7 +2,7 @@
 
 Status: the look below was approved on 2026-12-30 and replaces sections 10.3 and 10.4 of the brief (D-79 to D-90). The full design is `docs/superpowers/specs/2026-12-30-redesign-design.md`, and `docs/wireframes/redesign/mat-with-steps.html?look=green` shows it working.
 
-It is built in three stages. **Stage 1 is in the code:** colours, fonts, header, curriculum, home and reading pages. The workspace still has the arrangement of Phase 10, described below; stages 2 and 3 change it.
+It is built in three stages. **Stages 1 and 2 are in the code:** colours, fonts, header, curriculum, home and reading pages, then the arrangement of every workspace with the steps of a lesson. Stage 3 finishes the panels of the Studio, the X-Ray examples and the Arena.
 
 ## The idea
 
@@ -143,42 +143,37 @@ A **reading page** (`Page`) has its title and summary on a strip of mat and its 
 
 ## Workspace layout
 
-As it is until stage 2, without the list of modules on the left, which now opens from the header.
-
 ```text
-Desktop, 1280 and up
-+--------------------------------------------------------------------------+
-| StyleLab  Learn Lab Studios Practice     [Search]  [Mode]  theme settings |
-+--------------------------------------------------------+-----------------+
-| justify-content                                        | Value           |
-| One-sentence explanation                               |  flex-start  [] |
-+--------------------------------------------------------+  center      [] |
-| ruler 0    100    200    300    400    500             |  ...            |
-|  +--------------------------------------------------+  | What happened   |
-|  | live preview with measurements                   |  |  284.9px left.. |
-|  +--------------------------------------------------+  | Works with      |
-|  [X-Ray] [Compare] [Set width]                         |  gap  ----o---  |
-+--------------------------------------------------------+                 |
-| CSS  HTML  Computed                                    |                 |
-+--------------------------------------------------------+-----------------+
+From 1100px (breakpoint "wide")
++--------------------------------------------------------------+
+| StyleLab  Learn Lab Studios Practice     Search  Mode  o ? * |
++----------------------+---------------------------------------+
+| Lesson        - + [] | Flexbox, lesson 3 of 15    Save a copy |
+| 1. Guess 2. Try ...  | justify-content                       |
+|                      | element  size  X-Ray  Show  Compare   |
+|  One step at a time, | 0    100    200    300    400         |
+|  in large text       | +-----------------------------------+ |
+|                      | |  white paper: the live preview    | |
+|                      | +-----------------------------------+ |
+|                      | What happened: ...                    |  readout
+|                      | .nav { justify-content: [center]; }   |  dock
+| [ Next: try it ]     | [pic][pic][pic]  other properties     |
++----------------------+---------------------------------------+
+|                      | CSS  HTML  Computed, when it is open   |
++----------------------+---------------------------------------+
 
-Tablet, 760 to 1279                 Phone, under 760
-+-------------------------------+   +-----------------------+
-| Bar                           |   | StyleLab     [Search] |
-+-------------------+-----------+   | justify-content       |
-| Preview           | Controls  |   +-----------------------+
-|                   |           |   | Preview (stays put)   |
-| Code tabs         |           |   +-----------------------+
-+-------------------+-----------+   | Values, 44px rows     |
-                                    | What happened         |
-                                    | Works with            |
-                                    | Code                  |
-                                    +-----------------------+
-                                    | Learn Lab Studios Prac|
-                                    +-----------------------+
+Below 1100px, one column in the same order:
+title, preview, readout, panel, dock, code
 ```
 
-On a phone the preview stays pinned while the controls scroll, so a change is always visible. On a screen lower than 640px it scrolls away instead, because it would leave no room for the controls. The code panel comes before the controls (K-14).
+- **One grid, one order.** `WorkspaceFrame` holds every workspace. Its order in the page is the order for the keyboard and on small screens. Only on a wide screen does the panel move to the left. In the Lab the values come before the Inspector, because no steps lead to them and its X-Ray tables are long.
+- **The panel** starts at 36% of the width. It can be made wider or hidden with the edge, with keys and with buttons (`Edge`, `EdgeButtons`). It scrolls inside itself; the rest scrolls with the page, and only when the window is too low.
+- **The mat's grid starts at the corner of the paper,** so it can be measured with, like the rulers.
+- **The readout** says once what happened, or why nothing did, directly below the preview.
+- **The dock** holds the rule with the values that can be changed marked in yellow, Undo, Redo, Reset and the code button, the main value as tiles or a slider, and one other property at a time (D-82, D-84). It never scrolls inside itself.
+- **At 1440 by 900** the preview, the readout and the main value of every lesson fit together. A test checks all 43 lessons. Editors of whole grids are taller, and there the page scrolls.
+- **On a small screen** the preview stays in view with at most 45% of the height. In a window lower than 500px, as at 200% zoom, it scrolls away. On a phone its bar is folded to the X-Ray and "More".
+- What stays in view must never cover the focus. Controls have a `scroll-margin` for that. Padding on the page would also move it when something in a bar gets the focus.
 
 ## Other key screens
 
@@ -229,9 +224,21 @@ The home page shows no statistics about the learner.
 - An empty screen offers the next action.
 - Text breaks its lines so that no single word is left on the last one (`text-wrap: pretty`).
 
-## A lesson in the inspector
+## The steps of a lesson
 
-The question comes first, because it is worth nothing after the answer. Then the control, what happened, and the teaching. A warning that a feature works only in some browsers stands above everything else. Explorer shows "See it", "Why it works this way" and "Remember"; the other parts are closed until they are opened.
+| Step     | Holds                                                                                            |
+| -------- | ------------------------------------------------------------------------------------------------ |
+| Guess    | A question, then what the browser measured. It comes first: it is worth nothing after the answer |
+| Try      | What to change and what to look for                                                              |
+| Why      | The explanation. Below it the rest, folded for Explorer and open for the others                  |
+| Mistakes | Each mistake with a button that shows it                                                         |
+| Practice | The task and its goals, then what to remember and where to go next                               |
+
+- A step without content is left out and the others are counted again. Any step can be opened at any time.
+- Each step ends with one yellow button to the next. Until the guess is made, that button is a plain "Skip the guess".
+- Steps stay on the page while hidden, so an answer or a running task is not lost. The tab of a running task says so.
+- With the X-Ray on there is one more tab for its numbers. It never opens by itself.
+- A warning that a feature works only in some browsers stands above the steps.
 
 An example that shows a mistake must look wrong at a glance. If it does not, choose another size or text.
 

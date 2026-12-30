@@ -67,6 +67,16 @@ for (const [width, height] of [
     expect(await covered(page, 'Shift+Tab', 60)).toEqual([])
   })
 
+test('in the Lab the values come before the long tables of the X-Ray', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page, '/lab/gap', { mode: 'explorer', xray: true })
+  await expect(region(page, 'Inspector')).toContainText('Width, along the main axis')
+  const tops: number[] = []
+  for (const name of ['Preview', 'Values', 'Inspector', 'Code'])
+    tops.push((await box(page, name)).y)
+  expect(tops).toEqual(tops.toSorted((a, b) => a - b))
+})
+
 test('what is in the bar above the preview does not move the page when it gets the focus', async ({
   page,
 }) => {

@@ -251,7 +251,7 @@ This is the behaviour of today in new places.
 
 **Phones:** value tiles two in a row, controls at least 44px high, the bar above the preview folded to X-Ray and "More". No page scrolls sideways from 320px up.
 
-The keyboard follows that same order at every width: title, preview, readout, steps, dock, code. On a wide screen the focus therefore crosses to the left panel once and back. The alternative, a different order on wide screens, would make the order jump on phones, where it matters more.
+The keyboard follows that same order at every width: title, preview, readout, steps, dock, code. In the Lab the dock comes before the Inspector, because no steps lead to it. On a wide screen the focus therefore crosses to the left panel once and back. The alternative, a different order on wide screens, would make the order jump on phones, where it matters more.
 
 # All pages
 

@@ -277,8 +277,10 @@ for (const area of new Set(lessons.map((lesson) => lesson.module)))
       const outcome = page.locator('.work-readout h2').first()
       await expect(outcome).toBeVisible({ timeout: 15_000 })
       // RD-AC04. The editors of whole grids and colours are taller, and a page may scroll for them.
-      const { type } = experimentData(lesson.experiment)!.properties[0]!.control
-      if (['choice', 'length', 'sides', 'number'].includes(type)) {
+      // So does the text that says that this browser does not have the property.
+      const { property, control } = experimentData(lesson.experiment)!.properties[0]!
+      const known = await page.evaluate((one) => CSS.supports(one, 'initial'), property)
+      if (known && ['choice', 'length', 'sides', 'number'].includes(control.type)) {
         const ends = await page.evaluate(() =>
           ['iframe', '.work-readout', '[aria-label="Values"] fieldset'].map((one) =>
             Math.round(document.querySelector(one)!.getBoundingClientRect().bottom),
@@ -1237,7 +1239,7 @@ test('work is kept across a reload, and shared by the lesson and the lab', async
   await measured(page)
   await expect(page.getByRole('radio', { name: 'flex-end' })).toBeChecked()
   await expect.poll(() => computed(page, 'justify-content')).toBe('flex-end')
-  await page.getByRole('link', { name: 'Open it in the Property Lab' }).click()
+  await page.getByRole('link', { name: 'Open in the Property Lab' }).click()
   await expect(page).toHaveURL('/lab/justify-content')
   await measured(page)
   await expect(page.getByRole('radio', { name: 'flex-end' })).toBeChecked()
@@ -1601,10 +1603,14 @@ test('on a phone the preview stays in view and never covers what has focus', asy
   await page.setViewportSize({ width: 390, height: 844 })
   await open(page, LESSON)
   const frame = page.locator('iframe')
+  await page.getByRole('radio', { name: 'flex-start' }).focus()
   for (const name of ['center', 'space-evenly']) {
     const radio = page.getByRole('radio', { name })
-    await radio.focus()
-    await page.keyboard.press('Space')
+    // With the keys, as a learner does.
+    await expect(async () => {
+      await page.keyboard.press('ArrowRight')
+      await expect(radio).toBeFocused({ timeout: 100 })
+    }).toPass()
     await expect.poll(() => computed(page, 'justify-content')).toBe(name)
     await expect(frame).toBeInViewport({ ratio: 1 })
     const [row, bench, bar] = await Promise.all([

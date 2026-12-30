@@ -569,6 +569,16 @@ for (const width of [320, 375, 390, 768, 1024, 1100, 1440]) {
   })
 }
 
+const countShift = (page: Page) =>
+  page.addInitScript(() => {
+    const store = window as unknown as { shift: number }
+    store.shift = 0
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries())
+        store.shift += (entry as unknown as { value: number }).value
+    }).observe({ type: 'layout-shift', buffered: true })
+  })
+
 test('saved sizes do not make the page jump while loading', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Only Chromium reports layout shift')
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -579,14 +589,7 @@ test('saved sizes do not make the page jump while loading', async ({ page, brows
     code: { open: true, size: 50 },
     lastLesson: LESSON,
   })
-  await page.addInitScript(() => {
-    const store = window as unknown as { shift: number }
-    store.shift = 0
-    new PerformanceObserver((list) => {
-      for (const entry of list.getEntries())
-        store.shift += (entry as unknown as { value: number }).value
-    }).observe({ type: 'layout-shift', buffered: true })
-  })
+  await countShift(page)
   for (const screen of ['/', '/settings', LESSON]) {
     await page.goto(screen)
     await ready(page)
@@ -594,4 +597,19 @@ test('saved sizes do not make the page jump while loading', async ({ page, brows
     console.log(`layout shift ${screen}: ${shift.toFixed(3)}`)
     expect.soft(shift, screen).toBeLessThan(0.1)
   }
+})
+
+test('fonts that arrive late do not move a lesson on a phone', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium reports layout shift')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await countShift(page)
+  await page.route('**/*.woff2', async (route) => {
+    await new Promise((done) => setTimeout(done, 1500))
+    await route.continue()
+  })
+  await page.goto(LESSON)
+  await page.evaluate(() => document.fonts.ready)
+  await page.waitForTimeout(300)
+  const shift = await page.evaluate(() => (window as unknown as { shift: number }).shift)
+  expect(shift).toBeLessThan(0.05)
 })

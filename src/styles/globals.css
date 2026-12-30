@@ -280,7 +280,7 @@
   something in those bars gets the focus.
 */
 main :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist']) {
-  scroll-margin: calc(var(--header) + var(--kept, 0px) + 0.5rem) 0 0.5rem;
+  scroll-margin-top: calc(var(--header) + var(--kept, 0px) + 0.5rem);
 }
 @media (width < 48rem) {
   main :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist']) {

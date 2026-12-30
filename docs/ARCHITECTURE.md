@@ -75,6 +75,8 @@ A prerequisite rule is data too: a condition on a computed value or on measured 
 
 One experiment is one store, created by a factory and provided through React context. A single global store would be simpler, but comparing needs two independent experiments on one page. While comparing, the workspace holds two stores, and `store` in the context is the one being changed.
 
+- **Arrangement** (`src/features/workspace/frame.tsx`): title, preview, readout, panel, dock and code, in this order for the keyboard and on small screens. The panel is moved to the left with CSS on wide ones. The Studio renders its "What happened" into the readout with a portal, because it belongs to the property that is open in the panel.
+- **Steps of a lesson** (`src/features/workspace/lesson`): `parts.ts` collects everything that belongs to a lesson on the server, `steps.ts` decides which steps there are and what is in each, and `lesson-steps.tsx` shows them. A test checks for all 43 lessons that no section is lost or shown twice.
 - **State** (`src/stores/experiment.ts`): HTML, CSS, history, the selected element and the last measurement. Learning mode is a preference, not part of the experiment.
 - **The CSS text is the only record of the styles** (`src/engines/css/source.ts`). A control finds its declaration in the text and changes only that, so comments and formatting survive and nothing can disagree. While a bracket or quote is open, controls are off, because there is no safe place to write.
 - **Which rule changes** (`src/engines/css/choose.ts`): in a lesson it is always the same one. In a component it follows the selected element: the rule for its first class, or the last one that applies, or a new one. The browser says which rules apply and to how many elements. Rules under a condition, such as `@media` or `:hover`, are listed but not changed. One rule can be given its original text again without touching the others (`restoreRules`).
@@ -285,7 +287,7 @@ Reference conditions: Lighthouse mobile preset (simulated slow 4G, 4x CPU slowdo
 
 The JavaScript budgets come from a measured baseline. A throwaway build of the pinned versions produced 133.6 KB gzip for an empty page and 196.9 KB for a page with a slider, select, tabs and dialog. That leaves about 36 KB and 63 KB for our own code. CI fails when a route exceeds its budget. The other rows are targets until there is something to measure.
 
-After Phase 5, a workspace page needs 244 KB, a reading page 134 to 153 KB, the editor 1,070 KB and the bridge 7.2 KB with the X-Ray. After Phase 6 a workspace page is as large as before and the bridge is 12.5 KB. After Phase 7 the bridge is 16.8 KB, and both Grid editors load only when they are used. After Phase 8 a component page needs 248 KB, a lesson with the most code 245 KB, the library 149 KB and the bridge 17.7 KB. After Phase 9 a comparison needs 249 KB, a component page 251 KB, the list of comparisons 149 KB and the bridge 18.6 KB. After Phase 10 a component page and an example of the X-Ray need 252.5 KB, the gallery 149 KB, the bridge 13.6 KB and the second script 9.9 KB. Both scripts are now served without comments, which is why the first became smaller.
+After Phase 5, a workspace page needs 244 KB, a reading page 134 to 153 KB, the editor 1,070 KB and the bridge 7.2 KB with the X-Ray. After Phase 6 a workspace page is as large as before and the bridge is 12.5 KB. After Phase 7 the bridge is 16.8 KB, and both Grid editors load only when they are used. After Phase 8 a component page needs 248 KB, a lesson with the most code 245 KB, the library 149 KB and the bridge 17.7 KB. After Phase 9 a comparison needs 249 KB, a component page 251 KB, the list of comparisons 149 KB and the bridge 18.6 KB. After Phase 10 a component page and an example of the X-Ray need 252.5 KB, the gallery 149 KB, the bridge 13.6 KB and the second script 9.9 KB. Both scripts are now served without comments, which is why the first became smaller. After stage 2 of the redesign a lesson and an experiment need 251 KB, a component page and an example of the X-Ray 255 KB and the bridge 13.8 KB.
 
 **Control change to painted preview,** measured after Phase 4 on 2026-12-27 in headless Chromium on a quiet laptop (AMD Ryzen AI 7 350), 80 changes of `justify-content`:
 
@@ -341,5 +343,15 @@ After Phase 9, four times slower, on mains power and on a quiet computer. The ve
 Nothing was made faster on purpose, so read the small differences as noise. The Studio had not been measured before, and misses the target (K-25).
 
 Speed after Phase 10, with a processor four times slower: single clicks took turns between the builds of Phase 9 and Phase 10, 40 each. The middle of the differences is 1 ms for a list and 1 ms for columns in a lesson, 3 ms for columns with the X-Ray open, and 29 ms less than before in the Studio (203 to 171 ms), because all controls now share one reading of the CSS. Phase 9 against itself gives 0 ms, and half of the single differences lie within 15 ms of that. In the Studio with a view open, a change takes 201 ms with Box, 184 with Position, 231 with Stacking, 204 with Cascade, 178 with Overflow and 182 with Responsive.
+
+Speed after stage 2 of the redesign, measured the same way with the X-Ray on, 40 changes each:
+
+| Lesson            | Phase 10, median | Stage 2, median | Middle of the differences | Phase 10 against itself |
+| ----------------- | ---------------- | --------------- | ------------------------- | ----------------------- |
+| `justify-content` | 55 ms            | 54 ms           | -2.5 ms                   | 2.7 ms                  |
+| Columns and rows  | 103 ms           | 101 ms          | 0.5 ms                    | -2.7 ms                 |
+| `align-items`     | 58 ms            | 57 ms           | -1.3 ms                   | 2.5 ms                  |
+
+Layout shift on a first visit, with a processor four times slower and 1.6 Mbps, three visits each. At 1440px a lesson went from 0.16 to 0.003 (`justify-content`) and from 0.29 to 0.40 down to 0.001 (columns and rows). At 390px every page measured stays below 0.05.
 
 The margin is small. It was reached by letting each control listen to its own value only; a control that listens to the whole CSS text draws again on every change.

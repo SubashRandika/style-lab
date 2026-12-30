@@ -20,6 +20,7 @@ type Props = {
 /**
  * The arrangement of every workspace. The order here is the order for the keyboard and on small
  * screens. On wide ones the panel moves to the left of the rest (see .work in globals.css).
+ * The steps of a lesson lead to the values. The Inspector only adds long tables, so it follows them.
  */
 export function WorkspaceFrame({ panelTitle, title, stage, readout, panel, dock, code }: Props) {
   const id = useId()
@@ -50,10 +51,15 @@ export function WorkspaceFrame({ panelTitle, title, stage, readout, panel, dock,
       className={`work group/work restoring:invisible ${beside.open ? '' : 'work-narrow'}`}
       data-code={below.open || undefined}
       style={{ '--left': beside.size, '--bottom': below.size } as CSSProperties}
+      // Firefox leaves the page where it is while any part is in view, also when a bar covers most of it.
+      onFocus={({ target }) =>
+        target.matches(':focus-visible') && target.scrollIntoView({ block: 'nearest' })
+      }
     >
       {title}
       {stage}
       {readout}
+      {panelTitle === 'Inspector' && dock}
       <div className="work-edge max-wide:hidden">
         <Edge
           {...left}
@@ -95,7 +101,7 @@ export function WorkspaceFrame({ panelTitle, title, stage, readout, panel, dock,
           {panel}
         </div>
       </section>
-      {dock}
+      {panelTitle === 'Lesson' && dock}
       <div className="max-wide:hidden">
         <Edge
           {...bottom}

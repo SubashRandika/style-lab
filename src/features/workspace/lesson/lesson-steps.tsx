@@ -233,7 +233,14 @@ export function LessonSteps({ facts, task, ...parts }: Props) {
           <h2 id={`step-${id}`} tabIndex={-1} className="text-step font-bold">
             {HEADINGS[id]}
           </h2>
-          {sections.map((one) => parted[one] && <div key={one}>{parted[one]}</div>)}
+          {sections.map(
+            (one) =>
+              parted[one] && (
+                <div key={one} className="flex flex-col gap-3">
+                  {parted[one]}
+                </div>
+              ),
+          )}
           {/* A beginner opens these when ready for them. A new key applies the choice for the new mode. */}
           {items.length > 0 && (
             <Accordion

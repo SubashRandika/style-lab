@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Redesign, stage 2: a lesson leads through the steps Guess, Try, Why, Mistakes and Practice in a panel on the left, one at a time and in large text. What happened stands directly below the preview, and the values you change directly below that, with the CSS rule they belong to. Values of a layout property are tiles with a real picture. Gaps and free space are drawn as measured lines. On a phone everything is one column in the same order, with the preview in view and its bar folded. The line "Flexbox, lesson 3 of 15" opens the curriculum.
+- Changed: the X-Ray is on from the start for new visitors. Settings that were saved before stay as they are. Other properties of an experiment open one at a time.
+- Fixed: on a phone an open code panel no longer stands between the preview and the controls. A lesson no longer moves while the preview starts.
 - Redesign, stage 1: StyleLab looks like a green cutting mat with a yellow blade, with new fonts and larger text, in a light and a dark theme. The headline of the home page is a real flex container: change `justify-content` and `gap` and see the free space measured. One button starts the first lesson or continues the last one. Every reading page has its title on the mat. The three topics with lessons come first in the curriculum, lessons are numbered, and the Lab starts with your saved work.
 - Changed: the curriculum opens from a button at every width, at the lesson you are in. The sidebar that was always open on wide screens is gone, so a lesson has more room.
 - Fixed: a returning visitor no longer sees the text for new visitors for a moment at the top of the home page.

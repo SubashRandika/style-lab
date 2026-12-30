@@ -239,7 +239,8 @@ function Title({
   return (
     // On a wide screen the actions share the first line, or the preview would have to be smaller.
     <header className="flex flex-col gap-y-1 wide:grid wide:grid-cols-[auto_1fr] wide:gap-x-6">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+      {/* On a phone these fit on one line in the font that shows first as well. */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 wide:gap-x-6">
         {teaching && (
           <OpenCurriculum>
             {teaching.place.module}, lesson {teaching.place.at} of {teaching.place.of}

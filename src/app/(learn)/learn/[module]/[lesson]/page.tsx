@@ -32,7 +32,7 @@ export default async function LessonPage({ params }: Props) {
       title={lesson.title}
       code={lesson.code}
       summary={lesson.summary}
-      more={{ label: 'Open it in the Property Lab', path: experimentPath(lesson.experiment) }}
+      more={{ label: 'Open in the Property Lab', path: experimentPath(lesson.experiment) }}
       teaching={partsOf(lesson)}
       facts={factRows(factOf(lesson))}
     />
