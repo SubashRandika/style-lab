@@ -192,7 +192,7 @@ The two grid editors are tall. The dock grows with them, the preview shrinks to 
 
 - X-Ray is **on** from the start for new visitors. Everyone who has used the app before keeps the stored setting, which is off unless they switched it on. The app cannot tell "never touched" from "switched off", so it changes nothing. **That includes you:** switch X-Ray on once to see the new start.
 - In the Flex and Grid views, sizes of gaps and free space become blue lines with end ticks. The patterns that show which layer is which stay.
-- Hovering and selecting an element gives a dark outline instead of an indigo one.
+- Hovering and selecting an element gives a dark outline instead of an indigo one, with white beside it, because examples have dark parts too (D-92).
 
 This changes `bridge.js`. The five views in the second script, `lens.js`, keep their drawings.
 

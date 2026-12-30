@@ -28,7 +28,7 @@ Everything else stays quiet: no glows, gradients, glass effects, capital-letter 
 | `.panel` | A page or panel on the mat. Gives everything in it the normal colours back. Every dialog that opens from the header needs it, because it would inherit the mat                               |
 | `.paper` | What is being worked on: corners of 3px and the only shadow besides floating things                                                                                                          |
 
-The grid is hidden wherever the scale is not 100%, because it would lie. The small pictures of pages in the libraries lie on plain green for that reason. In forced colours there is no grid.
+The grid is hidden wherever the scale is not 100%, because it would lie. The small pictures of pages in the libraries lie on plain green for that reason. In forced colours there is no grid. What is chosen takes the highlight colour of the system there, and anything drawn with a background, such as a handle or the bars of a picture, has the class `drawn` and takes its text colour.
 
 ## Colour tokens
 
@@ -108,7 +108,7 @@ The other views use the same colours again. A solid line is measured, a dashed o
 - **Barlow Semi Condensed**, weight 700, for titles and headings (`h1` and `h2` by themselves, `font-display` elsewhere).
 - **Red Hat Mono** only for things that are code or measured values: property names, values, pixel sizes. A property lesson's title is in this font because the title _is_ code.
 
-The app serves the fonts itself. Sizes are set in `rem`, so browser text settings work.
+The app serves the fonts itself, and fetches only the one of the titles ahead (D-91). Sizes are set in `rem`, so browser text settings work.
 
 | Class           | Size in px | Use                                                                            |
 | --------------- | ---------- | ------------------------------------------------------------------------------ |
@@ -133,7 +133,7 @@ A column of text has the class `max-w-text`: about 75 characters of Barlow, whos
 
 ## The frame
 
-The header is 60px high (`--header`; everything that sticks below it uses this) and lies on the mat. The current area is yellow. On a phone the four areas are in a bar at the bottom. The curriculum opens from a button at every width, over the page and scrolled to the current lesson.
+The header is 60px high (`--header`; everything that sticks below it uses this) and lies on the mat. The current area is yellow, also on the pages inside it. On a phone the four areas are in a bar at the bottom. The curriculum opens from a button at every width, over the page and scrolled to the current lesson.
 
 A **reading page** (`Page`) has its title and summary on a strip of mat and its content below on a white page.
 
