@@ -6,7 +6,6 @@ import { frameIconClass } from '@/components/ui/button-class'
 import { lessonLinks } from '@/content/lessons'
 import { SearchButton } from '@/features/search/search-button'
 import { CurriculumMenu } from './curriculum-menu'
-import { CurriculumSidebar } from './curriculum-sidebar'
 import { MainNav } from './main-nav'
 import { ModeSelect } from './mode-select'
 import { ThemeToggle } from './theme-toggle'
@@ -30,7 +29,7 @@ export function AppShell({
       {/* Named, like main below, because the page in a preview can have both as well. */}
       <header
         aria-label="StyleLab"
-        className="sticky top-0 z-20 flex h-14 items-center gap-1 border-b border-line bg-bg px-2 sm:px-4"
+        className="mat sticky top-0 z-20 flex h-(--header) items-center gap-1 px-2 sm:px-4"
       >
         {curriculum && <CurriculumMenu lessons={lessonLinks} />}
         <Link href="/" className="rounded-control px-1">
@@ -56,12 +55,9 @@ export function AppShell({
           </Link>
         </div>
       </header>
-      <div className="flex max-md:pb-14">
-        {curriculum && <CurriculumSidebar lessons={lessonLinks} />}
-        <main id="main" aria-label="StyleLab" tabIndex={-1} className="min-w-0 flex-1 outline-none">
-          {children}
-        </main>
-      </div>
+      <main id="main" aria-label="StyleLab" tabIndex={-1} className="outline-none max-md:pb-14">
+        {children}
+      </main>
     </>
   )
 }

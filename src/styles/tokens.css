@@ -5,6 +5,8 @@
 */
 :root {
   color-scheme: light dark;
+  /* The height of the header, for everything that sticks below it. */
+  --header: 3.75rem;
 }
 
 /* A panel that lies on the mat gets back the colours that .mat in globals.css replaces. */

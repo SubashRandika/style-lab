@@ -45,6 +45,25 @@ test('valid parts survive next to damaged ones', () => {
   })
 })
 
+test('everything saved before the redesign still counts, except the sidebar that is gone', () => {
+  const saved = {
+    ...defaults,
+    mode: 'experimenter',
+    sidebarOpen: false,
+    xray: false,
+    inspector: { open: true, size: 45 },
+    code: { open: true, size: 30 },
+  }
+  const clean = cleanPreferences(saved)
+  expect(clean).toMatchObject({
+    mode: 'experimenter',
+    xray: false,
+    inspector: { open: true, size: 45 },
+    code: { open: true, size: 30 },
+  })
+  expect(clean).not.toHaveProperty('sidebarOpen')
+})
+
 test('storage that is not JSON does not stop the app', async () => {
   expect(await store('{oops')).toMatchObject(defaults)
 })

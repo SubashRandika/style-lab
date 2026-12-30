@@ -1,8 +1,6 @@
 @import 'tailwindcss';
 @import './tokens.css';
 
-/* Set on <html> before the first paint, so a hidden sidebar never flashes. */
-@custom-variant sidebar-closed (html[data-sidebar='closed'] &);
 /* Set before the first paint when there are saved panel sizes, until those sizes apply. */
 @custom-variant restoring (html[data-restoring] &);
 
@@ -211,12 +209,12 @@
 @media (width < 48rem) and (height >= 40rem) {
   .bench {
     position: sticky;
-    top: 3.5rem;
+    top: var(--header);
     z-index: 10;
     height: 45dvh;
   }
   /* Keeps a focused control out from under the preview and the bottom bar. */
   html:has(.bench) {
-    scroll-padding: calc(3.5rem + 45dvh + 0.5rem) 0 4rem;
+    scroll-padding: calc(var(--header) + 45dvh + 0.5rem) 0 4rem;
   }
 }

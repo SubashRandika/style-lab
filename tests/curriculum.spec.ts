@@ -60,6 +60,7 @@ test('fast typing in the filter loses nothing, and other links reset it', async 
   await expect(field).toHaveValue('scroll-margin-block')
   await expect(page).toHaveURL('/learn?q=scroll-margin-block')
   await expect(total(page)).toHaveText('3 features')
+  await page.getByRole('button', { name: 'Open curriculum' }).click()
   await page.getByRole('link', { name: 'All CSS features' }).click()
   await expect(total(page)).toHaveText('936 features')
   await expect(field).toHaveValue('')

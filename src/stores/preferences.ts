@@ -10,7 +10,6 @@ export type PanelState = { open: boolean; size: number }
 export type Preferences = {
   mode: Mode
   welcomeSeen: boolean
-  sidebarOpen: boolean
   inspector: PanelState
   code: PanelState
   /** Whether previews draw the layers of the selected box. */
@@ -26,7 +25,6 @@ export type Preferences = {
 export const defaults: Preferences = {
   mode: 'explorer',
   welcomeSeen: false,
-  sidebarOpen: true,
   inspector: { open: true, size: 35 },
   code: { open: false, size: 35 },
   xray: false,
@@ -36,7 +34,6 @@ export const defaults: Preferences = {
 }
 
 const layoutDefaults = {
-  sidebarOpen: defaults.sidebarOpen,
   inspector: defaults.inspector,
   code: defaults.code,
   hidden: defaults.hidden,
@@ -59,13 +56,12 @@ function cleanPanel(value: unknown, fallback: PanelState): PanelState {
 /** Saved data can be old, edited or damaged. Keep what is valid and use defaults for the rest. */
 export function cleanPreferences(saved: unknown): Preferences {
   if (!isObject(saved)) return defaults
-  const bool = (key: 'welcomeSeen' | 'sidebarOpen' | 'xray') =>
+  const bool = (key: 'welcomeSeen' | 'xray') =>
     typeof saved[key] === 'boolean' ? saved[key] : defaults[key]
   const mode = modes.find(({ value }) => value === saved.mode)?.value ?? defaults.mode
   return {
     mode,
     welcomeSeen: bool('welcomeSeen'),
-    sidebarOpen: bool('sidebarOpen'),
     inspector: cleanPanel(saved.inspector, defaults.inspector),
     code: cleanPanel(saved.code, defaults.code),
     xray: bool('xray'),
@@ -121,11 +117,4 @@ export const resetLayout = () => set(layoutDefaults)
 export function clearPreferences() {
   set(defaults)
   usePreferences.persist.clearStorage()
-}
-
-// The head script applies this before the first paint; this keeps it in step afterwards.
-if (typeof document !== 'undefined') {
-  usePreferences.subscribe(({ sidebarOpen }) => {
-    document.documentElement.dataset.sidebar = sidebarOpen ? 'open' : 'closed'
-  })
 }

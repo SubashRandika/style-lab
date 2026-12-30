@@ -1,18 +1,15 @@
-/** Three nested boxes: a measured outline, an element, and the part you can change. */
+/** A selection around the part you can change. */
 export function Wordmark() {
   return (
-    <span className="inline-flex items-center gap-2 text-lesson font-semibold">
-      <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden>
-        <rect
-          x="1"
-          y="1"
-          width="20"
-          height="20"
-          className="stroke-measure"
-          strokeDasharray="2.5 2.5"
+    <span className="inline-flex items-center gap-2 font-display text-[1.3125rem] font-bold">
+      <svg width="24" height="24" viewBox="0 0 26 26" fill="none" aria-hidden>
+        <path
+          d="M1.5 1.5h23v23h-23z"
+          className="stroke-current"
+          strokeWidth="2"
+          strokeDasharray="4 3"
         />
-        <rect x="5" y="5" width="12" height="12" className="stroke-fg" strokeWidth="1.5" />
-        <rect x="9" y="9" width="4" height="4" className="fill-accent" />
+        <path d="M8 8h10v10H8z" className="fill-accent" />
       </svg>
       StyleLab
     </span>

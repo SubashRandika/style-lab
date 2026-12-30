@@ -160,7 +160,7 @@ test('mode changes what the lesson shows, and is remembered', async ({ page }) =
   await expect(facts).toBeAttached()
 })
 
-test('panels and the curriculum keep their state after a reload', async ({ page }) => {
+test('panels keep their state after a reload', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(LESSON)
   const inspector = page.getByRole('region', { name: 'Inspector' })
@@ -171,14 +171,10 @@ test('panels and the curriculum keep their state after a reload', async ({ page 
   await expect.poll(width).toBeGreaterThan(start + 50)
   const wider = await width()
   await page.getByRole('button', { name: 'Show code' }).click()
-  await page.getByRole('button', { name: 'Hide curriculum' }).click()
-  const beforeReload = await width()
-  expect(beforeReload).toBeGreaterThan(wider)
 
   await page.reload()
-  await expect(page.getByRole('button', { name: 'Show curriculum' })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'CSS' })).toBeVisible()
-  await expect.poll(async () => Math.abs((await width()) - beforeReload)).toBeLessThanOrEqual(2)
+  await expect.poll(async () => Math.abs((await width()) - wider)).toBeLessThanOrEqual(2)
 
   await page.goto('/settings')
   await page.getByRole('button', { name: 'Reset layout' }).click()
@@ -276,7 +272,11 @@ test('topics in the curriculum open and close, and the current one starts open',
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(LESSON)
   await ready(page)
-  const list = page.getByRole('navigation', { name: 'Curriculum' })
+  const open = page.getByRole('button', { name: 'Open curriculum' })
+  const list = page
+    .getByRole('dialog', { name: 'Curriculum' })
+    .getByRole('navigation', { name: 'Curriculum' })
+  await open.click()
   const flexbox = list.getByRole('button', { name: 'Flexbox lessons' })
   const grid = list.getByRole('button', { name: 'CSS Grid lessons' })
   const lesson = list.getByRole('link', { name: 'justify-content' })
@@ -292,36 +292,55 @@ test('topics in the curriculum open and close, and the current one starts open',
   await expect(grid).toHaveAttribute('aria-expanded', 'true')
   await list.getByRole('link', { name: 'subgrid' }).click()
   await expect(page).toHaveURL('/learn/grid/subgrid')
+  await expect(list).toBeHidden()
+  await open.click()
   await expect(flexbox).toHaveAttribute('aria-expanded', 'false')
 
   // Arriving in a closed topic opens it.
   await list.getByRole('link', { name: 'Flexbox', exact: true }).click()
   await expect(page).toHaveURL('/learn/flexbox')
+  await open.click()
   await expect(lesson).toBeVisible()
   // A topic without lessons has nothing to open.
   await expect(list.getByRole('button', { name: 'Selectors lessons' })).toHaveCount(0)
 })
 
-test('on a phone the curriculum opens over the page and closes on arrival', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/')
-  await ready(page)
-  const open = page.getByRole('button', { name: 'Open curriculum' })
-  await open.click()
-  const drawer = page.getByRole('dialog', { name: 'Curriculum' })
-  await expect(drawer).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(drawer).toBeHidden()
-  await expect(open).toBeFocused()
-  await open.click()
-  await expect(drawer.getByRole('link', { name: 'justify-content' })).toBeHidden()
-  await drawer.getByRole('button', { name: 'Flexbox lessons' }).click()
-  await drawer.getByRole('link', { name: 'justify-content' }).click()
-  await expect(page).toHaveURL(LESSON)
-  await expect(drawer).toBeHidden()
-  const bar = (await nav(page).boundingBox())!
-  expect(Math.round(bar.y + bar.height)).toBe(844)
-})
+for (const [width, height] of [
+  [390, 844],
+  [1440, 600],
+] as const)
+  test(`the curriculum opens over the page at ${width}px, at the current lesson`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    await ready(page)
+    const open = page.getByRole('button', { name: 'Open curriculum' })
+    await open.click()
+    const drawer = page.getByRole('dialog', { name: 'Curriculum' })
+    await expect(drawer).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(drawer).toBeHidden()
+    await expect(open).toBeFocused()
+    await open.click()
+    // The last lesson of a topic is far below the first screen of the list.
+    const last = drawer.getByRole('link', { name: 'subgrid' })
+    await expect(last).toBeHidden()
+    await drawer.getByRole('button', { name: 'CSS Grid lessons' }).click()
+    await last.click()
+    await expect(page).toHaveURL('/learn/grid/subgrid')
+    await expect(drawer).toBeHidden()
+    // Also after a fresh start, when nothing has been scrolled yet.
+    await page.reload()
+    await ready(page)
+    await open.click()
+    await expect(last).toHaveAttribute('aria-current', 'page')
+    await expect(last).toBeInViewport({ ratio: 1 })
+    if (width > 390) return
+    await page.keyboard.press('Escape')
+    const bar = (await nav(page).boundingBox())!
+    expect(Math.round(bar.y + bar.height)).toBe(height)
+  })
 
 for (const colorScheme of ['light', 'dark'] as const) {
   for (const screen of [...screens, 'search']) {
@@ -391,7 +410,6 @@ test('saved sizes do not make the page jump while loading', async ({ page, brows
   await save(page, {
     mode: 'engineer',
     welcomeSeen: true,
-    sidebarOpen: false,
     inspector: { open: true, size: 55 },
     code: { open: true, size: 50 },
     lastLesson: LESSON,

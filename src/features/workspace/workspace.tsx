@@ -206,7 +206,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
 
   return (
     <BenchContext value={bench}>
-      <div className="md:h-[calc(100dvh-3.5rem)] restoring:invisible">
+      <div className="md:h-[calc(100dvh-var(--header))] restoring:invisible">
         <SplitPanels
           title="Inspector"
           position="right"
