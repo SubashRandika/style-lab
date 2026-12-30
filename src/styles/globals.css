@@ -275,14 +275,15 @@
 }
 
 /*
-  Keeps a focused control out from under the header, and on a phone the bottom bar. Not as padding of
-  the page: then the page also scrolls when something in the header itself gets the focus.
+  Keeps a focused control out from under whatever stays in view: the header, the preview of a small
+  screen, and on a phone the bottom bar. Not as padding of the page: then the page also scrolls when
+  something in those bars gets the focus.
 */
-html:not(:has(.bench)) main :is(a, button, input, select, textarea, summary, [tabindex]) {
-  scroll-margin: calc(var(--header) + 0.5rem) 0 0.5rem;
+main :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist']) {
+  scroll-margin: calc(var(--header) + var(--kept, 0px) + 0.5rem) 0 0.5rem;
 }
 @media (width < 48rem) {
-  html:not(:has(.bench)) main :is(a, button, input, select, textarea, summary, [tabindex]) {
+  main :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist']) {
     scroll-margin-bottom: 4rem;
   }
 }
@@ -297,15 +298,18 @@ html:not(:has(.bench)) main :is(a, button, input, select, textarea, summary, [ta
     background: var(--mat);
   }
 }
-@media (width < 68.75rem) and (height >= 40rem) {
+/* Not in a low window, as at high zoom, where it would leave no room for the text. */
+@media (width < 68.75rem) and (height >= 31.25rem) {
+  .work {
+    --kept: 45dvh;
+  }
   .bench {
     position: sticky;
     top: var(--header);
     z-index: 10;
-    height: 45dvh;
+    height: var(--kept);
   }
-  /* Keeps a focused control out from under the preview and the bottom bar. */
-  html:has(.bench) {
-    scroll-padding: calc(var(--header) + 45dvh + 0.5rem) 0 4rem;
+  .bench :is(a, button, input, select, [tabindex]) {
+    scroll-margin-top: var(--header);
   }
 }

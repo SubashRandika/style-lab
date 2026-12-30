@@ -9,10 +9,21 @@ export function Button({
   variant = 'secondary',
   onPress,
   isDisabled,
+  isExpanded,
   children,
-}: ButtonProps & { children: ReactNode }) {
+}: ButtonProps & {
+  children: ReactNode
+  /** For a button that shows or hides something. */
+  isExpanded?: boolean
+}) {
   return (
-    <button type="button" onClick={onPress} disabled={isDisabled} className={buttonClass(variant)}>
+    <button
+      type="button"
+      onClick={onPress}
+      disabled={isDisabled}
+      aria-expanded={isExpanded}
+      className={buttonClass(variant)}
+    >
       {children}
     </button>
   )

@@ -205,7 +205,7 @@ function Length({ property, control, value, main }: ControlProps<'length'> & { m
         <Tiles
           label={`${property}, unit or keyword`}
           property={property}
-          options={known.map((one) => ({ value: one }))}
+          options={[NOT_SET, ...known].map((one) => ({ value: one }))}
           value={value}
           chosen={mode}
           onChoose={choose}

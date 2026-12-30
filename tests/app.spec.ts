@@ -222,10 +222,10 @@ for (const screen of screens) {
 test('mode changes what the lesson shows, and is remembered', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(LESSON)
-  const evenly = page.getByText('space-evenly', { exact: true })
+  const evenly = page.getByRole('radio', { name: 'space-evenly' })
   const facts = page.getByRole('heading', { name: 'Specification facts' })
   const css = page.getByRole('tab', { name: 'CSS' })
-  await expect(page.getByText('space-between', { exact: true })).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'space-between' })).toBeVisible()
   await expect(evenly).toHaveCount(0)
   await expect(css).toBeHidden()
   await page.getByRole('radio', { name: 'Experimenter' }).check()
@@ -289,7 +289,7 @@ test('damaged saved data does not break the lesson', async ({ page }) => {
   )
   await page.goto(LESSON)
   await expect(page.getByRole('heading', { level: 1, name: 'justify-content' })).toBeVisible()
-  await expect(page.getByText('space-between', { exact: true })).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'space-between' })).toBeVisible()
 })
 
 test('search works by keyboard alone and returns focus', async ({ page }) => {

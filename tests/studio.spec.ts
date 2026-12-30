@@ -216,8 +216,9 @@ test('when several rules apply, the one to change can be chosen', async ({ page 
   await expect(page.getByText('Changes go into the rule .best .choose, which')).toBeVisible()
   // Neither rule has a size of its own, so the unit comes first.
   await property(page, 'font-size').click()
-  await page.getByRole('button', { name: /^not set font-size/ }).click()
-  await page.getByRole('option', { name: 'px', exact: true }).click()
+  const units = page.getByRole('radiogroup', { name: 'font-size, unit or keyword' })
+  await expect(units.getByRole('radio', { name: 'not set' })).toBeChecked()
+  await units.getByRole('radio', { name: 'px' }).check()
   await setSize(page, '22')
   await expect.poll(() => size(page, '.choose', 1)).toBe('22px')
   expect(await size(page, '.choose', 0)).toBe('16px')

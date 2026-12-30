@@ -282,6 +282,7 @@ for (const [name, path] of places)
     await open(page, path, 'experimenter')
     await expect(list(page)).toBeHidden()
     await page.getByRole('switch', { name: 'X-Ray' }).press('Space')
+    if (name === 'a lesson') await page.getByRole('tab', { name: 'X-Ray' }).click()
     for (const view of [...VIEWS, 'Box']) {
       await choose(page, view)
       const section = xray(page)

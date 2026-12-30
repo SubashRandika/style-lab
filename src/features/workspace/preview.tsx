@@ -442,9 +442,13 @@ function Bar({
 }) {
   const { store, stores, side, setSide, compare, clicks, setClicks, arena, xray, setXray } =
     useBench()
+  // On a phone this leaves room for the preview. The bar of the Arena scrolls sideways instead.
+  const [open, setOpen] = useState(false)
+  const folded = arena || open ? 'contents' : 'contents max-md:hidden'
   return (
-    <div className="panel flex flex-wrap items-center gap-x-5 gap-y-1 rounded-panel px-4 py-1.5 max-md:px-2">
-      <div className="flex min-w-0 grow items-center gap-x-3 sm:max-w-96">
+    <div className="panel flex flex-wrap items-center gap-x-5 gap-y-1 rounded-panel px-4 py-1.5 max-md:gap-x-3 max-md:px-2">
+      {/* A basis, so that the bar does not get a second row when the name of the element arrives. */}
+      <div className="flex min-w-0 grow basis-68 items-center gap-x-3 max-md:basis-28 sm:max-w-96">
         <div className="min-w-0 flex-1">
           <ElementSelect />
         </div>
@@ -455,44 +459,55 @@ function Bar({
           // One row that scrolls sideways, or on a phone the bar would leave no room for the preview.
           arena
             ? 'max-md:-mx-1 max-md:w-full max-md:flex-nowrap max-md:overflow-x-auto max-md:whitespace-nowrap max-md:p-1 max-md:*:shrink-0'
-            : ''
+            : 'max-md:contents'
         }`}
       >
         {more}
         {clicks && (
-          <SegmentedControl<Clicks>
-            label="A click in the preview"
-            value={clicks}
-            options={[
-              { value: 'select', label: 'Click to select' },
-              { value: 'use', label: 'Click to use' },
-            ]}
-            onChange={setClicks}
-          />
+          <div className={folded}>
+            <SegmentedControl<Clicks>
+              label="A click in the preview"
+              value={clicks}
+              options={[
+                { value: 'select', label: 'Click to select' },
+                { value: 'use', label: 'Click to use' },
+              ]}
+              onChange={setClicks}
+            />
+          </div>
         )}
         <Switch isSelected={xray} onChange={setXray}>
           X-Ray
         </Switch>
-        {xray && <Views />}
-        <Switch
-          isSelected={narrow !== undefined}
-          onChange={(on) => {
-            // shortcut: how wide it can be is read here once. Turn it off and on after making the
-            // panels smaller, or measure the space all the time if that turns out to confuse.
-            const most = Math.max(LEAST, store.getState().measurement?.width ?? 0)
-            setNarrow(on ? { width: Math.max(LEAST, Math.round(most / 2)), most } : undefined)
-          }}
-        >
-          Set width
-        </Switch>
         {!arena && (
-          <Switch
-            isSelected={stores.b !== undefined}
-            onChange={(on) => (on ? compare.start() : compare.stop())}
-          >
-            Compare
-          </Switch>
+          <div className="md:hidden">
+            <Button variant="quiet" isExpanded={open} onPress={() => setOpen(!open)}>
+              More
+            </Button>
+          </div>
         )}
+        <div className={folded}>
+          {xray && <Views />}
+          <Switch
+            isSelected={narrow !== undefined}
+            onChange={(on) => {
+              // shortcut: how wide it can be is read here once. Turn it off and on after making the
+              // panels smaller, or measure the space all the time if that turns out to confuse.
+              const most = Math.max(LEAST, store.getState().measurement?.width ?? 0)
+              setNarrow(on ? { width: Math.max(LEAST, Math.round(most / 2)), most } : undefined)
+            }}
+          >
+            Set width
+          </Switch>
+          {!arena && (
+            <Switch
+              isSelected={stores.b !== undefined}
+              onChange={(on) => (on ? compare.start() : compare.stop())}
+            >
+              Compare
+            </Switch>
+          )}
+        </div>
         {stores.b && !arena && (
           <SegmentedControl<Side>
             label="Change"
@@ -505,7 +520,11 @@ function Bar({
           />
         )}
       </div>
-      {narrow && <Width narrow={narrow} setNarrow={setNarrow} />}
+      {narrow && (
+        <div className={folded}>
+          <Width narrow={narrow} setNarrow={setNarrow} />
+        </div>
+      )}
       {!hasDock && <HistoryButtons />}
     </div>
   )

@@ -160,6 +160,7 @@ test('facts pages show facts, gaps and warnings', async ({ page }) => {
 
   await page.goto('/reference/property/justify-content')
   await main.getByRole('link', { name: 'Open the lesson' }).click()
+  await page.getByRole('tab', { name: /Why$/ }).click()
   await expect(page.getByRole('heading', { name: 'What it depends on' })).toBeVisible()
 })
 
@@ -169,7 +170,9 @@ test('the browser accepts every value the lesson teaches', async ({ page }) => {
   const values = await page
     .getByRole('radiogroup', { name: 'justify-content' })
     .getByRole('radio')
-    .evaluateAll((all) => all.map((radio) => radio.parentElement!.textContent))
+    .evaluateAll((all) =>
+      all.map((radio) => radio.parentElement!.querySelector('code')!.textContent),
+    )
   expect(values).toHaveLength(6)
   const refused = await page.evaluate(
     (list) => list.filter((value) => !CSS.supports('justify-content', value)),
