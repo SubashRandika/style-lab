@@ -18,7 +18,7 @@ export function Overview({ area, children }: { area: AreaId; children?: ReactNod
           >
             <div>
               <h3 className="font-medium">{tool.title}</h3>
-              <p className="max-w-[60ch] text-fg-2">{tool.summary}</p>
+              <p className="max-w-text text-fg-2">{tool.summary}</p>
             </div>
             <Planned />
           </li>

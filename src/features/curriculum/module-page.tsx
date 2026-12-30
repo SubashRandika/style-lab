@@ -20,26 +20,34 @@ export function ModulePage({ module }: { module: Module }) {
   ] as const
   return (
     <Page title={module.title} summary={module.summary}>
-      <section className="mb-10">
-        <h2 className="mb-2 text-section font-semibold">Lessons</h2>
+      <section aria-labelledby="lessons" className="mb-10">
+        <h2 id="lessons" className="mb-2 text-section font-semibold">
+          Lessons
+        </h2>
         {own.length === 0 ? (
-          <p className="max-w-[70ch] text-fg-2">
+          <p className="max-w-text text-fg-2">
             No lessons yet. You can already look up the facts for each feature below.
           </p>
         ) : (
-          <ul>
-            {own.map((lesson) => (
-              <li key={lesson.slug} className="border-t border-line py-3">
+          <ol>
+            {own.map((lesson, index) => (
+              <li
+                key={lesson.slug}
+                className="grid grid-cols-[2.5rem_1fr] border-t border-line py-3"
+              >
+                <span className="row-span-2 font-display text-section leading-8 font-bold pointer-coarse:leading-11">
+                  {index + 1}
+                </span>
                 <Link
                   href={lessonPath(lesson)}
-                  className={`${link} inline-flex min-h-8 items-center pointer-coarse:min-h-11 ${lesson.code ? 'font-mono' : ''}`}
+                  className={`${link} inline-flex min-h-8 items-center justify-self-start text-lesson pointer-coarse:min-h-11 ${lesson.code ? 'font-mono' : ''}`}
                 >
                   {lesson.title}
                 </Link>
-                <p className="max-w-[70ch] text-fg-2">{lesson.summary}</p>
+                <p className="max-w-text text-fg-2">{lesson.summary}</p>
               </li>
             ))}
-          </ul>
+          </ol>
         )}
       </section>
       {kinds.map((kind) => {

@@ -20,7 +20,7 @@ const shortcuts = [
 export default function HelpPage() {
   return (
     <Page title="Help" summary="Everything in StyleLab works with the keyboard.">
-      <p className="mb-8 max-w-[70ch]">
+      <p className="mb-8 max-w-text">
         New to code?{' '}
         <Link
           href="/learn/how-to-read-css"

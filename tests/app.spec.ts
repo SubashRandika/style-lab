@@ -31,6 +31,8 @@ const screens = [
   '/studios/components/data-table',
   '/studios/components/pricing-table?property=font-size',
   '/lab/font-size?component=pricing-table&at=0.0.2',
+  '/studios/x-ray',
+  '/studios/x-ray/which-lines',
   '/studios/compare',
   '/studios/compare/fixed-or-sticky',
   '/studios/compare/transition-or-animation',
@@ -385,7 +387,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
   }
 }
 
-for (const width of [320, 375, 768, 1024, 1440]) {
+for (const width of [320, 375, 390, 768, 1024, 1100, 1440]) {
   test(`nothing overflows sideways at ${width}px, and the lesson stays usable`, async ({
     page,
   }) => {

@@ -18,7 +18,7 @@ export function HomeLead({ lessons }: { lessons: (LessonLink & { summary: string
             Continue with{' '}
             <span className={lesson.code ? 'font-mono font-medium' : ''}>{lesson.title}</span>
           </h1>
-          <p className="mb-5 max-w-[60ch] text-lesson text-fg-2">{lesson.summary}</p>
+          <p className="mb-5 max-w-text text-lesson text-fg-2">{lesson.summary}</p>
           <ButtonLink variant="primary" href={lesson.path}>
             Continue lesson
           </ButtonLink>
@@ -26,7 +26,7 @@ export function HomeLead({ lessons }: { lessons: (LessonLink & { summary: string
       ) : (
         <>
           <h1 className="mb-2 text-title font-semibold">See what CSS really does</h1>
-          <p className="mb-5 max-w-[60ch] text-lesson text-fg-2">
+          <p className="mb-5 max-w-text text-lesson text-fg-2">
             Change real styles, watch the browser respond, and find out why.
           </p>
           <div className="flex flex-wrap gap-3">

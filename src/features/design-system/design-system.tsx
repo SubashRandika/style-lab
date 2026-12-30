@@ -137,7 +137,7 @@ function Section({ title, use, children }: { title: string; use: string; childre
       <h2 id={slug(title)} className="scroll-mt-20 text-section font-semibold">
         {title}
       </h2>
-      <p className="mb-5 max-w-[70ch] text-fg-2">{use}</p>
+      <p className="mb-5 max-w-text text-fg-2">{use}</p>
       {children}
     </section>
   )
@@ -194,7 +194,7 @@ export function DesignSystem() {
         </nav>
         <main id="main" tabIndex={-1} className="min-w-0 py-8 outline-none">
           <h1 className="mb-2 text-title font-semibold">Design system</h1>
-          <p className="mb-8 max-w-[70ch] text-lesson text-fg-2">
+          <p className="mb-8 max-w-text text-lesson text-fg-2">
             Every colour, text size and control that StyleLab is built from. All the controls here
             work, so try them with a mouse, a finger or only the keyboard.
           </p>

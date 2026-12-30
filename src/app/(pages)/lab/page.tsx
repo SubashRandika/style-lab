@@ -25,6 +25,7 @@ const titles = Object.fromEntries([
 export default function LabPage() {
   return (
     <Overview area="lab">
+      <SavedList titles={titles} />
       <section>
         <h2 className="mb-3 text-section font-semibold">Property Lab</h2>
         <ul className="grid gap-x-8 sm:grid-cols-2">
@@ -41,7 +42,6 @@ export default function LabPage() {
           ))}
         </ul>
       </section>
-      <SavedList titles={titles} />
     </Overview>
   )
 }

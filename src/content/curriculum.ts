@@ -13,7 +13,7 @@ import { experimentSchema, propertySchema, sceneSchema } from './experiments/sch
 import { lessons } from './lessons'
 import { lessonPath } from './lessons/path'
 import { lessonSchema, sections, steps, type Lesson } from './lessons/schema'
-import { modules } from './modules'
+import { modules, type Module } from './modules'
 import { notes, type Note } from './notes'
 import { withValues } from './experiments/data'
 import { experimentPath } from './experiments/path'
@@ -162,6 +162,21 @@ export const features: Feature[] = facts.map((fact) => {
     path: lesson ? lessonPath(lesson) : factPath(fact),
   }
 })
+
+/** Topics you can learn now, with their number of lessons, and those that only list facts so far. */
+export function modulesByLessons(): {
+  ready: { module: Module; count: number }[]
+  later: Module[]
+} {
+  const all = modules.map((module) => ({
+    module,
+    count: lessons.filter((lesson) => lesson.module === module.slug).length,
+  }))
+  return {
+    ready: all.filter(({ count }) => count > 0),
+    later: all.filter(({ count }) => count === 0).map(({ module }) => module),
+  }
+}
 
 /** Where a property with a control can be tried and where it is explained. */
 export const placesOf = (property: string) => {

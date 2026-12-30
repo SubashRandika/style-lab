@@ -16,7 +16,7 @@ export function Home() {
         <h2 id="modules" className="text-section font-semibold">
           All modules
         </h2>
-        <p className="mb-5 max-w-[70ch] text-fg-2">
+        <p className="mb-5 max-w-text text-fg-2">
           The lessons about the box model are ready, and the other modules follow one by one. Every
           module already lists its CSS features and their facts, or you can{' '}
           <Link href="/learn" className={link}>

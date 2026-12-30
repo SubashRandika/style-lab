@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Fragment, type ReactNode } from 'react'
+import { Page } from '@/components/layout/page'
 import { componentsWith } from '@/content/components'
 import { lessonByFact, linkTo, noteByFact } from '@/content/curriculum'
 import { lessonPath } from '@/content/lessons/path'
@@ -50,19 +51,18 @@ export function FactPage({ fact }: { fact: Fact }) {
     (other) => fact.kind === 'property' && other.longhands?.includes(fact.name),
   )
   return (
-    <article className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-      <p className="mb-1 text-fg-2">
-        {kindLabels[fact.kind].one} in{' '}
-        <Link href={`/learn/${owner.slug}`} className={link}>
-          {owner.title}
-        </Link>
-      </p>
-      <h1
-        className={`mb-3 text-title wrap-anywhere ${nameFont(fact.name) ? 'font-mono font-medium' : 'font-semibold'}`}
-      >
-        {fact.name}
-      </h1>
-      <div className="mb-8 flex max-w-[70ch] flex-col gap-2 text-lesson">
+    <Page
+      title={<span className={nameFont(fact.name) && 'font-mono font-semibold'}>{fact.name}</span>}
+      summary={
+        <>
+          {kindLabels[fact.kind].one} in{' '}
+          <Link href={`/learn/${owner.slug}`} className={link}>
+            {owner.title}
+          </Link>
+        </>
+      }
+    >
+      <div className="mb-8 flex max-w-text flex-col gap-2 text-lesson">
         <p>
           {lesson ? (
             <Link href={lessonPath(lesson)} className={link}>
@@ -115,7 +115,7 @@ export function FactPage({ fact }: { fact: Fact }) {
         </Section>
       )}
       <Section title="Browser support">
-        <p className="mb-4 max-w-[70ch]">{availabilityText(fact)}</p>
+        <p className="mb-4 max-w-text">{availabilityText(fact)}</p>
         <table className="w-full max-w-xl text-left">
           <thead>
             <tr>
@@ -178,7 +178,7 @@ export function FactPage({ fact }: { fact: Fact }) {
             </li>
           )}
         </ul>
-        <p className="max-w-[70ch] text-fg-2">
+        <p className="max-w-text text-fg-2">
           Facts come from{' '}
           {Object.entries(sources)
             .map(([name, version]) => `${name} ${version}`)
@@ -187,6 +187,6 @@ export function FactPage({ fact }: { fact: Fact }) {
           .
         </p>
       </Section>
-    </article>
+    </Page>
   )
 }

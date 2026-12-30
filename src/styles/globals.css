@@ -51,6 +51,9 @@
   --radius-float: 0.625rem;
   --radius-panel: 0.625rem;
 
+  /* About 75 characters of Barlow, whose 0 is wider than its letters. */
+  --container-text: 56ch;
+
   --default-transition-duration: 120ms;
 }
 

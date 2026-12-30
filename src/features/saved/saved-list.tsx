@@ -42,7 +42,8 @@ export function SavedList({ titles }: { titles: Record<string, string> }) {
     )
 
   return (
-    <section>
+    // Room for the first line, which comes a moment later.
+    <section className="min-h-20 sm:min-h-14">
       <h2 ref={heading} tabIndex={-1} className="mb-1 text-section font-semibold outline-none">
         Saved experiments
       </h2>
