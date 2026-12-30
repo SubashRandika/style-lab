@@ -280,11 +280,17 @@
   something in those bars gets the focus.
 */
 main :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist']) {
-  scroll-margin-top: calc(var(--header) + var(--kept, 0px) + 0.5rem);
+  scroll-margin: calc(var(--header) + var(--kept, 0px) + 0.5rem) 0 0.5rem;
 }
 @media (width < 48rem) {
   main :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist']) {
     scroll-margin-bottom: 4rem;
+  }
+}
+/* Here the values end close to the edge of the window, and choosing one must not move the page. */
+@media (width >= 68.75rem) {
+  .work :is(a, button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-bottom: 0;
   }
 }
 
