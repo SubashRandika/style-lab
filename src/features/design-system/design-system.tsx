@@ -96,6 +96,11 @@ const controls: { title: string; use: string; demo: ReactNode }[] = [
     use: 'For two to four short options.',
     demo: <Demo.SegmentedDemo />,
   },
+  {
+    title: 'Value tiles',
+    use: 'For the values of the property a page is about. The pictures are real boxes with that value.',
+    demo: <Demo.TilesDemo />,
+  },
   { title: 'Switch', use: 'For settings that apply straight away.', demo: <Demo.SwitchDemo /> },
   {
     title: 'Tabs',
@@ -116,6 +121,11 @@ const controls: { title: string; use: string; demo: ReactNode }[] = [
     title: 'Resizable panels',
     use: 'Drag the edge, focus it and use the arrow keys, or use the buttons.',
     demo: <Demo.PanelsDemo />,
+  },
+  {
+    title: 'On the mat',
+    use: 'Controls take the colour of the text around them. A panel gets the usual colours back.',
+    demo: <Demo.MatDemo />,
   },
 ]
 

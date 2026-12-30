@@ -5,13 +5,32 @@ import { Tab, TabList, TabPanel, Tabs as AriaTabs } from 'react-aria-components'
 
 type Props = {
   label: string
-  tabs: { id: string; title: string; content: ReactNode; isDisabled?: boolean }[]
+  tabs: {
+    id: string
+    title: string
+    content: ReactNode
+    isDisabled?: boolean
+    /** Stays on the page, hidden, while another tab is open, so that nothing in it is lost. */
+    keep?: boolean
+  }[]
+  /** Only when something else can open a tab as well. */
+  selected?: string
+  onSelect?: (id: string) => void
+  /** On a second row where there is no room, in place of scrolling sideways. */
+  wrap?: boolean
 }
 
-export function Tabs({ label, tabs }: Props) {
+export function Tabs({ label, tabs, selected, onSelect, wrap }: Props) {
   return (
-    <AriaTabs className="flex min-w-0 flex-col">
-      <TabList aria-label={label} className="flex overflow-x-auto border-b border-line p-1 pb-0">
+    <AriaTabs
+      selectedKey={selected}
+      onSelectionChange={(key) => onSelect?.(String(key))}
+      className="flex min-w-0 flex-col"
+    >
+      <TabList
+        aria-label={label}
+        className={`flex border-b border-line p-1 pb-0 ${wrap ? 'flex-wrap' : 'overflow-x-auto'}`}
+      >
         {tabs.map((tab) => (
           <Tab
             key={tab.id}
@@ -24,7 +43,12 @@ export function Tabs({ label, tabs }: Props) {
         ))}
       </TabList>
       {tabs.map((tab) => (
-        <TabPanel key={tab.id} id={tab.id} className="px-3 py-3">
+        <TabPanel
+          key={tab.id}
+          id={tab.id}
+          shouldForceMount={tab.keep}
+          className="px-3 py-3 data-inert:hidden"
+        >
           {tab.content}
         </TabPanel>
       ))}
