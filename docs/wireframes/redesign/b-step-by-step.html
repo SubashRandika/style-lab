@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design B: Step by step</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..800&family=Atkinson+Hyperlegible+Next:wght@400..700&family=Atkinson+Hyperlegible+Mono:wght@400..700&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+:root {
+  --ground: light-dark(#fff, #10152b);
+  --pink: light-dark(#ffc6d6, #3a1f3d);
+  --cobalt: light-dark(#1c37c4, #17256e);
+  --ink: light-dark(#141a3a, #fff3f6);
+  --ink-2: light-dark(#40466b, #cdc6dc);
+  --edge: light-dark(#5a628f, #9a93b8);
+  --act: light-dark(#1c37c4, #ffb9cc);
+  --on-act: light-dark(#fff, #1c1030);
+  --measure: light-dark(#8a1240, #ffd08a);
+  --paper-measure: #b0104f;
+  --code: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+}
+body { background: var(--ground); color: var(--ink); font: 17px/1.55 'Atkinson Hyperlegible Next', system-ui, sans-serif; }
+h1, h2, h3 { font-family: Gabarito, sans-serif; font-weight: 700; line-height: 1.08; }
+a { color: inherit; text-underline-offset: 4px; }
+code, .m, .name, .rule, .code { font-family: var(--code); }
+.m { color: var(--measure); font-weight: 700; }
+:focus-visible, .value:has(:focus-visible) { outline: 3px solid var(--act); outline-offset: 3px; }
+.cobalt { background: var(--cobalt); color: #fff; } .cobalt :focus-visible { outline-color: #fff; }
+.pink { background: var(--pink); }
+
+.top { display: flex; align-items: center; gap: 30px; height: 68px; padding: 0 clamp(16px, 4vw, 56px); }
+.logo { font: 800 25px Gabarito; text-decoration: none; }
+.top nav { display: flex; gap: 26px; } .top nav a { padding: 10px 0; text-decoration: none; font-weight: 600; } .top nav a[aria-current] { box-shadow: inset 0 -4px var(--act); }
+.top .find { margin-left: auto; }
+.btn, .answers button, [data-lesson] > button { min-height: 48px; padding: 11px 24px; border: 2px solid var(--act); border-radius: 999px; background: none; color: var(--ink); font-weight: 650; text-decoration: none; }
+.btn:hover, .answers button:hover, [data-lesson] > button:hover { background: var(--act); color: var(--on-act); }
+.btn.main { background: var(--act); color: var(--on-act); font-size: 19px; } .btn.main:hover { filter: brightness(1.15); }
+
+/* Home: the whole course on one page. Every topic is a field with its lessons in it. */
+.lead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+.lead > div { padding: clamp(28px, 5vw, 72px) clamp(16px, 4vw, 56px); }
+.lead h1 { font-size: clamp(40px, 5.2vw, 76px); letter-spacing: -.01em; margin-bottom: 16px; }
+.lead p { font-size: 20px; max-width: 42ch; margin-bottom: 26px; }
+.lead .side { display: grid; align-content: center; gap: 18px; }
+.lead .side p { margin: 0; font-size: 18px; max-width: none; }
+.paper { border-radius: 18px; } .page { padding: 28px 26px 36px; }
+.topic { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px 48px; padding: 48px clamp(16px, 4vw, 56px); }
+.topic + .topic { border-top: 2px solid var(--pink); }
+.topic h2 { font-size: 40px; margin-bottom: 8px; } .topic p { color: var(--ink-2); }
+.path { display: flex; flex-wrap: wrap; gap: 10px; align-content: start; }
+.path a { display: block; padding: 11px 18px; border-radius: 12px; background: var(--pink); text-decoration: none; font-weight: 600; }
+.path a:hover { background: var(--act); color: var(--on-act); }
+.path a[aria-current] { background: var(--act); color: var(--on-act); }
+.path .code { font-weight: 500; }
+.more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 48px; padding: 56px clamp(16px, 4vw, 56px); }
+.more h2 { grid-column: 1 / -1; font-size: 40px; } .more a { font: 700 23px Gabarito; } .more a:hover { text-decoration-thickness: 3px; }
+.later { padding: 40px clamp(16px, 4vw, 56px) 64px; color: var(--ink-2); max-width: 1100px; } .later strong { color: var(--ink); }
+
+/* Lesson: one thing to do on the left, its result on the right. */
+.lesson { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: calc(100dvh - 68px); }
+.do { display: flex; flex-direction: column; gap: 26px; padding: 30px clamp(16px, 4vw, 56px) 32px; }
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; counter-reset: s; }
+.steps button { padding: 10px 0 0; border: 0; border-top: 6px solid color-mix(in srgb, var(--ink) 28%, transparent); background: none; text-align: left; font-weight: 600; min-height: 44px; }
+.steps button::before { counter-increment: s; content: counter(s) '. '; }
+.steps button[aria-current='step'] { border-color: var(--act); font-weight: 700; }
+.do h1 { font: 500 19px var(--code); }
+[data-step] { display: grid; justify-items: start; align-content: start; gap: 18px; font-size: 20px; line-height: 1.5; }
+[data-step] h2 { font-size: clamp(34px, 3.5vw, 50px); } [data-step] h3 { font-size: 25px; margin: 8px 0 -10px; }
+.answers { display: flex; flex-wrap: wrap; gap: 10px; } .answers button { background: var(--ground); font-size: 18px; } .answers [aria-pressed='true'] { background: var(--act); color: var(--on-act); }
+.foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.values { display: grid; gap: 8px; width: 100%; }
+.value { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 10px 14px; border-radius: 14px; background: var(--ground); border: 2px solid transparent; line-height: 1.3; }
+.value:hover { border-color: var(--act); } .value:has(:checked) { background: var(--act); color: var(--on-act); }
+.thumb { grid-row: span 2; height: 34px; padding: 7px; gap: 3px; border: 2px solid currentColor; border-radius: 9px; } .thumb i { width: 14px; border-radius: 4px; background: currentColor; }
+.value .name { font-weight: 700; font-size: 17px; } .value .about { font-size: 15.5px; }
+.see { display: grid; align-content: center; gap: 22px; padding: 30px clamp(16px, 3.4vw, 48px); --measure: #ffe08a; }
+.see .rule { font-size: 21px; line-height: 1.7; } .see .rule b { padding: 3px 9px; border-radius: 8px; background: #ffc6d6; color: #141a3a; }
+.see [data-readout] { font-size: 18px; max-width: 62ch; }
+.gap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; font-weight: 600; } .gap input { accent-color: #ffc6d6; width: 180px; }
+.see .btn { border-color: #fff; color: #fff; } .see .btn:hover { background: #fff; color: #141a3a; }
+
+@media (max-width: 900px) {
+  .lead, .topic, .more { grid-template-columns: minmax(0, 1fr); }
+  .lesson { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  .see { position: sticky; top: 0; z-index: 2; gap: 10px; padding: 12px; } .see [data-readout], .see .gap { display: none; } .see .rule { font-size: 14px; }
+  .page { padding: 16px 12px 18px; } .page-title { margin-top: 16px; }
+  .do { padding-top: 18px; gap: 18px; } [data-step] { font-size: 18px; } .steps button { font-size: 13.5px; }
+}
+@media (max-width: 640px) { .top { gap: 14px; } .top nav { gap: 14px; font-size: 16px; } .top .find { min-height: 44px; padding: 6px 12px; font-size: 15px; } .logo { font-size: 20px; } .steps { gap: 4px; } .steps button { font-size: 13px; } .steps button::before { content: ''; } .page p { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#home">StyleLab</a>
+  <nav aria-label="Main"><a href="#home" aria-current="page">Learn</a><a href="#home">Studios</a><a href="#home">Practice</a></nav>
+  <button type="button" class="btn find">Search</button>
+</header>
+
+<main data-screen="home">
+  <section class="lead">
+    <div class="pink"><h1>Next, move the leftover space</h1><p>You stopped at justify-content, the third lesson about Flexbox. It takes five short steps.</p><a class="btn main" href="#lesson">Continue</a></div>
+    <div class="cobalt side" data-live id="home-live"><div class="paper page" data-page></div><p>What do you think happens between the links when the gap grows?</p></div>
+  </section>
+  <section class="topic"><div><h2>Box model and sizing</h2><p>What makes an element as big as it is. 13 lessons.</p></div><div class="path" data-path="box"></div></section>
+  <section class="topic"><div><h2>Flexbox</h2><p>Sharing space along one direction. 15 lessons.</p></div><div class="path" data-path="flex"></div></section>
+  <section class="topic"><div><h2>CSS Grid</h2><p>Rows and columns together. 15 lessons.</p></div><div class="path" data-path="grid"></div></section>
+  <section class="more pink"><h2>Rather try something first?</h2>
+    <div><a href="#home">Take a component apart</a><p>22 parts of real pages. Select anything and change its CSS.</p></div>
+    <div><a href="#home">Find out why</a><p>10 questions, such as “Why is my z-index: 999 still behind?”</p></div>
+    <div><a href="#home">Compare two ways</a><p>14 pairs, such as Flexbox or Grid, and margin or gap.</p></div>
+  </section>
+  <p class="later"><strong>21 more topics are on the way.</strong> Their CSS features and facts are already there: <span data-later></span></p>
+</main>
+
+<main data-screen="lesson" hidden>
+  <div class="lesson" data-live id="lesson-live">
+    <div class="pink do" data-steps="guess">
+      <div class="steps" data-tabs><button type="button" data-go="guess">Guess</button><button type="button" data-go="try">Try</button><button type="button" data-go="why">Why</button><button type="button" data-go="watch">Mistakes</button><button type="button" data-go="practise">Practise</button></div>
+      <h1>justify-content</h1>
+      <div data-step="guess"><div data-lesson="guess" style="display:contents"></div><div class="foot"><button type="button" class="btn main" data-go="try">Try the values</button></div></div>
+      <div data-step="try"><h2>Where should the space go?</h2><div class="values" data-values role="radiogroup" aria-label="justify-content"></div><div class="foot"><button type="button" class="btn main" data-go="why">See why</button></div></div>
+      <div data-step="why"><div data-lesson="why" style="display:contents"></div><div class="foot"><button type="button" class="btn main" data-go="watch">Common mistakes</button></div></div>
+      <div data-step="watch"><div data-lesson="watch" style="display:contents"></div><div class="foot"><button type="button" class="btn main" data-go="practise">Practise</button></div></div>
+      <div data-step="practise"><div data-lesson="practise" style="display:contents"></div><div class="values" data-values="flex-start center space-between space-evenly" role="radiogroup" aria-label="justify-content for the task"></div><div class="foot"><a class="btn main" href="#home">Next lesson</a></div></div>
+    </div>
+    <div class="cobalt see">
+      <div class="paper page" data-page></div>
+      <p class="rule">justify-content: <b data-value="justify-content"></b>;<br>gap: <b data-value="gap"></b>;</p>
+      <p data-readout aria-live="polite"></p>
+      <div class="gap"><label>Gap <input type="range" min="0" max="48" data-prop="gap"></label><button type="button" class="btn" data-reset>Reset</button></div>
+    </div>
+  </div>
+</main>
+<script src="demo.js"></script>
+<script>
+for (const [id, list] of [['box', BOX_LESSONS], ['flex', FLEX_LESSONS], ['grid', GRID_LESSONS]])
+  document.querySelector(`[data-path=${id}]`).innerHTML = list.map((name) => `<a href="#lesson"${name === 'justify-content' ? ' aria-current="true"' : ''}${isCode(name) ? ' class="code"' : ''}>${name}</a>`).join('')
+</script>
+</body>
+</html>

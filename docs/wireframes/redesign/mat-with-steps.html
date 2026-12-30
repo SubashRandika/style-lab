@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutting mat with steps</title>
+<script>document.documentElement.dataset.look = new URLSearchParams(location.search).get("look") || "green"</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&family=Red+Hat+Mono:wght@400..700&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+:root {
+  /* A look sets the mat, the blade (what you can change) and the measurements. The rest follows from the mat. */
+  --panel: light-dark(#fff, color-mix(in oklab, var(--mat) 45%, #0c0c0c));
+  --panel-2: light-dark(color-mix(in oklab, var(--tint) 11%, #fff), color-mix(in oklab, var(--panel) 90%, #fff));
+  --ink: light-dark(color-mix(in oklab, var(--tint) 25%, #000), #f6f6f6);
+  --ink-2: light-dark(color-mix(in oklab, var(--ink) 78%, #fff), #cbcbcb);
+  --edge: light-dark(color-mix(in oklab, var(--ink) 58%, #fff), #969696);
+  --mat-line: color-mix(in srgb, var(--on-mat) 13%, transparent);
+  --on-mat: #fff;
+  --tint: var(--mat);
+  --code: 'Red Hat Mono', ui-monospace, monospace;
+}
+[data-look='green'] { --mat: light-dark(#17604d, #0b2f26); --blade: #ffd21f; --on-blade: #191500; --measure: light-dark(#0a56ad, #8cc4ff); --paper-measure: #0a56ad; }
+[data-look='blue'] { --mat: light-dark(#1b4f7f, #0c2740); --blade: #ffa24a; --on-blade: #231000; --measure: light-dark(#00635a, #7fe0d2); --paper-measure: #00635a; }
+[data-look='graphite'] { --mat: light-dark(#3b4045, #1d2023); --blade: #ff9fc0; --on-blade: #2b0616; --measure: light-dark(#0a56ad, #8cc4ff); --paper-measure: #0a56ad; }
+[data-look='pale'] { --mat: light-dark(#cbdde9, #1c2f3d); --on-mat: light-dark(#0e1f2c, #fff); --tint: #1c4a6b; --blade: #bd2c0e; --on-blade: #fff; --measure: light-dark(#0a56ad, #8cc4ff); --paper-measure: #0a56ad; }
+[data-look='pink'] { --mat: light-dark(#f7b3c8, #4a1f38); --on-mat: light-dark(#1b1533, #fff); --tint: #7a2350; --blade: light-dark(#1c37c4, #a9bcff); --on-blade: light-dark(#fff, #0d1533); --measure: light-dark(#00635a, #7fe0d2); --paper-measure: #00635a; }
+[data-look='burgundy'] { --mat: light-dark(#6a1a2c, #2f0b14); --blade: #ffb59e; --on-blade: #2b0610; --measure: light-dark(#00635a, #7fe0d2); --paper-measure: #00635a; }
+body { background: var(--panel); color: var(--ink); font: 16px/1.5 Barlow, system-ui, sans-serif; }
+h1, h2, h3, .big { font-family: 'Barlow Semi Condensed', Barlow, sans-serif; font-weight: 700; line-height: 1.1; }
+a { color: inherit; text-underline-offset: 3px; }
+code, .m, .name, .rule { font-family: var(--code); }
+.m { color: var(--measure); font-weight: 600; }
+:focus-visible, .value:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.mat :focus-visible { outline-color: var(--on-mat); }
+.panel :focus-visible, .panel .value:has(:focus-visible) { outline-color: var(--ink); }
+
+/* The mat fills the screen. Its grid is real: one square is 20px, a strong line is 100px. */
+.mat {
+  background-color: var(--mat);
+  background-image:
+    linear-gradient(to right, var(--mat-line) 1px, transparent 1px), linear-gradient(var(--mat-line) 1px, transparent 1px),
+    linear-gradient(to right, var(--mat-line) 1px, transparent 1px), linear-gradient(var(--mat-line) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  color: var(--on-mat);
+}
+.panel { background: var(--panel); color: var(--ink); border-radius: 10px; }
+.paper { border-radius: 3px; box-shadow: 0 2px 0 rgb(0 0 0 / .18), 0 14px 28px -12px rgb(0 0 0 / .45); }
+
+.top { display: flex; align-items: center; gap: 28px; height: 60px; padding: 0 24px; }
+.logo { display: flex; align-items: center; gap: 10px; font: 700 21px 'Barlow Semi Condensed'; text-decoration: none; }
+.top nav { display: flex; gap: 4px; }
+.top nav a { padding: 8px 14px; border-radius: 6px; font-weight: 600; text-decoration: none; }
+.top nav a:hover { background: color-mix(in srgb, var(--on-mat) 14%, transparent); }
+.top nav a[aria-current] { background: var(--blade); color: var(--on-blade); }
+.find { margin-left: auto; width: min(300px, 28vw); height: 40px; padding: 0 14px; text-align: left; border: 1.5px solid color-mix(in srgb, var(--on-mat) 70%, transparent); border-radius: 6px; background: color-mix(in srgb, var(--on-mat) 9%, var(--mat)); }
+
+.btn, .answers button, [data-lesson] > button { min-height: 44px; padding: 9px 18px; border: 1.5px solid var(--edge); border-radius: 6px; background: var(--panel); font-weight: 600; }
+.btn:hover, .answers button:hover, [data-lesson] > button:hover { background: var(--panel-2); }
+.btn.main { display: inline-flex; align-items: center; background: var(--blade); border-color: var(--blade); color: var(--on-blade); text-decoration: none; }
+.btn.main:hover { filter: brightness(1.12); }
+.answers { display: flex; flex-wrap: wrap; gap: 8px; }
+.answers [aria-pressed='true'] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+
+/* The dock: the rule in words, and its values in pictures, right below what they change. */
+.dock { padding: 16px 20px 18px; }
+.rule { font-size: 16px; font-weight: 500; }
+.rule mark { white-space: nowrap; padding: 2px 7px; border-radius: 4px; background: var(--blade); color: var(--on-blade); font-weight: 600; }
+.values { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.value { position: relative; display: grid; gap: 7px; padding: 10px; border: 1.5px solid var(--edge); border-radius: 7px; }
+.value:hover { background: var(--panel-2); }
+.value:has(:checked) { background: var(--blade); border-color: var(--blade); color: var(--on-blade); }
+.value .name { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.value .about { display: none; }
+.thumb { height: 26px; padding: 4px; gap: 3px; border-radius: 3px; background: var(--panel-2); }
+.value:has(:checked) .thumb { background: rgb(0 0 0 / .16); }
+.thumb i { width: 13px; border-radius: 1.5px; background: currentColor; }
+
+/* Home */
+.hero { padding: 26px clamp(16px, 4vw, 56px) 44px; }
+.hero .paper { padding: clamp(28px, 4.4vw, 64px) clamp(16px, 3vw, 40px); }
+.words { display: flex; flex-wrap: wrap; row-gap: 14px; font-size: clamp(34px, 5.4vw, 78px); }
+.words span { padding: .06em .2em .12em; border-radius: 4px; background: color-mix(in oklab, var(--tint) 15%, #fff); }
+.words span:nth-of-type(3) { background: var(--blade); color: var(--on-blade); }
+.hero .dock { margin-top: 20px; display: grid; gap: 14px; }
+.dock-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; font-size: 18px; }
+
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 56px); }
+.wrap > section { padding: 52px 0 0; }
+.wrap h2 { font-size: 32px; margin-bottom: 20px; }
+.topics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.topic { display: grid; grid-template-rows: 190px auto; border-radius: 10px; overflow: hidden; text-decoration: none; background: var(--panel-2); }
+.topic:hover h3 { text-decoration: underline; }
+.topic .cut { display: grid; place-items: center; padding: 22px; }
+.topic div:last-child { padding: 18px 20px 20px; }
+.topic h3 { font-size: 25px; margin-bottom: 4px; }
+.fig { width: 100%; height: 100%; max-width: 270px; background: #fff; border-radius: 3px; }
+.fig-box { padding: 20px; background: #ffc98f; } .fig-box div { height: 100%; padding: 18px; background: #bfe3b0; } .fig-box i { display: block; height: 100%; background: #9cc9f5; }
+.fig-flex { display: flex; align-items: center; justify-content: space-between; padding: 14px; } .fig-flex i { width: 48px; height: 56px; border-radius: 3px; background: var(--tint); } .fig-flex i:nth-child(2) { height: 82px; background: var(--blade); }
+.fig-grid { display: grid; grid-template: repeat(2, 1fr) / 2fr 1fr 1fr; gap: 9px; padding: 14px; } .fig-grid i { border-radius: 3px; background: var(--tint); } .fig-grid i:first-child { grid-row: span 2; background: var(--blade); }
+.later { margin-top: 22px; color: var(--ink-2); max-width: 105ch; }
+.later strong { color: var(--ink); }
+.studios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 40px; padding-bottom: 72px; }
+.studios a { font: 700 21px 'Barlow Semi Condensed'; }
+.studios p { color: var(--ink-2); }
+
+/* Lesson */
+.lesson { display: grid; grid-template: 'notes title' auto 'notes stage' 1fr 'notes dock' auto / minmax(400px, 5fr) minmax(0, 9fr); gap: 18px 24px; padding: 8px 24px 24px; min-height: calc(100dvh - 60px); }
+.title { grid-area: title; display: grid; gap: 6px; }
+.title h1 { font-size: 46px; }
+.title p { font-size: 18px; max-width: 60ch; }
+.where { position: relative; }
+.where summary { display: inline-block; margin-bottom: 8px; padding: 4px 0; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.where ol { position: absolute; z-index: 5; top: 40px; width: 320px; padding: 10px; box-shadow: 0 18px 40px rgb(0 0 0 / .4); }
+.where li { padding: 7px 12px; border-radius: 5px; }
+.where li[aria-current] { background: var(--blade); color: var(--on-blade); font-weight: 600; }
+.stage { grid-area: stage; display: grid; align-content: center; }
+.stage .page { padding: 28px 28px 38px; }
+.readout { padding: 13px 18px; margin-top: 12px; font-size: 17px; }
+.lesson .dock { grid-area: dock; display: grid; gap: 14px; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.tools label { display: flex; align-items: center; gap: 8px; min-height: 32px; font-weight: 500; }
+.tools [type='range'] { width: 96px; }
+.tools input { accent-color: var(--ink); }
+.tools input[type='checkbox'] { width: 19px; height: 19px; }
+.tools .btn { min-height: 36px; padding: 5px 14px; }
+.notes { grid-area: notes; display: flex; flex-direction: column; overflow: hidden; }
+.steps { display: grid; grid-template-columns: repeat(5, auto); gap: 6px; padding: 22px 26px 0; counter-reset: s; }
+.steps button { min-height: 46px; padding: 9px 0 0; border: 0; border-top: 6px solid color-mix(in srgb, var(--ink) 20%, transparent); background: none; text-align: left; font-weight: 600; color: var(--ink-2); }
+.steps button::before { counter-increment: s; content: counter(s) '. '; }
+.steps button[aria-current='step'] { border-color: var(--blade); color: var(--ink); font-weight: 700; }
+[data-lesson] { display: grid; justify-items: start; gap: 14px; padding: 26px 26px 20px; font-size: 19px; }
+[data-lesson] h2 { font-size: 38px; } [data-lesson] h3 { font-size: 23px; margin: 8px 0 -8px; }
+[data-lesson='guess'] .answers { flex-direction: column; align-items: stretch; width: 100%; } [data-lesson='guess'] .answers button { text-align: left; }
+.next { margin: auto 26px 26px; }
+[data-step] { flex: 1; display: flex; flex-direction: column; }
+
+@media (max-width: 1100px) {
+  .lesson { grid-template: 'title' 'stage' 'notes' 'dock' / minmax(0, 1fr); }
+  .values { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .top { gap: 10px; padding: 0 16px; } .find { width: auto; } .find span { display: none; }
+  .top nav { position: fixed; z-index: 9; inset: auto 0 0; background: var(--panel); color: var(--ink); padding: 6px; justify-content: space-around; border-top: 1px solid var(--edge); }
+  body { padding-bottom: 60px; }
+  .topics, .studios { grid-template-columns: minmax(0, 1fr); } .topic { grid-template: auto / 130px 1fr; } .topic .cut { padding: 12px; min-height: 124px; }
+  .fig-box { padding: 10px; } .fig-box div { padding: 10px; } .fig-flex, .fig-grid { padding: 7px; gap: 5px; } .fig-flex i { width: 22px; height: 34px; } .fig-flex i:nth-child(2) { height: 50px; }
+  .lesson { padding: 4px 12px 20px; gap: 12px; } .title h1 { font-size: 36px; } .title p { font-size: 16px; }
+  .stage { position: sticky; top: 0; z-index: 3; } .stage .page { padding: 16px 14px 22px; }
+  .steps { padding: 16px 14px 0; gap: 4px; } .steps button { font-size: 14px; } .steps button::before { content: ""; } [data-lesson] { padding: 18px 14px; font-size: 17px; } [data-lesson] h2 { font-size: 30px; } .next { margin: 0 14px 16px; }
+  .values { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dock { padding: 14px; } .rule { font-size: 15px; }
+}
+</style>
+</head>
+<body>
+<header class="mat top">
+  <a class="logo" href="#home"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M1.5 1.5h23v23h-23z" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/><path d="M8 8h10v10H8z" style="fill: var(--blade)"/></svg>StyleLab</a>
+  <nav aria-label="Main"><a href="#home" aria-current="page">Learn</a><a href="#home">Studios</a><a href="#home">Practice</a></nav>
+  <button type="button" class="find" aria-label="Search">Search <span>lessons and problems</span></button>
+</header>
+
+<main data-screen="home">
+  <section class="mat hero" data-live id="home-live">
+    <div class="paper">
+      <h1 class="words" data-box='{"justify-content":"space-between","column-gap":"16px","gap":"16px"}'><span>See</span> <span>what</span> <span>CSS</span> <span>really</span> <span>does</span></h1>
+      <div data-dims class="dims" aria-hidden="true"></div>
+    </div>
+    <div class="panel dock">
+      <div class="dock-head"><p class="rule">justify-content: <mark data-value="justify-content"></mark></p><p data-about></p></div>
+      <div class="values" data-values role="radiogroup" aria-label="justify-content"></div>
+    </div>
+    <p class="go"><a class="btn main" href="#lesson">Continue with justify-content</a> <span>Never written any CSS? <a href="#home">Learn to read a rule first</a></span></p>
+  </section>
+  <div class="wrap">
+    <section>
+      <h2>Ready to learn</h2>
+      <div class="topics">
+        <a class="topic" href="#lesson"><div class="mat cut"><div class="fig fig-box"><div><i></i></div></div></div><div><h3>Box model and sizing</h3><p>What makes an element as big as it is. 13 lessons.</p></div></a>
+        <a class="topic" href="#lesson"><div class="mat cut"><div class="fig fig-flex"><i></i><i></i><i></i></div></div><div><h3>Flexbox</h3><p>Sharing space along one direction. 15 lessons.</p></div></a>
+        <a class="topic" href="#lesson"><div class="mat cut"><div class="fig fig-grid"><i></i><i></i><i></i><i></i><i></i></div></div><div><h3>CSS Grid</h3><p>Rows and columns together. 15 lessons.</p></div></a>
+      </div>
+      <p class="later"><strong>21 more topics are on the way.</strong> Their CSS features and facts are already there: <span data-later></span></p>
+    </section>
+    <section>
+      <h2>Try it on something real</h2>
+      <div class="studios">
+        <div><a href="#home">Take a component apart</a><p>22 parts of real pages, from a pricing table to a chat. Select anything and change its CSS.</p></div>
+        <div><a href="#home">Find out why</a><p>10 questions people often have, such as “Why is my z-index: 999 still behind?”</p></div>
+        <div><a href="#home">Compare two ways</a><p>14 pairs side by side, such as Flexbox or Grid, and margin or gap.</p></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<main data-screen="lesson" class="mat" hidden>
+  <div class="lesson" data-live id="lesson-live">
+    <aside class="panel notes" data-steps="guess" aria-label="Lesson">
+      <div class="steps" data-tabs><button type="button" data-go="guess">Guess</button><button type="button" data-go="try">Try</button><button type="button" data-go="why">Why</button><button type="button" data-go="watch">Mistakes</button><button type="button" data-go="practise">Practise</button></div>
+      <div data-step="guess"><div data-lesson="guess"></div><div class="next"><button type="button" class="btn main" data-go="try">Try the values</button></div></div>
+      <div data-step="try"><div data-lesson="try"></div><div class="next"><button type="button" class="btn main" data-go="why">See why</button></div></div>
+      <div data-step="why"><div data-lesson="why"></div><div class="next"><button type="button" class="btn main" data-go="watch">Common mistakes</button></div></div>
+      <div data-step="watch"><div data-lesson="watch"></div><div class="next"><button type="button" class="btn main" data-go="practise">Practise</button></div></div>
+      <div data-step="practise"><div data-lesson="practise"></div><div class="next"><a class="btn main" href="#home">Next: Aligning across the line</a></div></div>
+    </aside>
+    <div class="title">
+      <div><details class="where"><summary>Flexbox, lesson 3 of 15</summary><ol class="panel" id="list"></ol></details><h1>justify-content</h1></div>
+      <p>Decides where the leftover space goes along the main axis.</p>
+    </div>
+    <div class="stage">
+      <div class="paper page" data-page></div>
+      <p class="panel readout" data-readout aria-live="polite"></p>
+    </div>
+    <div class="panel dock">
+      <div class="dock-head">
+        <p class="rule">.site-nav { justify-content: <mark data-value="justify-content"></mark>; gap: <mark data-value="gap"></mark> }</p>
+        <div class="tools">
+          <label>Gap <input type="range" min="0" max="48" data-prop="gap"></label>
+          <label><input type="checkbox" checked data-marks> Measurements</label>
+          <button type="button" class="btn" data-reset>Reset</button>
+        </div>
+      </div>
+      <div class="values" data-values role="radiogroup" aria-label="justify-content"></div>
+    </div>
+  </div>
+</main>
+<script src="demo.js"></script>
+<script>
+document.getElementById('list').innerHTML = FLEX_LESSONS.map((name, i) => `<li${i === 2 ? ' aria-current="page"' : ''}>${name}</li>`).join('')
+</script>
+</body>
+</html>
