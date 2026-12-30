@@ -154,7 +154,7 @@ function Item({ path, title, summary, pages }: Card) {
         <h3 className="font-medium">
           <Link
             href={path}
-            className="text-accent underline underline-offset-4 after:absolute after:inset-0"
+            className="text-fg underline underline-offset-4 after:absolute after:inset-0"
           >
             {title}
           </Link>

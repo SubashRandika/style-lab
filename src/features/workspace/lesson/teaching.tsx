@@ -27,7 +27,7 @@ export type LessonParts = {
 }
 
 type Shown = Lesson['mistakes']
-const link = 'inline-block py-0.5 text-accent underline underline-offset-4'
+const link = 'inline-block py-0.5 text-fg underline underline-offset-4'
 
 const List = ({ items }: { items: Shown }) => (
   <ul className="flex flex-col gap-4">

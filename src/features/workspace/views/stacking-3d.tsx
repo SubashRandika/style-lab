@@ -35,7 +35,7 @@ export function Apart({ nodes, own }: Stacking) {
       <div
         role="img"
         aria-label={`Illustration: ${shown.length} layers pulled apart in the order in which they are painted. The list above has the same numbers.`}
-        className="overflow-hidden rounded-control border border-line bg-bench px-12 py-14 perspective-[900px]"
+        className="overflow-hidden rounded-control border border-line bg-surface-2 px-12 py-14 perspective-[900px]"
       >
         <div
           className="relative mx-auto max-w-full transform-3d motion-safe:transition-transform"
@@ -50,7 +50,7 @@ export function Apart({ nodes, own }: Stacking) {
               key={path ?? 'root'}
               className={`absolute border ${why.length > 0 ? 'border-dashed' : 'border-dotted'} ${
                 index === own
-                  ? 'border-2 border-accent bg-accent/20'
+                  ? 'border-2 border-fg bg-accent/20'
                   : 'border-flex-line bg-surface-1/60'
               }`}
               style={{
@@ -65,7 +65,7 @@ export function Apart({ nodes, own }: Stacking) {
                 transform: `translateZ(${(index - (shown.length - 1) / 2) * gap}px)`,
               }}
             >
-              <span className="absolute left-0 top-0 bg-surface-1 px-1 font-mono text-label leading-4">
+              <span className="absolute left-0 top-0 bg-surface-1 px-1 font-mono text-tick leading-4">
                 {index + 1}
               </span>
             </div>

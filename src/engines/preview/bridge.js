@@ -8,8 +8,8 @@
     'script, meta, base, link, iframe, frame, frameset, object, embed, portal, fencedframe'
   const LINK_ATTRIBUTES = ['href', 'xlink:href', 'action', 'formaction']
   const MAX_ELEMENTS = 200
-  /** The accent colour of the light theme, because example pages are light. */
-  const OUTLINE = '#4f46e5'
+  /** The text colour of the light theme, because example pages are light. */
+  const OUTLINE = '#10201a'
   /** The layers of a box, from the outside in: colour and pattern. A test compares them with the tokens. */
   const LAYERS = /** @type {const} */ ([
     ['margin', '#9a450a', 'repeating-linear-gradient(45deg,#9a450a99 0 1px,transparent 1px 7px)'],
@@ -33,7 +33,7 @@
   const IMPLICIT = `repeating-linear-gradient(120deg,${LINE}55 0 1px,transparent 1px 9px)`
   const MAX_TRACKS = 100
   /** For what we explain, not measure. Always dashed. */
-  const AXIS = '#131a26'
+  const AXIS = '#10201a'
 
   /** @type {MessagePort | undefined} */
   let port

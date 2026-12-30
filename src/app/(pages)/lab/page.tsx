@@ -32,7 +32,7 @@ export default function LabPage() {
             <li key={id} className="border-t border-line py-4">
               <Link
                 href={experimentPath(id)}
-                className={`${title ? 'font-medium' : 'font-mono'} text-accent underline underline-offset-4`}
+                className={`${title ? 'font-medium' : 'font-mono'} text-fg underline underline-offset-4`}
               >
                 {title ?? id}
               </Link>

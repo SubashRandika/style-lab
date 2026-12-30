@@ -295,7 +295,7 @@ function Stage({
           />
           <Link
             href={back ? `${more.path}&at=${selected}` : more.path}
-            className="text-accent underline underline-offset-4"
+            className="text-fg underline underline-offset-4"
           >
             {more.label}
           </Link>
@@ -303,7 +303,7 @@ function Stage({
             <Link
               href={beforeAndAfterPath(experiment.id, savedId)}
               prefetch={false}
-              className="text-accent underline underline-offset-4"
+              className="text-fg underline underline-offset-4"
             >
               Compare with the original
             </Link>

@@ -11,7 +11,7 @@ import type { Fact } from '@/registry/schema'
 import { FactList } from './fact-list'
 import { availabilityText, browserNames, factRows, supportText } from './fact-text'
 
-const link = 'text-accent underline underline-offset-4'
+const link = 'text-fg underline underline-offset-4'
 
 const property = (name: string) => facts.find((fact) => fact.id === `property:${name}`)
 

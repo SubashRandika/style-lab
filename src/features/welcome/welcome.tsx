@@ -53,7 +53,7 @@ export function Welcome({ boxModel, flexbox, grid }: Props) {
         <Link
           href="/learn/how-to-read-css"
           onClick={done}
-          className="inline-block py-0.5 text-accent underline underline-offset-4"
+          className="inline-block py-0.5 text-fg underline underline-offset-4"
         >
           Learn to read a rule first
         </Link>

@@ -111,7 +111,7 @@ function FullEditor({ language, onFail }: Props & { onFail: () => void }) {
       {state === 'loading' && <p className="text-fg-2">Loading the editor…</p>}
       <div
         ref={container}
-        className="overflow-hidden rounded-control border border-control font-mono focus-within:border-accent"
+        className="overflow-hidden rounded-control border border-control font-mono focus-within:border-fg"
       />
       <p role="status" className="text-error">
         {tooLong &&

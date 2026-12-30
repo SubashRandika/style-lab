@@ -131,7 +131,7 @@ export function ExplorerView({ features, modules, filters }: Props & { filters: 
                 {module.summary}{' '}
                 <Link
                   href={`/learn/${module.slug}`}
-                  className="text-accent underline underline-offset-4"
+                  className="text-fg underline underline-offset-4"
                 >
                   Open the {module.title} module
                 </Link>

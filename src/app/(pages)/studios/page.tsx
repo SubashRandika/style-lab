@@ -16,7 +16,7 @@ export default function Page() {
     <Overview area="studios">
       <section>
         <h2 className="mb-1 text-section font-semibold">
-          <Link href="/studios/components" className="text-accent underline underline-offset-4">
+          <Link href="/studios/components" className="text-fg underline underline-offset-4">
             {studio.title}
           </Link>
         </h2>
@@ -26,7 +26,7 @@ export default function Page() {
             <li key={id} className="border-t border-line py-3">
               <Link
                 href={`/studios/components?category=${id}`}
-                className="font-medium text-accent underline underline-offset-4"
+                className="font-medium text-fg underline underline-offset-4"
               >
                 {title}
               </Link>
@@ -42,7 +42,7 @@ export default function Page() {
       </section>
       <section>
         <h2 className="mb-1 text-section font-semibold">
-          <Link href="/studios/x-ray" className="text-accent underline underline-offset-4">
+          <Link href="/studios/x-ray" className="text-fg underline underline-offset-4">
             {gallery.title}
           </Link>
         </h2>
@@ -53,7 +53,7 @@ export default function Page() {
               <Link
                 href={examplePath(id)}
                 prefetch={false}
-                className="font-medium text-accent underline underline-offset-4"
+                className="font-medium text-fg underline underline-offset-4"
               >
                 {title}
               </Link>
@@ -64,7 +64,7 @@ export default function Page() {
       </section>
       <section>
         <h2 className="mb-1 text-section font-semibold">
-          <Link href="/studios/compare" className="text-accent underline underline-offset-4">
+          <Link href="/studios/compare" className="text-fg underline underline-offset-4">
             {arena.title}
           </Link>
         </h2>
@@ -74,7 +74,7 @@ export default function Page() {
             <li key={id} className="border-t border-line py-3">
               <Link
                 href={`/studios/compare?category=${id}`}
-                className="font-medium text-accent underline underline-offset-4"
+                className="font-medium text-fg underline underline-offset-4"
               >
                 {title}
               </Link>

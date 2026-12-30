@@ -24,7 +24,7 @@ export default function HelpPage() {
         New to code?{' '}
         <Link
           href="/learn/how-to-read-css"
-          className="inline-block py-0.5 text-accent underline underline-offset-4"
+          className="inline-block py-0.5 text-fg underline underline-offset-4"
         >
           How to read a CSS rule
         </Link>{' '}

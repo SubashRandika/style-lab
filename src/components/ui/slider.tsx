@@ -49,10 +49,10 @@ export function Slider({
             <>
               <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-control" />
               <div
-                className="absolute left-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-accent"
+                className="absolute left-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-fg"
                 style={{ width: `${state.getThumbPercent(0) * 100}%` }}
               />
-              <SliderThumb className="top-1/2 size-4 rounded-full bg-accent ring-2 ring-bg pointer-coarse:size-6" />
+              <SliderThumb className="top-1/2 size-4 rounded-full bg-accent ring-2 ring-fg pointer-coarse:size-6" />
             </>
           )}
         </SliderTrack>

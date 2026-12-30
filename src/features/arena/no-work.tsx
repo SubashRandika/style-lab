@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Page } from '@/components/layout/page'
 
-const link = 'text-accent underline underline-offset-4'
+const link = 'text-fg underline underline-offset-4'
 
 /** For an address that names nothing we have. */
 export function NoWork() {

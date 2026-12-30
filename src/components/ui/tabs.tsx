@@ -17,7 +17,7 @@ export function Tabs({ label, tabs }: Props) {
             key={tab.id}
             id={tab.id}
             isDisabled={tab.isDisabled}
-            className="min-h-9 cursor-pointer content-center whitespace-nowrap border-b-2 border-transparent px-3 text-fg-2 transition-colors data-hovered:text-fg data-selected:border-accent data-selected:text-fg data-disabled:cursor-not-allowed data-disabled:opacity-50 pointer-coarse:min-h-11"
+            className="min-h-9 cursor-pointer content-center whitespace-nowrap rounded-t-control border-b-3 border-transparent px-3 text-fg-2 transition-colors data-hovered:text-fg data-selected:border-on-accent data-selected:bg-accent data-selected:text-on-accent data-disabled:cursor-not-allowed data-disabled:opacity-50 pointer-coarse:min-h-11"
           >
             {tab.title}
           </Tab>

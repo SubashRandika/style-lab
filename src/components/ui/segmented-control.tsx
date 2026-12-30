@@ -29,7 +29,7 @@ export function SegmentedControl<T extends string>({
       {options.map((option) => (
         <label
           key={option.value}
-          className="relative inline-flex min-h-8 cursor-pointer items-center px-3 text-fg-2 transition-colors first:rounded-l-[5px] last:rounded-r-[5px] hover:text-fg has-checked:bg-accent has-checked:font-medium has-checked:text-on-accent has-disabled:cursor-not-allowed has-focus-visible:z-1 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent pointer-coarse:min-h-11"
+          className="relative inline-flex min-h-8 cursor-pointer items-center px-3 text-fg-2 transition-colors first:rounded-l-[5px] last:rounded-r-[5px] hover:text-fg has-checked:bg-accent has-checked:font-medium has-checked:text-on-accent has-checked:shadow-[inset_0_0_0_2px_var(--on-accent)] has-disabled:cursor-not-allowed has-focus-visible:z-1 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-fg pointer-coarse:min-h-11"
         >
           <input
             type="radio"

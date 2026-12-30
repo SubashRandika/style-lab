@@ -21,7 +21,7 @@ export function MainNav() {
               <Link
                 href={path}
                 aria-current={here ? 'page' : inside ? 'true' : undefined}
-                className="flex h-full items-center justify-center border-transparent px-3 text-fg-2 -outline-offset-2 hover:text-fg aria-[current]:border-accent aria-[current]:font-medium aria-[current]:text-fg max-md:border-t-2 md:border-b-2"
+                className="flex h-full items-center justify-center px-3 text-fg-2 -outline-offset-2 hover:text-fg aria-[current]:bg-accent aria-[current]:font-medium aria-[current]:text-on-accent"
               >
                 {title}
               </Link>

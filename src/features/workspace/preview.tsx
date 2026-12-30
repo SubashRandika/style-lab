@@ -109,10 +109,7 @@ export function Preview({ bar }: { bar?: ReactNode }) {
   const { stores, side } = bench
   const { a, b } = stores
   return (
-    <section
-      aria-label="Preview"
-      className="bench @container flex flex-col border-t border-line bg-bench"
-    >
+    <section aria-label="Preview" className="bench mat @container flex flex-col">
       <div
         className={
           b
@@ -293,12 +290,12 @@ function Frame({
             ref={frame}
             title={`Preview${name ? ` ${name}` : ''}: ${scene.title}`}
             sandbox={SANDBOX}
-            className="block size-full bg-surface-1"
+            className="paper block size-full bg-surface-1"
           />
           {lost && (
             <div
               role="alert"
-              className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface-1 p-4 text-center"
+              className="panel absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center"
             >
               <p className="max-w-[44ch]">
                 The preview stopped answering. The HTML or CSS may be too much for it. Your work is
@@ -331,7 +328,7 @@ function Ruler({ axis }: { axis: 'x' | 'y' }) {
   return (
     <div
       aria-hidden
-      className={`relative overflow-hidden font-mono text-label text-fg-2 max-md:hidden ${across ? 'col-start-2 row-start-1' : 'col-start-1 row-start-2'}`}
+      className={`relative overflow-hidden font-mono text-tick text-fg-2 max-md:hidden ${across ? 'col-start-2 row-start-1' : 'col-start-1 row-start-2'}`}
       style={across ? { width: size } : { height: size }}
     >
       <div
@@ -485,7 +482,7 @@ function Bar({
   const { store, stores, side, setSide, compare, clicks, setClicks, arena, xray, setXray } =
     useBench()
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line bg-bg px-4 py-2 max-md:border-b max-md:px-2">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 panel border-t border-line px-4 py-2 max-md:border-b max-md:px-2">
       <div className="min-w-0 flex-1 md:max-w-72">
         <ElementSelect />
       </div>

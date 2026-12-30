@@ -35,7 +35,7 @@ function Glyph({ value }: { value: string }) {
       className="flex h-4 w-20 shrink-0 gap-0.5 rounded-control border border-control p-0.5"
     >
       {[1, 2, 3].map((item) => (
-        <span key={item} className="w-2.5 bg-control group-has-checked:bg-accent" />
+        <span key={item} className="w-2.5 bg-control group-has-checked:bg-fg" />
       ))}
     </span>
   )
@@ -95,7 +95,7 @@ function Choices({
       {options.map((option) => (
         <label
           key={option.value}
-          className="group relative flex cursor-pointer flex-col rounded-control px-2 py-1.5 hover:bg-surface-2 has-checked:bg-surface-2 has-checked:shadow-[inset_2px_0_var(--accent)] has-focus-visible:outline-2 has-focus-visible:outline-accent pointer-coarse:min-h-11"
+          className="group relative flex cursor-pointer flex-col rounded-control px-2 py-1.5 hover:bg-surface-2 has-checked:bg-surface-2 has-checked:shadow-[inset_4px_0_var(--fg)] has-focus-visible:outline-3 has-focus-visible:outline-fg pointer-coarse:min-h-11"
         >
           <span className="flex items-center justify-between gap-3">
             <input
@@ -259,7 +259,7 @@ function Sides({ property, control, value }: ControlProps<'sides'>) {
         <button
           type="button"
           onClick={() => write('16px')}
-          className="cursor-pointer text-accent underline underline-offset-4 pointer-coarse:min-h-11"
+          className="cursor-pointer text-fg underline underline-offset-4 pointer-coarse:min-h-11"
         >
           Use 16px instead
         </button>

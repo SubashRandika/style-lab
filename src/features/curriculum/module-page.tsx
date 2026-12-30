@@ -8,7 +8,7 @@ import { kinds } from '@/registry/schema'
 import { kindLabels } from '@/registry/labels'
 import { FeatureList } from './feature-list'
 
-const link = 'text-accent underline underline-offset-4'
+const link = 'text-fg underline underline-offset-4'
 
 export function ModulePage({ module }: { module: Module }) {
   const index = modules.indexOf(module)

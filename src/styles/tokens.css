@@ -5,31 +5,39 @@
 */
 :root {
   color-scheme: light dark;
+}
 
-  --bg: light-dark(#eef1f6, #0c111b);
-  --surface-1: light-dark(#ffffff, #171e2b);
-  --surface-2: light-dark(#e3e8f0, #1e293b);
-  --bench: light-dark(#e3e8f0, #171e2b);
+/* A panel that lies on the mat gets back the colours that .mat in globals.css replaces. */
+:root,
+.panel {
+  /* The workbench: the header, page titles and what is behind a preview. */
+  --mat: light-dark(#17604d, #0b2f26);
+  --on-mat: light-dark(#ffffff, #ffffff);
+  --mat-line: rgb(255 255 255 / 0.13);
 
-  --fg: light-dark(#131a26, #f1f5f9);
-  --fg-2: light-dark(#4a5669, #94a3b8);
+  --bg: light-dark(#ffffff, #13201b);
+  --surface-1: light-dark(#ffffff, #1a2a24);
+  --surface-2: light-dark(#e9f0ed, #253830);
 
-  /* You can change this */
-  --accent: light-dark(#4f46e5, #818cf8);
-  --accent-hover: light-dark(#4338ca, #a5b4fc);
-  --accent-pressed: light-dark(#3730a3, #c7d2fe);
-  --on-accent: light-dark(#ffffff, #0c111b);
+  --fg: light-dark(#10201a, #eef6f2);
+  --fg-2: light-dark(#44564e, #b3c6bd);
+
+  /* You can change this, or you have chosen it. Only ever a fill: yellow on white cannot be read. */
+  --accent: light-dark(#ffd21f, #ffd21f);
+  --accent-hover: light-dark(#ffdf5c, #ffdf5c);
+  --accent-pressed: light-dark(#f2c200, #f2c200);
+  --on-accent: light-dark(#191500, #191500);
 
   /* The browser measured this. Never use it for decoration, buttons or links. */
-  --measure: light-dark(#0e6f86, #22d3ee);
+  --measure: light-dark(#0a56ad, #8cc4ff);
 
   --success: light-dark(#036b4b, #34d399);
-  --warning: light-dark(#92520a, #fbbf24);
-  --error: light-dark(#b42318, #f87171);
+  --warning: light-dark(#92520a, #ffab70);
+  --error: light-dark(#b42318, #ff9a90);
 
   /* control: borders that identify a control. line: decorative dividers only. */
-  --control: light-dark(#75829a, #6b7a93);
-  --line: light-dark(#cbd3df, #2b374b);
+  --control: light-dark(#6d8278, #86a195);
+  --line: light-dark(#cfdbd5, #2c4037);
 
   --box-margin: light-dark(#9a450a, #f0a46b);
   --box-border: light-dark(#6e5600, #e8cf6b);
@@ -41,10 +49,11 @@
 
   /* Kinds of code, in the code panel and the editor. */
   --code-name: light-dark(#7a2e8e, #d9a4ea);
-  --code-property: light-dark(#1d5fa8, #7db4f0);
+  --code-property: light-dark(#0b6b66, #6fd0c8);
   --code-value: light-dark(#9a450a, #f0a46b);
   --code-string: light-dark(#2c6620, #8ccb7e);
 
+  --paper-shadow: 0 2px 0 rgb(0 0 0 / 0.18), 0 14px 28px -12px rgb(0 0 0 / 0.45);
   --scrim: rgb(6 9 15 / 0.6);
 }
 

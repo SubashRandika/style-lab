@@ -25,7 +25,7 @@ const cards = comparisons.map((one): Card => {
   }
 })
 const props = { cards, categories: kinds, one: 'comparison', filter: 'Type' }
-const link = 'text-accent underline underline-offset-4'
+const link = 'text-fg underline underline-offset-4'
 
 export default function ArenaPage() {
   return (

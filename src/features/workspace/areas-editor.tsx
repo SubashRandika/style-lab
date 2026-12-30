@@ -101,7 +101,7 @@ export const AreasEditor = memo(function AreasEditor({
           {names.map((name) => (
             <label
               key={name}
-              className="relative inline-flex min-h-8 cursor-pointer items-center rounded-control border border-control px-3 font-mono has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent pointer-coarse:min-h-11"
+              className="relative inline-flex min-h-8 cursor-pointer items-center rounded-control border border-control px-3 font-mono has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-fg pointer-coarse:min-h-11"
             >
               <input
                 type="radio"
@@ -132,7 +132,7 @@ export const AreasEditor = memo(function AreasEditor({
                     ),
                   )
                 }
-                className={`min-h-11 min-w-0 flex-1 cursor-pointer truncate rounded-control border px-1 font-mono hover:border-accent focus-visible:outline-2 focus-visible:outline-accent ${name === EMPTY ? 'border-dashed border-control text-fg-2' : 'border-control bg-surface-2'}`}
+                className={`min-h-11 min-w-0 flex-1 cursor-pointer truncate rounded-control border px-1 font-mono hover:border-fg focus-visible:outline-3 focus-visible:outline-fg ${name === EMPTY ? 'border-dashed border-control text-fg-2' : 'border-control bg-surface-2'}`}
               >
                 {label(name)}
               </button>

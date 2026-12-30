@@ -4,7 +4,7 @@ import { lessonLinks, lessons } from '@/content/lessons'
 import { modules } from '@/content/modules'
 import { HomeLead } from './home-lead'
 
-const link = 'text-accent underline underline-offset-4'
+const link = 'text-fg underline underline-offset-4'
 
 export function Home() {
   return (

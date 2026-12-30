@@ -43,7 +43,7 @@ export function HomeLead({ lessons }: { lessons: (LessonLink & { summary: string
             Never written any CSS?{' '}
             <Link
               href="/learn/how-to-read-css"
-              className="inline-block py-0.5 text-accent underline underline-offset-4"
+              className="inline-block py-0.5 text-fg underline underline-offset-4"
             >
               Learn to read a rule first
             </Link>

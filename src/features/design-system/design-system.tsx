@@ -5,13 +5,14 @@ import * as Demo from './demos'
 
 // Tailwind only generates classes it can find as whole words, so each one is written out.
 const colours = [
-  ['bg', 'bg-bg', 'App background'],
+  ['mat', 'bg-mat', 'Header, page titles, behind the preview'],
+  ['on-mat', 'bg-on-mat', 'Text on the mat'],
+  ['bg', 'bg-bg', 'Pages and panels'],
   ['surface-1', 'bg-surface-1', 'Popovers and dialogs'],
-  ['surface-2', 'bg-surface-2', 'Selected and hovered rows'],
-  ['bench', 'bg-bench', 'Behind the preview'],
+  ['surface-2', 'bg-surface-2', 'Hovered rows and quiet areas'],
   ['fg', 'bg-fg', 'Main text'],
   ['fg-2', 'bg-fg-2', 'Secondary text'],
-  ['accent', 'bg-accent', 'Things you can change'],
+  ['accent', 'bg-accent', 'Only as a fill: what you can change or have chosen'],
   ['measure', 'bg-measure', 'Browser measurements only'],
   ['control', 'bg-control', 'Borders of controls'],
   ['line', 'bg-line', 'Decorative dividers'],
@@ -35,16 +36,18 @@ const layers = [
 ] as const
 
 const type = [
-  ['text-title font-semibold', 'Page title, 24', 'Margin collapsing'],
-  ['text-title font-mono font-medium', 'Page title for a property, 24', 'justify-content'],
-  ['text-section font-semibold', 'Section title, 18', 'What happened'],
+  ['text-title font-display font-bold', 'Page title, 34 to 46', 'Margin collapsing'],
+  ['text-title font-mono font-medium', 'Page title for a property, 34 to 46', 'justify-content'],
+  ['text-step font-display font-bold', 'Step of a lesson, 38', 'Your guess first'],
+  ['text-section font-display font-bold', 'Section title, 23', 'What happened'],
   [
     'text-lesson',
-    'Lesson text, 16',
+    'Lesson text, 19',
     'Free space is what remains after every item and gap has taken its share.',
   ],
-  ['text-ui', 'Interface text, 14', 'Works together with'],
-  ['text-label font-mono', 'Ruler and overlay labels, 11', '284.9px'],
+  ['text-ui', 'Interface text, 16', 'Works together with'],
+  ['text-label', 'Small text, 14', 'Measured by the browser'],
+  ['text-tick font-mono', 'Rulers and drawings only, 12', '284.9px'],
 ] as const
 
 const spaces = [
@@ -192,7 +195,7 @@ export function DesignSystem() {
           >
             <ul className="grid gap-5 sm:grid-cols-3">
               <Mark title="You can change it" text="Controls and selections">
-                <path d="M2 10h60" className="stroke-accent" strokeWidth="3" />
+                <path d="M2 10h60" className="stroke-fg" strokeWidth="3" />
                 <circle cx="32" cy="10" r="7" className="fill-accent" />
               </Mark>
               <Mark title="The browser measured it" text="Solid line with end marks">
@@ -241,7 +244,7 @@ export function DesignSystem() {
 
           <Section
             title="Type"
-            use="Geist for reading. JetBrains Mono only for code and measured values."
+            use="Barlow for reading, its condensed form for titles. Red Hat Mono only for code and measured values."
           >
             <dl className="flex flex-col gap-4">
               {type.map(([className, name, sample]) => (
