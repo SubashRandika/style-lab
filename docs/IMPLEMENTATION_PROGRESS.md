@@ -2,9 +2,13 @@
 
 Read this first when starting a new session.
 
-**Now:** Phases 0 to 10 are approved and on `main`. No phase is in progress, and nothing is half finished.
+**Now:** the redesign, a phase of its own before Phase 11. Phases 0 to 10 are approved and on `main`. Stage 1 (look, header, home and reading pages) is finished on the branch `redesign-1-look` and waits for the owner's review and merge.
 
-**Next:** present the plan for Phase 11 (Responsive Universe) and wait for the owner's approval. No work on it has started, and there is no plan yet.
+**Next:** when the owner approves stage 1, start stage 2 (lessons and Lab, Tasks 7 to 13) on a new branch `redesign-2-lessons`. Stage 3 needs its own approval as well. Phase 11 waits until the redesign is finished, and has no plan yet.
+
+- Design: `docs/superpowers/specs/2026-12-30-redesign-design.md`. Plan with every task: `docs/superpowers/plans/2026-12-30-redesign.md`. The draft to compare with: `docs/wireframes/redesign/mat-with-steps.html?look=green`.
+- Phase 10 is built in the folder `../style-lab-phase10` beside this one, to compare speed. Task 16 removes it with `git worktree remove`.
+- The button "Open curriculum" gets a second entrance, `OpenCurriculum`, in Task 10: the line "Flexbox, lesson 3 of 15".
 
 | Phase                                  | Status              | Date       |
 | -------------------------------------- | ------------------- | ---------- |
@@ -19,6 +23,7 @@ Read this first when starting a new session.
 | 8 Real-World Studio                    | Approved, on `main` | 2026-12-28 |
 | 9 Comparison Arena                     | Approved, on `main` | 2026-12-28 |
 | 10 CSS X-Ray Advanced                  | Approved, on `main` | 2026-12-28 |
+| R Redesign, stage 1 of 3               | Waiting for review  | 2026-12-30 |
 | 11 to 20                               | Not started         |            |
 
 ## Before the plan for Phase 11

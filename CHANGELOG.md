@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Redesign, stage 1: StyleLab looks like a green cutting mat with a yellow blade, with new fonts and larger text, in a light and a dark theme. The headline of the home page is a real flex container: change `justify-content` and `gap` and see the free space measured. One button starts the first lesson or continues the last one. Every reading page has its title on the mat. The three topics with lessons come first in the curriculum, lessons are numbered, and the Lab starts with your saved work.
+- Changed: the curriculum opens from a button at every width, at the lesson you are in. The sidebar that was always open on wide screens is gone, so a lesson has more room.
+- Fixed: a returning visitor no longer sees the text for new visitors for a moment at the top of the home page.
 - Phase 10: the CSS X-Ray gets five more views, in lessons, the Property Lab, the Studio and the Arena. Position shows the box an element is positioned against. Stacking lists the stacking contexts, why each exists and why one thing lies over another, with an optional picture in 3D. Cascade lists every declaration of a property and why it wins or loses. Overflow shows what sticks out, and Responsive which conditions apply now. Every fact says whether it was measured or worked out from the CSS. A gallery of ten questions, such as "Why is my z-index: 999 still behind?", with the answer and steps to try. Single parts of a drawing can be turned off. Controls for `z-index`, `isolation`, `overflow` and `opacity`.
 - Changed: the view of the X-Ray is chosen from a list called "Show". It was a pair of buttons. The Studio answers a change about 15% sooner, because its controls share one reading of the CSS.
 - Fixed: the X-Ray drew a box for content inside a closed `details`, which is not on the page.

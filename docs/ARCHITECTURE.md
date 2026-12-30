@@ -207,9 +207,9 @@ Both scripts are served without comments and indentation, which `npm run budget`
 
 ### Saved preferences
 
-`src/stores/preferences.ts` keeps the mode, panel sizes, sidebar state and last lesson in one `localStorage` entry. Every value is checked when it is read, so old or damaged data falls back to the default for that value only.
+`src/stores/preferences.ts` keeps the mode, panel sizes and last lesson in one `localStorage` entry. Every value is checked when it is read, so old or damaged data falls back to the default for that value only.
 
-The server cannot know these values. A small script in `<head>` (`src/stores/keys.ts`) sets the theme and a closed sidebar before the first paint, and hides the lesson panels until React has applied their saved sizes.
+The server cannot know these values. A small script in `<head>` (`src/stores/keys.ts`) sets the theme before the first paint, and hides the lesson panels and the main button of the home page until React has applied what was saved.
 
 ## Search
 

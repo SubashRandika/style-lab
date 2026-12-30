@@ -10,6 +10,7 @@ Status: approved 2026-12-26. Section 19 of `MASTER_BRIEF.md` defines the 21 phas
 | 3      | Adds the registry generator and prerequisite rules                                                           | Later phases read them                               |
 | 4      | Adds saving and restoring experiments, "why nothing happened" messages, and isolation tests in three engines | Needed by later phases                               |
 | 5      | Adds the overlay core, a two-preview comparison and a "How to read a CSS rule" primer                        | Phases 6 and 7 reuse them; beginners need the primer |
+| R      | A redesign in three stages, between 10 and 11. Its plan is `docs/superpowers/plans/2026-12-30-redesign.md`   | The owner found the look generic                     |
 | 9, 10  | Extend the Phase 5 comparison and overlays rather than starting new ones                                     | Avoids building twice                                |
 | 13, 14 | Each module is its own review gate, delivered by tier                                                        | The largest block of work                            |
 | 15     | Extends the Phase 3 rules                                                                                    | Avoids two rule systems                              |

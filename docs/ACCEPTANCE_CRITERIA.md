@@ -158,6 +158,27 @@ Status is one of Passed, Failed, Partial or Not Tested. Nothing is marked Passed
 | P10-AC09 | Learner code cannot use the second script, and all isolation tests still pass. (added)                                 | Passed | Four changed versions of the script, among them the same text with one space more, do not run. The attacks with scripts, addresses, links and forms run while the second script is there and looks at them: nothing ran and nothing reached a counting server. Names from learner code never become elements of a drawing                                                                                                                         |
 | P10-AC10 | With the new views closed, changes are no slower than in Phase 9. (added)                                              | Passed | Single clicks took turns between both builds, 40 each, with a processor four times slower. Middle of the differences: 1 ms for a list and 1 ms for columns in a lesson, 29 ms faster in the Studio. Phase 9 against itself gives 0 ms, with half of the single differences within 15 ms. A first version was 4 to 10 ms slower; the cause was found and removed. The Arena, measured the same way as in Phase 9: 192 to 222 ms against 203 to 213 |
 
+## Phase R: Redesign
+
+Three stages, before Phase 11. A criterion is passed only when all of it is built and checked; the evidence follows in the last stage.
+
+| ID      | Acceptance criterion                                                                                                                                         | Status     | Verification evidence |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | --------------------- |
+| RD-AC01 | Every token pair passes the contrast test in both themes, and axe finds no violation on any type of page in either                                           | Not Tested |                       |
+| RD-AC02 | Every feature listed in this document's tables works, checked one by one against Phase 10                                                                    | Not Tested |                       |
+| RD-AC03 | In all 43 lessons each section of today appears in exactly one step, and no step is empty                                                                    | Not Tested |                       |
+| RD-AC04 | On a 1440 by 900 screen the preview, the readout and the main control of every lesson with a choice, length or number are visible together without scrolling | Not Tested |                       |
+| RD-AC05 | Changing the main value takes no more actions than in Phase 10                                                                                               | Not Tested |                       |
+| RD-AC06 | Each picture in a tile is laid out by the property and value it stands for                                                                                   | Not Tested |                       |
+| RD-AC07 | A lesson can be completed with the keyboard alone, in the order given above                                                                                  | Not Tested |                       |
+| RD-AC08 | No page scrolls sideways at 320, 390, 768, 1024, 1100 and 1440px, nor at 200% zoom                                                                           | Not Tested |                       |
+| RD-AC09 | A measured value never appears in the style of an explanation, nor the reverse                                                                               | Not Tested |                       |
+| RD-AC10 | All script limits hold unchanged                                                                                                                             | Not Tested |                       |
+| RD-AC11 | Changes are no slower than in Phase 10, measured in turns on both builds with X-Ray on                                                                       | Not Tested |                       |
+| RD-AC12 | All isolation tests of the preview pass unchanged                                                                                                            | Not Tested |                       |
+| RD-AC13 | Saved work, preferences and panel sizes from Phase 10 still open correctly                                                                                   | Not Tested |                       |
+| RD-AC14 | The owner confirms that it no longer looks like a generated site                                                                                             | Not Tested |                       |
+
 ## Phase 11: Responsive Universe
 
 | ID       | Acceptance criterion                                      | Status     | Verification evidence |
