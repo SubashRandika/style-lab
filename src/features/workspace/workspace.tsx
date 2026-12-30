@@ -61,6 +61,8 @@ type Arena = {
   path: string
   /** Added to the bar above the previews. */
   bar: ReactNode
+  /** What is worth changing, below the previews. */
+  dock?: ReactNode
   /** In place of the code of one side. */
   code: ReactNode
 }
@@ -78,14 +80,14 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
   const { component, arena } = page
   const [a] = useState(() => {
     const store = createExperiment({ html: scene.html, css: experiment.css }, scene.target)
-    if (component?.at) store.getState().pick(component.at)
+    if (component?.at) store.setState({ selected: component.at })
     return store
   })
   const [clicks, setClicks] = useState<Clicks | undefined>(component && 'select')
   const [b, setB] = useState<ExperimentStore | undefined>(() => {
     if (!arena) return
     const store = createExperiment({ html: scene.html, css: arena.b }, scene.target)
-    if (component?.at) store.getState().pick(component.at)
+    if (component?.at) store.setState({ selected: component.at })
     return store
   })
   const [side, setSide] = useState<Side>(arena?.main ?? 'a')
@@ -191,16 +193,18 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
     return () => removeEventListener('keydown', onKey)
   }, [steps])
 
+  // A component has none, because no single property of it is the main one.
+  const dock = page.inspector ? arena?.dock : <Dock task={task} />
   return (
     <BenchContext value={bench}>
       {component && <SelectionInAddress />}
       <WorkspaceFrame
         panelTitle={page.teaching ? 'Lesson' : 'Inspector'}
         title={<Title {...page} />}
-        stage={<Preview bar={arena?.bar} hasDock={!page.inspector} />}
+        stage={<Preview bar={arena?.bar} hasDock={Boolean(dock)} />}
         readout={<Readout lessonPair={lessonPair} />}
         panel={page.inspector ?? <Inspector {...page} task={task} />}
-        dock={!page.inspector && <Dock task={task} />}
+        dock={dock}
         code={<Suspense>{arena?.code ?? <CodePanel key={side} />}</Suspense>}
       />
     </BenchContext>

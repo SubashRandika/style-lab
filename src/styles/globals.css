@@ -307,20 +307,21 @@
   phone the bottom bar. Not as padding of the page: then the page also scrolls when something in
   those bars gets the focus.
 */
-main :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist']) {
+main :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist'], .arrives) {
   scroll-margin: calc(var(--header) + var(--kept, 0px) + 0.5rem) 0 0.5rem;
 }
 @media (width < 48rem) {
-  main :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist']) {
+  main :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist'], .arrives) {
     scroll-margin-bottom: 4rem;
   }
 }
 @media (width >= 68.75rem) {
   /* Here the values end close to the edge of the window, and choosing one must not move the page. */
-  .work :is(a, button, input, select, textarea, summary, [tabindex]) {
+  .work :is(a, button, input, select, textarea, summary, [tabindex], .arrives) {
     scroll-margin-bottom: 0;
   }
-  .work-panel :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist']) {
+  .work-panel
+    :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist'], .arrives) {
     scroll-margin-top: 0.5rem;
   }
 }

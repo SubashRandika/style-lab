@@ -26,7 +26,11 @@ export function Section({ title, children, level = 3, arrive }: Props) {
     )
   return (
     <section className="border-t border-line px-4 py-4 first:border-t-0 first:pt-1">
-      <h3 ref={heading} tabIndex={arrive ? -1 : undefined} className="mb-2 font-medium">
+      <h3
+        ref={heading}
+        tabIndex={arrive ? -1 : undefined}
+        className="mb-2 font-display text-section font-bold"
+      >
         {title}
       </h3>
       {children}

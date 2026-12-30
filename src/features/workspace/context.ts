@@ -59,8 +59,8 @@ export const useExperiment = <T>(selector: (state: ReturnType<ExperimentStore['g
 /** Selects an element. In a component both sides of a comparison show the same one. */
 export function usePick() {
   const { store, stores, clicks } = useBench()
-  return (path: string | null) => {
-    for (const one of clicks ? [stores.a, stores.b] : [store]) one?.getState().pick(path)
+  return (path: string | null, arriving?: boolean) => {
+    for (const one of clicks ? [stores.a, stores.b] : [store]) one?.getState().pick(path, arriving)
   }
 }
 

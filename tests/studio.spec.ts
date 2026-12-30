@@ -224,6 +224,108 @@ test('when several rules apply, the one to change can be chosen', async ({ page 
   expect(await size(page, '.choose', 0)).toBe('16px')
 })
 
+const inspector = (page: Page) => page.getByRole('region', { name: 'Inspector' })
+
+test('the panel goes from the element to its properties, and then to the X-Ray', async ({
+  page,
+}) => {
+  await open(page, PRICING, 'engineer')
+  await page.getByRole('switch', { name: 'X-Ray' }).press('Space')
+  const titles = inspector(page).getByRole('heading', { level: 3 })
+  await expect(titles).toHaveText([
+    'Elements',
+    'Selected element',
+    'What you can change',
+    'Type any value',
+    'X-Ray',
+    'Rules that apply',
+    'Computed styles',
+  ])
+})
+
+test('there is no dock, so its buttons are above the preview and the outcome is below it', async ({
+  page,
+}) => {
+  await open(page, PRICING)
+  await expect(page.getByRole('region', { name: 'Values' })).toHaveCount(0)
+  const bar = page.getByRole('region', { name: 'Preview' })
+  for (const name of ['Undo', 'Redo', 'Reset', 'Hide code'])
+    await expect(bar.getByRole('button', { name, exact: true })).toBeVisible()
+  const outcome = page.getByText('Open a property to read here')
+  const [above, below] = [await bar.boundingBox(), await outcome.boundingBox()]
+  expect(below!.y).toBeGreaterThanOrEqual(above!.y + above!.height)
+})
+
+test('choosing an element brings its properties into view, and leaves the focus where it is', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page, PRICING)
+  await kept(page)
+  const panel = page.getByRole('group', { name: 'Inspector content' })
+  const opened = listed(page).and(page.locator('[aria-expanded=true]'))
+  await element(page, /p\.price/)
+    .first()
+    .check()
+  // From below, in the preview.
+  await property(page, 'font-size').click()
+  await panel.evaluate((one) => one.scrollTo(0, one.scrollHeight))
+  await preview(page)
+    .locator('.price')
+    .nth(1)
+    .click({ position: { x: 9, y: 20 } })
+  await expect(element(page, /p\.price/).nth(1)).toBeChecked()
+  await expect(opened).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('textbox', { name: 'font-size, exact value' })).toBeInViewport()
+  // It is still on what was pressed last.
+  await expect(property(page, 'font-size')).toBeFocused()
+
+  // With the arrow keys the chosen name stays in view as well, also in a low window.
+  await page.setViewportSize({ width: 1366, height: 650 })
+  await element(page, /p\.price/)
+    .nth(1)
+    .focus()
+  for (let press = 0; press < 3; press++) {
+    await page.keyboard.press('ArrowDown')
+    const chosen = tree(page).getByRole('radio', { checked: true })
+    await expect(chosen).toBeFocused()
+    await expect(inspector(page).getByText('Changes go into the rule')).toBeAttached()
+    await expect(chosen).toBeInViewport({ ratio: 1 })
+  }
+})
+
+test('the page does not move by itself when a link opens an element', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page, `${PRICING}?at=0.1.2&property=font-size`)
+  await kept(page)
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+})
+
+test('the chosen element is marked in yellow, with dark text', async ({ page }) => {
+  await open(page, PRICING)
+  const row = tree(page)
+    .locator('label')
+    .filter({ has: page.getByRole('radio', { checked: true }) })
+  const look = () =>
+    row.evaluate((one) => {
+      const { backgroundColor } = getComputedStyle(one)
+      return [
+        backgroundColor,
+        ...[...one.querySelectorAll('code, span')].map((part) => getComputedStyle(part).color),
+      ]
+    })
+  for (const [colorScheme, name] of [
+    ['light', /p\.about/],
+    ['dark', /p\.price/],
+  ] as const) {
+    await page.emulateMedia({ colorScheme })
+    await element(page, name).first().check()
+    const [background, ...text] = await look()
+    expect(background).toBe('rgb(255, 210, 31)')
+    expect(new Set(text)).toEqual(new Set(['rgb(25, 21, 0)']))
+  }
+})
+
 test('the pointer on a name outlines the element in the preview', async ({ page }) => {
   await open(page, PRICING)
   const before = await page.locator('iframe').screenshot()

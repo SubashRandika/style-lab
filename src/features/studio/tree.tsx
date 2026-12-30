@@ -41,7 +41,7 @@ const Row = memo(function Row({ element, isSelected }: RowProps) {
       onPointerEnter={() => hover(path)}
       onPointerLeave={() => hover(null)}
       style={{ paddingLeft: `${levelOf(path) * 0.75}rem` }}
-      className="relative flex min-h-7 cursor-pointer items-center gap-2 whitespace-nowrap pr-3 -outline-offset-2 hover:bg-surface-2 has-checked:bg-surface-2 has-checked:shadow-[inset_4px_0_var(--fg)] has-focus-visible:outline-3 has-focus-visible:outline-fg pointer-coarse:min-h-11"
+      className="group/row relative flex min-h-7 cursor-pointer items-center gap-2 whitespace-nowrap pr-3 border-2 border-transparent hover:bg-surface-2 has-checked:border-on-accent has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 has-focus-visible:outline-fg pointer-coarse:min-h-11"
     >
       <input
         type="radio"
@@ -52,7 +52,9 @@ const Row = memo(function Row({ element, isSelected }: RowProps) {
       />
       <span className="sr-only">Level {levelOf(path)}: </span>
       <code className="font-mono">{elementName(element)}</code>
-      {text && <span className="truncate text-fg-2">{text}</span>}
+      {text && (
+        <span className="truncate text-fg-2 group-has-checked/row:text-on-accent">{text}</span>
+      )}
     </label>
   )
 })

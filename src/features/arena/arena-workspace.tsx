@@ -1,13 +1,15 @@
 'use client'
 
 import { useSearchParams } from 'next/navigation'
-import { lazy, Suspense, useMemo } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import type { Places } from '@/content/curriculum'
 import type { ExperimentData } from '@/content/experiments/data'
 import type { Side } from '@/features/workspace/context'
 import { readPath } from '@/features/workspace/read-path'
 import { Workspace } from '@/features/workspace/workspace'
+import { usePreferences } from '@/stores/preferences'
 import { ArenaBar } from './bar'
+import { ArenaDock } from './dock'
 import type { About } from './inspector'
 
 // Nothing in these can be shown before both sides are measured.
@@ -62,6 +64,14 @@ export function Arena({
   // The same object as long as nothing changes, because the workspace remembers it.
   const { a: nameA, b: nameB } = names
   const stable = useMemo(() => ({ a: nameA, b: nameB }), [nameA, nameB])
+  // One control is open at a time, in the dock or in the list, so there is one outcome to read.
+  const [opened, setOpened] = useState<{ property: string; at: 'dock' | 'list' }>()
+  const openAt = (at: 'dock' | 'list') => ({
+    now: opened?.at === at ? opened.property : undefined,
+    set: (property?: string) => setOpened(property ? { property, at } : undefined),
+  })
+  const [dock, list] = [openAt('dock'), openAt('list')]
+  const explorer = usePreferences((state) => state.mode === 'explorer')
   return (
     <Workspace
       {...data}
@@ -74,7 +84,7 @@ export function Arena({
       component={{ at }}
       inspector={
         <Suspense>
-          <ArenaInspector places={places} about={about} />
+          <ArenaInspector places={places} about={about} active={list.now} setActive={list.set} />
         </Suspense>
       }
       arena={{
@@ -83,6 +93,9 @@ export function Arena({
         main,
         path,
         bar: <ArenaBar play={about?.play} />,
+        dock: about && !explorer && (
+          <ArenaDock tries={about.tries} opened={dock.now} onOpen={dock.set} />
+        ),
         code: <ArenaCode />,
       }}
     />

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Switch } from '@/components/ui/switch'
 import { useBench, type Side } from '@/features/workspace/context'
+import { FOLDED } from '@/features/workspace/preview'
 import type { ExperimentStore } from '@/stores/experiment'
 import { usePreferences } from '@/stores/preferences'
 import { MOST, useDiffering } from './use-differing'
@@ -50,14 +51,16 @@ export function ArenaBar({ play }: { play?: string }) {
         ]}
         onChange={setSide}
       />
-      {!explorer && (
-        <Switch isSelected={both} onChange={setBoth}>
-          Change both
+      <div className={FOLDED}>
+        {!explorer && (
+          <Switch isSelected={both} onChange={setBoth}>
+            Change both
+          </Switch>
+        )}
+        <Switch isSelected={numbered} onChange={setNumbered}>
+          Number what differs
         </Switch>
-      )}
-      <Switch isSelected={numbered} onChange={setNumbered}>
-        Number what differs
-      </Switch>
+      </div>
       {play && <Play press={play} />}
     </>
   )

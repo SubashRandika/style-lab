@@ -53,7 +53,7 @@ export function Reach({ info, children }: { info: PropertyInfo; children: ReactN
         writes: reached.map((one) => one.store),
       }}
     >
-      <p className="py-1 text-fg-2 in-[li]:pl-6">
+      <p className="py-1 text-fg-2">
         {other ? 'Changes A and B.' : `Changes only ${shown.name}.`}
         {left && ` In ${left.name} it would do nothing: ${left.why}`}
         {differs && (
