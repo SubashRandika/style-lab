@@ -30,7 +30,7 @@ export function CurriculumMenu({ lessons }: CurriculumProps) {
         ref={drawer}
         aria-labelledby="drawer-title"
         onClick={(event) => event.target === event.currentTarget && close()}
-        className="panel m-0 h-dvh max-h-none w-80 max-w-[85vw] scroll-pt-16 overflow-auto border-r border-line bg-bg text-fg transition-transform backdrop:bg-scrim starting:open:-translate-x-full"
+        className="panel m-0 h-dvh max-h-none w-80 max-w-[85vw] overflow-auto border-r border-line bg-bg text-fg transition-transform backdrop:bg-scrim starting:open:-translate-x-full"
       >
         <div className="min-h-full">
           <div className="sticky top-0 z-1 flex min-h-14 items-center justify-between bg-bg pl-4 pr-2">
@@ -47,7 +47,7 @@ export function CurriculumMenu({ lessons }: CurriculumProps) {
               <X size={16} aria-hidden />
             </button>
           </div>
-          <nav aria-label="Curriculum">
+          <nav aria-label="Curriculum" className="**:scroll-mt-16">
             <CurriculumList lessons={lessons} onNavigate={close} />
           </nav>
         </div>

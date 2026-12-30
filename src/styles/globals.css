@@ -224,13 +224,16 @@
   }
 }
 
-/* Keeps a focused control out from under the header, and on a phone the bottom bar. */
-html {
-  scroll-padding: calc(var(--header) + 0.5rem) 0 0.5rem;
+/*
+  Keeps a focused control out from under the header, and on a phone the bottom bar. Not as padding of
+  the page: then the page also scrolls when something in the header itself gets the focus.
+*/
+html:not(:has(.bench)) main :is(a, button, input, select, textarea, summary, [tabindex]) {
+  scroll-margin: calc(var(--header) + 0.5rem) 0 0.5rem;
 }
 @media (width < 48rem) {
-  html {
-    scroll-padding-bottom: 4rem;
+  html:not(:has(.bench)) main :is(a, button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-bottom: 4rem;
   }
 }
 
@@ -253,7 +256,8 @@ html {
     z-index: 10;
     height: 45dvh;
   }
+  /* Keeps a focused control out from under the preview and the bottom bar. */
   html:has(.bench) {
-    scroll-padding-top: calc(var(--header) + 45dvh + 0.5rem);
+    scroll-padding: calc(var(--header) + 45dvh + 0.5rem) 0 4rem;
   }
 }

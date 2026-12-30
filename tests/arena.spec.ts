@@ -531,6 +531,7 @@ test('everything works with the keyboard alone', async ({ page }) => {
 
 test('search and lessons lead to the comparisons', async ({ page }) => {
   await page.goto('/')
+  await page.waitForLoadState('networkidle')
   await page.keyboard.press('Control+k')
   await page.getByRole('combobox').or(page.getByRole('searchbox')).first().fill('flexbox vs grid')
   await expect(page.getByRole('option').first()).toContainText('Flexbox or Grid')

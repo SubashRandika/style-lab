@@ -413,6 +413,13 @@ for (const [width, height] of [
     await ready(page)
     expect(await covered(page, 'Tab', 'main', 60)).toEqual([])
     expect(await covered(page, 'Shift+Tab', 'main', 60)).toEqual([])
+    // The bars are always in view, so what is in them never moves the page.
+    await page.evaluate(() => scrollTo(0, 500))
+    for (const bar of ['banner', 'navigation'] as const)
+      for (const link of await page.getByRole(bar).first().getByRole('link').all()) {
+        if (await link.isVisible()) await link.focus()
+        expect(await page.evaluate(() => scrollY)).toBe(500)
+      }
     await page.goto('/learn/grid/subgrid')
     await ready(page)
     await page.getByRole('button', { name: 'Open curriculum' }).click()
