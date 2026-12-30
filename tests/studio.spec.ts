@@ -294,11 +294,52 @@ test('choosing an element brings its properties into view, and leaves the focus 
   }
 })
 
+test('at 200% zoom the list of elements above the preview stays in view after choosing', async ({
+  page,
+}) => {
+  // 1440 by 900 at 200%. The bar is not sticky there.
+  await page.setViewportSize({ width: 720, height: 450 })
+  await open(page, PRICING)
+  const list = page.getByRole('button', { name: /Selected element/ })
+  await list.focus()
+  await page.keyboard.press('Enter')
+  await page.getByRole('option', { name: 'p.price' }).first().press('Enter')
+  await expect(inspector(page).getByText('Changes go into the rule')).toBeAttached()
+  await page.waitForTimeout(500)
+  await expect(list).toBeFocused()
+  await expect(list).toBeInViewport({ ratio: 1 })
+})
+
 test('the page does not move by itself when a link opens an element', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await open(page, `${PRICING}?at=0.1.2&property=font-size`)
   await kept(page)
   expect(await page.evaluate(() => scrollY)).toBe(0)
+})
+
+test('the code shows the rule of the chosen element, and the page stays where it is', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await open(page, PRICING)
+  await kept(page)
+  const mark = css(page).locator('mark')
+  const shown = () =>
+    mark.evaluate((one) => {
+      const box = one.closest('[role=group]')!.getBoundingClientRect()
+      const { top, bottom } = one.getBoundingClientRect()
+      return top >= box.top && bottom <= box.bottom
+    })
+  for (const [name, rule] of [
+    [/p\.about/, '.about'],
+    [/p\.price/, '.price'],
+    [/p\.about/, '.about'],
+  ] as const) {
+    await element(page, name).first().check()
+    await expect(mark).toHaveText(rule)
+    await expect.poll(shown).toBe(true)
+    expect(await page.evaluate(() => scrollY)).toBe(0)
+  }
 })
 
 test('the chosen element is marked in yellow, with dark text', async ({ page }) => {

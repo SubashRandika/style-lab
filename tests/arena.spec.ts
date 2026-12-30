@@ -60,7 +60,7 @@ const code = (page: Page, side: 'A' | 'B') =>
   page.getByRole('region', { name: new RegExp(`^CSS of ${side}:`) })
 const undo = (page: Page) => page.getByRole('button', { name: 'Undo' })
 const dock = (page: Page) => page.getByRole('region', { name: 'Values' })
-const change = (page: Page, name: string) => dock(page).getByRole('button', { name })
+const change = (page: Page, name: string) => dock(page).getByRole('button', { name, exact: true })
 const together = (page: Page) => page.getByRole('switch', { name: 'Change both' })
 const choose = (page: Page, side: RegExp) =>
   page.getByRole('radiogroup', { name: 'Side' }).getByRole('radio', { name: side })
@@ -559,13 +559,15 @@ test('what is worth changing opens right below the two papers, one at a time', a
     'aria-expanded',
     'false',
   )
-  // Another element is selected, so the button no longer names what is open.
+  // Another element is selected, so its control is no longer for what the button names.
   await preview(page, 'A')
     .locator('.card')
     .first()
     .click({ position: { x: 3, y: 3 } })
   await expect(button).toHaveAttribute('aria-expanded', 'false')
+  await expect(dock(page).getByRole('slider')).toHaveCount(0)
   await button.click()
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
   await button.click()
   await expect(dock(page).getByRole('slider')).toHaveCount(0)
 })
@@ -584,6 +586,70 @@ test('the control that opens is in view, and what it does moves nothing', async 
   await expect(
     dock(page).getByRole('slider', { name: 'gap' }).locator('xpath=../..'),
   ).toBeInViewport({ ratio: 1 })
+})
+
+for (const { id, tries } of comparisons.filter((one) => one.tries.length > 0))
+  test(`everything worth changing gets the focus and stays in the list: ${id}`, async ({
+    page,
+  }) => {
+    await open(page, comparisonPath(id))
+    for (const { on, property } of tries) {
+      await change(page, `${property} of ${on}`).click()
+      // Another element can have another kind of control, so the focus has to be there to stay.
+      await kept(page)
+      await page.waitForTimeout(300)
+      const place = await dock(page).evaluate((one) => {
+        const row = one.querySelector('ul')!
+        const now = document.activeElement
+        return one.contains(now) && !row.contains(now) ? 'control' : (now?.outerHTML ?? '')
+      })
+      expect(place, `${property} of ${on}`).toBe('control')
+      await expect(change(page, `${property} of ${on}`)).toHaveAttribute('aria-expanded', 'true')
+      await expect(dock(page).getByRole('group', { name: 'The rule you are' })).toContainText(on)
+      // Its facts, its lesson and any typed value are in the panel, as for every other property.
+      const list = section(page, 'What you can change')
+      await expect(list.getByText('You chose this one.')).toBeVisible()
+      await expect(list.locator('li').first()).toContainText(property)
+    }
+  })
+
+test('a comparison with nothing to try has no dock', async ({ page }) => {
+  await open(page, comparisonPath('transition-or-animation'))
+  await expect(dock(page)).toHaveCount(0)
+  await expect(
+    page.getByRole('region', { name: 'Preview' }).getByRole('button', { name: 'Undo' }),
+  ).toBeVisible()
+})
+
+test('nothing can be opened before both sides are measured', async ({ page }) => {
+  // The page of the preview arrives, but its script never answers.
+  await page.addInitScript(() => {
+    if (self === top)
+      addEventListener('message', (event) => event.stopImmediatePropagation(), { capture: true })
+  })
+  await visit(page, FLEX)
+  await expect(change(page, 'gap of .list')).toBeDisabled()
+})
+
+test('only a press brings the focus into the control', async ({ page }) => {
+  await open(page, FLEX)
+  await change(page, 'gap of .list').click()
+  const slider = dock(page).getByRole('slider', { name: 'gap' })
+  await expect(slider).toBeFocused()
+  // Back from Explorer the control is there again, but the focus stays with the modes.
+  const mode = page.getByRole('radiogroup', { name: 'Learning mode' })
+  await mode.getByRole('radio', { name: 'Experimenter' }).focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(dock(page)).toHaveCount(0)
+  await page.keyboard.press('ArrowRight')
+  await expect(slider).toBeAttached()
+  await expect(mode.getByRole('radio', { name: 'Experimenter' })).toBeFocused()
+  // The control belongs to the list, so it goes when a card is chosen, and the button brings it back.
+  await page.getByRole('button', { name: /Selected element/ }).click()
+  await page.getByRole('option', { name: 'li.card' }).first().click()
+  await expect(slider).toHaveCount(0)
+  await change(page, 'gap of .list').click()
+  await expect(slider).toBeFocused()
 })
 
 test('a beginner and somebody comparing their own work have no dock', async ({ page }) => {

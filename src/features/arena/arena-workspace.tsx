@@ -9,7 +9,7 @@ import { readPath } from '@/features/workspace/read-path'
 import { Workspace } from '@/features/workspace/workspace'
 import { usePreferences } from '@/stores/preferences'
 import { ArenaBar } from './bar'
-import { ArenaDock } from './dock'
+import { ArenaDock, type Try } from './dock'
 import type { About } from './inspector'
 
 // Nothing in these can be shown before both sides are measured.
@@ -65,12 +65,9 @@ export function Arena({
   const { a: nameA, b: nameB } = names
   const stable = useMemo(() => ({ a: nameA, b: nameB }), [nameA, nameB])
   // One control is open at a time, in the dock or in the list, so there is one outcome to read.
-  const [opened, setOpened] = useState<{ property: string; at: 'dock' | 'list' }>()
-  const openAt = (at: 'dock' | 'list') => ({
-    now: opened?.at === at ? opened.property : undefined,
-    set: (property?: string) => setOpened(property ? { property, at } : undefined),
-  })
-  const [dock, list] = [openAt('dock'), openAt('list')]
+  const [opened, setOpened] = useState<{ dock?: Try; list?: string }>({})
+  // What was asked for in the dock stays the first one in the list, with its facts and any value.
+  const [tried, setTried] = useState<string>()
   const explorer = usePreferences((state) => state.mode === 'explorer')
   return (
     <Workspace
@@ -84,7 +81,13 @@ export function Arena({
       component={{ at }}
       inspector={
         <Suspense>
-          <ArenaInspector places={places} about={about} active={list.now} setActive={list.set} />
+          <ArenaInspector
+            places={places}
+            about={about}
+            tried={tried}
+            active={opened.list}
+            setActive={(list) => setOpened({ list })}
+          />
         </Suspense>
       }
       arena={{
@@ -93,8 +96,15 @@ export function Arena({
         main,
         path,
         bar: <ArenaBar play={about?.play} />,
-        dock: about && !explorer && (
-          <ArenaDock tries={about.tries} opened={dock.now} onOpen={dock.set} />
+        dock: about && about.tries.length > 0 && !explorer && (
+          <ArenaDock
+            tries={about.tries}
+            opened={opened.dock}
+            onOpen={(dock) => {
+              setOpened({ dock })
+              if (dock) setTried(dock.property)
+            }}
+          />
         ),
         code: <ArenaCode />,
       }}

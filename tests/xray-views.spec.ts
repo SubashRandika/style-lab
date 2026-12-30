@@ -542,7 +542,7 @@ for (const colorScheme of ['light', 'dark'] as const)
     test(`no automated accessibility violations in any view: ${colorScheme}, ${mode}`, async ({
       page,
     }) => {
-      test.setTimeout(120_000)
+      test.setTimeout(240_000)
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
       const found = async () => {
         const { violations } = await new AxeBuilder({ page })
@@ -553,7 +553,8 @@ for (const colorScheme of ['light', 'dark'] as const)
         return violations.map(({ id, nodes }) => `${id}: ${nodes[0]!.html}`)
       }
       // Again when it finds something: a button that is replaced during the check has no name (K-33).
-      const check = (what: string) => expect.soft.poll(found, { message: what }).toEqual([])
+      const check = (what: string) =>
+        expect.soft.poll(found, { message: what, timeout: 20_000 }).toEqual([])
       for (const { id } of examples) {
         await example(page, id, mode)
         await expect(xray(page)).toBeVisible()

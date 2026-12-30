@@ -32,7 +32,7 @@ Read this first when starting a new session.
 - Already there: a slider and an exact number for the width of the preview (D-55), and the Responsive view of the X-Ray, which shows the conditions that apply and the containers. Device presets were left for this phase.
 - K-04: `color-scheme` on the frame cannot simulate dark mode in Chromium. The idea so far is to rewrite the media queries in the preview.
 - K-23: container queries have no control yet.
-- Room that is left, in KB gzip: a comparison 256.9 of 260, a component or example page 255.5, the first preview script 13.8 of 20, the second 9.9 of 12. New tools have to load separately. A limit is not raised without asking the owner.
+- Room that is left, in KB gzip: a comparison 257 of 260, a component or example page 255.5, the first preview script 13.8 of 20, the second 9.9 of 12. New tools have to load separately. A limit is not raised without asking the owner.
 
 ## Still open
 

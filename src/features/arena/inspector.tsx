@@ -24,12 +24,14 @@ type Props = {
   places: Record<string, Places>
   /** Only a ready-made comparison has an explanation. */
   about?: About
+  /** The property that was last asked for in the dock. */
+  tried: string | undefined
   /** The property that is open in the list. */
   active: string | undefined
   setActive: (property?: string) => void
 }
 
-export function ArenaInspector({ places, about, active, setActive }: Props) {
+export function ArenaInspector({ places, about, tried, active, setActive }: Props) {
   const { stores, xray } = useBench()
   const mode = usePreferences((state) => state.mode)
   const a = useStore(stores.a, (state) => state.measurement !== undefined)
@@ -43,7 +45,14 @@ export function ArenaInspector({ places, about, active, setActive }: Props) {
       {mode !== 'explorer' && (
         <>
           <Selected />
-          <Properties places={places} active={active} setActive={setActive} Around={Reach} />
+          <Properties
+            places={places}
+            first={tried ? [tried] : []}
+            why="You chose this one."
+            active={active}
+            setActive={setActive}
+            Around={Reach}
+          />
         </>
       )}
       {xray && <XRay />}
