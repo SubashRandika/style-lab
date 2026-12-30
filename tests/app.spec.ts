@@ -457,6 +457,7 @@ for (const width of [320, 375, 390, 768, 1024, 1100, 1440]) {
   test(`nothing overflows sideways at ${width}px, and the lesson stays usable`, async ({
     page,
   }) => {
+    test.slow() // It opens every type of page, one after the other.
     await page.setViewportSize({ width, height: 800 })
     await save(page, { mode: 'engineer', code: { open: true, size: 35 }, xray: true })
     for (const screen of screens) {

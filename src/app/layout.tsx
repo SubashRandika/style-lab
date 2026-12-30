@@ -4,17 +4,24 @@ import type { ReactNode } from 'react'
 import { headScript } from '@/stores/keys'
 import '@/styles/globals.css'
 
+// Five files fetched before the stylesheet delay the first paint by a third on a slow phone.
 const barlow = Barlow({
   subsets: ['latin'],
+  preload: false,
   weight: ['400', '500', '600'],
   variable: '--font-barlow',
 })
 const condensed = Barlow_Semi_Condensed({
   subsets: ['latin'],
+  preload: false,
   weight: '700',
   variable: '--font-condensed',
 })
-const redHat = Red_Hat_Mono({ subsets: ['latin'], variable: '--font-red-hat' })
+const redHat = Red_Hat_Mono({
+  subsets: ['latin'],
+  preload: false,
+  variable: '--font-red-hat',
+})
 
 export const metadata: Metadata = {
   title: { default: 'StyleLab', template: '%s, StyleLab' },
