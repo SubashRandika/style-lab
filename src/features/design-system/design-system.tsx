@@ -167,7 +167,7 @@ export function DesignSystem() {
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-10 flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-line bg-bg px-4 py-2 sm:px-6">
+      <header className="mat sticky top-0 z-10 flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 sm:px-6">
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- the router link would push this page over its budget */}
         <a href="/" className="rounded-control">
           <Wordmark />

@@ -68,7 +68,7 @@ test('a new visitor can choose a mode and reach the lesson, then continue later'
   page,
 }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'Get started' }).click()
+  await page.getByRole('link', { name: 'Choose how you learn' }).click()
   await page.getByRole('radio', { name: 'Engineer' }).check()
   await page.getByRole('link', { name: 'Start with Flexbox' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Flex containers and items')
@@ -80,8 +80,74 @@ test('a new visitor can choose a mode and reach the lesson, then continue later'
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('The box and its layers')
   await expect(page.getByRole('heading', { name: 'Specification facts' })).toBeVisible()
   await page.goto('/')
-  await page.getByRole('link', { name: 'Continue lesson' }).click()
+  await page.getByRole('link', { name: 'Continue: The box and its layers' }).click()
   await expect(page).toHaveURL('/learn/box-model/the-box')
+})
+
+test('the headline is a real flex container that can be changed and measured', async ({ page }) => {
+  await page.goto('/')
+  await ready(page)
+  const words = page.getByRole('heading', { level: 1, name: 'See what CSS really does' })
+  const rule = page.getByRole('group', { name: 'The rule of the headline' })
+  /** What the page says is left over, and what the boxes themselves say. */
+  const free = async () => [
+    parseFloat(await page.getByTestId('free').innerText()),
+    await words.evaluate((box) => {
+      const all = [...box.children].map((word) => word.getBoundingClientRect())
+      const line = all.filter(({ top }) => top === all[0]!.top)
+      const { width } = box.getBoundingClientRect()
+      const gaps = parseFloat(getComputedStyle(box).columnGap) * (line.length - 1)
+      return Math.max(0, width - gaps - line.reduce((sum, word) => sum + word.width, 0))
+    }),
+  ]
+  const agrees = async () => {
+    const [said, real] = await free()
+    expect(Math.abs(said! - real!)).toBeLessThanOrEqual(1)
+  }
+  await agrees()
+  await page.getByRole('radio', { name: 'center' }).check()
+  await expect(words).toHaveCSS('justify-content', 'center')
+  await expect(rule).toContainText('justify-content: center;')
+  await agrees()
+
+  const before = (await free())[0]!
+  await page.getByRole('slider', { name: 'gap' }).fill('40')
+  await expect(words).toHaveCSS('gap', '40px')
+  await expect(rule).toContainText('gap: 40px;')
+  await expect.poll(async () => (await free())[0]).toBeLessThan(before)
+  await agrees()
+  const exact = page.getByRole('spinbutton', { name: 'gap, exact value' })
+  await expect(exact).toHaveValue('40')
+  await exact.fill('')
+  await exact.fill('500')
+  await expect(words).toHaveCSS('gap', '64px')
+  await exact.blur()
+  await expect(exact).toHaveValue('64')
+  for (const width of [1100, 390]) {
+    await page.setViewportSize({ width, height: 800 })
+    await expect(agrees).toPass()
+  }
+  await expect(page.locator('iframe')).toHaveCount(0)
+})
+
+test('a returning visitor never sees the text for a first visit', async ({ page }) => {
+  await save(page, { mode: 'explorer', welcomeSeen: true, lastLesson: LESSON })
+  await page.addInitScript(() => {
+    const seen: string[] = ((window as unknown as { seen: string[] }).seen = [])
+    const look = () => {
+      const button = [...document.querySelectorAll('main a')].find((link) =>
+        /^(Start|Continue)/.test(link.textContent),
+      )
+      if (button?.checkVisibility({ visibilityProperty: true })) seen.push(button.textContent)
+      requestAnimationFrame(look)
+    }
+    look()
+  })
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: 'Continue: justify-content' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Choose how you learn' })).toBeHidden()
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen)
+  expect([...new Set(seen)]).toEqual(['Continue: justify-content'])
 })
 
 test('someone who has never seen CSS finds out how to read it first', async ({ page }) => {

@@ -50,7 +50,7 @@ export function ReadyTopics() {
               </div>
             </div>
             <div className="p-4">
-              <h3 className="font-display text-section font-bold">
+              <h3 className="font-display text-lesson font-bold">
                 <Link
                   href={`/learn/${module.slug}`}
                   className="underline-offset-4 group-hover:underline after:absolute after:inset-0 after:rounded-panel focus-visible:after:outline-3 focus-visible:after:-outline-offset-4 focus-visible:after:outline-fg"

@@ -24,7 +24,7 @@ test('a beginner learns boxes, Flexbox and Grid, and finds the work again', asyn
 
   // Boxes: change one, and see its layers in numbers.
   await page.goto('/')
-  await page.getByRole('link', { name: 'Get started' }).click()
+  await page.getByRole('link', { name: 'Choose how you learn' }).click()
   await page.getByRole('radio', { name: 'Explorer' }).check()
   await page.getByRole('link', { name: 'Start with the box model' }).click()
   await expect(heading(page)).toHaveText('The box and its layers')
@@ -79,7 +79,7 @@ test('a beginner learns boxes, Flexbox and Grid, and finds the work again', asyn
   await expect(happened(page)).toContainText('The map has 4 areas')
 
   await page.goto('/')
-  await page.getByRole('link', { name: 'Continue lesson' }).click()
+  await page.getByRole('link', { name: 'Continue: Columns and rows' }).click()
   await expect(page).toHaveURL('/learn/grid/columns-and-rows')
   expect(errors).toEqual([])
 })

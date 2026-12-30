@@ -1,55 +1,92 @@
 import Link from 'next/link'
-import { features } from '@/content/curriculum'
-import { lessonLinks, lessons } from '@/content/lessons'
-import { modules } from '@/content/modules'
-import { HomeLead } from './home-lead'
+import { comparisons } from '@/content/comparisons'
+import { components } from '@/content/components'
+import { features, modulesByLessons } from '@/content/curriculum'
+import { examples } from '@/content/examples'
+import { properties } from '@/content/experiments/properties'
+import { lessonLinks } from '@/content/lessons'
+import { ReadyTopics } from '@/features/curriculum/ready-topics'
+import { Headline } from './headline'
+import { StartButton } from './start-button'
 
-const link = 'text-fg underline underline-offset-4'
+const link = 'underline underline-offset-4'
+
+/** In the order of where the space goes: after, around, before, and shared. */
+const ORDER = ['flex-start', 'center', 'flex-end', 'space-between', 'space-around', 'space-evenly']
 
 export function Home() {
+  const { control } = properties.find(({ property }) => property === 'justify-content')!
+  const options = control.type === 'choice' ? control.options : []
+  const { later } = modulesByLessons()
+  const real = [
+    {
+      path: '/studios/components',
+      title: 'Take a component apart',
+      text: `${components.length} parts of real pages, from a pricing table to a chat. Select anything and change its CSS.`,
+    },
+    {
+      path: '/studios/x-ray',
+      title: 'Find out why',
+      text: `${examples.length} questions people often have, such as “Why is my z-index: 999 still behind?”`,
+    },
+    {
+      path: '/studios/compare',
+      title: 'Compare two ways',
+      text: `${comparisons.length} pairs side by side, such as Flexbox or Grid, and margin or gap.`,
+    },
+  ]
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-      <HomeLead
-        lessons={lessonLinks.map((link, index) => ({ ...link, summary: lessons[index]!.summary }))}
-      />
-      <section aria-labelledby="modules" className="border-t border-line pt-8">
-        <h2 id="modules" className="text-section font-semibold">
-          All modules
-        </h2>
-        <p className="mb-5 max-w-text text-fg-2">
-          The lessons about the box model are ready, and the other modules follow one by one. Every
-          module already lists its CSS features and their facts, or you can{' '}
-          <Link href="/learn" className={link}>
-            search and filter all {features.length} features
-          </Link>
-          .
+    <>
+      <div className="mat">
+        <div className="mx-auto max-w-7xl px-4 pt-5 pb-10 sm:px-6">
+          <Headline
+            values={ORDER.map((value) => {
+              const { note } = options.find((option) => option.value === value)!
+              return { value, note }
+            })}
+          />
+          <StartButton lessons={lessonLinks} />
+        </div>
+      </div>
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+        <ReadyTopics />
+        <p className="mt-6 max-w-text">
+          <strong className="font-semibold">{later.length} more topics are on the way.</strong>{' '}
+          <span className="text-fg-2">
+            Their CSS features and facts are already there:{' '}
+            {later.map(({ slug, title }, index) => (
+              <span key={slug}>
+                {index > 0 && ', '}
+                <Link href={`/learn/${slug}`} prefetch={false} className={`${link} text-fg`}>
+                  {title}
+                </Link>
+              </span>
+            ))}
+            . Or{' '}
+            <Link href="/learn" className={`${link} text-fg`}>
+              search and filter all {features.length} features
+            </Link>
+            .
+          </span>
         </p>
-        <ul className="grid gap-x-8 sm:grid-cols-2">
-          {modules.map((module) => {
-            const count = lessons.filter((lesson) => lesson.module === module.slug).length
-            return (
-              <li key={module.slug} className="border-t border-line py-3">
-                <h3 className="font-medium">
-                  <Link
-                    href={`/learn/${module.slug}`}
-                    className={`${link} inline-flex min-h-8 items-center pointer-coarse:min-h-11`}
-                  >
-                    {module.title}
+        <section aria-labelledby="real" className="mt-14">
+          <h2 id="real" className="mb-4 text-section font-bold">
+            Try it on something real
+          </h2>
+          <ul className="grid gap-x-8 gap-y-6 md:grid-cols-3">
+            {real.map(({ path, title, text }) => (
+              <li key={path}>
+                <h3 className="font-display text-lesson font-bold">
+                  <Link href={path} className={link}>
+                    {title}
                   </Link>
                 </h3>
-                <p className="text-fg-2">
-                  {module.summary}{' '}
-                  {count === 0
-                    ? 'No lessons yet.'
-                    : count === 1
-                      ? '1 lesson.'
-                      : `${count} lessons.`}
-                </p>
+                <p className="text-fg-2">{text}</p>
               </li>
-            )
-          })}
-        </ul>
-      </section>
-    </div>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </>
   )
 }

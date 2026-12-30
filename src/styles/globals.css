@@ -30,6 +30,8 @@
   --radius-*: initial;
   --shadow-*: initial;
 
+  --text-headline: clamp(2.125rem, 0.9rem + 4.6vw, 4.875rem);
+  --text-headline--line-height: 1.1;
   --text-title: clamp(2.125rem, 1.6rem + 2vw, 2.875rem);
   --text-title--line-height: 1.1;
   --text-step: 2.375rem;
