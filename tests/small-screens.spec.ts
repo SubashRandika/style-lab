@@ -82,6 +82,8 @@ test('what is in the bar above the preview does not move the page when it gets t
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await open(page, LESSON)
+  // What arrives above the place it is scrolled to would move the page as well.
+  await expect(page.getByRole('heading', { name: 'Try it and watch' })).toBeVisible()
   await page.evaluate(() => scrollTo(0, 900))
   await page.getByRole('switch', { name: 'X-Ray' }).focus()
   expect(await page.evaluate(() => scrollY)).toBe(900)

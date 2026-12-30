@@ -227,7 +227,7 @@ test('when several rules apply, the one to change can be chosen', async ({ page 
 test('the pointer on a name outlines the element in the preview', async ({ page }) => {
   await open(page, PRICING)
   const before = await page.locator('iframe').screenshot()
-  await element(page, /ul\.points/)
+  await element(page, /h2\.name/)
     .last()
     .hover()
   await expect

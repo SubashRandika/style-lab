@@ -57,11 +57,12 @@ test('a lesson can be completed with the keyboard alone', async ({ page }) => {
   await tabTo(page, 'Start the task')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'Your task' })).toBeFocused()
-  // The values come after the panel. The task starts with this one.
+  // The values come after the panel. The task starts with this one, the last of them. So the arrow
+  // goes back: WebKit does not go on from the last radio button to the first.
   await tabTo(page, 'space-evenly')
   const solved = page.getByText('Solved. The page measures')
-  for (let press = 0; press < 7 && !(await solved.isVisible()); press++) {
-    await page.keyboard.press('ArrowRight')
+  for (let press = 0; press < 6 && !(await solved.isVisible()); press++) {
+    await page.keyboard.press('ArrowLeft')
     // Until the preview has answered for this value, which takes longer on a slow computer.
     await solved.waitFor({ timeout: 1500 }).catch(() => {})
   }

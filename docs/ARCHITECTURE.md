@@ -352,6 +352,8 @@ Speed after stage 2 of the redesign, measured the same way with the X-Ray on, 40
 | Columns and rows  | 103 ms           | 101 ms          | 0.5 ms                    | -2.7 ms                 |
 | `align-items`     | 58 ms            | 57 ms           | -1.3 ms                   | 2.5 ms                  |
 
+The same on the final build of the stage: 0.5, 2.8 and 0.4 ms, with 0.7, 0.9 and 0.4 ms for Phase 10 against itself.
+
 Layout shift on a first visit, with a processor four times slower and 1.6 Mbps, three visits each. At 1440px a lesson went from 0.16 to 0.003 (`justify-content`) and from 0.29 to 0.40 down to 0.001 (columns and rows). At 390px every page measured stays below 0.05.
 
 The margin is small. It was reached by letting each control listen to its own value only; a control that listens to the whole CSS text draws again on every change.

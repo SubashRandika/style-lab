@@ -55,6 +55,12 @@ export function WorkspaceFrame({ panelTitle, title, stage, readout, panel, dock,
       onFocus={({ target }) =>
         target.matches(':focus-visible') && target.scrollIntoView({ block: 'nearest' })
       }
+      // WebKit does not scroll at all when an arrow key moves the focus to another radio button.
+      onKeyUp={({ target }) =>
+        target instanceof HTMLInputElement &&
+        target.type === 'radio' &&
+        target.scrollIntoView({ block: 'nearest' })
+      }
     >
       {title}
       {stage}
