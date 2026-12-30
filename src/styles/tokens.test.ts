@@ -52,7 +52,8 @@ test.each(pairs)('$name on $on is at least $min:1 in both themes', ({ name, on, 
 
 test('the X-Ray in the preview uses the light layer colours, because example pages are light', () => {
   const bridge = readFileSync('src/engines/preview/bridge.js', 'utf8')
-  for (const name of [...layers, 'fg']) expect(bridge).toContain(`'${tokens[name]!.light}'`)
+  for (const name of [...layers, 'fg', 'measure'])
+    expect(bridge).toContain(`'${tokens[name]!.light}'`)
 })
 
 test('yellow is only a fill, because lines and text in it cannot be read on white', () => {

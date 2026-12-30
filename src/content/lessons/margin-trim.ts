@@ -12,7 +12,7 @@ export const marginTrim: Lesson = {
     'Takes away the margins of the first and last child where they meet the padding of their box.',
   why: 'Headings and paragraphs bring margins of their own. In a box with padding those come on top, so there is more space above and below the text than beside it. margin-trim: block takes off the two outer margins and leaves the ones between the children alone.',
   visual:
-    'Turn on X-Ray and compare the space above the heading with the space beside it. In a browser that has margin-trim, the value block makes them equal.',
+    'In the X-Ray, compare the space above the heading with the space beside it. In a browser that has margin-trim, the value block makes them equal.',
   examples: [
     {
       experiment: 'escaping-margin',

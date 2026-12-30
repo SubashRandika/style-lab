@@ -20,7 +20,7 @@ export function TypedValue({
   const info = properties.find((one) => one.property === property)!
   const value = <Value key={property} info={info} />
   return (
-    <div className="flex flex-col gap-3">
+    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-3 *:min-w-48 *:flex-1">
       <Select
         label="Property"
         code

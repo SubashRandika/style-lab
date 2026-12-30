@@ -27,7 +27,7 @@ export const namedAreas: Lesson = {
     why: 'The map still has three lines, so there are three rows. The menu covers all of them, because its name is in each line.',
   },
   visual:
-    'Turn on X-Ray and choose Grid. The name of each area stands in it. The page and the text in quotes have the same shape.',
+    'Look at the X-Ray. The name of each area stands in it. The page and the text in quotes have the same shape.',
   examples: [
     {
       experiment: 'grid-area',

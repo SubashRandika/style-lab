@@ -21,7 +21,7 @@ export const flexShrink: Lesson = {
     why: 'It gets its 64px back. The text needs far more than one line, so there is always too little space here, and by default the circle has to give up its part of it. With 0 the text gives up everything.',
   },
   visual:
-    'Turn on X-Ray and look at the table in the panel. The column Change says what each item gave up. Set flex-shrink to 0: the circle keeps its size, and the text gives up a little more.',
+    'Look at the table in the X-Ray. The column Change says what each item gave up. Set flex-shrink to 0: the circle keeps its size, and the text gives up a little more.',
   examples: [
     {
       experiment: 'minimum-size',

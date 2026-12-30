@@ -24,7 +24,7 @@ export const boxSizing: Lesson = {
     why: 'The 240px now have to hold the padding and the border as well. Before, those 48px came on top.',
   },
   visual:
-    'Turn on X-Ray, then switch between the two values. With content-box the blue content area keeps the width from the CSS and the box grows around it. With border-box the outer edge keeps that width and the content area shrinks.',
+    'With X-Ray on, switch between the two values. With content-box the blue content area keeps the width from the CSS and the box grows around it. With border-box the outer edge keeps that width and the content area shrinks.',
   examples: [
     {
       experiment: 'form-field',

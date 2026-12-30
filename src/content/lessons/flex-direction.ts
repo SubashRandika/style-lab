@@ -21,7 +21,7 @@ export const flexDirection: Lesson = {
     why: 'The main axis now runs down the page, so the links and the gaps are stacked. Look at their width as well: across a column the items are stretched to the full width.',
   },
   visual:
-    'Turn on X-Ray and find the arrows named main axis and cross axis. Switch between row and column: the arrows change places. With row-reverse, the main axis points the other way.',
+    'In the X-Ray, find the arrows named main axis and cross axis. Switch between row and column: the arrows change places. With row-reverse, the main axis points the other way.',
   examples: [
     {
       experiment: 'stacked-buttons',

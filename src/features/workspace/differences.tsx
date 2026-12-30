@@ -1,10 +1,10 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
 import { useStore } from 'zustand'
 import type { Measured, Measurement } from '@/engines/preview/messages'
 import { useBench } from './context'
 import { COMPUTED, HIDDEN } from './preview'
-import { Section } from './section'
 
 const size = ({ width, height }: { width: number; height: number }) =>
   `${Math.round(width * 10) / 10} × ${Math.round(height * 10) / 10}px`
@@ -28,26 +28,42 @@ export function differencesOf(a: Measurement, b: Measurement): Row[] {
   return rows.filter(([, one, other]) => one !== other)
 }
 
-/** What the browser reports differently for the same element in the two previews. */
+/**
+ * What the browser reports differently for the same element in the two previews. Folded, unless a
+ * lesson started the comparison: then it is open and has the focus.
+ */
 export function Differences({ arrive }: { arrive: boolean }) {
   const { stores } = useBench()
   const a = useStore(stores.a, (state) => state.measurement)
   const b = useStore(stores.b ?? stores.a, (state) => state.measurement)
+  const summary = useRef<HTMLElement>(null)
+  const ready = Boolean(a?.target && b?.target)
+  useEffect(() => {
+    if (arrive && ready) summary.current?.focus()
+  }, [arrive, ready])
   if (!a?.target || !b?.target) return null
   const rows = differencesOf(a, b)
   return (
-    <Section title="What differs" arrive={arrive}>
-      {a.width !== b.width && (
-        <p className="mb-2">
-          The two pages are not equally wide, so this is not a fair comparison yet.
-        </p>
-      )}
-      {rows.length === 0 ? (
-        <p>Nothing. The browser measures the same for A and B.</p>
-      ) : (
-        <Rows rows={rows} />
-      )}
-    </Section>
+    <section>
+      <details open={arrive}>
+        <summary ref={summary} className="cursor-pointer pointer-coarse:min-h-11">
+          <h2 className="mr-3 inline font-sans font-semibold">What differs</h2>{' '}
+          {rows.length === 0
+            ? 'Nothing'
+            : `${rows.length} ${rows.length === 1 ? 'value' : 'values'}`}
+        </summary>
+        {a.width !== b.width && (
+          <p className="mb-2">
+            The two pages are not equally wide, so this is not a fair comparison yet.
+          </p>
+        )}
+        {rows.length === 0 ? (
+          <p>Nothing. The browser measures the same for A and B.</p>
+        ) : (
+          <Rows rows={rows} />
+        )}
+      </details>
+    </section>
   )
 }
 

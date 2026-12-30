@@ -21,7 +21,7 @@ export const flexWrap: Lesson = {
     why: 'Nothing sticks out any more. What does not fit on the first line starts a new one, and the list becomes as tall as its lines.',
   },
   visual:
-    'Choose wrap and turn on X-Ray. Every line has its own frame and number, and the panel lists what is left over on each of them.',
+    'Choose wrap. In the X-Ray every line has its own frame and number, and the table lists what is left over on each of them.',
   examples: [
     {
       experiment: 'last-row',

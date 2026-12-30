@@ -8,7 +8,6 @@ import { changeOf, measureName, withUnit, type Change } from '@/engines/diagnost
 import type { Measurement } from '@/engines/preview/messages'
 import type { ExperimentStore, Source } from '@/stores/experiment'
 import { useBench } from '../context'
-import { Section } from '../section'
 
 const changes = ['more', 'same', 'less'] as const
 const same = 'It stays the same'
@@ -38,8 +37,14 @@ const measure = (store: ExperimentStore, source: Source) =>
     const stop = store.subscribe(() => check() && stop())
   })
 
+type Props = NonNullable<Lesson['predict']> & {
+  /** A task is running, and the answer would replace its page. */
+  locked: boolean
+  onAnswer: () => void
+}
+
 /** Asks what a change will do, then makes it. The browser decides which answer was right. */
-export function Predict({ text, css, what, why }: NonNullable<Lesson['predict']>) {
+export function Predict({ text, css, what, why, locked, onAnswer }: Props) {
   const { store, experiment, scene } = useBench()
   const [result, setResult] = useState<{ guess: Change } & ReturnType<typeof changeOf>>()
   const answers = COUNTED.includes(what) ? number : (ANSWERS[what] ?? OTHER)
@@ -50,22 +55,28 @@ export function Predict({ text, css, what, why }: NonNullable<Lesson['predict']>
     const before = await measure(store, { html, css: experiment.css })
     const after = await measure(store, { html, css })
     const change = changeOf(what, before, after)
-    if (change) setResult({ guess, ...change })
+    if (!change) return
+    setResult({ guess, ...change })
+    onAnswer()
   }
 
   const size = (value: number) => (
     <span className="font-mono text-measure">{withUnit(what, value)}</span>
   )
   return (
-    <Section title="What do you expect?">
+    <div>
       <p className="mb-3">{text}</p>
-      <div className="flex flex-wrap gap-2">
-        {changes.map((change) => (
-          <Button key={change} onPress={() => reveal(change)}>
-            {answers[change]}
-          </Button>
-        ))}
-      </div>
+      {locked ? (
+        <p>Close the task first. Your guess would replace its page.</p>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {changes.map((change) => (
+            <Button key={change} onPress={() => reveal(change)}>
+              {answers[change]}
+            </Button>
+          ))}
+        </div>
+      )}
       <div role="status">
         {result && (
           <div className="mt-3 flex flex-col gap-2">
@@ -84,14 +95,14 @@ export function Predict({ text, css, what, why }: NonNullable<Lesson['predict']>
           </div>
         )}
       </div>
-      <p className="mt-3 text-fg-2">
+      <p className="mt-3 text-ui text-fg-2">
         You can turn these questions off in{' '}
         <Link href="/settings" className="text-fg underline underline-offset-4">
           Settings
         </Link>
         .
       </p>
-    </Section>
+    </div>
   )
 }
 

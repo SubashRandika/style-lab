@@ -90,9 +90,9 @@ function Marked({ css }: { css: string }) {
         .flatMap(({ declarations }) => declarations)
         .findLast((one) => one.property === property && one.value === value)
 
-  // On a phone the panel is part of the page, and the page should stay where it is.
+  // On a small screen the panel is part of the page, and the page should stay where it is.
   useEffect(() => {
-    if (clicks && matchMedia('(min-width: 768px)').matches)
+    if (clicks && matchMedia('(width >= 68.75rem)').matches)
       code.current?.querySelector('mark')?.scrollIntoView({ block: 'nearest' })
   }, [clicks, target])
 
@@ -112,7 +112,7 @@ export function Computed() {
     <>
       <p className="mb-3 text-fg-2">
         What the browser uses for <code className="font-mono text-fg">{elementName(element)}</code>.
-        Click an element in the preview, or choose one below it, to see another.
+        Click an element in the preview, or choose one above it, to see another.
       </p>
       <dl className="grid max-w-2xl grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-x-4 gap-y-1 font-mono">
         {COMPUTED.map((property) => (

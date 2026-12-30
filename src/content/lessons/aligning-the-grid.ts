@@ -22,7 +22,7 @@ export const aligningTheGrid: Lesson = {
     why: 'Only the space between the columns gets larger. The columns keep their 64px.',
   },
   visual:
-    'Turn on X-Ray and choose Grid. The dotted area is free space. Watch how it moves when you choose another value.',
+    'Look at the X-Ray. The dotted area is free space. Watch how it moves when you choose another value.',
   examples: [
     {
       experiment: 'keypad',

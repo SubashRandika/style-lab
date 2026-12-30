@@ -21,7 +21,7 @@ export const repeatAndMinmax: Lesson = {
     why: 'The browser repeats everything after the comma. Two times a pair makes four columns: 48px, 1fr, 48px and 1fr.',
   },
   visual:
-    'Turn on X-Ray and choose Grid. The numbers at the bottom are the sizes the browser worked out. repeat() is gone there: what counts is the list of columns it made.',
+    'Look at the X-Ray. The numbers at the bottom are the sizes the browser worked out. repeat() is gone there: what counts is the list of columns it made.',
   examples: [
     { experiment: 'calendar', note: 'A week has seven days, so a month has seven equal columns.' },
     { experiment: 'product-grid', note: 'Try repeat(2, 1fr) for the shelf.' },

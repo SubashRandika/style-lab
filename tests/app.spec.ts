@@ -50,6 +50,8 @@ test.beforeEach(async ({ page }) => {
   page.on('console', (message) => {
     // Playwright's own recording script, stopped by the frames of the library that run none.
     if (message.text().includes("Blocked script execution in 'about:srcdoc'")) return
+    // Firefox says this when the next page is opened while a font is still on its way.
+    if (/downloadable font: download failed.* status=2152398850/.test(message.text())) return
     if (message.type() === 'error') errors.push(message.text())
   })
 })
@@ -78,6 +80,7 @@ test('a new visitor can choose a mode and reach the lesson, then continue later'
   await page.goto('/welcome')
   await page.getByRole('link', { name: 'Start with the box model' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('The box and its layers')
+  await page.getByRole('tab', { name: /Why$/ }).click()
   await expect(page.getByRole('heading', { name: 'Specification facts' })).toBeVisible()
   await page.goto('/')
   await page.getByRole('link', { name: 'Continue: The box and its layers' }).click()
@@ -221,31 +224,35 @@ for (const screen of screens) {
 test('mode changes what the lesson shows, and is remembered', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(LESSON)
-  const evenly = page.getByText('space-evenly', { exact: true })
+  const evenly = page.getByRole('radio', { name: 'space-evenly' })
   const facts = page.getByRole('heading', { name: 'Specification facts' })
   const css = page.getByRole('tab', { name: 'CSS' })
-  await expect(page.getByText('space-between', { exact: true })).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'space-between' })).toBeVisible()
   await expect(evenly).toHaveCount(0)
   await expect(css).toBeHidden()
   await page.getByRole('radio', { name: 'Experimenter' }).check()
   await expect(evenly).toBeVisible()
   await expect(css).toBeVisible()
+  await page.getByRole('tab', { name: /Why$/ }).click()
   await expect(facts).toHaveCount(0)
   await page.getByRole('radio', { name: 'Engineer' }).check()
+  const why = page.getByRole('tab', { name: /Why$/ })
+  await why.click()
   await expect(facts).toBeAttached()
   await page.reload()
   await expect(page.getByRole('radio', { name: 'Engineer' })).toBeChecked()
+  await why.click()
   await expect(facts).toBeAttached()
 })
 
 test('panels keep their state after a reload', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(LESSON)
-  const inspector = page.getByRole('region', { name: 'Inspector' })
+  const inspector = page.getByRole('region', { name: 'Lesson', exact: true })
   const width = async () => Math.round((await inspector.boundingBox())!.width)
   await ready(page)
   const start = await width()
-  await page.getByRole('button', { name: 'Make inspector wider' }).click()
+  await page.getByRole('button', { name: 'Make lesson wider' }).click()
   await expect.poll(width).toBeGreaterThan(start + 50)
   const wider = await width()
   await page.getByRole('button', { name: 'Show code' }).click()
@@ -265,17 +272,37 @@ test('dragging a panel edge is remembered too', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(LESSON)
   await ready(page)
-  const edge = page.getByRole('separator', { name: 'Resize inspector' })
-  const box = (await edge.boundingBox())!
-  await page.mouse.move(box.x + 1, 400)
-  await page.mouse.down()
-  await page.mouse.move(box.x - 150, 400, { steps: 5 })
-  await page.mouse.up()
+  const edge = page.getByRole('separator', { name: 'Resize lesson' })
   const position = async () => (await edge.boundingBox())!.x
-  await expect.poll(position).toBeLessThan(box.x - 140)
+  const start = await position()
+  await page.mouse.move(start + 1, 400)
+  await page.mouse.down()
+  // It stays under the pointer before the release as well. One step is 1%, or 14px.
+  for (const by of [42, 140, 84]) {
+    await page.mouse.move(start + 1 + by, 400, { steps: 5 })
+    await expect.poll(async () => Math.abs((await position()) - start - by)).toBeLessThan(15)
+  }
+  await page.mouse.up()
   const moved = await position()
+  expect(Math.abs(moved - start - 84)).toBeLessThan(15)
   await page.reload()
   await expect.poll(async () => Math.abs((await edge.boundingBox())!.x - moved)).toBeLessThan(12)
+})
+
+test('a panel that was dragged closed opens again with its size', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(LESSON)
+  await ready(page)
+  const panel = page.getByRole('region', { name: 'Lesson', exact: true })
+  const width = async () => (await panel.boundingBox())!.width
+  const before = await width()
+  const { x } = (await page.getByRole('separator', { name: 'Resize lesson' }).boundingBox())!
+  await page.mouse.move(x + 1, 400)
+  await page.mouse.down()
+  await page.mouse.move(40, 400, { steps: 10 })
+  await page.mouse.up()
+  await page.getByRole('button', { name: 'Show lesson' }).click()
+  await expect.poll(async () => Math.abs((await width()) - before)).toBeLessThan(3)
 })
 
 test('damaged saved data does not break the lesson', async ({ page }) => {
@@ -284,7 +311,7 @@ test('damaged saved data does not break the lesson', async ({ page }) => {
   )
   await page.goto(LESSON)
   await expect(page.getByRole('heading', { level: 1, name: 'justify-content' })).toBeVisible()
-  await expect(page.getByText('space-between', { exact: true })).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'space-between' })).toBeVisible()
 })
 
 test('search works by keyboard alone and returns focus', async ({ page }) => {
@@ -423,7 +450,10 @@ for (const [width, height] of [
     await page.goto('/learn/grid/subgrid')
     await ready(page)
     await page.getByRole('button', { name: 'Open curriculum' }).click()
-    await page.getByRole('dialog').getByRole('link', { name: 'subgrid' }).focus()
+    const menu = page.getByRole('dialog')
+    // It slides in, and until then the links are beside the window.
+    await expect.poll(() => menu.evaluate((one) => one.getAnimations().length)).toBe(0)
+    await menu.getByRole('link', { name: 'subgrid' }).focus()
     expect(await covered(page, 'Shift+Tab', 'dialog nav', 40)).toEqual([])
   })
 
@@ -518,7 +548,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         'best-practice',
       ])
       if (screen === LESSON)
-        await expect(page.getByRole('separator', { name: 'Resize inspector' })).toHaveAttribute(
+        await expect(page.getByRole('separator', { name: 'Resize lesson' })).toHaveAttribute(
           'aria-valuenow',
         )
       if (screen === 'search') {
@@ -557,11 +587,22 @@ for (const width of [320, 375, 390, 768, 1024, 1100, 1440]) {
     }
     await page.goto(LESSON)
     await page.getByRole('tab', { name: 'HTML' }).click()
-    await expect(page.getByRole('tabpanel')).toContainText('<nav')
+    await expect(page.getByRole('tabpanel', { name: 'HTML' })).toContainText('<nav')
+    await page.getByRole('tab', { name: /Why$/ }).click()
     await page.getByRole('heading', { name: 'Specification facts' }).scrollIntoViewIfNeeded()
     await expect(page.getByRole('heading', { name: 'Specification facts' })).toBeInViewport()
   })
 }
+
+const countShift = (page: Page) =>
+  page.addInitScript(() => {
+    const store = window as unknown as { shift: number }
+    store.shift = 0
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries())
+        store.shift += (entry as unknown as { value: number }).value
+    }).observe({ type: 'layout-shift', buffered: true })
+  })
 
 test('saved sizes do not make the page jump while loading', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Only Chromium reports layout shift')
@@ -573,14 +614,7 @@ test('saved sizes do not make the page jump while loading', async ({ page, brows
     code: { open: true, size: 50 },
     lastLesson: LESSON,
   })
-  await page.addInitScript(() => {
-    const store = window as unknown as { shift: number }
-    store.shift = 0
-    new PerformanceObserver((list) => {
-      for (const entry of list.getEntries())
-        store.shift += (entry as unknown as { value: number }).value
-    }).observe({ type: 'layout-shift', buffered: true })
-  })
+  await countShift(page)
   for (const screen of ['/', '/settings', LESSON]) {
     await page.goto(screen)
     await ready(page)
@@ -588,4 +622,26 @@ test('saved sizes do not make the page jump while loading', async ({ page, brows
     console.log(`layout shift ${screen}: ${shift.toFixed(3)}`)
     expect.soft(shift, screen).toBeLessThan(0.1)
   }
+})
+
+test('fonts that arrive late do not move a lesson on a phone', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium reports layout shift')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await countShift(page)
+  // Phones do not have Arial, and what they show in its place can be wider.
+  await page.route('**/*.css*', async (route) => {
+    const response = await route.fetch()
+    const body = (await response.text()).replace(/local\(["']?Arial["']?\)/g, 'local("Verdana")')
+    await route.fulfill({ response, body })
+  })
+  await page.route('**/*.woff2', async (route) => {
+    await new Promise((done) => setTimeout(done, 1500))
+    await route.continue()
+  })
+  await page.goto(LESSON)
+  await page.evaluate(() => document.fonts.ready)
+  await page.waitForTimeout(300)
+  const shift = await page.evaluate(() => (window as unknown as { shift: number }).shift)
+  // The text of the outcome may still get another line.
+  expect(shift).toBeLessThan(0.1)
 })

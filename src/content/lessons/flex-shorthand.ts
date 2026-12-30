@@ -20,7 +20,7 @@ export const flexShorthand: Lesson = {
     why: 'With auto the longest text starts with the largest width. With 1 all of them start from nothing, and the whole line is shared out equally. The first one loses its head start.',
   },
   visual:
-    'Turn on X-Ray and compare the numbers in brackets. With auto each item adds the same amount to a different start. With 1 almost the whole width comes from growing.',
+    'Compare the numbers in brackets in the X-Ray. With auto each item adds the same amount to a different start. With 1 almost the whole width comes from growing.',
   examples: [
     {
       experiment: 'last-row',

@@ -1,18 +1,18 @@
 'use client'
 
 import { Copy, Redo2, RotateCcw, Undo2 } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Accordion } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
 import { IconButton } from '@/components/ui/icon-button'
 import { buttonClass, type ButtonVariant } from '@/components/ui/button-class'
 import { Dialog } from '@/components/ui/dialog'
+import { Edge, EdgeButtons } from '@/components/ui/edge'
 import { NumberField, TextField, inputClass } from '@/components/ui/field'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Select } from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
-import { SplitPanels } from '@/components/ui/split-panels'
 import { Switch } from '@/components/ui/switch'
 import { Tabs } from '@/components/ui/tabs'
 import { hasPicture, Picture, type Layout } from '@/components/ui/picture'
@@ -413,22 +413,22 @@ export function AccordionDemo() {
 export function PanelsDemo() {
   const [open, setOpen] = useState(true)
   const [size, setSize] = useState(35)
+  const edge = { name: 'inspector', position: 'left', size, onSizeChange: setSize } as const
   return (
-    <div className="border border-line md:h-56">
-      <SplitPanels
-        title="Inspector"
-        position="right"
-        open={open}
-        onOpenChange={setOpen}
-        size={size}
-        onSizeChange={setSize}
-        main={<p className="p-4 text-fg-2">The preview goes here.</p>}
-        side={
-          <div className="px-4">
-            <Switch defaultSelected>Snap to grid</Switch>
-          </div>
-        }
-      />
+    <div
+      className={`grid h-40 border border-line ${open ? 'grid-cols-[calc(var(--left)*1%)_1rem_minmax(0,1fr)]' : 'grid-cols-[0_1rem_minmax(0,1fr)]'}`}
+      style={{ '--left': size } as CSSProperties}
+    >
+      <div id="panels-demo" className="overflow-hidden">
+        <div hidden={!open} className="p-3">
+          <Switch defaultSelected>Snap to grid</Switch>
+        </div>
+      </div>
+      <Edge {...edge} controls="panels-demo" open={open} onOpenChange={setOpen} />
+      <div className="flex flex-wrap content-start items-center gap-1 p-3">
+        {open && <EdgeButtons {...edge} />}
+        <Button onPress={() => setOpen(!open)}>{open ? 'Hide inspector' : 'Show inspector'}</Button>
+      </div>
     </div>
   )
 }

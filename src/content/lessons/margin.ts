@@ -25,7 +25,7 @@ export const margin: Lesson = {
     why: 'The card keeps its height. It only takes up less room on the page than it needs, so the next text moves up and overlaps it.',
   },
   visual:
-    'Turn on X-Ray: margin is the outermost striped area, and the next text starts where it ends. Make one side negative, and its line moves inside the card.',
+    'In the X-Ray, margin is the outermost striped area, and the next text starts where it ends. Make one side negative, and its line moves inside the card.',
   examples: [
     {
       experiment: 'centred-column',

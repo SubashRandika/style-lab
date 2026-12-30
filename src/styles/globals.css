@@ -56,6 +56,9 @@
   /* About 75 characters of Barlow, whose 0 is wider than its letters. */
   --container-text: 56ch;
 
+  /* From here the panel of a workspace is beside the preview. */
+  --breakpoint-wide: 68.75rem;
+
   --default-transition-duration: 120ms;
 }
 
@@ -129,7 +132,8 @@
     The cutting mat. Its grid is true to scale: a square is 20px, a stronger line comes every 100px.
     Everything on it that is not a panel takes the colour of the text on the mat.
   */
-  .mat {
+  .mat,
+  .work {
     --fg: var(--on-mat);
     --fg-2: var(--on-mat);
     --control: var(--on-mat);
@@ -140,6 +144,9 @@
     --surface-2: color-mix(in srgb, var(--on-mat) 14%, var(--mat));
     color: var(--fg);
     background-color: var(--mat);
+  }
+  .mat,
+  .mat-lines::before {
     background-image:
       linear-gradient(to right, var(--mat-line) 1px, transparent 1px),
       linear-gradient(var(--mat-line) 1px, transparent 1px),
@@ -151,6 +158,17 @@
       20px 20px,
       20px 20px;
   }
+  /* In a workspace the grid starts at the corner of the preview, so that you can measure with it. */
+  .mat-lines::before {
+    content: '';
+    position: absolute;
+    inset: -4000px;
+    z-index: -1;
+  }
+  /* Its lines would not meet the ones of the workspace. */
+  body:has(.work) header.mat {
+    background-image: none;
+  }
   .panel {
     color: var(--fg);
     background-color: var(--bg);
@@ -160,7 +178,8 @@
     box-shadow: var(--paper-shadow);
   }
   @media (forced-colors: active) {
-    .mat {
+    .mat,
+    .mat-lines::before {
       background-image: none;
     }
   }
@@ -201,63 +220,114 @@
   }
 }
 
-/* Two panels with a movable edge. SplitPanels sets --side, the size of the second one. */
-.split {
-  display: grid;
-  height: 100%;
+/*
+  The workspace: one column. On wide screens the panel stands beside it and stays in view; when the
+  rest needs more than the window, the page scrolls. The frame sets --left and --bottom.
+*/
+.work {
+  isolation: isolate;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.75rem;
 }
-.split-right {
-  grid-template-columns: minmax(0, 1fr) 4px var(--side);
-}
-.split-bottom {
-  grid-template-rows: minmax(0, 1fr) 4px var(--side);
-}
-@media (width < 48rem) {
-  .split {
-    display: block;
-    height: auto;
+@media (width >= 68.75rem) {
+  .work {
+    /* An even number, so that two previews side by side are equally wide to the last pixel. */
+    --panel: round((100% - 2.25rem) * var(--left) / 100, 2px);
+    gap: 0.5rem;
+    min-height: calc(100dvh - var(--header));
+    padding: 0.5rem 1.25rem 0.5rem calc(var(--panel) + 2.25rem);
   }
-  /* Without boxes of their own, so that the preview can stay in view beside everything below it. */
-  .split .split,
-  .split-main {
-    display: contents;
+  .work-narrow {
+    --panel: 3rem;
+  }
+  .work-panel,
+  .work-edge {
+    position: fixed;
+    top: calc(var(--header) + 0.5rem);
+    left: 1rem;
+    width: var(--panel);
+    height: calc(100dvh - var(--header) - 1rem);
+  }
+  .work-edge {
+    left: calc(var(--panel) + 1rem);
+    width: 1.25rem;
+  }
+  .work-code {
+    height: calc(var(--bottom) * 1dvh);
   }
 }
 
 /*
-  Keeps a focused control out from under the header, and on a phone the bottom bar. Not as padding of
-  the page: then the page also scrolls when something in the header itself gets the focus.
+  The preview stays below the header, beside whatever changes it: always on a small screen, and on a
+  wide one while the code is open. Not in a low window, as at high zoom, where it would leave no room
+  for the text.
 */
-html:not(:has(.bench)) main :is(a, button, input, select, textarea, summary, [tabindex]) {
-  scroll-margin: calc(var(--header) + 0.5rem) 0 0.5rem;
-}
-@media (width < 48rem) {
-  html:not(:has(.bench)) main :is(a, button, input, select, textarea, summary, [tabindex]) {
-    scroll-margin-bottom: 4rem;
-  }
-}
-
-/* The preview takes the space the lesson leaves. On a phone it stays below the header instead. */
 .bench {
-  flex: 1 0 20rem;
-  min-height: 20rem;
+  height: 18rem;
+  /* A strip of mat below the paper, or it would run into what is scrolled under it. */
+  padding-bottom: 0.5rem;
+  overflow: clip;
+  background: var(--mat);
 }
-@media (width < 48rem) {
-  .bench {
-    flex: none;
-    min-height: 0;
-    height: 18rem;
+@media (height >= 31.25rem) {
+  .work {
+    --kept: 45dvh;
   }
-}
-@media (width < 48rem) and (height >= 40rem) {
   .bench {
     position: sticky;
     top: var(--header);
     z-index: 10;
-    height: 45dvh;
+    height: var(--kept);
   }
-  /* Keeps a focused control out from under the preview and the bottom bar. */
-  html:has(.bench) {
-    scroll-padding: calc(var(--header) + 45dvh + 0.5rem) 0 4rem;
+}
+@media (width >= 68.75rem) {
+  .work:not([data-code]) {
+    --kept: 0px;
+    .bench {
+      position: static;
+      /* So that the lines of the mat reach around the panels as well. */
+      z-index: auto;
+      flex: 1 0 auto;
+      height: auto;
+      padding: 0;
+      overflow: visible;
+      background: none;
+    }
+    .mat-lines {
+      min-height: 20rem;
+    }
   }
+}
+
+/*
+  Keeps a focused control out from under whatever stays in view: the header, the preview, and on a
+  phone the bottom bar. Not as padding of the page: then the page also scrolls when something in
+  those bars gets the focus.
+*/
+main :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist']) {
+  scroll-margin: calc(var(--header) + var(--kept, 0px) + 0.5rem) 0 0.5rem;
+}
+@media (width < 48rem) {
+  main :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist']) {
+    scroll-margin-bottom: 4rem;
+  }
+}
+@media (width >= 68.75rem) {
+  /* Here the values end close to the edge of the window, and choosing one must not move the page. */
+  .work :is(a, button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-bottom: 0;
+  }
+  .work-panel :is(a, button, input, select, textarea, summary, [tabindex], [role='tablist']) {
+    scroll-margin-top: 0.5rem;
+  }
+}
+.bench :is(a, button, input, select, [tabindex]) {
+  scroll-margin-top: var(--header);
+}
+/* It scrolls its own lines, and with a margin a click would land on another one. */
+.monaco-editor :is(textarea, [tabindex]) {
+  scroll-margin: 0;
 }

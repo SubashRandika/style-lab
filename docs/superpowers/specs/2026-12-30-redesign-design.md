@@ -168,7 +168,7 @@ The left panel starts at 36% of the width. It can be resized by dragging, with k
 3. "Change it together with": the names of the other properties. One is open at a time, and the first is open from the start.
 4. "Type any value", for Experimenter and Engineer, and for everyone during a task.
 
-**Code.** Opens below the dock with its three tabs, Edit, Copy and resizing. While it is open, the summary under the title is hidden, which leaves the preview about its present height. The steps stay visible beside it, because a practice task is often solved in code.
+**Code.** Opens below the dock with its three tabs, Edit, Copy and resizing. While it is open, the summary under the title is hidden, which leaves the preview about its present height, and the preview stays in view when the page scrolls to the code. The steps stay visible beside it, because a practice task is often solved in code.
 
 ## How the dock shows each kind of control
 
@@ -251,7 +251,7 @@ This is the behaviour of today in new places.
 
 **Phones:** value tiles two in a row, controls at least 44px high, the bar above the preview folded to X-Ray and "More". No page scrolls sideways from 320px up.
 
-The keyboard follows that same order at every width: title, preview, readout, steps, dock, code. On a wide screen the focus therefore crosses to the left panel once and back. The alternative, a different order on wide screens, would make the order jump on phones, where it matters more.
+The keyboard follows that same order at every width: title, preview, readout, steps, dock, code. In the Lab the dock comes before the Inspector, because no steps lead to it. On a wide screen the focus therefore crosses to the left panel once and back. The alternative, a different order on wide screens, would make the order jump on phones, where it matters more.
 
 # All pages
 

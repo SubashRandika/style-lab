@@ -20,7 +20,7 @@ export const justifyContent: Lesson = {
     why: 'With space-between the first and the last link stay at the edges, so everything that is not a link ends up between them. A larger gap only means that less of it counts as free. The gap still matters: the links can never come closer than that.',
   },
   visual:
-    'Turn on X-Ray. The dotted areas are free space and the striped areas are gaps. Go through the values: the dots move around, but their total stays the same.',
+    'Look at the X-Ray. The dotted areas are free space and the striped areas are gaps. Go through the values: the dots move around, but their total stays the same.',
   examples: [
     {
       experiment: 'question-buttons',

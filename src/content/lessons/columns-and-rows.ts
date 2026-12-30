@@ -21,7 +21,7 @@ export const columnsAndRows: Lesson = {
     why: 'Four products fit in the first row and the other two need a second one. Two cells stay empty. The columns are there whether or not an item fills them.',
   },
   visual:
-    'Turn on X-Ray and choose Grid. The numbers at the edges belong to the lines between the columns and rows. Three columns have four lines, because the last column needs one after it too.',
+    'Look at the X-Ray. The numbers at the edges belong to the lines between the columns and rows. Three columns have four lines, because the last column needs one after it too.',
   examples: [
     {
       experiment: 'form-labels',

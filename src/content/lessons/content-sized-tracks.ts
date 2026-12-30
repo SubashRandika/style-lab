@@ -21,7 +21,7 @@ export const contentSizedTracks: Lesson = {
     why: 'Labels may wrap now, so the column only needs room for the longest single word.',
   },
   visual:
-    'Turn on X-Ray and choose Grid, then try the first three layouts. The number below the first column is what the content asked for.',
+    'With X-Ray on, try the first three layouts. The number below the first column is what the content asked for.',
   examples: [
     {
       experiment: 'form-labels',

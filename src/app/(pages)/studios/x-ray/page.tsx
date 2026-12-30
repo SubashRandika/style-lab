@@ -46,7 +46,7 @@ export default function GalleryPage() {
           <Link href="/studios/compare" className={link}>
             Comparison Arena
           </Link>
-          . Turn on “X-Ray” below the preview and choose one from the list beside it.
+          . Turn on “X-Ray” above the preview and choose one from the list beside it.
         </p>
       </section>
     </Page>

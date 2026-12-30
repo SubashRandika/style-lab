@@ -89,7 +89,7 @@ One workspace, three levels of disclosure. The experiment lives outside the mode
 | Controls    | Main property, recommended values, and what the lesson needs beside it | Plus related properties, all values, and any typed value | The same                                  |
 | Code        | Closed                                                                 | Open. "Edit" makes HTML and CSS editable (D-35)          | The same                                  |
 | Explanation | What happened, and why nothing happened                                | Plus what it works together with                         | Plus specification facts                  |
-| Extras      | A question before a change; comparison                                 | Comparison                                               | Cascade and diagnostics detail (Phase 15) |
+| Extras      | The step "Guess"; comparison                                           | Comparison                                               | Cascade and diagnostics detail (Phase 15) |
 
 In the Real-World Studio, Explorer lists the few most useful properties of the selected element, Experimenter all that matter for it, and Engineer adds the rules that apply to it and its computed styles.
 

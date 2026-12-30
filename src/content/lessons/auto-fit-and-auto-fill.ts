@@ -21,7 +21,7 @@ export const autoFitAndAutoFill: Lesson = {
     why: 'The empty columns have no width any more. Their space goes to the three columns with a service in them.',
   },
   visual:
-    'Turn on X-Ray and choose Grid. With auto-fill you see empty cells after the last service. Turn on Set width and drag it: columns appear and disappear as they fit.',
+    'Look at the X-Ray. With auto-fill you see empty cells after the last service. Turn on Set width and drag it: columns appear and disappear as they fit.',
   examples: [
     {
       experiment: 'responsive-gallery',

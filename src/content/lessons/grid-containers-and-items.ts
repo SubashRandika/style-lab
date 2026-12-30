@@ -22,7 +22,7 @@ export const gridContainersAndItems: Lesson = {
     why: 'A block does not know columns or gaps, so the browser ignores both. The three services are below each other again.',
   },
   visual:
-    'Turn on X-Ray and choose Grid. Each item has a cell of its own, and the word auto with a number says that the browser chose that cell.',
+    'Next to the X-Ray switch, choose Grid. Each item has a cell of its own, and the word auto with a number says that the browser chose that cell.',
   examples: [
     {
       experiment: 'page-with-menu',

@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { SplitPanels } from '@/components/ui/split-panels'
 import { beforeAndAfterPath } from '@/content/comparisons/path'
 import type { ExperimentData } from '@/content/experiments/data'
 import { experimentPath } from '@/content/experiments/path'
@@ -10,32 +9,24 @@ import { lessonPath } from '@/content/lessons/path'
 import { FactList, type FactRow } from '@/features/reference/fact-list'
 import { Keeping } from '@/features/saved/keeping'
 import { ModeSelect } from '@/features/shell/mode-select'
+import { OpenCurriculum } from '@/features/shell/open-curriculum'
 import { createExperiment, redoable, undoable, type ExperimentStore } from '@/stores/experiment'
-import { setPanel, setXray, usePreferences } from '@/stores/preferences'
+import { setXray, usePreferences } from '@/stores/preferences'
 import { BenchContext, useBench, useExperiment, type Clicks, type Side, type View } from './context'
-import { ControlGroup, PropertyControl } from './controls'
-import type { LessonParts } from './lesson/teaching'
+import { Dock } from './dock'
+import { WorkspaceFrame } from './frame'
+import type { LessonParts } from './lesson/parts'
 import { Preview } from './preview'
+import { Readout } from './readout'
 import { Section } from './section'
 
 // None of these are on the first paint, so their code loads afterwards: the code panel when it is
-// open, the outcome once the browser has measured the page, the layers with the X-Ray on, the typed
-// value outside Explorer. Each has its own boundary, so that waiting for one never holds up the rest of the page.
+// open, the layers with the X-Ray on. Each has its own boundary, so that waiting for one never holds up the rest of the page.
 const CodePanel = lazy(() => import('./code-panel').then((file) => ({ default: file.CodePanel })))
-const Outcome = lazy(() => import('./outcome').then((file) => ({ default: file.Outcome })))
-const Differences = lazy(() =>
-  import('./differences').then((file) => ({ default: file.Differences })),
+const LessonSteps = lazy(() =>
+  import('./lesson/lesson-steps').then((file) => ({ default: file.LessonSteps })),
 )
-const Teaching = lazy(() =>
-  import('./lesson/teaching').then((file) => ({ default: file.Teaching })),
-)
-const Task = lazy(() => import('./lesson/task').then((file) => ({ default: file.Task })))
-const Predict = lazy(() => import('./lesson/predict').then((file) => ({ default: file.Predict })))
-const Support = lazy(() => import('./lesson/support').then((file) => ({ default: file.Support })))
 const XRay = lazy(() => import('./layers').then((file) => ({ default: file.XRay })))
-const TypedValue = lazy(() =>
-  import('./typed-value').then((file) => ({ default: file.TypedValue })),
-)
 
 export type WorkspaceProps = ExperimentData & {
   title: string
@@ -68,7 +59,7 @@ type Arena = {
   main: Side
   /** Where that work is opened again. */
   path: string
-  /** Added to the bar below the previews. */
+  /** Added to the bar above the previews. */
   bar: ReactNode
   /** In place of the code of one side. */
   code: ReactNode
@@ -84,8 +75,6 @@ const aboutItems = (property: string) =>
   /^(flex|grid|order$|justify-|align-|place-|(margin-left|min-width)$)|gap$/.test(property)
 
 export function Workspace({ experiment, scene, properties, ...page }: WorkspaceProps) {
-  const inspector = usePreferences((state) => state.inspector)
-  const code = usePreferences((state) => state.code)
   const { component, arena } = page
   const [a] = useState(() => {
     const store = createExperiment({ html: scene.html, css: experiment.css }, scene.target)
@@ -112,6 +101,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
   // Counted, so that starting one again brings it back into view.
   const [lessonPair, setLessonPair] = useState(0)
   const [task, setTask] = useState(0)
+  const [slot, setSlot] = useState<HTMLElement | null>(null)
   const store = side === 'b' && b ? b : a
   const names = arena?.names
   const bench = useMemo(
@@ -134,6 +124,8 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
       setFocus,
       clicks,
       setClicks,
+      slot,
+      setSlot,
       compare: {
         start(css?: { a: string; b: string }) {
           if (css) a.getState().edit({ css: css.a })
@@ -174,6 +166,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
       view,
       focus,
       clicks,
+      slot,
     ],
   )
 
@@ -182,12 +175,6 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
   useEffect(() => {
     if (lesson) usePreferences.setState({ lastLesson: lessonPath(lesson) })
   }, [lesson])
-
-  // The panels have their saved sizes one frame after this runs, so they can be shown.
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => delete document.documentElement.dataset.restoring)
-    return () => cancelAnimationFrame(frame)
-  }, [])
 
   const { steps } = bench
   useEffect(() => {
@@ -206,39 +193,16 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
 
   return (
     <BenchContext value={bench}>
-      <div className="md:h-[calc(100dvh-var(--header))] restoring:invisible">
-        <SplitPanels
-          title="Inspector"
-          position="right"
-          {...inspector}
-          onOpenChange={(open) => setPanel('inspector', { open })}
-          onSizeChange={(size) => setPanel('inspector', { size })}
-          main={
-            <SplitPanels
-              title="Code"
-              position="bottom"
-              {...code}
-              onOpenChange={(open) => setPanel('code', { open })}
-              onSizeChange={(size) => setPanel('code', { size })}
-              main={<Stage {...page} />}
-              side={<Suspense>{code.open && (arena?.code ?? <CodePanel key={side} />)}</Suspense>}
-            />
-          }
-          side={
-            <>
-              {component && <SelectionInAddress />}
-              {page.inspector ? (
-                <>
-                  <Suspense>{b && !arena && <Differences arrive={false} />}</Suspense>
-                  {page.inspector}
-                </>
-              ) : (
-                <Inspector {...page} lessonPair={lessonPair} task={task} />
-              )}
-            </>
-          }
-        />
-      </div>
+      {component && <SelectionInAddress />}
+      <WorkspaceFrame
+        panelTitle={page.teaching ? 'Lesson' : 'Inspector'}
+        title={<Title {...page} />}
+        stage={<Preview bar={arena?.bar} hasDock={!page.inspector} />}
+        readout={<Readout lessonPair={lessonPair} />}
+        panel={page.inspector ?? <Inspector {...page} task={task} />}
+        dock={!page.inspector && <Dock task={task} />}
+        code={<Suspense>{arena?.code ?? <CodePanel key={side} />}</Suspense>}
+      />
     </BenchContext>
   )
 }
@@ -257,7 +221,7 @@ function SelectionInAddress() {
 
 type PageProps = Omit<WorkspaceProps, keyof ExperimentData>
 
-function Stage({
+function Title({
   title,
   code,
   summary,
@@ -273,118 +237,71 @@ function Stage({
   // From the Property Lab back to the component, to the same element.
   const back = component && !inspector && selected !== null
   return (
-    <div
-      role="group"
-      aria-label={title}
-      tabIndex={0}
-      className="flex h-full flex-col overflow-auto -outline-offset-2 max-md:contents"
-    >
-      <div className="px-4 py-5 sm:px-6">
-        <h1 className={`mb-1 text-title ${code ? 'font-mono font-medium' : 'font-semibold'}`}>
-          {title}
-        </h1>
-        <p className="max-w-[62ch] text-lesson text-fg-2">{summary}</p>
-        <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Keeping
-            store={(arena && stores[arena.main]) ?? stores.a}
-            other={arena && stores[arena.main === 'a' ? 'b' : 'a']}
-            path={arena?.path ?? experimentPath(experiment.id)}
-            experiment={experiment.id}
-            savedId={savedId}
-            name={component && scene.title}
-          />
+    // On a wide screen the actions share the first line, or the preview would have to be smaller.
+    <header className="flex flex-col gap-y-1 wide:grid wide:grid-cols-[auto_1fr] wide:gap-x-6">
+      {/* On a phone these fit on one line in the font that shows first as well. */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 wide:gap-x-6">
+        {teaching && (
+          <OpenCurriculum>
+            {teaching.place.module}, lesson {teaching.place.at} of {teaching.place.of}
+          </OpenCurriculum>
+        )}
+        <Link
+          href={back ? `${more.path}&at=${selected}` : more.path}
+          className="underline underline-offset-4"
+        >
+          {more.label}
+        </Link>
+      </div>
+      <h1 className={`col-span-2 text-title font-bold ${code ? 'font-mono' : ''}`}>{title}</h1>
+      {/* The first thing to go when there is little room for the preview. */}
+      <p className="col-span-2 max-wide:max-w-text max-wide:text-lesson wide:group-data-code/work:hidden wide:[@media(height<50rem)]:hidden">
+        {summary}
+      </p>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 wide:col-start-2 wide:row-start-1 wide:justify-end">
+        <Keeping
+          store={(arena && stores[arena.main]) ?? stores.a}
+          other={arena && stores[arena.main === 'a' ? 'b' : 'a']}
+          path={arena?.path ?? experimentPath(experiment.id)}
+          experiment={experiment.id}
+          savedId={savedId}
+          name={component && scene.title}
+        />
+        {!arena && !teaching && (
           <Link
-            href={back ? `${more.path}&at=${selected}` : more.path}
-            className="text-fg underline underline-offset-4"
+            href={beforeAndAfterPath(experiment.id, savedId)}
+            prefetch={false}
+            className="underline underline-offset-4"
           >
-            {more.label}
+            Compare with the original
           </Link>
-          {!arena && !teaching && (
-            <Link
-              href={beforeAndAfterPath(experiment.id, savedId)}
-              prefetch={false}
-              className="text-fg underline underline-offset-4"
-            >
-              Compare with the original
-            </Link>
-          )}
-          <div className="lg:hidden">
-            <ModeSelect />
-          </div>
+        )}
+        <div className="lg:hidden">
+          <ModeSelect />
         </div>
       </div>
-      <Preview bar={arena?.bar} />
-    </div>
+    </header>
   )
 }
 
-function Inspector({
-  facts,
-  teaching,
-  lessonPair,
-  task,
-}: PageProps & { lessonPair: number; task: number }) {
-  const { experiment, properties, stores, xray } = useBench()
+function Inspector({ facts, teaching, task }: PageProps & { task: number }) {
+  const { properties, xray } = useBench()
   const mode = usePreferences((state) => state.mode)
-  const predict = usePreferences((state) => state.predict)
   const measured = useExperiment((state) => state.measurement !== undefined)
-  const explorer = mode === 'explorer'
-  const [first, ...others] = properties
-  const main = first!
-  // A task can need any of these controls, so Explorer shows them while one is running.
-  const together =
-    explorer && task === 0
-      ? others.filter(({ property }) => experiment.basics?.includes(property))
-      : others
-  const question = teaching?.lesson.predict
+  const { requires } = properties[0]!
+  if (teaching)
+    return (
+      <Suspense>
+        <LessonSteps {...teaching} facts={facts} task={task} />
+      </Suspense>
+    )
   return (
     <>
-      <Suspense>{teaching?.support && <Support text={teaching.support} />}</Suspense>
-      <Suspense>
-        {task > 0 && teaching?.lesson.practice && <Task key={task} {...teaching.lesson.practice} />}
-      </Suspense>
-      <Suspense>{predict && question && task === 0 && <Predict {...question} />}</Suspense>
-      <Suspense>{stores.b && <Differences key={lessonPair} arrive={lessonPair > 0} />}</Suspense>
-      <Section
-        title={
-          explorer && main.control.type === 'choice'
-            ? 'Values to learn first'
-            : 'layouts' in main.control
-              ? 'Layouts to try'
-              : 'Value'
-        }
-      >
-        <ControlGroup>
-          <PropertyControl info={main} main />
-        </ControlGroup>
-      </Section>
-      <Suspense>{measured && <Outcome />}</Suspense>
       <Suspense>{measured && xray && <XRay />}</Suspense>
-      {together.length > 0 && (
-        <Section title="Change it together with">
-          <ControlGroup>
-            <div className="flex flex-col gap-5">
-              {together.map((info) => (
-                <PropertyControl key={info.property} info={info} />
-              ))}
-            </div>
-          </ControlGroup>
-        </Section>
-      )}
-      {(!explorer || task > 0) && (
-        <Section title="Type any value">
-          <ControlGroup>
-            <Suspense>
-              <TypedValue />
-            </Suspense>
-          </ControlGroup>
-        </Section>
-      )}
-      <Suspense>{teaching && <Teaching {...teaching} />}</Suspense>
-      {main.requires.length > 0 && (
+      {requires.length > 0 && (
         <Section title="What it depends on">
           <ul className="flex flex-col gap-2 text-fg-2">
-            {main.requires.map((rule) => (
+            {requires.map((rule) => (
               <li key={rule.id}>{rule.explain}</li>
             ))}
           </ul>

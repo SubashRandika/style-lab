@@ -9,7 +9,7 @@ import { BenchContext, useBench, useSource, type Side } from '@/features/workspa
 import { Computed } from '@/features/workspace/code-panel'
 import { CodeEditor } from '@/features/workspace/editor/code-editor'
 import { Highlighted, highlightedLines } from '@/features/workspace/highlighted'
-import { isChanged } from '@/features/workspace/preview'
+import { isChanged } from '@/features/workspace/history-buttons'
 import type { ExperimentStore } from '@/stores/experiment'
 
 const block = 'overflow-auto font-mono'

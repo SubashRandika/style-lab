@@ -228,7 +228,7 @@ export const layout: Example[] = [
     answer:
       'The media queries ask how wide the page is. The container query asks how wide .column is, which is a different number. The list says for each of them whether it is true at this moment.',
     tries: [
-      { text: 'Turn on “Set width” below the preview and make the page narrower than 480px.' },
+      { text: 'Turn on “Set width” above the preview and make the page narrower than 480px.' },
       {
         text: 'Go on until the column is narrower than 240px. The name and the price no longer share a line.',
       },

@@ -11,7 +11,7 @@ export const flexLineCount: Lesson = {
   summary: 'Asks for at least this many lines when items are balanced over them.',
   why: 'flex-wrap: wrap fills each line before it starts the next, so the last one is often short. flex-wrap: balance spreads the items evenly over as many lines as they need. With flex-line-count you can ask for more lines than that.',
   visual:
-    'Turn on X-Ray and count the frames. In a browser that has this property, 3 gives three lines of similar length. When the items need more lines than you ask for, they get them.',
+    'Count the frames that the X-Ray draws. In a browser that has this property, 3 gives three lines of similar length. When the items need more lines than you ask for, they get them.',
   examples: [
     {
       experiment: 'flex-wrap',

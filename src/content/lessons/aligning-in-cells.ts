@@ -32,7 +32,7 @@ export const aligningInCells: Lesson = {
     why: 'Only stretch makes an item as wide as its cell. With start it is as wide as its name and stays on the left.',
   },
   visual:
-    'Turn on X-Ray and choose Grid. The lines show the cells. Try center: the columns stay the same and only the items move.',
+    'Look at the X-Ray. The lines show the cells. Try center: the columns stay the same and only the items move.',
   examples: [
     {
       experiment: 'label-on-picture',

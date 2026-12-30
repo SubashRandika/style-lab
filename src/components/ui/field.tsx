@@ -76,7 +76,7 @@ export function NumberField({ label, description, error, unit, hideLabel, ...pro
       className="flex flex-col gap-1"
     >
       {!hideLabel && <Label>{label}</Label>}
-      <Group className="flex min-h-8 w-full items-center overflow-hidden rounded-control border border-control bg-bg data-hovered:border-fg-2 data-invalid:border-error data-disabled:opacity-50 pointer-coarse:min-h-11">
+      <Group className="flex min-h-8 w-full items-center overflow-hidden rounded-control border border-control bg-bg data-hovered:border-fg-2 data-invalid:border-error data-disabled:opacity-50 pointer-coarse:min-h-11.5">
         <Button slot="decrement" className={step}>
           <Minus size={14} aria-hidden />
         </Button>

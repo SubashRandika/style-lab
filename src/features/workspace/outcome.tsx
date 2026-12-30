@@ -58,8 +58,11 @@ export function Outcome() {
   return (
     <>
       {problems.length > 0 && (
-        <Section title={`${stopped ? 'Why nothing happened' : 'Something has no effect'}${where}`}>
-          <ul className="flex flex-col gap-3">
+        <Section
+          level={2}
+          title={`${stopped ? 'Why nothing happened' : 'Something has no effect'}${where}`}
+        >
+          <ul className="mt-1 flex flex-col gap-3">
             {problems.map(({ id, message, fix }) => (
               <li key={id} className="flex flex-col items-start gap-2">
                 <p>{message}</p>
@@ -87,8 +90,8 @@ export function Outcome() {
         </Section>
       )}
       {parts.length > 0 && (
-        <Section title={`What happened${where}`}>
-          <p>
+        <Section level={2} title={`What happened${where}`}>
+          <p className="inline">
             {parts.map((part, index) =>
               typeof part === 'string' ? (
                 part
@@ -102,8 +105,8 @@ export function Outcome() {
         </Section>
       )}
       {removed.length > 0 && (
-        <Section title="Taken out for safety">
-          <p>
+        <Section level={2} title="Taken out for safety">
+          <p className="inline">
             The preview leaves out <code className="font-mono">{removed.join(', ')}</code>. Scripts
             and content from other places never run or load here.
           </p>

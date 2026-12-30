@@ -537,6 +537,7 @@ test('search and lessons lead to the comparisons', async ({ page }) => {
   await expect(page.getByRole('option').first()).toContainText('Flexbox or Grid')
   await visit(page, '/learn/flexbox/gap')
   await expect(page.getByText('Size on screen')).toBeAttached()
+  await page.getByRole('tab', { name: /Why$/ }).click()
   await page.getByRole('link', { name: 'margin or gap, in the Comparison Arena' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('margin or gap')
 })

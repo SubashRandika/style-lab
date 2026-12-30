@@ -20,7 +20,7 @@ export const autoMargins: Lesson = {
     why: 'Auto margins on a line share the free space equally. With two of them, each gets half, so the bag sits in the middle of the space it has.',
   },
   visual:
-    'Turn on X-Ray. There are no dots for free space, because the margin took all of it. The panel says how much.',
+    'Look at the X-Ray. There are no dots for free space, because the margin took all of it. Its table says how much.',
   examples: [
     {
       experiment: 'toolbar-end',

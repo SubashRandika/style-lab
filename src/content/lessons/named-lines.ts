@@ -20,7 +20,7 @@ export const namedLines: Lesson = {
     why: 'The lines called full are at the outer edges of the page. The picture now covers all three columns, margins included.',
   },
   visual:
-    'Turn on X-Ray and choose Grid. The names are beside the numbers of the lines. “Styles of the page around it” in the code panel shows the template with the names in it.',
+    'Look at the X-Ray. The names are beside the numbers of the lines. “Styles of the page around it” in the code panel shows the template with the names in it.',
   examples: [
     {
       experiment: 'timetable',

@@ -5,6 +5,8 @@ import { NumberField } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
+import { hasPicture, Picture } from '@/components/ui/picture'
+import { ValueTiles, type Tile } from '@/components/ui/value-tiles'
 import type { Control, PropertyInfo } from '@/content/experiments/schema'
 import { browserAccepts, isComplete, readValue, splitValue } from '@/engines/css/source'
 import { newStep } from '@/stores/experiment'
@@ -26,20 +28,9 @@ type ControlProps<T extends Control['type']> = {
   value: string | undefined
 }
 
-/** Three real flex items, arranged by the value beside them. */
-function Glyph({ value }: { value: string }) {
-  return (
-    <span
-      aria-hidden
-      style={{ justifyContent: value }}
-      className="flex h-4 w-20 shrink-0 gap-0.5 rounded-control border border-control p-0.5"
-    >
-      {[1, 2, 3].map((item) => (
-        <span key={item} className="w-2.5 bg-control group-has-checked:bg-fg" />
-      ))}
-    </span>
-  )
-}
+/** What the pictures of an experiment are laid out as, because a value can mean something else in a grid. */
+export const layoutOf = (css: string) =>
+  /display:\s*(inline-)?grid/.test(css) ? ('grid' as const) : ('flex' as const)
 
 /** `after` runs when a value has been written. */
 export function useWrite(property: string, after?: () => void) {
@@ -65,6 +56,55 @@ export function useWrite(property: string, after?: () => void) {
   }
 }
 
+/** The values of a property as tiles. What it is set to is named above them when no tile has it. */
+function Tiles({
+  label,
+  property,
+  options,
+  value,
+  chosen = value,
+  onChoose,
+}: {
+  label?: string
+  property: string
+  options: readonly Tile[]
+  value: string | undefined
+  /** The tile for the value, when it has another name. */
+  chosen?: string
+  onChoose: (value: string) => void
+}) {
+  const { experiment, clicks } = useBench()
+  // In a component the element can be in any layout, so the browser says which one it is.
+  const measured = useExperiment((state) => clicks && state.measurement?.layout)
+  const layout = clicks ? (measured ?? 'flex') : layoutOf(experiment.css)
+  return (
+    <div className="flex flex-col gap-1">
+      {!options.some((option) => option.value === chosen) && (
+        <p className="text-fg-2">
+          {value === undefined ? (
+            'Not set, so the browser uses its own default.'
+          ) : (
+            <>
+              Set to <code className="font-mono">{value}</code> in the code.
+            </>
+          )}
+        </p>
+      )}
+      <ValueTiles
+        label={label ?? property}
+        options={options}
+        value={chosen}
+        onChange={onChoose}
+        picture={
+          !label && hasPicture(property)
+            ? (one) => <Picture property={property} value={one} layout={layout} />
+            : undefined
+        }
+      />
+    </div>
+  )
+}
+
 function Choices({
   property,
   control,
@@ -79,40 +119,7 @@ function Choices({
   const options = control.options.filter(
     (option) => !explorer || option.recommended || option.value === value,
   )
-  return (
-    <div role="radiogroup" aria-label={property} className="flex flex-col gap-0.5">
-      {!options.some((option) => option.value === value) && (
-        <p className="px-2 text-fg-2">
-          {value === undefined ? (
-            'Not set, so the browser uses its own default.'
-          ) : (
-            <>
-              Set to <code className="font-mono">{value}</code> in the code.
-            </>
-          )}
-        </p>
-      )}
-      {options.map((option) => (
-        <label
-          key={option.value}
-          className="group relative flex cursor-pointer flex-col rounded-control px-2 py-1.5 hover:bg-surface-2 has-checked:bg-surface-2 has-checked:shadow-[inset_4px_0_var(--fg)] has-focus-visible:outline-3 has-focus-visible:outline-fg pointer-coarse:min-h-11"
-        >
-          <span className="flex items-center justify-between gap-3">
-            <input
-              type="radio"
-              name={property}
-              checked={option.value === value}
-              onChange={() => write(option.value)}
-              className="absolute inset-0 cursor-pointer opacity-0"
-            />
-            <code className="font-mono">{option.value}</code>
-            {property === 'justify-content' && <Glyph value={option.value} />}
-          </span>
-          <span className="text-fg-2">{option.note}</span>
-        </label>
-      ))}
-    </div>
-  )
+  return <Tiles property={property} options={options} value={value} onChoose={write} />
 }
 
 const NOT_SET = 'not set'
@@ -177,7 +184,10 @@ function Length({ property, control, value, main }: ControlProps<'length'> & { m
   const number = Number(digits)
   const mode = unit?.unit ?? value ?? NOT_SET
   const known: string[] = [...units, ...control.keywords]
-  const options = [...(main ? [] : [NOT_SET]), ...known, ...(known.includes(mode) ? [] : [mode])]
+  const choose = (next: string) => {
+    const chosen = control.units.find((one) => one.unit === next)
+    write(next === NOT_SET ? null : chosen ? `${chosen.start}${chosen.unit}` : next)
+  }
   return (
     <div className="flex flex-col gap-2">
       {unit && (
@@ -191,16 +201,27 @@ function Length({ property, control, value, main }: ControlProps<'length'> & { m
           step={unit.step}
         />
       )}
-      <Select
-        label={unit ? `${property}, unit or keyword` : property}
-        code
-        value={mode}
-        options={[...new Set(options)].map((one) => ({ value: one, label: one }))}
-        onChange={(next) => {
-          const chosen = control.units.find((one) => one.unit === next)
-          write(next === NOT_SET ? null : chosen ? `${chosen.start}${chosen.unit}` : next)
-        }}
-      />
+      {main ? (
+        <Tiles
+          label={`${property}, unit or keyword`}
+          property={property}
+          options={[NOT_SET, ...known].map((one) => ({ value: one }))}
+          value={value}
+          chosen={mode}
+          onChoose={choose}
+        />
+      ) : (
+        <Select
+          label={unit ? `${property}, unit or keyword` : property}
+          code
+          value={mode}
+          options={[...new Set([NOT_SET, ...known, mode])].map((one) => ({
+            value: one,
+            label: one,
+          }))}
+          onChange={choose}
+        />
+      )}
     </div>
   )
 }
@@ -266,11 +287,11 @@ function Sides({ property, control, value }: ControlProps<'sides'>) {
       </div>
     )
   return (
-    <div className="flex flex-col gap-3">
+    <div className="@container flex flex-col gap-3">
       {equal && !apart ? (
         <Range property={property} unit="px" value={sides[0]!} {...control} />
       ) : (
-        <div role="group" aria-label={property} className="grid grid-cols-2 gap-2">
+        <div role="group" aria-label={property} className="grid grid-cols-2 gap-2 @2xl:grid-cols-4">
           {sideNames.map((side, index) => (
             <NumberField
               key={side}
