@@ -573,7 +573,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
   }
 }
 
-for (const width of [320, 375, 390, 768, 1024, 1100, 1440]) {
+// 720 is 1440 at 200% zoom.
+for (const width of [320, 375, 390, 720, 768, 1024, 1100, 1440]) {
   test(`nothing overflows sideways at ${width}px, and the lesson stays usable`, async ({
     page,
   }) => {

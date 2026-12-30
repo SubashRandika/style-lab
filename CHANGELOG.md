@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Redesign, stage 3: the Studio, the X-Ray examples and the Comparison Arena have the new look. In the Studio, choosing an element brings its properties into view. An X-Ray example starts with its question and what to try, then the answer. In the Arena "Try changing" is right below the two previews and opens one control at a time, with the rule it belongs to and the focus on its slider.
+- Changed: in the X-Ray a measured fact has a solid blue line and one that was worked out a dashed grey one.
+- Fixed: on a phone the bar of the Arena no longer scrolls sideways, which hid some of its switches. They are behind "More".
+- Fixed: the button for the 3D picture tells screen readers whether the picture is open.
 - Redesign, stage 2: a lesson leads through the steps Guess, Try, Why, Mistakes and Practice in a panel on the left, one at a time and in large text. What happened stands directly below the preview, and the values you change directly below that, with the CSS rule they belong to. Values of a layout property are tiles with a real picture. Gaps and free space are drawn as measured lines. On a phone everything is one column in the same order, with the preview in view and its bar folded. The line "Flexbox, lesson 3 of 15" opens the curriculum.
 - Changed: the X-Ray is on from the start for new visitors. Settings that were saved before stay as they are. Other properties of an experiment open one at a time.
 - Fixed: on a phone an open code panel no longer stands between the preview and the controls. A lesson no longer moves while the preview starts or its fonts arrive.

@@ -109,7 +109,7 @@ export function Widths() {
             <tbody className="font-mono text-measure">
               {results.map(({ width, differing, of }) => (
                 <tr key={width} className="border-t border-line">
-                  <th scope="row" className="py-1.5 font-normal">
+                  <th scope="row" className="py-1.5 font-normal text-fg">
                     {width}px
                   </th>
                   <td>{differing === 0 ? 'none' : `${differing} of ${of}`}</td>
