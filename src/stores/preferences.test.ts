@@ -20,14 +20,16 @@ const store = async (value: string) => {
   return usePreferences.getState()
 }
 
-test.each([
-  null,
-  'text',
-  3,
-  [],
-  { mode: 'expert', inspector: { open: 'yes', size: 900 }, code: 1 },
-])('damaged data falls back to defaults: %j', (saved) =>
+/** Something was saved, so somebody was here before the X-Ray was on from the start. */
+const before = { ...defaults, xray: false }
+
+test.each([null, 'text', 3])('without a record there are only defaults: %j', (saved) =>
   expect(cleanPreferences(saved)).toEqual(defaults),
+)
+
+test.each([[[]], [{ mode: 'expert', inspector: { open: 'yes', size: 900 }, code: 1 }]])(
+  'damaged data falls back to defaults: %j',
+  (saved) => expect(cleanPreferences(saved)).toEqual(before),
 )
 
 test('valid parts survive next to damaged ones', () => {
@@ -38,11 +40,19 @@ test('valid parts survive next to damaged ones', () => {
       lastLesson: '//x',
     }),
   ).toEqual({
-    ...defaults,
+    ...before,
     mode: 'engineer',
     inspector: { open: false, size: defaults.inspector.size },
     predict: false,
   })
+})
+
+test('the X-Ray is on for a new visitor, and only then', () => {
+  expect(defaults.xray).toBe(true)
+  expect(cleanPreferences(undefined).xray).toBe(true)
+  // Whoever has used the app before keeps what they had, and nobody can say that they chose it.
+  expect(cleanPreferences({ xray: false }).xray).toBe(false)
+  expect(cleanPreferences({ mode: 'engineer' }).xray).toBe(false)
 })
 
 test('everything saved before the redesign still counts, except the sidebar that is gone', () => {
@@ -70,7 +80,7 @@ test('storage that is not JSON does not stop the app', async () => {
 
 test('data from another version keeps what is still valid', async () => {
   const state = await store(JSON.stringify({ version: 0, state: { mode: 'engineer', old: 1 } }))
-  expect(state).toEqual({ ...defaults, mode: 'engineer', predict: false })
+  expect(state).toEqual({ ...before, mode: 'engineer', predict: false })
 })
 
 test('changing mode opens or closes code and keeps its size', () => {

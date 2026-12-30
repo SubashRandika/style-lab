@@ -25,9 +25,9 @@ export type Preferences = {
 export const defaults: Preferences = {
   mode: 'explorer',
   welcomeSeen: false,
-  inspector: { open: true, size: 35 },
+  inspector: { open: true, size: 36 },
   code: { open: false, size: 35 },
-  xray: false,
+  xray: true,
   hidden: [],
   predict: true,
   lastLesson: null,
@@ -56,15 +56,14 @@ function cleanPanel(value: unknown, fallback: PanelState): PanelState {
 /** Saved data can be old, edited or damaged. Keep what is valid and use defaults for the rest. */
 export function cleanPreferences(saved: unknown): Preferences {
   if (!isObject(saved)) return defaults
-  const bool = (key: 'welcomeSeen' | 'xray') =>
-    typeof saved[key] === 'boolean' ? saved[key] : defaults[key]
   const mode = modes.find(({ value }) => value === saved.mode)?.value ?? defaults.mode
   return {
     mode,
-    welcomeSeen: bool('welcomeSeen'),
+    welcomeSeen: saved.welcomeSeen === true,
     inspector: cleanPanel(saved.inspector, defaults.inspector),
     code: cleanPanel(saved.code, defaults.code),
-    xray: bool('xray'),
+    // On from the start only for a new visitor. Nobody who was here before gets it switched on.
+    xray: saved.xray === true,
     hidden: Array.isArray(saved.hidden)
       ? saved.hidden
           .filter((one) => typeof one === 'string' && /^[a-z]+:[a-z]+$/.test(one))

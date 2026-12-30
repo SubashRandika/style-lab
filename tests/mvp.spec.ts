@@ -33,7 +33,8 @@ test('a beginner learns boxes, Flexbox and Grid, and finds the work again', asyn
   await expect(heading(page)).toHaveText('The box and its layers')
   await page.getByRole('radio', { name: 'padding', exact: true }).check()
   await setNumber(page, 'padding, exact value', '31')
-  await page.getByRole('switch', { name: 'X-Ray' }).press('Space')
+  // On from the start for a new visitor.
+  await expect(page.getByRole('switch', { name: 'X-Ray' })).toBeChecked()
   await page.getByRole('tab', { name: 'X-Ray' }).click()
   await expect(section(page, 'X-Ray').getByRole('row', { name: /^padding/ })).toHaveText(
     'padding31313131',

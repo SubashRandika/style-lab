@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { besides, changeIn, leftOver, sizeOf } from '../src/engines/diagnostics/flex'
 import type { Flex, Way } from '../src/engines/preview/messages'
-import { bench, show, start } from './bench'
+import { bench, drawn, openDrawings, show, start } from './bench'
 
 // The Flexbox X-Ray, checked against results worked out by hand from the rules of CSS, never
 // against the way the preview measures them.
@@ -377,4 +377,56 @@ test('every part adds up to the size of the container, whatever the styles', asy
         expect(used + leftOver(flex, line)!, `${container} ${items}`).toBeCloseTo(all, 0)
       }
     }
+})
+
+const MEASURE = 'rgb(10, 86, 173)'
+/** The measured lines: where each one is, which way it runs, and the colour of its number. */
+const measuredLines = (page: Page) =>
+  bench(page)
+    .locator('html')
+    .evaluate((html, colour) => {
+      const root = [...html.children].find((one) => one.shadowRoot)!.shadowRoot!
+      return [...root.querySelectorAll<HTMLElement>('[data-line]')].map((line) => {
+        const { x, y, width, height } = line.getBoundingClientRect()
+        const style = getComputedStyle(line)
+        const level = style.borderLeftWidth !== '0px'
+        const ends = level
+          ? [style.borderLeftStyle, style.borderLeftColor, style.borderRightColor]
+          : [style.borderTopStyle, style.borderTopColor, style.borderBottomColor]
+        const number = line.nextElementSibling as HTMLElement | null
+        return {
+          part: line.closest('[data-part]')!.getAttribute('data-part'),
+          level,
+          size: Math.round((level ? width : height) * 10) / 10,
+          at: Math.round((level ? x : y) * 10) / 10,
+          solid: ends.join() === ['solid', colour, colour].join(),
+          number: number && [number.textContent, getComputedStyle(number).color],
+        }
+      })
+    }, MEASURE)
+
+test('gaps and free space are measured lines, in the direction they were measured', async ({
+  page,
+}) => {
+  await openDrawings(page)
+  await start(page)
+  await look(page, 'gap: 40px', ['width: 100px', 'width: 100px'])
+  // 30px into the page, then one item. What is left over follows the second one.
+  expect(await measuredLines(page)).toEqual([
+    { part: 'gap', level: true, size: 40, at: 130, solid: true, number: ['40', MEASURE] },
+    { part: 'free', level: true, size: 260, at: 270, solid: true, number: ['free 260', MEASURE] },
+  ])
+  // The patterns still say which space is which.
+  const pieces = await drawn(bench(page))
+  expect(pieces.filter(({ part }) => part === 'gap').map(({ rect }) => rect)).toContainEqual([
+    130, 30, 40, 40,
+  ])
+
+  await look(page, 'flex-direction: column; gap: 40px', ['', ''])
+  const [gap] = await measuredLines(page)
+  expect(gap).toMatchObject({ part: 'gap', level: false, size: 40, at: 70, solid: true })
+
+  // Too little room for a number, but the line still shows how far it is.
+  await look(page, 'gap: 12px', ['width: 100px', 'width: 100px'])
+  expect((await measuredLines(page))[0]).toMatchObject({ size: 12, solid: true, number: null })
 })

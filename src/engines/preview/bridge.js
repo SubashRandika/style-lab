@@ -18,6 +18,8 @@
   ])
   const CONTENT = '#1d5fa8'
   const LINE = '#7a2e8e'
+  /** For lengths that the browser measured, as everywhere else in the app. */
+  const MEASURE = '#0a56ad'
   /** Space inside a flex container: colour and pattern. */
   const FREE = /** @type {const} */ ([
     'free',
@@ -917,9 +919,9 @@
   }
 
   const short = (/** @type {number} */ size) => Math.round(size * 10) / 10
-  /** One stretch of empty space, with its size where there is room for it. */
+  /** One stretch of empty space, with a line from end to end and its size where there is room. */
   const space = (
-    /** @type {typeof FREE | typeof GAP} */ [name, color, pattern],
+    /** @type {typeof FREE | typeof GAP} */ [name, , pattern],
     /** @type {Box} */ box,
     /** @type {number} */ size,
   ) => {
@@ -927,9 +929,14 @@
     const long = `${name} ${short(size)}`
     const text = widthOf(long) < box.width ? long : `${short(size)}`
     const fits = widthOf(text) < box.width && box.height > 13
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+    // Along the side that was measured.
+    const level = Math.abs(box.width - size) <= Math.abs(box.height - size)
+    const line = level ? { ...box, y: y - 4, height: 8 } : { ...box, x: x - 4, width: 8 }
+    const ends = level ? '0 1.5px' : '1.5px 0'
     return part(
       name,
-      `<div style="${at(box)}background:${pattern}"></div>${fits ? label(box.x + box.width / 2, box.y + box.height / 2, color, text) : ''}`,
+      `<div style="${at(box)}background:${pattern}"></div><div data-line style="${at(line)}border:solid ${MEASURE};border-width:${ends};background:linear-gradient(${MEASURE},${MEASURE}) 50%/${level ? '100% 1.5px' : '1.5px 100%'} no-repeat"></div>${fits ? label(x, y, MEASURE, text) : ''}`,
     )
   }
 
