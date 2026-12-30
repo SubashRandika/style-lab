@@ -56,6 +56,9 @@
   /* About 75 characters of Barlow, whose 0 is wider than its letters. */
   --container-text: 56ch;
 
+  /* From here the panel of a workspace is beside the preview. */
+  --breakpoint-wide: 68.75rem;
+
   --default-transition-duration: 120ms;
 }
 
@@ -129,7 +132,8 @@
     The cutting mat. Its grid is true to scale: a square is 20px, a stronger line comes every 100px.
     Everything on it that is not a panel takes the colour of the text on the mat.
   */
-  .mat {
+  .mat,
+  .work {
     --fg: var(--on-mat);
     --fg-2: var(--on-mat);
     --control: var(--on-mat);
@@ -140,6 +144,9 @@
     --surface-2: color-mix(in srgb, var(--on-mat) 14%, var(--mat));
     color: var(--fg);
     background-color: var(--mat);
+  }
+  .mat,
+  .mat-lines::before {
     background-image:
       linear-gradient(to right, var(--mat-line) 1px, transparent 1px),
       linear-gradient(var(--mat-line) 1px, transparent 1px),
@@ -151,6 +158,17 @@
       20px 20px,
       20px 20px;
   }
+  /* In a workspace the grid starts at the corner of the preview, so that you can measure with it. */
+  .mat-lines::before {
+    content: '';
+    position: absolute;
+    inset: -4000px;
+    z-index: -1;
+  }
+  /* Its lines would not meet the ones of the workspace. */
+  body:has(.work) header.mat {
+    background-image: none;
+  }
   .panel {
     color: var(--fg);
     background-color: var(--bg);
@@ -160,7 +178,8 @@
     box-shadow: var(--paper-shadow);
   }
   @media (forced-colors: active) {
-    .mat {
+    .mat,
+    .mat-lines::before {
       background-image: none;
     }
   }
@@ -201,26 +220,57 @@
   }
 }
 
-/* Two panels with a movable edge. SplitPanels sets --side, the size of the second one. */
-.split {
-  display: grid;
-  height: 100%;
+/*
+  The workspace. One column on small screens. On wide ones the panel is on the left and stays in
+  view; when the rest needs more than the window, the page scrolls. The frame sets --left and --bottom.
+*/
+.work {
+  isolation: isolate;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.75rem;
 }
-.split-right {
-  grid-template-columns: minmax(0, 1fr) 4px var(--side);
-}
-.split-bottom {
-  grid-template-rows: minmax(0, 1fr) 4px var(--side);
-}
-@media (width < 48rem) {
-  .split {
-    display: block;
-    height: auto;
+@media (width >= 68.75rem) {
+  .work {
+    /* An even number, so that two previews side by side are equally wide to the last pixel. */
+    --panel: round(var(--left) * 1%, 2px);
+    --in-view: calc(100dvh - var(--header) - 1rem);
+    display: grid;
+    grid-template: auto minmax(auto, 1fr) / var(--panel) 1.25rem minmax(0, 1fr);
+    gap: 0;
+    min-height: calc(100dvh - var(--header));
+    padding: 0.5rem 1.25rem 0.5rem 1rem;
   }
-  /* Without boxes of their own, so that the preview can stay in view beside everything below it. */
-  .split .split,
-  .split-main {
-    display: contents;
+  .work-narrow {
+    --panel: 3rem;
+  }
+  /* Margins, because the rows that the panel crosses and nothing else uses would have gaps too. */
+  .work > * {
+    grid-column: 3;
+    margin-top: 0.5rem;
+  }
+  .work > .work-panel,
+  .work > .work-edge {
+    grid-row: 1 / span 6;
+    margin-top: 0;
+    position: sticky;
+    top: calc(var(--header) + 0.5rem);
+    height: var(--in-view);
+  }
+  .work > header {
+    margin-top: 0;
+  }
+  .work > .work-edge {
+    grid-column: 2;
+    place-self: start center;
+  }
+  .work > .work-panel {
+    grid-column: 1;
+  }
+  .work-code {
+    height: calc(var(--bottom) * 1dvh);
   }
 }
 
@@ -237,19 +287,17 @@ html:not(:has(.bench)) main :is(a, button, input, select, textarea, summary, [ta
   }
 }
 
-/* The preview takes the space the lesson leaves. On a phone it stays below the header instead. */
-.bench {
-  flex: 1 0 20rem;
-  min-height: 20rem;
-}
-@media (width < 48rem) {
+/* On a small screen the preview stays below the header, beside whatever changes it. */
+@media (width < 68.75rem) {
   .bench {
-    flex: none;
-    min-height: 0;
     height: 18rem;
+    /* A strip of mat below the paper, or it would run into what is scrolled under it. */
+    padding-bottom: 0.5rem;
+    overflow: clip;
+    background: var(--mat);
   }
 }
-@media (width < 48rem) and (height >= 40rem) {
+@media (width < 68.75rem) and (height >= 40rem) {
   .bench {
     position: sticky;
     top: var(--header);

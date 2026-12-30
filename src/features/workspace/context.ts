@@ -39,6 +39,9 @@ type Bench = ExperimentData & {
    */
   clicks?: Clicks
   setClicks: (clicks: Clicks) => void
+  /** The place below the preview for the outcome of the property that is open in the panel. */
+  slot: HTMLElement | null
+  setSlot: (slot: HTMLElement | null) => void
   practice: { start: (css: string) => void; stop: () => void }
 }
 

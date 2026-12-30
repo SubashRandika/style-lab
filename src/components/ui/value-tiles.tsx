@@ -22,6 +22,8 @@ const NOTED = 4
 export function ValueTiles({ label, options, value, onChange, picture }: Props) {
   const name = useId()
   const noted = options.length <= NOTED
+  // Names alone, such as units, need no columns.
+  const plain = !picture && options.every(({ note }) => !note)
   const chosen = options.find((option) => option.value === value)
   return (
     <div className="@container flex flex-col gap-2">
@@ -29,7 +31,11 @@ export function ValueTiles({ label, options, value, onChange, picture }: Props) 
         role="radiogroup"
         aria-label={label}
         style={{ '--tiles': Math.min(options.length, 6) } as CSSProperties}
-        className="grid grid-cols-2 gap-2 @xl:grid-cols-[repeat(var(--tiles),minmax(0,1fr))]"
+        className={
+          plain
+            ? 'flex flex-wrap gap-2 *:grow'
+            : 'grid grid-cols-2 gap-2 @xl:grid-cols-[repeat(var(--tiles),minmax(0,1fr))]'
+        }
       >
         {options.map((option) => (
           <label

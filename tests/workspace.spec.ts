@@ -1,7 +1,9 @@
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { expect, test, type Page, type Request } from '@playwright/test'
+import { expect, test, type Locator, type Page, type Request } from '@playwright/test'
+import { experimentData } from '../src/content/experiments/data'
 import { lessons } from '../src/content/lessons'
+import { declarationsFor } from '../src/engines/css/source'
 
 const LESSON = '/learn/flexbox/justify-content'
 const COLUMNS = 'grid-template-columns'
@@ -47,12 +49,24 @@ const computed = async (page: Page, property: string) =>
       property,
     )
   ).replace(/^flow-/, 'flex-')
-const code = (page: Page) => page.getByRole('tabpanel').locator('pre').first()
+const codePanel = (page: Page) =>
+  page.getByRole('region', { name: 'Code', exact: true }).getByRole('tabpanel')
+const code = (page: Page) => codePanel(page).locator('pre').first()
 const section = (page: Page, title: string) =>
   page
     .locator('section')
     .filter({ has: page.getByRole('heading', { name: title, exact: true }) })
     .last()
+const dock = (page: Page) => page.getByRole('region', { name: 'Values', exact: true })
+/** Opens the control of another property of the experiment, if it is not open. */
+const also = (page: Page, property: string) =>
+  dock(page)
+    .getByRole('radiogroup', { name: 'Change it together with' })
+    .getByRole('radio', { name: property, exact: true })
+    .check()
+/** Opens a step of the lesson. */
+const step = (page: Page, name: string) =>
+  page.getByRole('tab', { name: new RegExp(`^\\d\\. ${name}`) }).click()
 const field = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true })
 const kept = (page: Page) => expect(page.getByText('Your changes are kept')).toBeVisible()
 
@@ -92,7 +106,7 @@ const changes: [string, (page: Page) => Promise<void>, string, string, string][]
   ],
   [
     'display',
-    (page) => page.getByRole('radio', { name: 'flex' }).check(),
+    (page) => page.getByRole('radio', { name: /^flex(?!-)/ }).check(),
     'display',
     'flex',
     'display: flex',
@@ -191,6 +205,45 @@ test('the numbers in the explanation are the real ones', async ({ page }) => {
   }
 })
 
+test('what happened is said once, below the preview, and moves nothing', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page, LESSON, 'explorer')
+  const said = section(page, 'What happened')
+  // Between the preview and the panel, for the eye and for the keyboard.
+  const order = await page.evaluate(() => {
+    const at = (selector: string) => document.querySelector(selector)!
+    const heading = [...document.querySelectorAll('h2')].find((one) =>
+      /What happened/.test(one.textContent),
+    )!
+    const after = (a: Element, b: Element) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+    return [after(at('iframe'), heading), after(heading, at('section[aria-label="Lesson"]'))]
+  })
+  expect(order).toEqual([true, true])
+  const y = async (one: Locator) => (await one.boundingBox())!.y
+  expect(await y(said)).toBeGreaterThan(await y(page.locator('iframe')))
+
+  // Every text that a screen reader hears.
+  await page.evaluate(() => {
+    const heard: string[] = []
+    Object.assign(window, { heard })
+    const status = [...document.querySelectorAll('.work-readout [role=status]')].at(-1)!
+    new MutationObserver(() => status.textContent && heard.push(status.textContent)).observe(
+      status,
+      { subtree: true, childList: true, characterData: true },
+    )
+  })
+  const control = page.getByRole('radiogroup', { name: 'justify-content' })
+  const before = await y(control)
+  await page.getByRole('radio', { name: 'center' }).check()
+  await expect(said).toContainText('Half goes before the first item')
+  expect(Math.abs((await y(control)) - before)).toBeLessThanOrEqual(1)
+  await page.waitForTimeout(1200)
+  const heard = await page.evaluate(() => (window as unknown as { heard: string[] }).heard)
+  expect(heard).toHaveLength(1)
+  expect(heard[0]).toContain('Half goes before the first item')
+})
+
 test('dragging a slider is one step to undo, and its range fits a typed value', async ({
   page,
 }) => {
@@ -211,6 +264,114 @@ test('dragging a slider is one step to undo, and its range fits a typed value', 
   await page.keyboard.press('Enter')
   await expect(slider).toHaveValue('900')
   await expect.poll(() => computed(page, 'width')).toBe('900px')
+})
+
+// ---------------------------------------------------------------- the dock
+
+for (const area of new Set(lessons.map((lesson) => lesson.module)))
+  test(`every lesson about ${area} shows its values below the preview`, async ({ page }) => {
+    test.setTimeout(150_000)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    for (const lesson of lessons.filter((one) => one.module === area)) {
+      await page.goto(`/learn/${area}/${lesson.slug}`)
+      const outcome = page.locator('.work-readout h2').first()
+      await expect(outcome).toBeVisible({ timeout: 15_000 })
+      // RD-AC04. The editors of whole grids and colours are taller, and a page may scroll for them.
+      const { type } = experimentData(lesson.experiment)!.properties[0]!.control
+      if (['choice', 'length', 'sides', 'number'].includes(type)) {
+        const ends = await page.evaluate(() =>
+          ['iframe', '.work-readout', '[aria-label="Values"] fieldset'].map((one) =>
+            Math.round(document.querySelector(one)!.getBoundingClientRect().bottom),
+          ),
+        )
+        expect.soft(Math.max(...ends), `${lesson.slug}: ${ends}`).toBeLessThanOrEqual(900)
+      }
+      // RD-AC06. The browser is asked what it makes of the value, and draws exactly that.
+      await page.getByRole('radio', { name: 'Experimenter' }).check()
+      const wrong = await dock(page)
+        .locator('label')
+        .evaluateAll((tiles) =>
+          tiles.flatMap((tile) => {
+            const box = tile.querySelector<HTMLElement>(':scope > span[aria-hidden]')
+            if (!box) return []
+            const property = tile.closest('[role=radiogroup]')!.getAttribute('aria-label')!
+            const value = tile.querySelector('code')!.textContent
+            const drawn = property === 'align-self' ? box.children[1]! : box
+            const probe = document.body.appendChild(document.createElement('i'))
+            probe.style.setProperty(property, value)
+            const wanted = getComputedStyle(probe).getPropertyValue(property)
+            probe.remove()
+            const { display } = getComputedStyle(box)
+            return getComputedStyle(drawn).getPropertyValue(property) === wanted
+              ? [display]
+              : [`${property}: ${value}`]
+          }),
+        )
+      const layout =
+        area === 'grid' ? 'grid' : /auto-flow/.test(lesson.experiment) ? 'grid' : 'flex'
+      expect.soft([...new Set(wrong)].join(), lesson.slug).toMatch(new RegExp(`^(${layout})?$`))
+      await page.getByRole('radio', { name: 'Explorer' }).check()
+    }
+  })
+
+test('the rule in the dock is the one in the code, and marks what you can change', async ({
+  page,
+}) => {
+  await open(page, LESSON)
+  const rule = page.getByRole('group', { name: 'The rule you are changing' })
+  const agrees = async () => {
+    const css = (await code(page).textContent())!
+    const lines = declarationsFor(css, '.site-nav').map(
+      ({ property, value }) => `${property}: ${value};`,
+    )
+    await expect(rule).toHaveText(`.site-nav { ${lines.join(' ')} }`)
+  }
+  await agrees()
+  await expect(rule.locator('mark')).toHaveText(['8px', 'space-between'])
+  await dock(page).getByRole('radio', { name: 'center' }).check()
+  await expect(rule.locator('mark')).toHaveText(['8px', 'center'])
+  await agrees()
+  await also(page, 'align-items')
+  await expect(rule.locator('mark')).toHaveText(['center'])
+  await dock(page)
+    .getByRole('button', { name: /align-items/ })
+    .click()
+  await page.getByRole('option', { name: 'flex-end' }).click()
+  await expect(rule.locator('mark')).toHaveText(['center', 'flex-end'])
+  await agrees()
+
+  // An open bracket: the text as it is written, and controls that wait.
+  const broken = '.site-nav { display: flex; justify-content: center'
+  await write(page, 'CSS', broken)
+  await expect(dock(page)).toContainText(broken)
+  await expect(rule).toHaveCount(0)
+  for (const group of await dock(page).locator('fieldset').all())
+    await expect(group).toHaveAttribute('disabled')
+  await expect(section(page, 'Why nothing happened')).toContainText('bracket')
+  await write(page, 'CSS', '.site-nav { display: flex; }')
+  await expect(dock(page)).toContainText('Not set, so the browser uses its own default.')
+})
+
+test('Explorer offers the other properties a lesson needs, and all of them during a task', async ({
+  page,
+}) => {
+  await open(page, '/learn/box-model/the-box', 'explorer')
+  const lesson = lessons.find(({ slug }) => slug === 'the-box')!
+  const { experiment, properties } = experimentData(lesson.experiment)!
+  const offered = () =>
+    dock(page)
+      .getByRole('radiogroup', { name: 'Change it together with' })
+      .getByRole('radio')
+      .evaluateAll((all) => all.map((one) => (one as HTMLInputElement).value))
+  expect(await offered()).toEqual(
+    properties
+      .slice(1)
+      .map((one) => one.property)
+      .filter((one) => experiment.basics!.includes(one)),
+  )
+  await step(page, 'Practice')
+  await page.getByRole('button', { name: 'Start the task' }).click()
+  await expect.poll(offered).toEqual(properties.slice(1).map((one) => one.property))
 })
 
 // ---------------------------------------------------------------- agreement
@@ -358,7 +519,7 @@ test('typing in the editor gives exactly what was typed', async ({ page }) => {
 
 test('code has the same colours in the panel and in the editor', async ({ page }) => {
   await open(page, '/learn/grid/named-areas')
-  const panel = page.getByRole('tabpanel')
+  const panel = codePanel(page)
   const colourOf = (text: string) =>
     panel
       .locator('span:not(:has(*))')
@@ -434,7 +595,7 @@ test('undo, redo and reset work with buttons and keys', async ({ page }) => {
 test('elements can be selected by clicking or from the list', async ({ page }) => {
   await open(page, LESSON)
   await page.getByRole('tab', { name: 'Computed' }).click()
-  const panel = page.getByRole('tabpanel')
+  const panel = codePanel(page)
   await expect(panel).toContainText('nav.site-nav')
   await preview(page).getByRole('link', { name: 'Repairs' }).click()
   const chosen = page.getByRole('button', { name: /Selected element/ })
@@ -495,6 +656,7 @@ test('the X-Ray of a flex container says in numbers what it draws', async ({ pag
   await open(page, '/learn/flexbox/flex-grow')
   await page.getByRole('switch', { name: 'X-Ray' }).focus()
   await page.keyboard.press('Space')
+  await page.getByRole('tab', { name: 'X-Ray' }).click()
   const xray = section(page, 'X-Ray')
   // The field is selected, and what matters is the container it is in.
   await expect(xray).toContainText('How form.bar arranges its items')
@@ -547,19 +709,19 @@ test('flex-grow can be set without dragging, and other values are left alone', a
   await expect.poll(() => computed(page, 'flex-grow')).toBe('2.5')
   await page.getByRole('radio', { name: 'Experimenter' }).first().check()
   await write(page, 'CSS', '.search { flex-grow: calc(1 + 1) }')
-  await expect(section(page, 'Value')).toContainText('Set to calc(1 + 1) in the code')
+  await expect(dock(page)).toContainText('Set to calc(1 + 1) in the code')
   expect(await computed(page, 'flex-grow')).toBe('2')
   await write(page, 'CSS', '.search { }')
-  await expect(section(page, 'Value')).toContainText('Not set, so the browser uses 0')
+  await expect(dock(page)).toContainText('Not set, so the browser uses 0')
   // The flex shorthand sets it too.
   await write(page, 'CSS', '.search { flex: 3 }')
-  await expect(section(page, 'Value')).toContainText('Not set on its own, so the browser uses 3')
+  await expect(dock(page)).toContainText('Not set on its own, so the browser uses 3')
 })
 
 test('the columns of a grid can be edited one by one with the keyboard', async ({ page }) => {
   await open(page, `/lab/${COLUMNS}`)
   const template = () => code(page).innerText()
-  const controls = section(page, 'Layouts to try')
+  const controls = dock(page)
   const button = (name: string) => controls.getByRole('button', { name, exact: true })
   const press = async (name: string) => {
     await button(name).focus()
@@ -606,7 +768,7 @@ test('the track editor changes units, and leaves names and functions as they are
   page,
 }) => {
   await open(page, `/lab/${COLUMNS}`)
-  const controls = section(page, 'Layouts to try')
+  const controls = dock(page)
   await write(
     page,
     'CSS',
@@ -625,7 +787,7 @@ test('the track editor changes units, and leaves names and functions as they are
 test('the map of areas can be edited with the keyboard alone', async ({ page }) => {
   await open(page, `/lab/${AREAS}`)
   const areas = () => target(page).evaluate((one) => getComputedStyle(one).gridTemplateAreas)
-  const controls = section(page, 'Layouts to try')
+  const controls = dock(page)
   const button = (name: string) => controls.getByRole('button', { name, exact: true })
   const press = async (name: string) => {
     await button(name).focus()
@@ -682,8 +844,9 @@ test('Explorer starts with whole layouts, and loads the editor when it is asked 
   page,
 }) => {
   await open(page, `/lab/${COLUMNS}`, 'explorer')
-  const controls = section(page, 'Layouts to try')
-  await expect(controls.getByRole('radio')).toHaveCount(4)
+  const controls = dock(page)
+  const layouts = controls.getByRole('radiogroup', { name: COLUMNS })
+  await expect(layouts.getByRole('radio')).toHaveCount(4)
   await expect(page.getByRole('button', { name: 'Add a column' })).toHaveCount(0)
   await controls.getByRole('radio', { name: '64px 1fr' }).check()
   await expect(section(page, 'What happened')).toContainText('The grid has 2 columns')
@@ -723,7 +886,7 @@ test('order takes negative numbers, and a margin takes auto', async ({ page }) =
   await expect(happened).toContainText('The browser places it as number 3.')
   await setNumber(page, 'order, exact value', '-1')
   await expect.poll(() => computed(page, 'order')).toBe('-1')
-  await expect(section(page, 'Value')).not.toContainText('Set to')
+  await expect(dock(page)).not.toContainText('Set to')
   await expect(happened).toContainText('The browser places it as number 1.')
 
   await open(page, '/lab/toolbar-end', 'explorer')
@@ -732,8 +895,10 @@ test('order takes negative numbers, and a margin takes auto', async ({ page }) =
     return box.x + box.width
   }
   const before = await right()
-  await page.getByRole('button', { name: /margin-left, unit or keyword/ }).click()
-  await page.getByRole('option', { name: 'auto', exact: true }).click()
+  await page
+    .getByRole('radiogroup', { name: 'margin-left, unit or keyword' })
+    .getByRole('radio', { name: 'auto' })
+    .check()
   await expect.poll(right).toBeGreaterThan(before + 20)
   await expect(happened).toContainText('Auto margins of this item took')
 })
@@ -753,24 +918,25 @@ for (const course of ['flexbox', 'grid'])
 // ---------------------------------------------------------------- a full lesson
 
 const BOX_SIZING = '/learn/box-model/box-sizing'
-const SECTIONS = [
-  'On real pages',
-  'Works together with',
-  'Common mistakes',
-  'Compare',
-  'Going further',
-  'Practice',
-]
+/** The parts of the step Why that can be folded. */
+const FOLDED = ['On real pages', 'Works together with', 'Compare', 'Going further']
 
 test('a full lesson has all its parts, and Explorer opens the later ones on request', async ({
   page,
 }) => {
   await open(page, BOX_SIZING, 'explorer')
-  for (const title of ['See it', 'Why it works this way', 'Remember'])
-    await expect(page.getByRole('heading', { name: title })).toBeVisible()
-  const part = (name: string) => page.getByRole('button', { name, exact: true })
-  for (const name of SECTIONS) await expect(part(name)).toHaveAttribute('aria-expanded', 'false')
-  await part('Common mistakes').click()
+  const shown = (name: string) => expect(page.getByRole('heading', { name, exact: true }))
+  await shown('What do you expect?').toBeVisible()
+
+  await step(page, 'Try')
+  await shown('Try it and watch').toBeVisible()
+  await page.getByRole('button', { name: 'Turn on X-Ray' }).click()
+  await page.getByRole('button', { name: 'See the numbers in the X-Ray' }).click()
+  await expect(page.getByRole('tab', { name: 'X-Ray' })).toBeFocused()
+  await expect(section(page, 'X-Ray')).toBeVisible()
+
+  await step(page, 'Mistakes')
+  await shown('Common mistakes').toBeVisible()
   await page.getByRole('button', { name: /Show it in the preview for “Adding padding/ }).click()
   const sticksOut = () =>
     target(page).evaluate((card) => card.getBoundingClientRect().right > innerWidth)
@@ -778,11 +944,18 @@ test('a full lesson has all its parts, and Explorer opens the later ones on requ
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect.poll(() => computed(page, 'width')).toBe('240px')
 
-  await page.getByRole('button', { name: 'Turn on X-Ray' }).click()
-  await expect(section(page, 'X-Ray')).toBeVisible()
+  await step(page, 'Practice')
+  await shown('Practice').toBeVisible()
+  await shown('Remember').toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start the task' })).toBeVisible()
 
+  await step(page, 'Why')
+  await shown('Why it works this way').toBeVisible()
+  const part = (name: string) => page.getByRole('button', { name, exact: true })
+  for (const name of FOLDED) await expect(part(name)).toHaveAttribute('aria-expanded', 'false')
   await page.getByRole('radio', { name: 'Experimenter' }).first().check()
-  for (const name of SECTIONS) await expect(part(name)).toHaveAttribute('aria-expanded', 'true')
+  await step(page, 'Why')
+  for (const name of FOLDED) await expect(part(name)).toHaveAttribute('aria-expanded', 'true')
   await page.getByRole('link', { name: 'Three choices in one row' }).click()
   await expect(page).toHaveURL('/lab/plan-picker')
   await measured(page)
@@ -795,9 +968,11 @@ test('two versions are compared under equal conditions and changed separately', 
   page,
 }) => {
   await open(page, BOX_SIZING)
+  await step(page, 'Why')
   await page.getByRole('button', { name: 'Compare them in the preview' }).click()
   const differs = section(page, 'What differs')
-  await expect(differs.getByRole('heading')).toBeFocused()
+  await expect(differs.locator('summary')).toBeFocused()
+  await expect(differs.locator('summary')).toContainText(/What differs\D+\d+ values/)
   await expect(differs.getByRole('row', { name: /^Size on screen/ })).toContainText('288 × ')
   await expect(differs.getByRole('row', { name: /^box-sizing/ })).toHaveText(
     'box-sizingcontent-boxborder-box',
@@ -841,7 +1016,7 @@ test('two versions are compared under equal conditions and changed separately', 
 
 test('a task accepts every solution that works, also in Explorer', async ({ page }) => {
   await open(page, BOX_SIZING, 'explorer')
-  await page.getByRole('button', { name: 'Practice', exact: true }).click()
+  await step(page, 'Practice')
   await page.getByRole('button', { name: 'Start the task' }).click()
   const task = section(page, 'Your task')
   await expect(task.getByRole('heading')).toBeFocused()
@@ -851,6 +1026,7 @@ test('a task accepts every solution that works, also in Explorer', async ({ page
     'Done: Border on every side: 4px. Now 4px',
   ])
   const solved = task.getByText('Solved.')
+  await also(page, 'padding')
   await setNumber(page, 'padding, exact value', '24')
   await expect(solved).toBeHidden()
   // One way: let the width cover the whole box.
@@ -859,6 +1035,7 @@ test('a task accepts every solution that works, also in Explorer', async ({ page
   // The other: take padding and border off the width.
   await page.getByRole('radio', { name: 'content-box' }).check()
   await expect(solved).toBeHidden()
+  await also(page, 'width')
   await setNumber(page, 'width, exact value', '244')
   await expect(solved).toBeVisible()
   await task.getByRole('button', { name: 'Start again' }).click()
@@ -938,9 +1115,13 @@ test('lessons lead to the next one, and Explorer gets the controls a lesson is a
   page,
 }) => {
   await open(page, '/learn/box-model/the-box', 'explorer')
-  for (const name of ['border-width', 'padding', 'margin'])
+  await expect(field(page, 'border-width, exact value')).toBeVisible()
+  for (const name of ['padding', 'margin']) {
+    await also(page, name)
     await expect(field(page, `${name}, exact value`)).toBeVisible()
-  await section(page, 'Next lesson').getByRole('link').click()
+  }
+  await step(page, 'Practice')
+  await page.getByRole('link', { name: 'Next lesson: Width and height' }).click()
   await measured(page)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Width and height')
 })
@@ -1083,9 +1264,9 @@ test('a named copy can be saved, reopened, changed, renamed and deleted', async 
   await measured(page)
   await expect(page.getByText('This is your copy “My grid”')).toBeVisible()
   await expect(page.getByRole('radio', { name: 'grid' })).toBeChecked()
-  await page.getByRole('radio', { name: 'flex' }).check()
+  await page.getByRole('radio', { name: /^flex(?!-)/ }).check()
   await page.reload()
-  await expect(page.getByRole('radio', { name: 'flex' })).toBeChecked()
+  await expect(page.getByRole('radio', { name: /^flex(?!-)/ })).toBeChecked()
 
   await page.goto('/lab')
   await page.getByRole('button', { name: 'Rename My grid' }).click()
@@ -1149,6 +1330,83 @@ test('the ruler ends where the preview ends, also after the code panel opens', a
   await page.getByRole('radio', { name: 'Experimenter' }).check()
   await expect.poll(async () => (await heights())[0]).toBeLessThan(before!)
   await expect.poll(async () => new Set(await heights()).size).toBe(1)
+})
+
+test('on a wide screen the panel is beside the preview and scrolls inside itself', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page, LESSON, 'explorer')
+  const lesson = page.getByRole('region', { name: 'Lesson', exact: true })
+  const frame = page.locator('iframe')
+  const box = async (one: Locator) => (await one.boundingBox())!
+  const [panel, paper] = [await box(lesson), await box(frame)]
+  expect(panel.x + panel.width).toBeLessThan(paper.x)
+  expect(panel.y + panel.height).toBeLessThanOrEqual(900)
+  // Its last part is far below, and going there moves nothing else.
+  await step(page, 'Why')
+  for (const name of FOLDED) await lesson.getByRole('button', { name, exact: true }).click()
+  const last = lesson.getByRole('button', { name: 'Next: common mistakes' })
+  await page.getByRole('heading', { name: 'Why it works this way' }).scrollIntoViewIfNeeded()
+  await expect(last).not.toBeInViewport()
+  await last.scrollIntoViewIfNeeded()
+  await expect(last).toBeInViewport()
+  expect(await box(frame)).toEqual(paper)
+
+  await page.getByRole('button', { name: 'Show code' }).click()
+  const code = page.getByRole('region', { name: 'Code', exact: true })
+  await expect(code.getByRole('tab', { name: 'CSS' })).toBeInViewport()
+  const [now, below] = [await box(frame), await box(code)]
+  expect(below.y).toBeGreaterThanOrEqual(now.y + now.height)
+  expect(below.x).toBeGreaterThan(panel.x + panel.width)
+  await expect(lesson).toBeInViewport({ ratio: 1 })
+  expect(now.height).toBeGreaterThanOrEqual(320)
+})
+
+for (const [width, height] of [
+  [1440, 900],
+  [390, 844],
+] as const)
+  test(`the keyboard goes from the title to the preview, the panel and the code at ${width}px`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName === 'webkit', 'There the Tab key skips links')
+    await page.setViewportSize({ width, height })
+    await open(page, LESSON)
+    await page.getByRole('main').focus()
+    const order: string[] = []
+    for (let stop = 0; stop < 150 && order.at(-1) !== 'Code'; stop++) {
+      await page.keyboard.press('Tab')
+      const part = await page.evaluate(() => {
+        const one = document.activeElement!
+        if (one.closest('main header:has(h1)')) return 'Title'
+        return one.closest('section[aria-label]')?.getAttribute('aria-label') ?? ''
+      })
+      if (part && part !== order.at(-1)) order.push(part)
+    }
+    expect(order).toEqual(['Title', 'Preview', 'Lesson', 'Values', 'Code'])
+  })
+
+test('the grid of the mat starts at the corner of the preview', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page, LESSON, 'explorer')
+  const paper = (await page.locator('iframe').boundingBox())!
+  const grid = await page.evaluate(() => {
+    const drawn = [...document.querySelectorAll('.work, .work *')].flatMap((one) =>
+      [undefined, '::before'].flatMap((part) => {
+        const { backgroundImage, backgroundSize, left, top } = getComputedStyle(one, part)
+        if (backgroundImage.split('linear-gradient').length < 5) return []
+        const box = one.getBoundingClientRect()
+        return { x: box.x + parseFloat(left), y: box.y + parseFloat(top), backgroundSize }
+      }),
+    )
+    return drawn.length === 1 ? drawn[0]! : null
+  })
+  // It begins a whole number of its largest squares before the paper.
+  expect(grid!.backgroundSize).toMatch(/^100px 100px/)
+  expect((paper.x - grid!.x) % 100).toBe(0)
+  expect((paper.y - grid!.y) % 100).toBe(0)
 })
 
 test('work saved by the first version still opens', async ({ page }) => {
@@ -1257,6 +1515,8 @@ header, main { display: none !important }
   )
   await expect(page.getByRole('heading', { name: 'Taken out for safety' })).toBeVisible()
   await expect(section(page, 'Taken out for safety')).toContainText('script')
+  // The editor is far enough down that the bar of the page covers the top of the preview.
+  await page.evaluate(() => scrollTo(0, 0))
   await preview(page).getByText('Leave').click()
   await page.waitForTimeout(500)
   expect(await look()).toEqual(before)
@@ -1396,8 +1656,10 @@ test('a change reaches the preview and the explanation quickly', async ({ page, 
   await open(page, LESSON)
   // From the click until the page shows numbers that were measured after the change.
   const times = await page.evaluate(async () => {
-    const radios = [...document.querySelectorAll<HTMLInputElement>('input[name="justify-content"]')]
-    const status = [...document.querySelectorAll('section h3')].find(
+    const radios = [
+      ...document.querySelectorAll<HTMLInputElement>('[aria-label="justify-content"] input'),
+    ]
+    const status = [...document.querySelectorAll('section h2')].find(
       (one) => one.textContent === 'What happened',
     )!.parentElement!
     const all: number[] = []

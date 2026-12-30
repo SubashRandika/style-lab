@@ -90,9 +90,9 @@ function Marked({ css }: { css: string }) {
         .flatMap(({ declarations }) => declarations)
         .findLast((one) => one.property === property && one.value === value)
 
-  // On a phone the panel is part of the page, and the page should stay where it is.
+  // On a small screen the panel is part of the page, and the page should stay where it is.
   useEffect(() => {
-    if (clicks && matchMedia('(min-width: 768px)').matches)
+    if (clicks && matchMedia('(width >= 68.75rem)').matches)
       code.current?.querySelector('mark')?.scrollIntoView({ block: 'nearest' })
   }, [clicks, target])
 

@@ -78,6 +78,7 @@ test('a new visitor can choose a mode and reach the lesson, then continue later'
   await page.goto('/welcome')
   await page.getByRole('link', { name: 'Start with the box model' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('The box and its layers')
+  await page.getByRole('tab', { name: /Why$/ }).click()
   await expect(page.getByRole('heading', { name: 'Specification facts' })).toBeVisible()
   await page.goto('/')
   await page.getByRole('link', { name: 'Continue: The box and its layers' }).click()
@@ -230,22 +231,26 @@ test('mode changes what the lesson shows, and is remembered', async ({ page }) =
   await page.getByRole('radio', { name: 'Experimenter' }).check()
   await expect(evenly).toBeVisible()
   await expect(css).toBeVisible()
+  await page.getByRole('tab', { name: /Why$/ }).click()
   await expect(facts).toHaveCount(0)
   await page.getByRole('radio', { name: 'Engineer' }).check()
+  const why = page.getByRole('tab', { name: /Why$/ })
+  await why.click()
   await expect(facts).toBeAttached()
   await page.reload()
   await expect(page.getByRole('radio', { name: 'Engineer' })).toBeChecked()
+  await why.click()
   await expect(facts).toBeAttached()
 })
 
 test('panels keep their state after a reload', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(LESSON)
-  const inspector = page.getByRole('region', { name: 'Inspector' })
+  const inspector = page.getByRole('region', { name: 'Lesson', exact: true })
   const width = async () => Math.round((await inspector.boundingBox())!.width)
   await ready(page)
   const start = await width()
-  await page.getByRole('button', { name: 'Make inspector wider' }).click()
+  await page.getByRole('button', { name: 'Make lesson wider' }).click()
   await expect.poll(width).toBeGreaterThan(start + 50)
   const wider = await width()
   await page.getByRole('button', { name: 'Show code' }).click()
@@ -265,14 +270,14 @@ test('dragging a panel edge is remembered too', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(LESSON)
   await ready(page)
-  const edge = page.getByRole('separator', { name: 'Resize inspector' })
+  const edge = page.getByRole('separator', { name: 'Resize lesson' })
   const box = (await edge.boundingBox())!
   await page.mouse.move(box.x + 1, 400)
   await page.mouse.down()
-  await page.mouse.move(box.x - 150, 400, { steps: 5 })
+  await page.mouse.move(box.x + 150, 400, { steps: 5 })
   await page.mouse.up()
   const position = async () => (await edge.boundingBox())!.x
-  await expect.poll(position).toBeLessThan(box.x - 140)
+  await expect.poll(position).toBeGreaterThan(box.x + 140)
   const moved = await position()
   await page.reload()
   await expect.poll(async () => Math.abs((await edge.boundingBox())!.x - moved)).toBeLessThan(12)
@@ -518,7 +523,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         'best-practice',
       ])
       if (screen === LESSON)
-        await expect(page.getByRole('separator', { name: 'Resize inspector' })).toHaveAttribute(
+        await expect(page.getByRole('separator', { name: 'Resize lesson' })).toHaveAttribute(
           'aria-valuenow',
         )
       if (screen === 'search') {
@@ -557,7 +562,8 @@ for (const width of [320, 375, 390, 768, 1024, 1100, 1440]) {
     }
     await page.goto(LESSON)
     await page.getByRole('tab', { name: 'HTML' }).click()
-    await expect(page.getByRole('tabpanel')).toContainText('<nav')
+    await expect(page.getByRole('tabpanel', { name: 'HTML' })).toContainText('<nav')
+    await page.getByRole('tab', { name: /Why$/ }).click()
     await page.getByRole('heading', { name: 'Specification facts' }).scrollIntoViewIfNeeded()
     await expect(page.getByRole('heading', { name: 'Specification facts' })).toBeInViewport()
   })

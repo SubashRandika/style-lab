@@ -8,6 +8,9 @@ const section = (page: Page, title: string) =>
     .locator('section')
     .filter({ has: page.getByRole('heading', { name: title, exact: true }) })
     .last()
+/** Opens a step of the lesson. */
+const step = (page: Page, name: string) =>
+  page.getByRole('tab', { name: new RegExp(`^\\d\\. ${name}`) }).click()
 const heading = (page: Page) => page.getByRole('heading', { level: 1 })
 const happened = (page: Page) => section(page, 'What happened')
 async function setNumber(page: Page, name: string, value: string) {
@@ -28,12 +31,15 @@ test('a beginner learns boxes, Flexbox and Grid, and finds the work again', asyn
   await page.getByRole('radio', { name: 'Explorer' }).check()
   await page.getByRole('link', { name: 'Start with the box model' }).click()
   await expect(heading(page)).toHaveText('The box and its layers')
+  await page.getByRole('radio', { name: 'padding', exact: true }).check()
   await setNumber(page, 'padding, exact value', '31')
   await page.getByRole('switch', { name: 'X-Ray' }).press('Space')
+  await page.getByRole('tab', { name: 'X-Ray' }).click()
   await expect(section(page, 'X-Ray').getByRole('row', { name: /^padding/ })).toHaveText(
     'padding31313131',
   )
-  await section(page, 'Next lesson').getByRole('link').click()
+  await step(page, 'Practice')
+  await page.getByRole('link', { name: /^Next lesson/ }).click()
   await expect(heading(page)).toHaveText('Width and height')
 
   // Flexbox: move items, and read why.
@@ -50,7 +56,7 @@ test('a beginner learns boxes, Flexbox and Grid, and finds the work again', asyn
 
   // A task, solved with the controls alone.
   await page.goto('/learn/grid/columns-and-rows')
-  await page.getByRole('button', { name: 'Practice', exact: true }).click()
+  await step(page, 'Practice')
   await page.getByRole('button', { name: 'Start the task' }).click()
   const task = section(page, 'Your task')
   await expect(task.getByRole('heading')).toBeFocused()
@@ -62,6 +68,7 @@ test('a beginner learns boxes, Flexbox and Grid, and finds the work again', asyn
   await task.getByRole('button', { name: 'Close the task' }).click()
 
   // Two versions beside each other.
+  await step(page, 'Why')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()
   await page.getByRole('button', { name: 'Compare them in the preview' }).click()
   await expect(section(page, 'What differs')).toContainText('grid-template-columns')

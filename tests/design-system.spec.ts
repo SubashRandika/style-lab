@@ -89,7 +89,7 @@ test('panels resize by keyboard and by button, and can be hidden', async ({ page
   await expect.poll(left).toBeLessThan(start)
   const afterKey = await left()
 
-  await page.getByRole('button', { name: 'Make inspector narrower' }).click()
+  await page.getByRole('button', { name: 'Make inspector wider' }).click()
   await expect.poll(left).toBeGreaterThan(afterKey)
 
   await page.getByRole('button', { name: 'Hide inspector' }).click()

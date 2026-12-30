@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import type { Example } from '@/content/examples/schema'
 import { useExperiment, usePick } from '@/features/workspace/context'
 import { Section } from '@/features/workspace/section'
-import { isChanged } from '@/features/workspace/preview'
+import { isChanged } from '@/features/workspace/history-buttons'
 
 export type About = Pick<Example, 'answer' | 'tries'> & {
   related: { name: string; code: boolean; path: string }[]

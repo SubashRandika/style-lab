@@ -9,7 +9,7 @@ type Props<T extends string> = {
 }
 
 /**
- * Two to four short options where exactly one is chosen. Use Select for more.
+ * A few short options where exactly one is chosen. They wrap where there is no room.
  * Native radio buttons, because this sits in the header of every page and must stay small.
  */
 export function SegmentedControl<T extends string>({
@@ -24,7 +24,7 @@ export function SegmentedControl<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={`inline-flex rounded-control border border-control ${isDisabled ? 'opacity-50' : ''}`}
+      className={`inline-flex flex-wrap rounded-control border border-control ${isDisabled ? 'opacity-50' : ''}`}
     >
       {options.map((option) => (
         <label

@@ -3,6 +3,7 @@
 import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import { lazy, Suspense, useState, type ComponentType, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useStore } from 'zustand'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
@@ -291,11 +292,7 @@ function Property({
                 </Link>
               </p>
             </div>
-            <div className="-mr-4 ml-2 border-t border-line">
-              <Suspense>
-                <Outcome />
-              </Suspense>
-            </div>
+            <Suspense>{bench.slot && createPortal(<Outcome />, bench.slot)}</Suspense>
           </Around>
         </BenchContext>
       )}

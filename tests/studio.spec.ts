@@ -482,6 +482,7 @@ test('a lesson and a page of facts lead to components that use the property', as
   await expect(tree(page).getByRole('radio', { checked: true })).toHaveAccessibleName(/\.frame/)
   await page.goto('/learn/flexbox/justify-content')
   await measured(page)
+  await page.getByRole('tab', { name: /Practice$/ }).click()
   await page.getByRole('button', { name: 'In the Real-World Studio' }).click()
   const link = page.locator(`a[href*="${componentPath('')}"]`).first()
   const name = await link.textContent()

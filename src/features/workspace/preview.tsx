@@ -1,10 +1,7 @@
 'use client'
 
-import { Redo2, RotateCcw, Undo2 } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
-import { useStore } from 'zustand'
 import { Button } from '@/components/ui/button'
-import { IconButton } from '@/components/ui/icon-button'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Select } from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
@@ -14,7 +11,6 @@ import { declarationsFor } from '@/engines/css/source'
 import { drawingOf } from './drawings'
 import { connectPreview, SANDBOX } from '@/engines/preview/client'
 import type { FrameElement, Show } from '@/engines/preview/messages'
-import { newStep, redoable, undoable, type ExperimentStore } from '@/stores/experiment'
 import { usePreferences } from '@/stores/preferences'
 import {
   BenchContext,
@@ -26,6 +22,7 @@ import {
   type Side,
   type View,
 } from './context'
+import { HistoryButtons } from './history-buttons'
 
 /** Properties of a flex item. Their explanation needs to know about the other items on the line. */
 const SHARED = [
@@ -103,17 +100,18 @@ export const elementName = ({ tag, className }: FrameElement) =>
 type Narrow = { width: number; most: number }
 
 /** One preview, or two of the same size while comparing. */
-export function Preview({ bar }: { bar?: ReactNode }) {
+export function Preview({ bar, hasDock }: { bar?: ReactNode; hasDock: boolean }) {
   const bench = useBench()
   const [narrow, setNarrow] = useState<Narrow>()
   const { stores, side } = bench
   const { a, b } = stores
   return (
-    <section aria-label="Preview" className="bench mat @container flex flex-col">
+    <section aria-label="Preview" className="bench @container flex min-w-0 flex-col">
+      <Bar narrow={narrow} setNarrow={setNarrow} more={bar} hasDock={hasDock} />
       <div
         className={
           b
-            ? 'grid min-h-0 flex-1 max-md:*:[grid-area:1/1] @3xl:grid-cols-2 md:@max-3xl:grid-rows-2'
+            ? 'grid min-h-0 flex-1 gap-x-4 max-md:*:[grid-area:1/1] @2xl:grid-cols-2 md:@max-2xl:grid-rows-2'
             : 'flex min-h-0 flex-1 flex-col'
         }
       >
@@ -136,7 +134,6 @@ export function Preview({ bar }: { bar?: ReactNode }) {
           </BenchContext>
         )}
       </div>
-      <Bar narrow={narrow} setNarrow={setNarrow} more={bar} />
     </section>
   )
 }
@@ -265,25 +262,25 @@ function Frame({
     <div
       role={name && 'group'}
       aria-label={name && `Preview ${name}`}
-      className={`flex min-h-0 min-w-0 flex-1 flex-col ${isActive ? '' : 'max-md:invisible'}`}
+      className={`flex min-h-0 min-w-0 flex-1 flex-col ${name === 'B' ? 'isolate overflow-clip bg-mat' : ''} ${isActive ? '' : 'max-md:invisible'}`}
     >
       {name && (
-        <p className="px-4 pt-2 font-medium max-md:hidden">
+        <p className="pt-2 pl-10 font-medium max-md:hidden">
           {name}
           {arena && `: ${arena.names[name === 'A' ? 'a' : 'b']}`}
           {(isActive || arena?.both) && (
-            <span className="font-normal text-fg-2">
+            <span className="font-normal">
               , {arena?.both ? 'changed together' : 'the one you are changing'}
             </span>
           )}
         </p>
       )}
-      <div className="grid min-h-0 flex-1 grid-cols-[2.5rem_minmax(0,1fr)] grid-rows-[1.5rem_minmax(0,1fr)] p-4 pl-0 pt-1 max-md:block max-md:p-2">
+      <div className="relative grid min-h-0 flex-1 grid-cols-[2.5rem_minmax(0,1fr)] grid-rows-[1.5rem_minmax(0,1fr)] pt-1 max-md:block max-md:pt-2">
         <Ruler axis="x" />
         <Ruler axis="y" />
         <div
           style={{ maxWidth: width }}
-          className="relative col-start-2 row-start-2 max-h-[34rem] min-h-0 max-md:h-full"
+          className="mat-lines relative col-start-2 row-start-2 max-h-[34rem] min-h-0 wide:min-h-80 max-md:h-full"
         >
           {/* connectPreview loads it: content must never arrive before the page is listening. */}
           <iframe
@@ -328,7 +325,8 @@ function Ruler({ axis }: { axis: 'x' | 'y' }) {
   return (
     <div
       aria-hidden
-      className={`relative overflow-hidden font-mono text-tick text-fg-2 max-md:hidden ${across ? 'col-start-2 row-start-1' : 'col-start-1 row-start-2'}`}
+      // Placed in its cell, but without a say in its size: the preview has to be able to shrink.
+      className={`absolute overflow-hidden font-mono text-tick text-fg-2 max-md:hidden ${across ? 'inset-y-0 left-0 col-start-2 col-end-3 row-start-1 row-end-2' : 'inset-x-0 top-0 col-start-1 col-end-2 row-start-2 row-end-3'}`}
       style={across ? { width: size } : { height: size }}
     >
       <div
@@ -377,54 +375,15 @@ function ElementSelect() {
 function Size() {
   const rect = useExperiment((state) => state.measurement?.selected?.rect)
   return (
-    rect && (
-      <p className="mr-auto whitespace-nowrap font-mono text-measure max-sm:hidden">
-        <span className="sr-only">Size on screen: </span>
-        {Math.round(rect.width * 10) / 10} × {Math.round(rect.height * 10) / 10}px
-      </p>
-    )
-  )
-}
-
-export const isChanged = ({
-  history: { present },
-  initial,
-}: ReturnType<ExperimentStore['getState']>) =>
-  present.html !== initial.html || present.css !== initial.css
-
-function Steps() {
-  const { steps } = useBench()
-  const [first, second = first] = steps as [ExperimentStore, ExperimentStore?]
-  // Each reads all of them, and is asked again when either changes.
-  const canUndo = () => undoable(steps).length > 0
-  const canRedo = () => redoable(steps).length > 0
-  const undo = [useStore(first, canUndo), useStore(second, canUndo)].some(Boolean)
-  const redo = [useStore(first, canRedo), useStore(second, canRedo)].every(Boolean)
-  const changed = [useStore(first, isChanged), useStore(second, isChanged)].some(Boolean)
-  return (
-    <div className="ml-auto flex shrink-0">
-      <IconButton
-        icon={Undo2}
-        label="Undo"
-        onPress={() => undoable(steps).forEach((one) => one.getState().undo())}
-        isDisabled={!undo}
-      />
-      <IconButton
-        icon={Redo2}
-        label="Redo"
-        onPress={() => redoable(steps).forEach((one) => one.getState().redo())}
-        isDisabled={!redo}
-      />
-      <IconButton
-        icon={RotateCcw}
-        label="Reset"
-        onPress={() => {
-          const step = newStep()
-          for (const one of steps) one.getState().reset(step)
-        }}
-        isDisabled={!changed}
-      />
-    </div>
+    // As wide as most sizes from the start, so that nothing beside it moves.
+    <p className="min-w-[15ch] whitespace-nowrap font-mono text-measure max-sm:hidden">
+      {rect && (
+        <>
+          <span className="sr-only">Size on screen: </span>
+          {Math.round(rect.width * 10) / 10} × {Math.round(rect.height * 10) / 10}px
+        </>
+      )}
+    </p>
   )
 }
 
@@ -474,25 +433,28 @@ function Bar({
   narrow,
   setNarrow,
   more,
+  hasDock,
 }: {
   narrow: Narrow | undefined
   setNarrow: (next: Narrow | undefined) => void
   more: ReactNode
+  hasDock: boolean
 }) {
   const { store, stores, side, setSide, compare, clicks, setClicks, arena, xray, setXray } =
     useBench()
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 panel border-t border-line px-4 py-2 max-md:border-b max-md:px-2">
-      <div className="min-w-0 flex-1 md:max-w-72">
-        <ElementSelect />
+    <div className="panel flex flex-wrap items-center gap-x-5 gap-y-1 rounded-panel px-4 py-1.5 max-md:px-2">
+      <div className="flex min-w-0 grow items-center gap-x-3 sm:max-w-96">
+        <div className="min-w-0 flex-1">
+          <ElementSelect />
+        </div>
+        <Size />
       </div>
-      <Size />
-      <Steps />
       <div
-        className={`relative flex w-full flex-wrap items-center gap-x-5 gap-y-1 ${
+        className={`relative flex flex-wrap items-center gap-x-5 gap-y-1 ${
           // One row that scrolls sideways, or on a phone the bar would leave no room for the preview.
           arena
-            ? 'max-md:-mx-1 max-md:flex-nowrap max-md:overflow-x-auto max-md:whitespace-nowrap max-md:p-1 max-md:*:shrink-0'
+            ? 'max-md:-mx-1 max-md:w-full max-md:flex-nowrap max-md:overflow-x-auto max-md:whitespace-nowrap max-md:p-1 max-md:*:shrink-0'
             : ''
         }`}
       >
@@ -512,14 +474,6 @@ function Bar({
           X-Ray
         </Switch>
         {xray && <Views />}
-        {!arena && (
-          <Switch
-            isSelected={stores.b !== undefined}
-            onChange={(on) => (on ? compare.start() : compare.stop())}
-          >
-            Compare
-          </Switch>
-        )}
         <Switch
           isSelected={narrow !== undefined}
           onChange={(on) => {
@@ -531,6 +485,14 @@ function Bar({
         >
           Set width
         </Switch>
+        {!arena && (
+          <Switch
+            isSelected={stores.b !== undefined}
+            onChange={(on) => (on ? compare.start() : compare.stop())}
+          >
+            Compare
+          </Switch>
+        )}
         {stores.b && !arena && (
           <SegmentedControl<Side>
             label="Change"
@@ -544,6 +506,7 @@ function Bar({
         )}
       </div>
       {narrow && <Width narrow={narrow} setNarrow={setNarrow} />}
+      {!hasDock && <HistoryButtons />}
     </div>
   )
 }
