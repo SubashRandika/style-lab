@@ -50,6 +50,8 @@ test.beforeEach(async ({ page }) => {
   page.on('console', (message) => {
     // Playwright's own recording script, stopped by the frames of the library that run none.
     if (message.text().includes("Blocked script execution in 'about:srcdoc'")) return
+    // Firefox says this when the next page is opened while a font is still on its way.
+    if (/downloadable font: download failed.* status=2152398850/.test(message.text())) return
     if (message.type() === 'error') errors.push(message.text())
   })
 })
@@ -448,7 +450,10 @@ for (const [width, height] of [
     await page.goto('/learn/grid/subgrid')
     await ready(page)
     await page.getByRole('button', { name: 'Open curriculum' }).click()
-    await page.getByRole('dialog').getByRole('link', { name: 'subgrid' }).focus()
+    const menu = page.getByRole('dialog')
+    // It slides in, and until then the links are beside the window.
+    await expect.poll(() => menu.evaluate((one) => one.getAnimations().length)).toBe(0)
+    await menu.getByRole('link', { name: 'subgrid' }).focus()
     expect(await covered(page, 'Shift+Tab', 'dialog nav', 40)).toEqual([])
   })
 
