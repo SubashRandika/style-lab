@@ -178,7 +178,9 @@ function Settings({ move }: { move: Move }) {
             {choice('fill-mode', fills)}
             {all && choice('play-state', states)}
             {all && supports('animation-composition') && choice('composition', compositions)}
-            {all && supports('animation-timeline') && choice('timeline', timelines)}
+            {(all || css.includes('animation-timeline')) &&
+              supports('animation-timeline') &&
+              choice('timeline', timelines)}
           </div>
           {!supports('animation-timeline') && (
             <p className="text-fg-2">

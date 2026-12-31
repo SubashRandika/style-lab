@@ -29,7 +29,7 @@ const place = (property: string, what: string): PropertyInfo => ({
       { value: 'left', note: `${what} the middle of the left edge.` },
       { value: 'top left', note: `${what} the upper left corner.` },
       { value: 'bottom right', note: `${what} the lower right corner.` },
-    ],
+    ].map((option) => ({ ...option, recommended: true })),
   },
   requires: notInline,
 })
@@ -55,7 +55,11 @@ export const transforms: PropertyInfo[] = [
     control: {
       type: 'choice',
       options: [
-        { value: 'flat', note: 'What is inside is pressed flat onto this box.' },
+        {
+          value: 'flat',
+          note: 'What is inside is pressed flat onto this box.',
+          recommended: true,
+        },
         {
           value: 'preserve-3d',
           note: 'What is inside keeps its own place in space.',
@@ -70,7 +74,11 @@ export const transforms: PropertyInfo[] = [
     control: {
       type: 'choice',
       options: [
-        { value: 'visible', note: 'From behind you see its content in mirror writing.' },
+        {
+          value: 'visible',
+          note: 'From behind you see its content in mirror writing.',
+          recommended: true,
+        },
         { value: 'hidden', note: 'It cannot be seen from behind.', recommended: true },
       ],
     },

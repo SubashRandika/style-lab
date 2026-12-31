@@ -248,7 +248,11 @@ ${opener}
     tries: [
       { text: 'Give .page another duration than .side. The two come apart.', on: '.page' },
       { text: 'Choose another curve for only one of them, and stop in the middle.' },
-      { text: 'Make .side wider. It still starts exactly out of sight.', on: '.side' },
+      {
+        text: 'Make .side wider. It still starts exactly out of sight.',
+        on: '.side',
+        property: 'width',
+      },
     ],
     related: ['property:translate', 'property:transition-timing-function'],
   },

@@ -69,7 +69,30 @@ test('button: most of the way is early, and going down has its own time', async 
   await page.mouse.up()
 })
 
-test('card: each side is only seen from the front, and turns with the other', async ({ page }) => {
+test('card: the side that faces you is the one that is hit', async ({ page }) => {
+  const side = () =>
+    bench(page)
+      .locator('.space')
+      .evaluate((space) => {
+        const { x, y, width, height } = space.getBoundingClientRect()
+        const hit = document.elementFromPoint(x + width / 2, y + height / 2)
+        return hit?.closest('.front, .back')?.className
+      })
+  await see(page, 'card')
+  await move(page, { at: 0 })
+  expect(await side()).toBe('front')
+  await move(page, { at: 500 })
+  expect(await side()).toBe('back')
+  // Closer, the turn looks stronger: the near edge of the card is taller.
+  const heightOf = async (perspective: string) => {
+    await see(page, 'card', [['perspective: 800px', `perspective: ${perspective}`]])
+    await move(page, { at: 120 })
+    return (await box(page, '.card')).height
+  }
+  expect(await heightOf('300px')).toBeGreaterThan((await heightOf('800px')) + 5)
+})
+
+test('card: each side is only drawn from the front', async ({ page }) => {
   /** The colour at one place in the middle of the card, which stays there when it turns. */
   const color = async () => {
     const { x, y, width, height } = (await bench(page).locator('.space').boundingBox())!
@@ -82,6 +105,12 @@ test('card: each side is only seen from the front, and turns with the other', as
     return (await pixels(page, clip))[0]![0]
   }
   const green = '31,95,74'
+  // One box from behind, as simple as it can be. A browser that draws it cannot say anything here.
+  await show(page, {
+    html: '<div class="space"></div>',
+    css: `.space { height: 200px; background: rgb(${green}); transform: rotateY(180deg); backface-visibility: hidden; }`,
+  })
+  test.skip((await color()) === green, 'This browser draws the back of everything.')
   await see(page, 'card')
   await move(page, { at: 0 })
   await expect.poll(color).not.toBe(green)
@@ -92,13 +121,6 @@ test('card: each side is only seen from the front, and turns with the other', as
   await see(page, 'card', [['transform-style: preserve-3d', 'transform-style: flat']])
   await move(page, { at: 500 })
   await expect.poll(color).toBe(front)
-  // Closer, the turn looks stronger: the near edge of the card is taller.
-  const heightOf = async (perspective: string) => {
-    await see(page, 'card', [['perspective: 800px', `perspective: ${perspective}`]])
-    await move(page, { at: 120 })
-    return (await box(page, '.card')).height
-  }
-  expect(await heightOf('300px')).toBeGreaterThan((await heightOf('800px')) + 5)
 })
 
 test('dropdown: its corner stays, and it fades before it is gone', async ({ page }) => {

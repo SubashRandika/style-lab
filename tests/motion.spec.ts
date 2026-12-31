@@ -363,6 +363,54 @@ test('what follows scrolling is moved by the scroll position', async ({ page }) 
   await expect(dock(page).getByRole('button', { name: 'Play' })).toBeDisabled()
 })
 
+test('a beginner can follow the suggestions as well', async ({ page }) => {
+  const row = (name: string) =>
+    panel(page)
+      .getByRole('button', { name: new RegExp(`^${name} `) })
+      .first()
+  const select = (on: string) =>
+    panel(page)
+      .getByRole('button', { name: `Select ${on}`, exact: true })
+      .first()
+      .click()
+  const pick = async (property: string, value: string) => {
+    if ((await row(property).getAttribute('aria-expanded')) !== 'true') await row(property).click()
+    await panel(page)
+      .getByRole('radiogroup', { name: property })
+      .getByRole('radio', { name: new RegExp(`^${value}( |$)`) })
+      .check()
+  }
+  await open(page, 'card', 'explorer')
+  await select('.card')
+  await pick('transform-style', 'flat')
+  await expect.poll(() => style(page, '.card', 'transform-style')).toBe('flat')
+
+  await open(page, 'dropdown', 'explorer')
+  await select('.menu')
+  await pick('transform-origin', 'bottom right')
+  await expect.poll(() => style(page, '.menu', 'transform-origin')).not.toMatch(/^0px 0px/)
+  await expect(row('scale')).toBeVisible()
+
+  await open(page, 'skeleton', 'explorer')
+  await select('.line')
+  await pick('overflow', 'visible')
+  await expect.poll(() => style(page, '.line', 'overflow')).toBe('visible')
+
+  await open(page, 'sidebar', 'explorer')
+  await select('.side')
+  await expect(row('width')).toBeVisible()
+  await open(page, 'page-change', 'explorer')
+  await select('.detail')
+  await expect(row('translate')).toBeVisible()
+
+  if (!(await page.evaluate(() => CSS.supports('animation-timeline: scroll()')))) return
+  await open(page, 'scroll', 'explorer')
+  await choose(page, panel(page), 'animation-timeline', 'auto')
+  await expect.poll(() => style(page, '.bar', 'scale')).toBe('1')
+  await choose(page, panel(page), 'animation-timeline', 'scroll()')
+  await expect.poll(() => style(page, '.bar', 'scale')).toBe('0 1')
+})
+
 test('everything works with the keyboard alone (P12-AC06)', async ({ page, browserName }) => {
   await open(page, 'toast')
   // Safari only goes from link to link with Tab, unless its settings say otherwise.
@@ -410,13 +458,13 @@ for (const [scheme, mode] of [
 ] as const)
   test(`no automated accessibility violations: ${scheme}, ${mode}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme })
-    const check = async (what: string) => {
+    const found = async () => {
       const { violations } = await new AxeBuilder({ page }).exclude('iframe').analyze()
-      expect(
-        violations.map(({ id, nodes }) => `${id}: ${nodes[0]!.html}`),
-        what,
-      ).toEqual([])
+      return violations.map(({ id, nodes }) => `${id}: ${nodes[0]!.html}`)
     }
+    // Again when it finds something: a button that is replaced during the check has no name (K-33).
+    const check = (what: string) =>
+      expect.poll(found, { message: what, timeout: 20_000 }).toEqual([])
     await page.goto('/studios/motion')
     await check('gallery')
     for (const id of ['toast', 'button', 'scroll']) {
