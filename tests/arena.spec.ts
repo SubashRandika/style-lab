@@ -468,6 +468,8 @@ test('each side can be edited, copied and reset on its own', async ({ page, brow
   await page.keyboard.press(mac ? 'Meta+ArrowDown' : 'Control+End')
   await page.keyboard.type('\n.card { color: rgb(1, 2, 3)')
   await expect.poll(() => both(page, '.card', 'color')).toEqual(['rgb(28, 36, 48)', 'rgb(1, 2, 3)'])
+  // The suggestions of the editor can lie over the button.
+  await page.keyboard.press('Escape')
   await code(page, 'B').getByRole('button', { name: 'Reset B' }).click()
   await expect.poll(() => style(page, 'B', '.card', 'color')).toBe('rgb(28, 36, 48)')
   if (browserName === 'chromium') {

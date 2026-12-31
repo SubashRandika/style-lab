@@ -34,7 +34,7 @@ jsdom has no layout engine, so nothing about sizes, overlays or `CSS.supports` i
 | ----------------- | ----------------------------------------------------------------------------------------------------------- |
 | While working     | Tests for the files being changed                                                                           |
 | End of each phase | Format, lint, types, registry, unit, build, budgets, Chromium and Firefox. Results are reported as they are |
-| CI on every push  | All of the above, plus WebKit                                                                               |
+| CI on every push  | All of the above, plus WebKit. Each browser runs its tests in two halves at the same time                   |
 
 Independent checks run in parallel to keep feedback quick.
 

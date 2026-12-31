@@ -6,10 +6,9 @@ Read this first when starting a new session.
 
 **Next:**
 
-1. Read the result of WebKit in CI for commit `443e3b8`. The checks, Chromium and Firefox passed; WebKit was still running when this was written. Fix what it finds.
+1. Read the result of CI for the last commit of the branch, WebKit above all, and fix what it finds. For `443e3b8` the checks, Chromium and Firefox passed, but the WebKit job was stopped by its limit of 20 minutes, so it says nothing. Installing the browser had taken 6.5 of them. Each browser now runs in two halves at the same time.
 2. Give the owner the completion report for stage 3 (`PHASE R — COMPLETION REPORT`) and the link that opens the pull request: https://github.com/SubashRandika/style-lab/compare/main...redesign-3-studios?expand=1. It has not been presented yet. The owner reviews, merges and answers RD-AC14: does it still look like a generated site?
-3. Remove the comparison copy of Phase 10 in `../style-lab-phase10`, a git worktree. It has no changes of its own.
-4. After the approval, present the plan for Phase 11 and wait. Nothing of Phase 11 is built before that.
+3. After the approval, present the plan for Phase 11 and wait. Nothing of Phase 11 is built before that.
 
 - Design: `docs/superpowers/specs/2026-12-30-redesign-design.md`. Plan with every task: `docs/superpowers/plans/2026-12-30-redesign.md`. The approved draft: `docs/wireframes/redesign/mat-with-steps.html?look=green`.
 
@@ -52,7 +51,7 @@ Assertions that changed in existing tests: in the Arena, a control closes when a
 
 Small things left alone, for the owner to decide:
 
-- K-34 and K-35 in `KNOWN_ISSUES.md`.
+- K-34 and K-35 in `KNOWN_ISSUES.md`. K-36 there is a fault seen twice in CI before this stage, with a cause that is not proven.
 - Studio at 320 by 568 with every tool open: no room is left for the preview.
 - "Close the task" in a lesson loses the focus. "Solved" is not announced while another step is open.
 - Pointing at a name in the Studio's list shows nothing when that element is scrolled out of the preview.
