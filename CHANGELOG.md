@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Phase 11: the Responsive Universe. Nine pages, and every component of the Studio, at any size from a small phone to a desktop, upright or turned. Every media and container query is listed with whether it applies now, and its size can be changed with a slider or a number. Test a page with long or short text, other languages, no or many entries, missing or huge images, right to left, vertical writing and larger text. Dark colours and less movement can be simulated, and are always marked as simulated. Your own HTML and CSS stay as they are.
+- Fixed: on a slow computer, choosing an element from the list above the preview could scroll that list out of view while it had the focus.
 - Redesign, stage 3: the Studio, the X-Ray examples and the Comparison Arena have the new look. In the Studio, choosing an element brings its properties into view. An X-Ray example starts with its question and what to try, then the answer. In the Arena "Try changing" is right below the two previews and opens one control at a time, with the rule it belongs to and the focus on the control.
 - Changed: in the X-Ray a measured fact has a solid blue line and one that was worked out a dashed grey one.
 - Fixed: on a phone the bar of the Arena no longer scrolls sideways, which hid some of its switches. They are behind "More".
