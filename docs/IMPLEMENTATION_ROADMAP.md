@@ -444,3 +444,26 @@ Approved 2026-12-31.
 **Acceptance criteria:** P11-AC01 to P11-AC05.
 
 **Not in this phase:** lessons about responsive design (Phase 14), animation controls (Phase 12), more than one page beside another.
+
+---
+
+# PHASE 12: IMPLEMENTATION PLAN
+
+Approved 2026-12-31.
+
+**Objective:** Learners build and change movement, and understand its times, its steps and its curve.
+
+**Planned functionality:**
+
+- **Timeline:** play, pause, any moment, five speeds, loop, and every movement of the page on one line of time.
+- **Settings:** every part of a transition and of an animation, and adding or removing one.
+- **Steps:** move, add, change and remove the steps of `@keyframes`.
+- **Curve:** a drawing with handles, numbers for each, `steps()` and points of your own.
+- **Transforms:** `translate`, `rotate`, `scale` and the functions of `transform`, with their origin and perspective.
+- **Ten examples:** button, card, dropdown, dialog, toast, sidebar, page change, loading, skeleton and scrolling.
+
+**Technical approach:** the Studio's workspace and the isolated preview. The browser runs, holds and reports every movement. No new packages, and no limit raised.
+
+**Acceptance criteria:** P12-AC01 to P12-AC05, plus two additions: P12-AC06 everything works with the keyboard alone; P12-AC07 the isolation tests still pass and no size limit is raised.
+
+**Not in this phase:** a 3D view of transforms (optional in the brief), lessons about motion (Phase 14), saving to a file (Phase 17).

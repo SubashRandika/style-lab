@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { features } from '@/content/curriculum'
 import { examples } from '@/content/examples'
+import { motionExamples } from '@/content/motion'
 import { responsivePages } from '@/content/responsive'
 import { entries } from './entries'
 import { createSearch } from './search'
@@ -72,4 +73,9 @@ test('every feature is there, and says so when it has no lesson', () => {
 test('the pages of the Responsive Universe are found by their question', () => {
   for (const { title } of responsivePages) expect(titles(title)[0]).toBe(title)
   expect(titles('responsive universe')[0]).toBe('Responsive Universe')
+})
+
+test('the movements of the Motion Studio are found by their question', () => {
+  for (const { title } of motionExamples) expect(titles(title)[0]).toBe(title)
+  expect(titles('motion studio')[0]).toBe('Motion Studio')
 })

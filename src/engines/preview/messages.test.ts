@@ -178,3 +178,43 @@ test.each([
 ])('an X-Ray answer %s is ignored', (_, lens) => {
   expect(readFrameMessage({ ...good, lens })).toBeUndefined()
 })
+
+const moved = {
+  type: 'moved',
+  playing: false,
+  at: 120,
+  length: 400,
+  scroll: { at: 0, most: 0 },
+  moves: [
+    {
+      path: '0.1',
+      pseudo: '',
+      kind: 'transition',
+      name: 'opacity',
+      scrolls: false,
+      stopped: false,
+      delay: 0,
+      duration: 400,
+      rounds: 1,
+      end: 400,
+      progress: 0.3,
+      round: 0,
+      rules: ['.a'],
+      lists: [['transition-duration', '0.4s']],
+      values: [['opacity', '0.7']],
+    },
+  ],
+}
+
+test('a message about movements is accepted only when it is complete', () => {
+  expect(readFrameMessage(moved)).toBe(moved)
+  const [one] = moved.moves
+  for (const wrong of [
+    { ...moved, at: Infinity },
+    { ...moved, moves: [{ ...one, path: 'body' }] },
+    { ...moved, moves: [{ ...one, kind: 'script' }] },
+    { ...moved, moves: [{ ...one, values: [['opacity']] }] },
+    { ...moved, moves: Array(201).fill(one) },
+  ])
+    expect(readFrameMessage(wrong)).toBeUndefined()
+})

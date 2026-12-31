@@ -1274,6 +1274,217 @@
     return found.slice(0, MAX_ELEMENTS)
   }
 
+  // For the Motion Studio. The browser runs every movement and says where it is. This sets off the
+  // change that starts them, then holds them, puts them at one moment, or lets them run.
+  /** @type {Animation[]} */
+  let held = []
+  /** Those that animation-play-state holds. They can be moved by hand, but Play leaves them alone. */
+  /** @type {Set<Animation>} */
+  let stopped = new Set()
+  let playing = false
+  let loops = false
+  let speed = 1
+  /** Milliseconds from the start. */
+  let moment = 0
+  /** The time on the clock of the browser when `moment` was 0. */
+  let origin = 0
+  let told = 0
+  let next = 0
+  const MAX_MOVES = 40
+  /** How often one that never ends is shown. Twice, so that one that alternates also comes back. */
+  const ROUNDS = 2
+  /** Not one that follows scrolling. */
+  const timed = (/** @type {Animation} */ one) => one.timeline === document.timeline
+  const clock = () => Number(document.timeline.currentTime)
+  const finite = (/** @type {unknown} */ value) =>
+    typeof value === 'number' && Number.isFinite(value) ? round(value) : null
+  const timingOf = (/** @type {Animation} */ one) => {
+    const { delay, duration, iterations, endTime } = /** @type {AnimationEffect} */ (
+      one.effect
+    ).getComputedTiming()
+    // One that follows scrolling has percentages here, and those are not numbers.
+    const end = finite(endTime) ?? finite(Number(delay) + Number(duration) * ROUNDS) ?? 0
+    return {
+      delay: finite(delay) ?? 0,
+      duration: finite(duration),
+      rounds: finite(iterations),
+      end,
+    }
+  }
+  const lengthOf = () => Math.max(0, ...held.filter(timed).map((one) => timingOf(one).end))
+
+  /** Ticks the box, opens the element, or marks it as if the pointer is on it. The CSS has that mark. */
+  const press = (/** @type {boolean} */ on) => {
+    const element = query(shown.motion.on)
+    if (shown.motion.by === 'hover')
+      for (let at = element; at && at !== document.body; at = at.parentElement ?? undefined)
+        at.toggleAttribute('data-stylelab-hover', on)
+    else if (element instanceof HTMLInputElement) element.checked = on
+    else if (element instanceof HTMLDetailsElement) element.open = on
+  }
+
+  /** What does not change while it moves: the rules for it, and the lists it has an entry in. */
+  /** @type {Map<Animation, {rules: string[], lists: [string, string][]}>} */
+  const facts = new Map()
+  const LISTS = {
+    animation:
+      'name duration delay timing-function iteration-count direction fill-mode play-state composition timeline',
+    transition: 'property duration delay timing-function behavior',
+  }
+  const factsOf = (/** @type {Animation} */ one) => {
+    const { target, pseudoElement } = /** @type {KeyframeEffect} */ (one.effect)
+    const element = /** @type {Element} */ (target)
+    const kind = one instanceof CSSTransition ? 'transition' : 'animation'
+    const style = getComputedStyle(element, pseudoElement)
+    const fits = (/** @type {CSSStyleRule} */ { selectorText }) =>
+      pseudoElement
+        ? selectorText.includes(pseudoElement) &&
+          element.matches(selectorText.replaceAll(pseudoElement, ''))
+        : element.matches(selectorText)
+    const sheet = styles.learner.sheet
+    return {
+      rules: [...(sheet?.cssRules ?? [])]
+        .filter((rule) => rule instanceof CSSStyleRule)
+        .filter(fits)
+        .map((rule) => rule.selectorText)
+        .slice(-20),
+      lists: LISTS[kind]
+        .split(' ')
+        .map((name) => `${kind}-${name}`)
+        .map((name) => /** @type {[string, string]} */ ([name, style.getPropertyValue(name)])),
+    }
+  }
+
+  /** Everything from the start, and at rest. New in the page, elements have nothing to move from. */
+  const begin = () => {
+    const nodes = [...document.body.childNodes]
+    const { scrollLeft: left, scrollTop: top } = document.documentElement
+    press(false)
+    document.body.replaceChildren()
+    document.body.append(...nodes)
+    document.documentElement.scrollTo({ left, top, behavior: 'instant' })
+    // Asking makes the browser take in the first styles, which a transition starts from.
+    document.getAnimations()
+    press(true)
+    held = document.getAnimations().filter((one) => {
+      const target = one.effect instanceof KeyframeEffect && one.effect.target
+      return target && document.documentElement.contains(target)
+    })
+    facts.clear()
+    for (const one of held.slice(0, MAX_MOVES)) facts.set(one, factsOf(one))
+    stopped = new Set(held.filter((one) => one.playState === 'paused'))
+    for (const one of held) if (timed(one)) one.pause()
+  }
+
+  const place = (/** @type {number} */ time) => {
+    // A transition that is over or was replaced is not there any more.
+    const gone = held.some(
+      (one) =>
+        one.playState === 'idle' || (one instanceof CSSTransition && one.playState === 'finished'),
+    )
+    if (gone) begin()
+    moment = Math.min(Math.max(0, time), lengthOf())
+    for (const one of held)
+      if (timed(one)) {
+        one.pause()
+        one.currentTime = moment
+      }
+  }
+
+  const run = () => {
+    playing = true
+    origin = clock() - moment / speed
+    for (const one of held)
+      if (timed(one) && !stopped.has(one)) {
+        one.playbackRate = speed
+        // All with the same start, so that they stay together.
+        one.startTime = origin
+      }
+    cancelAnimationFrame(next)
+    next = requestAnimationFrame(follow)
+  }
+
+  const follow = () => {
+    if (!playing) return
+    moment = (clock() - origin) * speed
+    const end = lengthOf()
+    if (moment < end) {
+      if (performance.now() - told > 50) tell()
+      next = requestAnimationFrame(follow)
+    } else if (loops && end > 0) {
+      place(0)
+      run()
+    } else {
+      playing = false
+      moment = end
+      for (const one of held)
+        if (timed(one) && one.playState === 'running') {
+          one.pause()
+          one.currentTime = end
+        }
+      report()
+    }
+  }
+
+  const move = (/** @type {any} */ message) => {
+    if (!shown?.motion) return
+    if (playing) moment = (clock() - origin) * speed
+    playing = false
+    loops = message.loop === true
+    if (message.speed > 0 && message.speed <= 10) speed = message.speed
+    place(typeof message.at === 'number' ? message.at : moment)
+    if (message.playing === true) {
+      if (moment >= lengthOf()) place(0)
+      run()
+    }
+    report()
+  }
+
+  const NOT_STYLES = ['offset', 'computedOffset', 'easing', 'composite']
+  const describeMove = (/** @type {Animation} */ one) => {
+    const effect = /** @type {KeyframeEffect} */ (one.effect)
+    const { progress, currentIteration } = effect.getComputedTiming()
+    const style = getComputedStyle(/** @type {Element} */ (effect.target), effect.pseudoElement)
+    const property = one instanceof CSSTransition ? one.transitionProperty : undefined
+    const names = property
+      ? [property]
+      : [...new Set(effect.getKeyframes().flatMap(Object.keys))]
+          .filter((name) => !NOT_STYLES.includes(name))
+          .map((name) => name.replace(/[A-Z]/g, (big) => `-${big.toLowerCase()}`))
+          .sort()
+    return {
+      path: pathOf(/** @type {Element} */ (effect.target)),
+      pseudo: effect.pseudoElement ?? '',
+      kind: property ? 'transition' : 'animation',
+      name: property ?? (one instanceof CSSAnimation ? one.animationName : ''),
+      scrolls: !timed(one),
+      stopped: stopped.has(one),
+      ...timingOf(one),
+      ...facts.get(one),
+      progress: finite(progress),
+      round: finite(currentIteration),
+      values: names.slice(0, 6).map((name) => [name, style.getPropertyValue(name).slice(0, 200)]),
+    }
+  }
+
+  /** The browser moves what follows scrolling later than the scroll event, but before this. */
+  const afterScroll = () => {
+    if (shown?.motion && held.some((one) => !timed(one))) requestAnimationFrame(report)
+  }
+
+  const tell = () => {
+    told = performance.now()
+    const root = document.documentElement
+    port?.postMessage({
+      type: 'moved',
+      playing,
+      at: round(moment),
+      length: round(lengthOf()),
+      scroll: { at: round(scrollY), most: Math.max(0, root.scrollHeight - root.clientHeight) },
+      moves: held.slice(0, MAX_MOVES).map(describeMove),
+    })
+  }
+
   const report = () => {
     if (!port || !shown) return
     const selected = elementAt(shown.selected) ?? query(shown.target)
@@ -1335,12 +1546,14 @@
           })
         : undefined,
     })
+    if (shown.motion) tell()
     number()
     // Drawn last: a change between two measurements would make the browser lay out the page again.
     // Only numbers, names from our two files and escaped names go into this HTML.
-    // An element without a box, as with display: none, has nothing to draw around.
+    // An element without a box, as with display: none, has nothing to draw around, and one that moves
+    // would leave its outline behind.
     overlay.innerHTML =
-      !chosen || chosen.undrawable === 'none'
+      !chosen || playing || chosen.undrawable === 'none'
         ? ''
         : flex
           ? flexRay(flex)
@@ -1378,6 +1591,7 @@
       (Array.isArray(message.hidden) && message.hidden.every(isText))) &&
     Array.isArray(message.properties) &&
     message.properties.every(isText) &&
+    (message.motion === undefined || isText(message.motion.on)) &&
     Array.isArray(message.declarations) &&
     message.declarations.every((/** @type {any} */ one) => isText(one?.name) && isText(one?.value))
 
@@ -1395,6 +1609,16 @@
     hover(undefined)
     if (previous?.html !== message.html) setHtml(message.html)
     if (styles.learner.textContent !== message.css) styles.learner.textContent = message.css
+    const parts = ['base', 'html', 'css']
+    if (message.motion && parts.some((part) => previous?.[part] !== message[part])) {
+      // A change of the CSS does not reach a transition that has started, so all of them start again.
+      const on = playing
+      if (on) moment = (clock() - origin) * speed
+      playing = false
+      begin()
+      place(moment)
+      if (on) run()
+    }
     report()
   }
 
@@ -1414,6 +1638,7 @@
     root.scrollTo({ left: Number(x), top: Number(y), behavior: 'instant' })
     restored.set(root, [root.scrollLeft, root.scrollTop])
     report()
+    afterScroll()
   }
 
   // Nothing in a preview may navigate. Keyboard activation of a link is a click as well.
@@ -1456,6 +1681,7 @@
     port.onmessage = ({ data }) => {
       if (data?.type === 'hover') hover(elementAt(data.path))
       else if (data?.type === 'play') play(data)
+      else if (data?.type === 'move') move(data)
       else if (data?.type === 'scroll') scroll(data)
       else if (data?.type === 'lens') install(data.code)
       else if (data?.type === 'differing' && Array.isArray(data.paths)) {
@@ -1481,6 +1707,7 @@
         const still = at instanceof Element && at.scrollLeft === left && at.scrollTop === top
         if (still) return
         report()
+        afterScroll()
         // Only when somebody scrolled here, so that two pages never keep moving each other.
         if (target === document && shown?.all)
           port?.postMessage({ type: 'scrolled', x: round(scrollX), y: round(scrollY) })
@@ -1489,6 +1716,17 @@
     )
     addEventListener('transitionend', report, true)
     addEventListener('animationend', report, true)
+    // Those that somebody starts by using the page have the same speed.
+    for (const type of ['transitionrun', 'animationstart'])
+      addEventListener(
+        type,
+        () => {
+          if (shown?.motion && speed !== 1)
+            for (const one of document.getAnimations())
+              if (timed(one) && !held.includes(one)) one.playbackRate = speed
+        },
+        true,
+      )
     // Using a component changes it without a change to its code: a menu opens, a box is ticked.
     for (const type of ['toggle', 'close', 'change', 'input', 'focusin', 'focusout'])
       addEventListener(

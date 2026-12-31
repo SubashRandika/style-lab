@@ -1,6 +1,14 @@
 import { expect, type FrameLocator, type Page } from '@playwright/test'
 import { readFrameMessage } from '../src/engines/preview/messages'
-import type { Lens, Measurement, Seen, View } from '../src/engines/preview/messages'
+import type {
+  Lens,
+  Measurement,
+  Moved,
+  Play,
+  Seen,
+  Trigger,
+  View,
+} from '../src/engines/preview/messages'
 
 type Content = {
   html?: string
@@ -14,10 +22,14 @@ type Content = {
   around?: boolean
   all?: boolean
   declarations?: { name: string; value: string }[]
+  motion?: Trigger
 }
 type Host = Window & {
   show: (content: Content) => Promise<Measurement>
   install: (code: string) => void
+  move: (play: Play) => void
+  /** Everything the page said about its movements, the newest last. */
+  moved: unknown[]
 }
 
 /** The smallest possible host, so these tests check the frame and the headers, not the workspace. */
@@ -40,6 +52,10 @@ export async function start(page: Page) {
     document.body.append(frame)
     const port = await ready
     ;(window as unknown as Host).install = (code) => port.postMessage({ type: 'lens', code })
+    const host = window as unknown as Host
+    host.move = (play) => port.postMessage({ type: 'move', ...play })
+    host.moved = []
+    port.addEventListener('message', ({ data }) => data.type === 'moved' && host.moved.push(data))
     let id = 0
     ;(window as unknown as Host).show = ({
       html = '',
@@ -53,6 +69,7 @@ export async function start(page: Page) {
       around = false,
       all = false,
       declarations = [],
+      motion,
     }) =>
       new Promise((done) => {
         port.onmessage = ({ data }) => data.type === 'measured' && data.id === id && done(data)
@@ -81,6 +98,7 @@ export async function start(page: Page) {
             'column-gap',
           ],
           declarations,
+          motion,
         })
       })
   })
@@ -92,6 +110,23 @@ export async function resize(page: Page, width: number) {
 }
 export const show = (page: Page, content: Content) =>
   page.evaluate((next) => (window as unknown as Host).show(next), content)
+/** What the page says about its movements now, after the check that the app makes. */
+export async function motion(page: Page) {
+  const said = await page.evaluate(() => (window as unknown as Host).moved.at(-1))
+  const message = readFrameMessage(said) as Moved | undefined
+  expect(message, 'the app accepts the message').toBeDefined()
+  return message!
+}
+/** Plays, pauses or moves everything, and waits for the first answer. */
+export async function move(page: Page, play: Partial<Play>) {
+  await page.evaluate(async (next) => {
+    const host = window as unknown as Host
+    const before = host.moved.length
+    host.move({ playing: false, speed: 1, loop: false, ...next })
+    while (host.moved.length === before) await new Promise((done) => setTimeout(done, 5))
+  }, play)
+  return motion(page)
+}
 /** Hands over the second script, as the app does, or a text that somebody else wrote. */
 export const install = (page: Page, code?: string) =>
   page.evaluate(async (own) => {

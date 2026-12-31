@@ -9,7 +9,7 @@ export function Overview({ area, children }: { area: AreaId; children?: ReactNod
   return (
     <Page title={title} summary={summary}>
       {children && <div className="mb-12 flex flex-col gap-12">{children}</div>}
-      <h2 className="mb-3 text-section font-semibold">What is coming</h2>
+      {tools.length > 0 && <h2 className="mb-3 text-section font-semibold">What is coming</h2>}
       <ul>
         {tools.map((tool) => (
           <li

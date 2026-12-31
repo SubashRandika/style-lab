@@ -70,6 +70,8 @@ export function NumberField({ label, description, error, unit, hideLabel, ...pro
     'grid w-7 shrink-0 cursor-pointer place-items-center self-stretch text-fg-2 data-hovered:bg-surface-2 data-hovered:text-fg data-disabled:cursor-not-allowed data-disabled:opacity-50 pointer-coarse:w-11'
   return (
     <AriaNumberField
+      // As in CSS, where 1,000 is not a number.
+      formatOptions={{ useGrouping: false }}
       {...props}
       isInvalid={Boolean(error)}
       aria-label={hideLabel ? label : undefined}

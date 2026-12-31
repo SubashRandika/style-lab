@@ -38,7 +38,7 @@ type Props = {
   first?: string[]
   /** What an example of the X-Ray is about. The X-Ray then comes right after it. */
   before?: ReactNode
-  /** The tests of the Responsive Universe. */
+  /** The tests of the Responsive Universe, or the movements of the Motion Studio. */
   panel?: ReactNode
 }
 
@@ -109,7 +109,7 @@ function useArriving(properties: RefObject<HTMLElement | null>) {
 
 /** Which rule the controls change, and who else has it. */
 export function Selected() {
-  const { writes } = useBench()
+  const { writes, stage } = useBench()
   const target = useExperiment((state) => state.target)
   const css = useExperiment((state) => state.measured!.css)
   const rules = useExperiment((state) => state.measurement!.rules)
@@ -121,7 +121,7 @@ export function Selected() {
     return (restoreRules(css, initial.css, target) ?? css) !== css
   })
   if (!element) return null
-  const options = changeable(rules, css)
+  const options = changeable(rules, css, stage?.motion !== undefined)
   const count = rules.find(({ selector }) => selector === target)?.count
   return (
     <Section title="Selected element">
@@ -188,7 +188,11 @@ export function Properties({
     { why, properties: first },
     ...relevant(measurement, mode).map(({ why, properties }) => ({
       why,
-      properties: properties.filter((name) => !first.includes(name)),
+      // Not every studio has a control for all of them.
+      properties: properties.filter(
+        (name) =>
+          !first.includes(name) && bench.properties.some(({ property }) => property === name),
+      ),
     })),
   ].filter(({ properties }) => properties.length > 0)
   const infos = groups

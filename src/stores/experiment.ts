@@ -2,7 +2,7 @@ import { createStore } from 'zustand'
 import { removeValue, restoreRules, writeValue } from '@/engines/css/source'
 import { change, redo, settle, startHistory, undo, type History } from '@/engines/history/history'
 import type { Connection } from '@/engines/preview/client'
-import type { Measurement } from '@/engines/preview/messages'
+import type { Measurement, Moved } from '@/engines/preview/messages'
 
 export type Source = { html: string; css: string }
 
@@ -36,6 +36,8 @@ type State = {
   incomplete: boolean
   /** The preview that shows it, while there is one. */
   frame: Connection | undefined
+  /** In the Motion Studio: every movement, and the moment they are at. */
+  motion: Moved | undefined
   /** Where somebody scrolled its page to. */
   scrolled: { x: number; y: number } | undefined
   edit: (next: Partial<Source>, key?: string, step?: number) => void
@@ -82,6 +84,7 @@ export function createExperiment(initial: Source, target: string) {
       measured: undefined,
       incomplete: false,
       frame: undefined,
+      motion: undefined,
       scrolled: undefined,
       edit,
       setValue: (property, value, key, step) =>

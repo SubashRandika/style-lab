@@ -191,13 +191,15 @@ Three stages, before Phase 11. Not checked: a real screen reader, a real phone a
 
 ## Phase 12: Motion Studio
 
-| ID       | Acceptance criterion                                  | Status     | Verification evidence |
-| -------- | ----------------------------------------------------- | ---------- | --------------------- |
-| P12-AC01 | Timeline controls manipulate supported animations.    | Not Tested |                       |
-| P12-AC02 | Keyframe editing updates generated CSS.               | Not Tested |                       |
-| P12-AC03 | Easing controls produce valid CSS.                    | Not Tested |                       |
-| P12-AC04 | Transform controls produce accurate native rendering. | Not Tested |                       |
-| P12-AC05 | Reduced-motion preferences are respected.             | Not Tested |                       |
+| ID       | Acceptance criterion                                            | Status | Verification evidence                                                                                                                                                                                                                                                   |
+| -------- | --------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P12-AC01 | Timeline controls manipulate supported animations.              | Passed | `motion-frame.spec.ts` and `motion.spec.ts` play, pause, slow down, repeat and seek transitions and animations, also of a pseudo-element, with a delay or without an end, and read each moment from the browser. What follows scrolling is moved by the scroll position |
+| P12-AC02 | Keyframe editing updates generated CSS.                         | Passed | Tests move, add, change and remove steps and compare the code panel and the page after each. Unit tests cover steps for several places and rules that come later                                                                                                        |
+| P12-AC03 | Easing controls produce valid CSS.                              | Passed | Tests make every kind of curve and jump, ask the browser whether it accepts them, and measure where the element is halfway. The drawing is the browser's own progress                                                                                                   |
+| P12-AC04 | Transform controls produce accurate native rendering.           | Passed | A test measures the box after moving, scaling and turning it, and after changing the order of two functions                                                                                                                                                             |
+| P12-AC05 | Reduced-motion preferences are respected.                       | Passed | With that wish nothing plays by itself, and every moment can still be reached by hand. `motion-claims.spec.ts` checks that with less motion no example changes a place, size or angle by itself                                                                         |
+| P12-AC06 | Added: everything works with the keyboard alone.                | Passed | A test goes with Tab and arrow keys through the timeline, a movement, the curve and a step. Every handle that can be dragged has two number fields                                                                                                                      |
+| P12-AC07 | Added: the preview stays isolated, and no size limit is raised. | Passed | `isolation.spec.ts` passes unchanged. A page needs 259.8 of 260 KB, the preview script 15.9 of 20 KB                                                                                                                                                                    |
 
 ## Phase 13: Foundational Curriculum Expansion
 

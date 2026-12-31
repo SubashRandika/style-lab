@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Phase 12: the Motion Studio. Ten movements, such as a dialog, a menu, a card with a back and a bar that follows scrolling. Play, pause, slow down or repeat a page's transitions and animations, or put them at any moment with a slider or a number. Change duration, delay and the other settings, draw the curve or type its numbers, and move, add and remove the steps of the keyframes. `translate`, `rotate`, `scale` and `transform` have controls for each part. Everything you change is written into your CSS. Nothing plays by itself on a device that asks for less motion, and the version for those people can be shown to everybody.
+- Fixed: on a device that asks for less motion the code editor did not open.
+- Fixed: numbers above 999 no longer have a comma, as in CSS.
 - Phase 11: the Responsive Universe. Nine pages, and every component of the Studio, at any size from a small phone to a desktop, upright or turned. Every media and container query is listed with whether it applies now, and its size can be changed with a slider or a number. Test a page with long or short text, other languages, no or many entries, missing or huge images, right to left, vertical writing and larger text. Dark colours and less movement can be simulated, and are always marked as simulated. Your own HTML and CSS stay as they are.
 - Fixed: on a slow computer, choosing an element from the list above the preview could scroll that list out of view while it had the focus.
 - Redesign, stage 3: the Studio, the X-Ray examples and the Comparison Arena have the new look. In the Studio, choosing an element brings its properties into view. An X-Ray example starts with its question and what to try, then the answer. In the Arena "Try changing" is right below the two previews and opens one control at a time, with the rule it belongs to and the focus on the control.

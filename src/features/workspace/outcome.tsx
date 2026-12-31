@@ -20,6 +20,8 @@ export function Outcome() {
   const measurement = useExperiment((state) => state.measurement)!
   const css = useExperiment((state) => state.measured!.css)
   const changed = useExperiment(({ history }) => history.past.length + history.future.length > 0)
+  const isPlaying = useExperiment((state) => state.motion?.playing ?? false)
+  const hasMotion = useExperiment((state) => state.motion !== undefined)
   const main = properties[0]!
   const problems = diagnose(
     css,
@@ -30,6 +32,9 @@ export function Outcome() {
       known: knownValues(control),
     })),
     measurement,
+    // Where the other state of a movement is shown, its rule wins for everything that moves.
+  ).filter(
+    ({ id }) => !hasMotion || !/^overridden:/.test(id) || id === `overridden:${main.property}`,
   )
   const parts = explain(main.property, main.control, measurement)
   const stopping = [
@@ -55,6 +60,14 @@ export function Outcome() {
     return () => clearTimeout(timer)
   }, [text])
 
+  if (isPlaying)
+    return (
+      <Section level={2} title="What happened">
+        <p className="inline">
+          It is playing. What the browser measures appears here when it stops.
+        </p>
+      </Section>
+    )
   return (
     <>
       {problems.length > 0 && (

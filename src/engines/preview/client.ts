@@ -1,4 +1,11 @@
-import { lenses, readFrameMessage, type Measurement, type Show } from './messages'
+import {
+  lenses,
+  readFrameMessage,
+  type Measurement,
+  type Moved,
+  type Play,
+  type Show,
+} from './messages'
 
 /** Never add allow-same-origin: with allow-scripts it would let the content leave its sandbox. */
 export const SANDBOX = 'allow-scripts'
@@ -25,6 +32,7 @@ type Handlers = {
   onMeasured: (measurement: Measurement, shown: Show) => void
   onPicked: (path: string) => void
   onScrolled?: (x: number, y: number) => void
+  onMoved?: (motion: Moved) => void
   /** The view that was asked for needs a file that did not arrive. */
   onMissing?: () => void
   /** The frame keeps failing to answer. restart() tries again. */
@@ -82,6 +90,7 @@ export function connectPreview(frame: HTMLIFrameElement, handlers: Handlers) {
     const message = readFrameMessage(data)
     if (message?.type === 'picked') handlers.onPicked(message.path)
     if (message?.type === 'scrolled') handlers.onScrolled?.(message.x, message.y)
+    if (message?.type === 'moved') handlers.onMoved?.(message)
     if (message?.type !== 'measured') return
     // An answer to an older request is out of date; the newest one is still to come.
     if (message.id !== id) return
@@ -125,6 +134,10 @@ export function connectPreview(frame: HTMLIFrameElement, handlers: Handlers) {
     /** From the start with this checkbox ticked, or without a new start and without the tick. */
     play(press: string, on: boolean) {
       port?.postMessage({ type: 'play', press, on })
+    },
+    /** Plays, pauses or moves everything that Show.motion holds. */
+    move(next: Play) {
+      port?.postMessage({ type: 'move', ...next })
     },
     restart() {
       failures = 0

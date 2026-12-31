@@ -19,6 +19,8 @@ import { withValues } from './experiments/data'
 import { experimentPath } from './experiments/path'
 import { phrases } from './phrases'
 import { scenes } from './scenes'
+import { checkMotion, motionExamples, motionSchema } from './motion'
+import { transforms } from './experiments/transforms'
 import { checkResponsive, responsivePages, responsiveSchema } from './responsive'
 
 // Joins facts and lessons, and checks every reference between them. Server code and tests only.
@@ -137,7 +139,7 @@ export const lessonByFact = checkCurriculum({
   lessons,
   scenes,
   experiments,
-  properties,
+  properties: [...properties, ...transforms],
   notes,
   phrases,
 })
@@ -151,6 +153,10 @@ checkComparisons(comparisonSchema.array().parse(comparisons), knows)
 checkExamples(exampleSchema.array().parse(examples), knows)
 checkViews(examples)
 checkResponsive(responsiveSchema.array().parse(responsivePages), knows)
+checkMotion(motionSchema.array().parse(motionExamples), {
+  ...knows,
+  property: (name) => knows.property(name) || transforms.some(({ property }) => property === name),
+})
 export const noteByFact = new Map(notes.map((note) => [note.id, note]))
 
 export const features: Feature[] = facts.map((fact) => {
@@ -194,7 +200,7 @@ export const placesOf = (property: string) => {
 }
 export type Places = ReturnType<typeof placesOf>
 export const places = Object.fromEntries(
-  properties.map(({ property }) => [property, placesOf(property)]),
+  [...properties, ...transforms].map(({ property }) => [property, placesOf(property)]),
 )
 
 /** Where something a lesson is related to can be found. checkCurriculum knows that it exists. */

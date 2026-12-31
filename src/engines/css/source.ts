@@ -24,6 +24,8 @@ export type Rule = {
   /** Just after the opening bracket. */
   bodyStart: number
   declarations: Declaration[]
+  /** What is inside a block such as @media or @keyframes. */
+  rules: Rule[]
 }
 
 export type Accepts = (property: string, value: string) => boolean
@@ -119,6 +121,7 @@ function readBlock(css: string, from: number, inside: boolean): Block {
         end,
         bodyStart: at + 1,
         declarations: body.declarations,
+        rules: body.rules,
       })
       if (!body.complete) return { ...block, complete: false }
       at = body.end + 1
@@ -145,9 +148,30 @@ export const isComplete = (css: string) => read(css).complete
 /** Every rule outside @media and similar blocks, and those blocks themselves. */
 export const rulesOf = (css: string) => read(css).rules
 
-/** Rules for exactly this selector, outside @media and similar blocks. */
-export const rulesFor = (css: string, selector: string) =>
-  rulesOf(css).filter((rule) => tidy(rule.selector) === tidy(selector))
+const KEYFRAMES = /^@(?:-\w+-)?keyframes\s+(.+)$/i
+export type NamedRule = { name: string; rule: Rule }
+/** Every @keyframes block, also inside @media and similar blocks. */
+export const keyframeRules = (rules: Rule[]): NamedRule[] =>
+  rules.flatMap((rule) => {
+    const name = KEYFRAMES.exec(rule.selector)?.[1]
+    return name ? { name: name.replace(/^(["'])(.*)\1$/, '$2'), rule } : keyframeRules(rule.rules)
+  })
+
+const STEP = ' { '
+/** Names a step of @keyframes, so that its values are read and written like those of any rule. */
+export const stepRule = (name: string, selector: string) => `@keyframes ${name}${STEP}${selector}`
+
+/** Rules for exactly this selector, outside @media and similar blocks, or a step of @keyframes. */
+export function rulesFor(css: string, selector: string) {
+  const [outer, step] = selector.split(STEP)
+  const own = (rules: Rule[], wanted: string) =>
+    rules.filter((rule) => tidy(rule.selector) === tidy(wanted))
+  if (step === undefined) return own(rulesOf(css), selector)
+  const name = KEYFRAMES.exec(outer!)?.[1]
+  // Of two blocks with one name the browser uses the last.
+  const block = keyframeRules(rulesOf(css)).findLast((one) => one.name === name)
+  return block ? own(block.rule.rules, step) : []
+}
 
 export const declarationsFor = (css: string, selector: string) =>
   rulesFor(css, selector).flatMap((rule) => rule.declarations)
@@ -195,11 +219,13 @@ export function writeValue(
   if (current) return css.slice(0, current.valueStart) + value + css.slice(current.valueEnd)
 
   const rule = rules.at(-1)
+  if (!rule && selector.includes(STEP)) return
   if (!rule) return `${css.trimEnd()}\n\n${selector} {\n  ${property}: ${value};\n}\n`.trimStart()
   const last = rule.declarations.at(-1)
   if (!last) {
     const rest = css.slice(rule.bodyStart)
-    return `${css.slice(0, rule.bodyStart)}\n  ${property}: ${value};${/^\s*\n/.test(rest) ? '' : '\n'}${rest}`
+    const deep = /(?:^|\n)([ \t]*)$/.exec(css.slice(0, rule.start))?.[1] ?? ''
+    return `${css.slice(0, rule.bodyStart)}\n${deep}  ${property}: ${value};${/^\s*\n/.test(rest) ? '' : `\n${deep}`}${rest}`
   }
   const indent = /(?:^|\n)([ \t]*)$/.exec(css.slice(0, last.start))?.[1]
   const gap = indent === undefined ? ' ' : `\n${indent}`
@@ -234,13 +260,13 @@ export function restoreRules(css: string, original: string, selector: string): s
 }
 
 /** Splits "1px calc(2px + 3px)" into its parts. */
-export function splitValue(value: string) {
+export function splitValue(value: string, between = /\s/) {
   const parts: string[] = []
   let part = ''
   for (let at = 0; at < value.length;) {
     const next = skip(value, at)
     const end = next < 0 ? value.length : next
-    if (/\s/.test(value[at]!)) {
+    if (between.test(value[at]!)) {
       if (part) parts.push(part)
       part = ''
     } else part += value.slice(at, end)

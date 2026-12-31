@@ -16,12 +16,7 @@ export const areas = {
     path: '/studios',
     title: 'Studios',
     summary: 'Larger tools for looking closely at one part of CSS.',
-    tools: [
-      {
-        title: 'Motion Studio',
-        summary: 'Build transitions and keyframe animations on a timeline.',
-      },
-    ],
+    tools: [],
   },
   practice: {
     path: '/practice',

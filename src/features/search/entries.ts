@@ -6,6 +6,8 @@ import { componentPath } from '@/content/components/path'
 import { features, lessonByFact } from '@/content/curriculum'
 import { examples, gallery } from '@/content/examples'
 import { examplePath } from '@/content/examples/path'
+import { motion, motionExamples } from '@/content/motion'
+import { motionPath } from '@/content/motion/path'
 import { responsivePages, universe } from '@/content/responsive'
 import { responsivePath } from '@/content/responsive/path'
 import { experiments } from '@/content/experiments'
@@ -136,6 +138,19 @@ export const entries: Entry[] = [
     words: `${one.keywords} ${one.summary}`,
     weight: 1.2,
   })),
+  ...motionExamples.map((one): Entry => ({
+    id: `motion:${one.id}`,
+    path: motionPath(one.id),
+    title: one.title,
+    detail: motion.title,
+    words: `${one.keywords} ${one.summary}`,
+    weight: 1.2,
+  })),
+  page(
+    '/studios/motion',
+    motion.title,
+    'motion animation transition keyframes timeline easing curve bezier transform',
+  ),
   page(
     '/studios/responsive',
     universe.title,

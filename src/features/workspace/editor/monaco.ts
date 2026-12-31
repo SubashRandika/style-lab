@@ -50,6 +50,8 @@ languages.setMonarchTokensProvider('css', {
 /** Monaco cannot read CSS variables, so the browser resolves each token first. */
 function applyTheme(container: HTMLElement) {
   const probe = container.appendChild(document.createElement('span'))
+  // For less motion every element has a very short transition, which would still give the last colour.
+  probe.style.transition = 'none'
   const token = (name: string) => {
     probe.style.color = `var(--${name})`
     return toHex(getComputedStyle(probe).color)!
