@@ -3,6 +3,7 @@ import { motionData, motionExamples, triggerOf } from '../src/content/motion'
 import { holdHover } from '../src/engines/css/hover'
 import { simulate } from '../src/engines/css/queries'
 import { bench, motion, move, show, start } from './bench'
+import { pixels } from './lesson'
 
 // What the text of each example says, measured in the browser.
 
@@ -84,14 +85,11 @@ test('card: each side is only seen from the front, and turns with the other', as
   await move(page, { at: 500 })
   expect(await side()).toBe('back')
   // Facing the same way, both are hidden at the end. Firefox needs the turn of the front for that.
-  const drawn = async (change: [string, string]) => {
-    await see(page, 'card', [change])
-    await move(page, { at: 500 })
-    return bench(page).locator('.space').screenshot()
-  }
-  const away = await drawn(['.back {\n  rotate: y 180deg;', '.back {\n  rotate: y 0deg;'])
-  const nothing = await drawn(['.photo {', '.card { visibility: hidden; } .photo {'])
-  expect(away.equals(nothing)).toBe(true)
+  await see(page, 'card', [['.back {\n  rotate: y 180deg;', '.back {\n  rotate: y 0deg;']])
+  await move(page, { at: 500 })
+  const clip = (await bench(page).locator('.space').boundingBox())!
+  const colors = async () => [...new Set((await pixels(page, clip)).flat())].slice(0, 8)
+  await expect.poll(colors, 'only the page behind the card').toHaveLength(1)
   // Closer, the turn looks stronger: the near edge of the card is taller.
   const heightOf = async (perspective: string) => {
     await see(page, 'card', [['perspective: 800px', `perspective: ${perspective}`]])
@@ -241,17 +239,21 @@ test('skeleton: a strip as wide as the line passes over it', async ({ page }) =>
 test('scroll: the bar is as far as the reader', async ({ page }) => {
   const supported = await page.evaluate(() => CSS.supports('animation-timeline: scroll()'))
   test.skip(!supported, 'This browser has no scroll timelines.')
-  const { scroll, length } = await see(page, 'scroll')
+  const { length } = await see(page, 'scroll')
   expect(length).toBe(0)
   const across = async () => parseFloat(await style(page, '.bar', 'scale'))
-  const to = (share: number) =>
-    bench(page)
+  // The page gets longer when its pictures arrive, so the distance is asked for each time.
+  const at = async (share: number) => {
+    await bench(page)
       .locator('html')
-      .evaluate((html, y) => html.scrollTo(0, y), scroll.most * share)
+      .evaluate((html, share) => {
+        html.scrollTo(0, (html.scrollHeight - html.clientHeight) * share)
+      }, share)
+    return across()
+  }
   expect(await across()).toBe(0)
   for (const share of [0.5, 1, 0]) {
-    await to(share)
-    await expect.poll(across).toBeCloseTo(share, 1)
+    await expect.poll(() => at(share)).toBeCloseTo(share, 1)
   }
   // With the timeline of time it has none, and is at its end at once.
   await see(page, 'scroll', [['animation-timeline: scroll()', 'animation-timeline: auto']])
