@@ -83,15 +83,15 @@ test('card: each side is only seen from the front, and turns with the other', as
   expect(await side()).toBe('front')
   await move(page, { at: 500 })
   expect(await side()).toBe('back')
-  // The back covers the front when it is not hidden from behind.
-  const front = async () => {
-    await move(page, { at: 0 })
+  // Facing the same way, both are hidden at the end. Firefox needs the turn of the front for that.
+  const drawn = async (change: [string, string]) => {
+    await see(page, 'card', [change])
+    await move(page, { at: 500 })
     return bench(page).locator('.space').screenshot()
   }
-  const hidden = await front()
-  await see(page, 'card', [['.photo {', '.back { backface-visibility: visible; } .photo {']])
-  expect((await front()).equals(hidden)).toBe(false)
-  expect(await side()).toBe('back')
+  const away = await drawn(['.back {\n  rotate: y 180deg;', '.back {\n  rotate: y 0deg;'])
+  const nothing = await drawn(['.photo {', '.card { visibility: hidden; } .photo {'])
+  expect(away.equals(nothing)).toBe(true)
   // Closer, the turn looks stronger: the near edge of the card is taller.
   const heightOf = async (perspective: string) => {
     await see(page, 'card', [['perspective: 800px', `perspective: ${perspective}`]])

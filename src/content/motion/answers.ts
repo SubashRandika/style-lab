@@ -131,6 +131,10 @@ ${button}
   backface-visibility: hidden;
 }
 
+.front {
+  rotate: y 0deg;
+}
+
 .back {
   rotate: y 180deg;
   color: #ffffff;
@@ -154,7 +158,7 @@ ${button}
   }
 }`,
     answer:
-      'The back is there from the start, turned by 180 degrees. Both sides are hidden from behind, so you only ever see the one that faces you. The card turns both together, because preserve-3d keeps them in one space. The pointer counts on .space, which stays still. On the turning card it could lose the pointer halfway.',
+      'The back is there from the start, turned by 180 degrees. Both sides are hidden from behind, so you only ever see the one that faces you. The front has a turn of 0 degrees, because Firefox only hides the back of something that has a turn of its own. The card turns both together, because preserve-3d keeps them in one space. The pointer counts on .space, which stays still. On the turning card it could lose the pointer halfway.',
     tries: [
       { text: 'Move through the first 200ms by hand and see one side replace the other.' },
       {
@@ -163,9 +167,9 @@ ${button}
         property: 'perspective',
       },
       {
-        text: 'Go to the start and make the back visible from behind. It covers the front, in mirror writing.',
+        text: 'Set the angle of the back to 0deg and go to the end. Both sides now look away from you, so nothing is left.',
         on: '.back',
-        property: 'backface-visibility',
+        property: 'rotate',
       },
     ],
     related: [
