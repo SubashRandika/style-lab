@@ -6,9 +6,8 @@ Read this first when starting a new session.
 
 **Next:**
 
-1. Read the result of CI for the branch, WebKit above all, and fix what it finds.
-2. Give the owner the completion report and the link that opens the pull request: https://github.com/SubashRandika/style-lab/compare/main...phase-12-motion-studio?expand=1.
-3. After the approval, present the plan for Phase 13, the foundational curriculum, and wait.
+1. The owner has the completion report and opens, reviews and merges the pull request: https://github.com/SubashRandika/style-lab/compare/main...phase-12-motion-studio?expand=1. CI passed in all three browsers for `6b13d9d`.
+2. After the approval, present the plan for Phase 13, the foundational curriculum, and wait.
 
 - Design: `docs/superpowers/specs/2026-12-30-redesign-design.md`. Plan with every task: `docs/superpowers/plans/2026-12-30-redesign.md`. The approved draft: `docs/wireframes/redesign/mat-with-steps.html?look=green`.
 
