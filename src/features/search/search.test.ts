@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { features } from '@/content/curriculum'
 import { examples } from '@/content/examples'
+import { responsivePages } from '@/content/responsive'
 import { entries } from './entries'
 import { createSearch } from './search'
 
@@ -66,4 +67,9 @@ test('every feature is there, and says so when it has no lesson', () => {
   expect(byId.size).toBe(entries.length)
   for (const { id, progress } of features)
     expect(byId.get(id)?.detail.includes('no lesson yet'), id).toBe(progress === 'none')
+})
+
+test('the pages of the Responsive Universe are found by their question', () => {
+  for (const { title } of responsivePages) expect(titles(title)[0]).toBe(title)
+  expect(titles('responsive universe')[0]).toBe('Responsive Universe')
 })

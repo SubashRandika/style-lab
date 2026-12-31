@@ -7,6 +7,8 @@ import { components, studio } from '@/content/components'
 import { categories } from '@/content/components/schema'
 import { examples, gallery } from '@/content/examples'
 import { examplePath } from '@/content/examples/path'
+import { responsivePages, universe } from '@/content/responsive'
+import { responsivePath } from '@/content/responsive/path'
 import { Overview } from '@/features/overview/overview'
 
 export const metadata: Metadata = { title: areas.studios.title, description: areas.studios.summary }
@@ -72,6 +74,15 @@ export default function Page() {
         {...gallery}
         entries={examples.map(({ id, title, summary }) => ({
           path: examplePath(id),
+          title,
+          text: summary,
+        }))}
+      />
+      <Entrance
+        path="/studios/responsive"
+        {...universe}
+        entries={responsivePages.map(({ id, title, summary }) => ({
+          path: responsivePath(id),
           title,
           text: summary,
         }))}

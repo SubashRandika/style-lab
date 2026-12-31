@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { experimentPath } from '../experiments/path'
 import { properties } from '../experiments/properties'
-import { checkExamples, exampleData, examples, viewOf } from '.'
+import { checkExamples, checkViews, exampleData, examples, viewOf } from '.'
 import { exampleKey, exampleOf, examplePath } from './path'
 import { exampleSchema, views } from './schema'
 
@@ -29,7 +29,7 @@ test('an example that refers to something missing stops the build', () => {
   const without = (change: object) => () => checkExamples(examples, { ...everything, ...change })
   expect(without({ property: () => false })).toThrow('no control for')
   expect(without({ feature: () => false })).toThrow('unknown')
-  expect(() => checkExamples([one!], everything)).toThrow('No X-Ray example shows')
+  expect(() => checkViews([one!])).toThrow('No X-Ray example shows')
   expect(exampleSchema.safeParse({ ...one, view: 'depth' }).success).toBe(false)
 })
 

@@ -38,10 +38,12 @@ type Props = {
   first?: string[]
   /** What an example of the X-Ray is about. The X-Ray then comes right after it. */
   before?: ReactNode
+  /** The tests of the Responsive Universe. */
+  panel?: ReactNode
 }
 
 /** The selected element, the properties that matter for it, and what they do. */
-export function StudioInspector({ address, places, first = [], before }: Props) {
+export function StudioInspector({ address, places, first = [], before, panel }: Props) {
   const mode = usePreferences((state) => state.mode)
   const { xray } = useBench()
   const measured = useExperiment((state) => state.measurement !== undefined)
@@ -54,6 +56,7 @@ export function StudioInspector({ address, places, first = [], before }: Props) 
   return (
     <>
       {before}
+      {panel}
       {before && drawing}
       <Section title="Elements">
         <ElementTree />

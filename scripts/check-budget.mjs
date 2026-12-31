@@ -12,7 +12,7 @@ const FRAME = [
 ]
 const isWorkspace = (route) =>
   route === '/design-system' ||
-  /^\/(learn\/[^/]+|lab|studios\/(components|compare|x-ray))\/[^/]+$/.test(route)
+  /^\/(learn\/[^/]+|lab|studios\/(components|compare|x-ray|responsive))\/[^/]+$/.test(route)
 
 const root = '.next/server/app'
 const pages = readdirSync(root, { recursive: true, withFileTypes: true })

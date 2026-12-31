@@ -1223,6 +1223,57 @@
     report()
   }
 
+  /**
+   * For every media and container query of the learner, in the order of the code: how many it applies
+   * to. For a container query those are the elements that its rules are for, as each has its own.
+   */
+  const answers = () => {
+    /** @type {{on: number, of: number}[]} */
+    const found = []
+    const full = (/** @type {string} */ selector, /** @type {string} */ parent) =>
+      (parent && !selector.includes('&') ? `:is(${parent}) :is(${selector})` : selector)
+        .replace(/&/g, `:is(${parent || ':root'})`)
+        .replace(/::[\w-]+(\([^)]*\))?/g, '')
+    const elementsOf = (/** @type {any} */ rule, /** @type {string} */ parent) => {
+      const all = new Set()
+      for (const one of rule.cssRules) {
+        const selector = one.selectorText ? full(one.selectorText, parent) : parent
+        if (one.cssRules && !one.selectorText)
+          for (const element of elementsOf(one, parent)) all.add(element)
+        else if (selector)
+          try {
+            for (const element of document.body.querySelectorAll(selector)) all.add(element)
+          } catch {
+            // Nothing is found by a selector that only the browser's own rules can have.
+          }
+      }
+      return all
+    }
+    const visit = (/** @type {any} */ rules, /** @type {boolean} */ active, parent = '') => {
+      for (const rule of rules) {
+        const type = rule.constructor.name
+        let on = active
+        if (type === 'CSSMediaRule') {
+          on = active && matchMedia(rule.media.mediaText).matches
+          found.push({ on: on ? 1 : 0, of: 1 })
+        } else if (type === 'CSSContainerRule') {
+          const all = [...elementsOf(rule, parent)]
+          rule.insertRule(':is(*,&){--stylelab:1!important}')
+          const fits = all.filter(
+            (one) => active && getComputedStyle(one).getPropertyValue('--stylelab') !== '',
+          ).length
+          rule.deleteRule(0)
+          found.push({ on: fits, of: all.length })
+          on = fits > 0
+        }
+        if (rule.cssRules)
+          visit(rule.cssRules, on, rule.selectorText ? full(rule.selectorText, parent) : parent)
+      }
+    }
+    if (styles.learner.sheet) visit(styles.learner.sheet.cssRules, true)
+    return found.slice(0, MAX_ELEMENTS)
+  }
+
   const report = () => {
     if (!port || !shown) return
     const selected = elementAt(shown.selected) ?? query(shown.target)
@@ -1275,6 +1326,7 @@
       rules: target && shown.follow ? rulesFor(target).slice(-MAX_ELEMENTS).map(describe) : [],
       inside: parentBox ? (isGrid(parentBox) ? 'grid' : 'flex') : null,
       hasText: target ? [...target.childNodes].some(isWords) : false,
+      queries: shown.queries ? answers() : undefined,
       // From the top of the page, so that they stay the same while it scrolls.
       rects: shown.all
         ? all.slice(0, MAX_ELEMENTS).map((element) => {

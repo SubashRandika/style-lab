@@ -8,6 +8,8 @@ import { exampleData, examples } from '@/content/examples'
 import { exampleOf } from '@/content/examples/path'
 import { experimentData } from '@/content/experiments/data'
 import { experimentPath } from '@/content/experiments/path'
+import { responsiveData, responsivePages } from '@/content/responsive'
+import { responsiveOf } from '@/content/responsive/path'
 import { properties } from '@/content/experiments/properties'
 import { Arena } from './arena-workspace'
 import { NoWork } from './no-work'
@@ -19,6 +21,8 @@ const names = { a: 'Before', b: 'After' }
 function find(work: string) {
   const example = examples.find(({ id }) => id === exampleOf(work))
   if (example) return exampleData(example, properties)
+  const page = responsivePages.find(({ id }) => id === responsiveOf(work))
+  if (page) return responsiveData(page, properties)
   const id = componentOf(work)
   if (!id) return experimentData(work)
   const component = components.find((one) => one.id === id)
@@ -29,7 +33,7 @@ function find(work: string) {
 export function OwnComparison({ work, savedId, at, places }: Props) {
   const data = find(work)
   if (!data) return <NoWork />
-  const hasName = componentOf(work) !== undefined || exampleOf(work) !== undefined
+  const hasName = [componentOf, exampleOf, responsiveOf].some((of) => of(work) !== undefined)
   const title = hasName ? data.scene.title : (data.experiment.title ?? work)
   const back = experimentPath(work)
   return (

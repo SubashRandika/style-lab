@@ -173,6 +173,7 @@ title, preview, readout, panel, dock, code
 - **The dock** holds the rule with the values that can be changed marked in yellow, Undo, Redo, Reset and the code button, the main value as tiles or a slider, and one other property at a time (D-82, D-84). It never scrolls inside itself.
 - **At 1440 by 900** the preview, the readout and the main value of every lesson fit together. A test checks all 43 lessons. Editors of whole grids are taller, and there the page scrolls.
 - **While the code is open** the preview stays in view above it, with 45% of the height, so you see what you write (D-97). The lines of the mat are then only around the preview.
+- **Responsive Universe.** Size and queries are in the dock, because they are what somebody changes. The tests for content and preferences are in the panel. When a test is on, the dock says so in words, and everything simulated is called that.
 - **On a small screen** the preview always stays in view, with the same height. In a window lower than 500px, as at 200% zoom, it scrolls away. On a phone its bar is folded to the X-Ray and "More".
 - What stays in view must never cover the focus. Controls have a `scroll-margin` for that. Padding on the page would also move it when something in a bar gets the focus.
 

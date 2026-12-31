@@ -12,7 +12,15 @@ import { ModeSelect } from '@/features/shell/mode-select'
 import { OpenCurriculum } from '@/features/shell/open-curriculum'
 import { createExperiment, redoable, undoable, type ExperimentStore } from '@/stores/experiment'
 import { setXray, usePreferences } from '@/stores/preferences'
-import { BenchContext, useBench, useExperiment, type Clicks, type Side, type View } from './context'
+import {
+  BenchContext,
+  useBench,
+  useExperiment,
+  type Clicks,
+  type Side,
+  type Stage,
+  type View,
+} from './context'
 import { Dock } from './dock'
 import { WorkspaceFrame } from './frame'
 import type { LessonParts } from './lesson/parts'
@@ -49,6 +57,11 @@ export type WorkspaceProps = ExperimentData & {
   /** In place of the controls for one property. */
   inspector?: ReactNode
   arena?: Arena
+  /** Only in the Responsive Universe. */
+  stage?: Stage
+  /** Added to the bar above the preview, and below it. The Arena has its own. */
+  bar?: ReactNode
+  dock?: ReactNode
 }
 
 type Arena = {
@@ -118,6 +131,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
       writes: both && b ? [a, b] : [store],
       steps: names && b ? [a, b] : [store],
       arena: names && { names, both, setBoth },
+      stage: page.stage,
       xray,
       setXray: page.show ? setOwn : setXray,
       view,
@@ -165,6 +179,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
       names,
       xray,
       page.show,
+      page.stage,
       view,
       focus,
       clicks,
@@ -194,14 +209,14 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
   }, [steps])
 
   // A component has none, because no single property of it is the main one.
-  const dock = page.inspector ? arena?.dock : <Dock task={task} />
+  const dock = page.inspector ? (arena?.dock ?? page.dock) : <Dock task={task} />
   return (
     <BenchContext value={bench}>
       {component && <SelectionInAddress />}
       <WorkspaceFrame
         panelTitle={page.teaching ? 'Lesson' : 'Inspector'}
         title={<Title {...page} />}
-        stage={<Preview bar={arena?.bar} hasDock={Boolean(dock)} />}
+        stage={<Preview bar={arena?.bar ?? page.bar} hasDock={Boolean(dock)} />}
         readout={<Readout lessonPair={lessonPair} />}
         panel={page.inspector ?? <Inspector {...page} task={task} />}
         dock={dock}
