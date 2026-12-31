@@ -2,12 +2,13 @@
 
 Read this first when starting a new session.
 
-**Now:** Phase 12, the Motion Studio, is built on `phase-12-motion-studio` and waits for the owner's review. Phases 0 to 11 and the redesign are approved and on `main`.
+**Now:** nothing is being built. Phases 0 to 12 and the redesign are approved and on `main`. The owner merged Phase 12, the Motion Studio, on 2026-12-31 (#12) and will continue later.
 
 **Next:**
 
-1. The owner has the completion report and opens, reviews and merges the pull request: https://github.com/SubashRandika/style-lab/compare/main...phase-12-motion-studio?expand=1. CI passed in all three browsers for `6b13d9d`.
-2. After the approval, present the plan for Phase 13, the foundational curriculum, and wait.
+1. Read the result of CI for `main` at `d9bb6e8`. It was still running when this was written. The same code had passed on its branch in all three browsers (`6b13d9d`).
+2. Present the plan for Phase 13, the foundational curriculum, and wait for the approval. Nothing of it is planned or built yet.
+3. After the approval, start a new branch from `main`.
 
 - Design: `docs/superpowers/specs/2026-12-30-redesign-design.md`. Plan with every task: `docs/superpowers/plans/2026-12-30-redesign.md`. The approved draft: `docs/wireframes/redesign/mat-with-steps.html?look=green`.
 
@@ -28,7 +29,7 @@ Read this first when starting a new session.
 | R Redesign, stage 2 of 3               | Approved, on `main` | 2026-12-30 |
 | R Redesign, stage 3 of 3               | Approved, on `main` | 2026-12-31 |
 | 11 Responsive Universe                 | Approved, on `main` | 2026-12-31 |
-| 12 Motion Studio                       | Waiting for review  | 2026-12-31 |
+| 12 Motion Studio                       | Approved, on `main` | 2026-12-31 |
 | 13 to 20                               | Not started         |            |
 
 ## Left over from the redesign
@@ -44,12 +45,14 @@ Small things left alone, for the owner to decide:
 ## Before the plan for Phase 13
 
 - Read "PHASE 13" and section 8 of `MASTER_BRIEF.md`, and the criteria of Phase 13 in `ACCEPTANCE_CRITERIA.md`. The order of the modules is in `CSS_CURRICULUM.md`.
+- The brief wants modules 01 to 05 and 07 to 11, each as a part of its own that the owner reviews. So the plan has to say which module comes first and what one part contains.
 - Room that is left, in KB gzip: a responsive page and a motion page 259.8 of 260, a component or example page 258.5, the first preview script 15.9 of 20, the second 9.9 of 12. The next thing that every workspace loads needs something else to load later first. A limit is not raised without asking the owner.
 
 ## Still open
 
 - **K-10:** ten properties were compared with their published specifications on 2026-12-27. 48 of 50 facts are the same. The other two list extra values from newer drafts, which the facts pages do not say yet.
 - `KNOWN_ISSUES.md` lists what is not solved. K-17 and K-19 miss a target: on a slow processor 5% of changes take longer than 100 ms, and so does about half of the Grid layouts chosen while the track editor is open. K-25 is the same for the Studio and the Arena. All three are planned for Phase 18.
+- Nobody has looked at the Motion Studio in real Safari. The turning card needs it most, because the WebKit of CI cannot judge it (K-43). A file that did not load once in CI has no known cause (K-44).
 - Nothing has been checked with a real screen reader since Phase 10, and the speed of Phases 11 and 12 was not compared with the version before them.
 
 ## Good to know
