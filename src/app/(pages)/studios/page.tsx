@@ -7,6 +7,8 @@ import { components, studio } from '@/content/components'
 import { categories } from '@/content/components/schema'
 import { examples, gallery } from '@/content/examples'
 import { examplePath } from '@/content/examples/path'
+import { motion, motionExamples } from '@/content/motion'
+import { motionPath } from '@/content/motion/path'
 import { responsivePages, universe } from '@/content/responsive'
 import { responsivePath } from '@/content/responsive/path'
 import { Overview } from '@/features/overview/overview'
@@ -83,6 +85,15 @@ export default function Page() {
         {...universe}
         entries={responsivePages.map(({ id, title, summary }) => ({
           path: responsivePath(id),
+          title,
+          text: summary,
+        }))}
+      />
+      <Entrance
+        path="/studios/motion"
+        {...motion}
+        entries={motionExamples.map(({ id, title, summary }) => ({
+          path: motionPath(id),
           title,
           text: summary,
         }))}

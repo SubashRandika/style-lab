@@ -80,6 +80,8 @@ export const controlSchema = z.discriminatedUnion('type', [
     /** What a new track starts with. */
     added: text,
   }),
+  /** The functions of transform, or the parts of translate, rotate and scale. */
+  z.strictObject({ type: z.literal('transform') }),
   /** The map of a grid's named areas. */
   z.strictObject({ type: z.literal('areas'), layouts: options.optional() }),
 ])

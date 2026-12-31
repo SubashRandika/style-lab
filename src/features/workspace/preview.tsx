@@ -170,6 +170,7 @@ function Frame({
   const [lost, setLost] = useState(false)
   /** What was written, for what the preview was given last. */
   const written = useRef({ html, css })
+  const held = stage?.motion !== undefined
   const read = useEffectEvent((next: Measurement) => stage?.read?.(next) ?? next)
   const select = usePick()
   const pick = useEffectEvent((path: string) => {
@@ -188,7 +189,7 @@ function Frame({
           // The same list again, so that the choice of elements is not built anew for every change.
           const elements = measurement?.elements
           const same = JSON.stringify(elements) === JSON.stringify(next.elements)
-          const chosen = (follow && chooseRule(next, css, wanted ?? undefined)) || target
+          const chosen = (follow && chooseRule(next, css, wanted ?? undefined, held)) || target
           return {
             measurement: {
               ...next,
@@ -203,6 +204,7 @@ function Frame({
       },
       onPicked: (path) => pick(path),
       onScrolled: (x, y) => store.setState({ scrolled: { x, y } }),
+      onMoved: (motion) => store.setState({ motion }),
       onMissing: () => store.setState({ incomplete: true }),
       onLost: () => setLost(true),
     })
@@ -212,7 +214,7 @@ function Frame({
       store.setState({ frame: undefined })
       connected.disconnect()
     }
-  }, [store, follow])
+  }, [store, follow, held])
 
   useEffect(() => connection.current?.hover(hovered), [hovered])
 
@@ -223,8 +225,9 @@ function Frame({
       base: scene.base + (changed ? `\n${changed.base}` : ''),
       html: changed?.html ?? html,
       css: changed?.css ?? css,
-      queries: stage && true,
-      target,
+      queries: stage?.Around && true,
+      motion: stage?.motion,
+      target: stage?.select?.(target) ?? target,
       follow,
       clicks,
       all,
@@ -288,8 +291,8 @@ function Frame({
       )}
       <div className="relative grid min-h-0 flex-1 grid-cols-[2.5rem_minmax(0,1fr)] grid-rows-[1.5rem_minmax(0,1fr)] pt-1 max-md:block max-md:pt-2">
         {/* The page can be drawn smaller than it is, and then they would not fit. */}
-        {!stage && <Ruler axis="x" />}
-        {!stage && <Ruler axis="y" />}
+        {!stage?.Around && <Ruler axis="x" />}
+        {!stage?.Around && <Ruler axis="y" />}
         <div
           style={{ maxWidth: width }}
           className="mat-lines relative col-start-2 row-start-2 max-h-[34rem] min-h-0 max-md:h-full"
@@ -497,7 +500,7 @@ function Bar({
         </div>
         <div className={FOLDED}>
           {xray && <Views />}
-          {!stage && (
+          {!stage?.Around && (
             <Switch
               isSelected={narrow !== undefined}
               onChange={(on) => {

@@ -354,6 +354,23 @@ test('the rule in the dock is the one in the code, and marks what you can change
   await expect(dock(page)).toContainText('Not set, so the browser uses its own default.')
 })
 
+test('the code editor opens in its own colours, also with less motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page, '/learn/box-model/the-box')
+  await write(page, 'CSS', '.card { padding: 9px; }')
+  const colors = await page
+    .locator('.monaco-editor')
+    .first()
+    .evaluate((editor) => {
+      const probe = editor.parentElement!.appendChild(document.createElement('span'))
+      probe.style.cssText = 'transition: none; background-color: var(--bg)'
+      const wanted = getComputedStyle(probe).backgroundColor
+      probe.remove()
+      return { wanted, used: getComputedStyle(editor).backgroundColor }
+    })
+  expect(colors.used).toBe(colors.wanted)
+})
+
 test('Explorer offers the other properties a lesson needs, and all of them during a task', async ({
   page,
 }) => {

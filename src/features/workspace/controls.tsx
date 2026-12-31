@@ -22,6 +22,10 @@ const AreasEditor = lazy(() =>
   import('./areas-editor').then((file) => ({ default: file.AreasEditor })),
 )
 
+const TransformEditor = lazy(() =>
+  import('./transform-editor').then((file) => ({ default: file.TransformEditor })),
+)
+
 type ControlProps<T extends Control['type']> = {
   property: string
   control: Extract<Control, { type: T }>
@@ -343,6 +347,21 @@ function Color({ property, value }: ControlProps<'color'>) {
   )
 }
 
+function Transform({ property, value }: { property: string; value: string | undefined }) {
+  const { write, drag, settle } = useWrite(property)
+  return (
+    <Suspense>
+      <TransformEditor
+        property={property}
+        value={value}
+        onChange={write}
+        onDrag={drag}
+        onDragEnd={settle}
+      />
+    </Suspense>
+  )
+}
+
 /** Whole layouts to choose from, and an editor for the parts of one. */
 function Layouts({
   property,
@@ -419,6 +438,8 @@ export function PropertyControl({ info, main }: { info: PropertyInfo; main?: boo
       return <Sides {...props} control={control} />
     case 'color':
       return <Color {...props} control={control} />
+    case 'transform':
+      return <Transform {...props} />
     case 'tracks':
     case 'areas':
       return <Layouts {...props} control={control} main={main} />

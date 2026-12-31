@@ -70,7 +70,7 @@ Global     Search (Ctrl K), learning mode, theme, settings, help
 | Comparison Arena           | `/studios/compare`, and `/[comparison]` or `/before-and-after` below it | Two isolated previews under equal conditions                         | 9               |
 | X-Ray gallery              | `/studios/x-ray`, and `/[example]` below it                             | One question for each example, answered by a view of the X-Ray       | 10              |
 | Responsive Universe        | `/studios/responsive`, and `/[page]` or `/component-[id]` below it      | Any page size, breakpoints to move, content and preference tests     | 11              |
-| Motion Studio              | `/motion`                                                               | Transitions, keyframes, easing                                       | 12              |
+| Motion Studio              | `/studios/motion`, and `/[example]` below it                            | Transitions, keyframes, easing                                       | 12              |
 | CSS Detective              | `/detective`, `/detective/[case]`                                       | Fix broken interfaces                                                | 15              |
 | Build Studio               | `/build`, `/build/[project]`                                            | Guided projects                                                      | 16              |
 | Recipes                    | `/recipes`, `/recipes/[recipe]`                                         | Reusable solutions with limits                                       | 16              |

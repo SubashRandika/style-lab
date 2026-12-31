@@ -21,8 +21,14 @@ export type StudioProps = {
   users?: Record<string, string>
   /** Only for an example of the X-Ray. */
   example?: About & { view: View; properties: string[] }
-  /** What the Responsive Universe adds. */
-  universe?: { stage: Stage; bar: ReactNode; dock: ReactNode; panel: ReactNode }
+  /** What the Responsive Universe and the Motion Studio add. */
+  universe?: {
+    more: { label: string; path: string }
+    stage: Stage
+    bar?: ReactNode
+    dock: ReactNode
+    panel: ReactNode
+  }
 }
 type Props = StudioProps
 
@@ -80,7 +86,7 @@ function Studio({
       summary={summary}
       more={
         universe
-          ? { label: 'All pages', path: '/studios/responsive' }
+          ? universe.more
           : example
             ? { label: 'All examples', path: '/studios/x-ray' }
             : { label: 'All components', path: '/studios/components' }

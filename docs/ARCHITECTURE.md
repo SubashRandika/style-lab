@@ -111,7 +111,7 @@ The app CSP and the sanitiser are both needed. **Tested:** with the sandbox and 
 ### Bridge
 
 - The frame announces it is ready. The app checks that the message came from that exact frame with origin `null`, then hands over a private `MessagePort`. All later traffic uses the port, so other windows cannot inject messages.
-- `src/engines/preview/bridge.js` is the script inside the frame (18.6 KB gzip). `src/app/preview/route.ts` puts it into the page and allows it by its hash.
+- `src/engines/preview/bridge.js` is the script inside the frame (15.9 KB gzip). `src/app/preview/route.ts` puts it into the page and allows it by its hash.
 - The app sends everything at once: page styles, HTML, CSS and what to measure. The frame works out what changed and answers with one measurement. Each request has a number, and answers to older ones are ignored. The frame measures again when it is resized or scrolled, when a transition ends, when a picture arrives, and in a component when someone uses it, for example by opening a menu.
 - Some questions have no property to read: does another rule win, does a percentage count from nothing? Then the frame forces a value for a moment, measures, and puts everything back (`whileForced`). No transition may start from this.
 - Messages from the frame are checked by hand-written guards in `messages.ts`, which cost far less than Zod. Measurements are never inserted as HTML.
@@ -210,7 +210,20 @@ The Studio with a `Stage` around the preview (`features/workspace/context.ts`). 
 
 A preference is simulated by replacing its condition with a height that is always or never true, such as `(min-height: 0.0101px)`. The last digits say which condition it was.
 
-The controls for breakpoints and content load after the page, so a page needs 258.6 of 260 KB.
+The controls for size, breakpoints and content load after the page, so a page needs 259.8 of 260 KB since Phase 12.
+
+## Motion Studio (Phase 12)
+
+The Studio with a `Stage` that has a `motion`: what sets the page off. The frame does the rest with the Web Animations API (`bridge.js`), and nothing is calculated outside the browser.
+
+- **Start.** The content is taken out and put back, so that every element is new and has nothing to move from. Then the frame ticks a box, opens an element or marks it as hovered, and `document.getAnimations()` lists what started.
+- **Hold and seek.** Everything is paused, and `currentTime` puts it at a moment. To play, all get the same `startTime`, so they stay together. A frame loop only reports where they are.
+- **Report.** For each movement: its element, its times, its progress, the values now, the rules that are true for it and the lists it has an entry in. The app checks the message like every other.
+- **Scrolling.** What follows scrolling has no time. It is left to the scroll position, and reported one frame after it, because browsers move it after the scroll event.
+
+`engines/css` reads and writes the CSS: `keyframes.ts` for steps, `easing.ts` for curves, `transform.ts` for functions, `lists.ts` for comma lists, `moves.ts` for one movement in them, `hover.ts` for the mark. The curve in the app is drawn from what `KeyframeEffect` answers for 201 moments.
+
+Less motion is simulated with `queries.ts`, as in the Responsive Universe. The timeline and the panel load after the page, so a page needs 259.8 of 260 KB.
 
 ## Persistence
 

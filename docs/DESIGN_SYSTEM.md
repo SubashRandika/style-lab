@@ -128,7 +128,7 @@ A column of text has the class `max-w-text`: about 75 characters of Barlow, whos
 - 4px base: 4, 8, 12, 16, 24, 32, 48.
 - Corners: 3px for paper, 6px for controls, 10px for panels and floating things.
 - Pointer targets are at least 32px on desktop and 44px on touch.
-- Motion only shows a change the user caused, for at most 150 ms. Nothing animates on page load or scroll. Reduced motion removes movement and keeps the state change.
+- Motion only shows a change the user caused, for at most 150 ms. Nothing of the app animates on page load or scroll. The page in the Motion Studio plays once, because it is what somebody came to see (D-110). Reduced motion removes movement and keeps the state change.
 - In lessons, the browser's own rendering of the CSS is the animation. We don't add tweening to the preview, because it would show behaviour CSS does not have.
 
 ## The frame
@@ -174,13 +174,14 @@ title, preview, readout, panel, dock, code
 - **At 1440 by 900** the preview, the readout and the main value of every lesson fit together. A test checks all 43 lessons. Editors of whole grids are taller, and there the page scrolls.
 - **While the code is open** the preview stays in view above it, with 45% of the height, so you see what you write (D-97). The lines of the mat are then only around the preview.
 - **Responsive Universe.** Size and queries are in the dock, because they are what somebody changes. The tests for content and preferences are in the panel. When a test is on, the dock says so in words, and everything simulated is called that.
+- **Motion Studio.** The timeline and the curve are in the dock, directly below what moves. The settings and the steps are in the panel. Bars are what the CSS says, in the text colour; the moment and the values are measured, in blue.
 - **On a small screen** the preview always stays in view, with the same height. In a window lower than 500px, as at 200% zoom, it scrolls away. On a phone its bar is folded to the X-Ray and "More".
 - What stays in view must never cover the focus. Controls have a `scroll-margin` for that. Padding on the page would also move it when something in a bar gets the focus.
 
 ## Other key screens
 
 ```text
-Comparison Arena                               CSS Detective (Phase 12)
+Comparison Arena                               CSS Detective (Phase 15)
 +--------------+----------------------------+  +------------------------------------------+
 | What differs | Side [A][B]  Change both   |  | The modal is hidden behind the header    |
 |  1 .card     | +-----------+ +----------+ |  | Expected: the modal covers everything    |

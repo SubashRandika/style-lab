@@ -136,8 +136,8 @@ test('what can be used now comes first', async ({ page }) => {
     'Real-World Studio',
     'CSS X-Ray',
     'Responsive Universe',
+    'Motion Studio',
     'Comparison Arena',
-    'What is coming',
   ])
 })
 

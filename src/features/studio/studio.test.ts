@@ -10,6 +10,7 @@ import { componentOf, workKey } from '@/content/components/path'
 import { categories } from '@/content/components/schema'
 import { experimentPath } from '@/content/experiments/path'
 import { properties } from '@/content/experiments/properties'
+import { transforms } from '@/content/experiments/transforms'
 import type { Measurement } from '@/engines/preview/messages'
 import { filterCards } from './filter'
 import { relevant } from './relevant'
@@ -71,7 +72,7 @@ test('Explorer lists fewer, and nothing is listed twice', () => {
 })
 
 test('every property that can be listed has a control', () => {
-  const known = properties.map(({ property }) => property)
+  const known = [...properties, ...transforms].map(({ property }) => property)
   for (const tag of ['p', 'img', 'input'])
     for (const display of ['flex', 'grid', 'block', 'inline', 'table-cell', 'none'])
       for (const inside of ['flex', 'grid', null] as const)

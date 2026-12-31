@@ -1,17 +1,13 @@
 'use client'
 
 import { lazy, Suspense, useMemo, useState } from 'react'
-import { Slider } from '@/components/ui/slider'
 import { StudioWorkspace, type StudioProps } from '@/features/studio/studio-workspace'
-import { HistoryButtons } from '@/features/workspace/history-buttons'
 import { FOLDED } from '@/features/workspace/preview'
-import { Around, LIMITS, SizeBar, SizeContext, useSize, type Size } from './size'
+import { Around, SizeBar, SizeContext, type Size } from './size'
 import type { World } from './stress-panel'
 
 // They bring the code that reads and changes CSS and HTML, which no first paint needs.
-const Breakpoints = lazy(() =>
-  import('./breakpoints').then((file) => ({ default: file.Breakpoints })),
-)
+const SizeDock = lazy(() => import('./size-dock').then((file) => ({ default: file.SizeDock })))
 const StressPanel = lazy(() =>
   import('./stress-panel').then((file) => ({ default: file.StressPanel })),
 )
@@ -33,13 +29,23 @@ export function ResponsiveWorkspace({ start, ...studio }: Props) {
       <StudioWorkspace
         {...studio}
         universe={{
+          more: { label: 'All pages', path: '/studios/responsive' },
           stage,
           bar: (
             <div className={FOLDED}>
               <SizeBar />
             </div>
           ),
-          dock: <SizeDock names={world?.names ?? []} />,
+          dock: (
+            <section
+              aria-label="Size and queries"
+              className="panel min-h-40 rounded-panel px-4 py-2"
+            >
+              <Suspense>
+                <SizeDock names={world?.names ?? []} />
+              </Suspense>
+            </section>
+          ),
           panel: (
             <Suspense>
               <StressPanel world={world} setWorld={setWorld} />
@@ -48,41 +54,5 @@ export function ResponsiveWorkspace({ start, ...studio }: Props) {
         }}
       />
     </SizeContext>
-  )
-}
-
-function SizeDock({ names }: { names: string[] }) {
-  const { size, setSize } = useSize()
-  return (
-    <section aria-label="Size and queries" className="panel rounded-panel px-4 py-2">
-      <div className="flex flex-wrap items-center gap-x-4">
-        <h2 className="font-sans font-semibold">Size and queries</h2>
-        <HistoryButtons />
-      </div>
-      <p role="status" className="empty:hidden">
-        {names.length > 0 && `The preview is changed. ${names.join('. ')}.`}
-      </p>
-      <div className="grid gap-x-8 pb-2 lg:grid-cols-2">
-        <Slider
-          label="Page width"
-          unit="px"
-          value={size.width}
-          min={LIMITS.least}
-          max={LIMITS.width}
-          onChange={(width) => setSize({ ...size, width })}
-        />
-        <Slider
-          label="Page height"
-          unit="px"
-          value={size.height}
-          min={LIMITS.least}
-          max={LIMITS.height}
-          onChange={(height) => setSize({ ...size, height })}
-        />
-      </div>
-      <Suspense>
-        <Breakpoints />
-      </Suspense>
-    </section>
   )
 }

@@ -9,6 +9,8 @@ import { examples } from '@/content/examples'
 import { exampleKey } from '@/content/examples/path'
 import { experiments } from '@/content/experiments'
 import { experimentPath } from '@/content/experiments/path'
+import { motionExamples } from '@/content/motion'
+import { motionKey } from '@/content/motion/path'
 import { responsivePages } from '@/content/responsive'
 import { responsiveKey } from '@/content/responsive/path'
 import { Overview } from '@/features/overview/overview'
@@ -23,6 +25,7 @@ const titles = Object.fromEntries([
   ...comparisons.map(({ id, title }) => [comparisonKey(id), title]),
   ...examples.map(({ id, title }) => [exampleKey(id), title]),
   ...responsivePages.map(({ id, title }) => [responsiveKey(id), title]),
+  ...motionExamples.map(({ id, title }) => [motionKey(id), title]),
 ])
 
 export default function LabPage() {

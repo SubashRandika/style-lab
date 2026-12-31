@@ -99,6 +99,18 @@ export function relevant(measurement: Measurement, mode: Mode): Group[] {
     [],
     ['top', 'right', 'bottom', 'left', 'z-index'],
   )
+  add(
+    !inline,
+    'These move, turn and scale it. Nothing around it makes room.',
+    ['translate', 'rotate', 'scale'],
+    ['transform', 'transform-origin', 'backface-visibility'],
+  )
+  add(
+    !inline,
+    'These are for what is inside it, in three dimensions.',
+    [],
+    ['perspective', 'perspective-origin', 'transform-style'],
+  )
   add(true, 'These decide how it is painted with the others.', [], ['opacity', 'isolation'])
 
   // A property is listed once, where it matters most.

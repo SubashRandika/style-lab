@@ -36,6 +36,53 @@ export type Show = {
   all?: boolean
   /** Asks which media and container queries apply. */
   queries?: boolean
+  /** Holds every animation and transition, and sets off the change that starts them. */
+  motion?: Trigger
+}
+/** What starts a movement: the page itself, a box that is ticked or opened, or the pointer. */
+export type Trigger = { by: 'load' | 'check' | 'hover'; on: string }
+/** How the movements should be, from now on. */
+export type Play = {
+  playing: boolean
+  speed: number
+  loop: boolean
+  /** Milliseconds from the start. Without it they go on from where they are. */
+  at?: number
+}
+/** One animation or transition of one element, as the browser describes it. */
+export type Move = {
+  path: string
+  /** Such as "::before", or empty. */
+  pseudo: string
+  kind: 'animation' | 'transition'
+  /** The name of the @keyframes, or the property. */
+  name: string
+  /** Whether it follows scrolling and not time. The times are then not in milliseconds. */
+  scrolls: boolean
+  /** Whether animation-play-state holds it. */
+  stopped: boolean
+  delay: number
+  duration: number | null
+  /** Null when it never ends. */
+  rounds: number | null
+  end: number
+  /** From 0 to 1, or null before and after it. That of a transition includes its easing. */
+  progress: number | null
+  round: number | null
+  /** The rules of the learner for its element that are true, the weakest first by place in the code. */
+  rules: string[]
+  /** What the browser made of each list that it has an entry in, such as transition-duration. */
+  lists: [property: string, value: string][]
+  /** The styles it sets, as they are at this moment. */
+  values: [property: string, value: string][]
+}
+export type Moved = {
+  type: 'moved'
+  playing: boolean
+  at: number
+  length: number
+  scroll: { at: number; most: number }
+  moves: Move[]
 }
 /** A rule that applies to the target. */
 export type AppliedRule = {
@@ -341,6 +388,7 @@ export type Measurement = {
 }
 export type FrameMessage =
   | Measurement
+  | Moved
   | { type: 'picked'; path: string }
   /** Somebody scrolled the page inside the frame. */
   | { type: 'scrolled'; x: number; y: number }
@@ -588,9 +636,36 @@ const isMeasurement = object({
   queries: (value) => value === undefined || list(object({ on: index, of: index }))(value),
 })
 
+const isMoved = object({
+  playing: flag,
+  at: number,
+  length: number,
+  scroll: object({ at: number, most: number }),
+  moves: list(
+    object({
+      path,
+      pseudo: text,
+      kind: (value) => value === 'animation' || value === 'transition',
+      name: text,
+      scrolls: flag,
+      stopped: flag,
+      delay: number,
+      duration: orNull(number),
+      rounds: orNull(number),
+      end: number,
+      progress: orNull(number),
+      round: orNull(number),
+      rules: list(text),
+      lists: list(pair(text)),
+      values: list(pair(text)),
+    }),
+  ),
+})
+
 export function readFrameMessage(value: unknown): FrameMessage | undefined {
   const type = object({})(value) && (value as { type?: unknown }).type
   if (type === 'measured' && isMeasurement(value)) return value as Measurement
+  if (type === 'moved' && isMoved(value)) return value as Moved
   if (type === 'picked' && object({ path })(value)) return value as FrameMessage
   if (type === 'scrolled' && object({ x: number, y: number })(value)) return value as FrameMessage
 }

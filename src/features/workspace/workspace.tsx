@@ -57,7 +57,7 @@ export type WorkspaceProps = ExperimentData & {
   /** In place of the controls for one property. */
   inspector?: ReactNode
   arena?: Arena
-  /** Only in the Responsive Universe. */
+  /** Only in the Responsive Universe and the Motion Studio. */
   stage?: Stage
   /** Added to the bar above the preview, and below it. The Arena has its own. */
   bar?: ReactNode
@@ -111,7 +111,9 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
   const [focus, setFocus] = useState(page.focus ?? experiment.property)
   const preferred = usePreferences((state) => state.xray)
   // A page that is about a view shows it without changing what somebody prefers on the others.
-  const [own, setOwn] = useState(page.show && true)
+  // The Motion Studio starts without it, because a drawing would cover what moves.
+  const moves = page.stage?.motion !== undefined
+  const [own, setOwn] = useState(moves ? false : page.show && true)
   const xray = own ?? preferred
   // Counted, so that starting one again brings it back into view.
   const [lessonPair, setLessonPair] = useState(0)
@@ -133,7 +135,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
       arena: names && { names, both, setBoth },
       stage: page.stage,
       xray,
-      setXray: page.show ? setOwn : setXray,
+      setXray: page.show || moves ? setOwn : setXray,
       view,
       setView,
       focus,
@@ -180,6 +182,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
       xray,
       page.show,
       page.stage,
+      moves,
       view,
       focus,
       clicks,
