@@ -59,8 +59,8 @@ const section = (page: Page, title: string) =>
 const code = (page: Page, side: 'A' | 'B') =>
   page.getByRole('region', { name: new RegExp(`^CSS of ${side}:`) })
 const undo = (page: Page) => page.getByRole('button', { name: 'Undo' })
-const change = (page: Page, name: string) =>
-  section(page, 'Try changing').getByRole('button', { name })
+const dock = (page: Page) => page.getByRole('region', { name: 'Values' })
+const change = (page: Page, name: string) => dock(page).getByRole('button', { name, exact: true })
 const together = (page: Page) => page.getByRole('switch', { name: 'Change both' })
 const choose = (page: Page, side: RegExp) =>
   page.getByRole('radiogroup', { name: 'Side' }).getByRole('radio', { name: side })
@@ -192,10 +192,11 @@ test('a change that fits one side says so before it is made, and goes only there
       .getByText('Changes only B. In A it would do nothing: grid-template-columns only affects')
       .first(),
   ).toBeVisible()
-  // The value beside the name belongs to the selected side, the explanation to the one that changes.
-  await expect(
-    page.getByRole('button', { name: 'grid-template-columns A: none', exact: true }),
-  ).toBeVisible()
+  // The rule is the one that changes, and that is not on the selected side.
+  await expect(choose(page, /^A/)).toBeChecked()
+  await expect(dock(page).getByRole('group', { name: 'The rule you are changing' })).toContainText(
+    'display: grid',
+  )
   await expect(section(page, 'What happened in B')).toContainText('The grid has 2 columns')
   const before = await code(page, 'A').textContent()
   await page.getByRole('button', { name: /^Add/ }).first().click()
@@ -421,7 +422,12 @@ test('work saved before there was a second side still opens', async ({ page }) =
 test('each mode shows its own amount', async ({ page }) => {
   await open(page, comparisonPath('media-or-container-query'), 'explorer')
   await expect(page.getByRole('heading', { name: 'When each one suits' })).toBeVisible()
-  for (const title of ['Try changing', 'Across widths', 'Rules that apply in A'])
+  for (const title of [
+    'What you can change',
+    'Try changing',
+    'Across widths',
+    'Rules that apply in A',
+  ])
     await expect(page.getByRole('heading', { name: title })).toHaveCount(0)
   await expect(together(page)).toHaveCount(0)
   const mode = (name: string) =>
@@ -462,6 +468,8 @@ test('each side can be edited, copied and reset on its own', async ({ page, brow
   await page.keyboard.press(mac ? 'Meta+ArrowDown' : 'Control+End')
   await page.keyboard.type('\n.card { color: rgb(1, 2, 3)')
   await expect.poll(() => both(page, '.card', 'color')).toEqual(['rgb(28, 36, 48)', 'rgb(1, 2, 3)'])
+  // The suggestions of the editor can lie over the button.
+  await page.keyboard.press('Escape')
   await code(page, 'B').getByRole('button', { name: 'Reset B' }).click()
   await expect.poll(() => style(page, 'B', '.card', 'color')).toBe('rgb(28, 36, 48)')
   if (browserName === 'chromium') {
@@ -520,14 +528,179 @@ test('everything works with the keyboard alone', async ({ page }) => {
   await reach('gap of .list', 'button')
   await page.keyboard.press('Enter')
   // Focus goes to the control that was asked for.
-  await expect(page.getByRole('button', { name: 'gap 12px', exact: true })).toBeFocused()
-  await page.keyboard.press('Tab')
   await expect(page.getByRole('slider', { name: 'gap' })).toBeFocused()
   await page.keyboard.press('ArrowRight')
   await expect.poll(() => both(page, '.list', 'column-gap')).toEqual(['13px', '13px'])
   await page.keyboard.press('Control+z')
   await expect.poll(() => both(page, '.list', 'column-gap')).toEqual(['12px', '12px'])
 })
+
+test('what is worth changing opens right below the two papers, one at a time', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page, FLEX)
+  await kept(page)
+  const button = change(page, 'gap of .list')
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+  await button.click()
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
+  await expect(dock(page).getByRole('slider', { name: 'gap' })).toBeFocused()
+  await expect(
+    dock(page).getByRole('group', { name: 'The rule you are changing' }).locator('mark'),
+  ).toHaveText('12px')
+  const papers = await page.getByRole('region', { name: 'Preview' }).boundingBox()
+  expect((await dock(page).boundingBox())!.y).toBeGreaterThanOrEqual(papers!.y + papers!.height)
+
+  // The whole list stays in the panel. What is opened there closes the one in the dock.
+  const panel = page.getByRole('region', { name: 'Inspector' })
+  await expect(panel.getByRole('heading', { name: 'What you can change' })).toBeVisible()
+  await panel.getByRole('button', { name: /^padding/ }).click()
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByRole('heading', { name: /^What happened|^Why nothing/ })).toHaveCount(1)
+  await button.click()
+  await expect(panel.getByRole('button', { name: /^padding/ })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  )
+  // Another element is selected, so its control is no longer for what the button names.
+  await preview(page, 'A')
+    .locator('.card')
+    .first()
+    .click({ position: { x: 3, y: 3 } })
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+  await expect(dock(page).getByRole('slider')).toHaveCount(0)
+  await button.click()
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
+  await button.click()
+  await expect(dock(page).getByRole('slider')).toHaveCount(0)
+})
+
+test('the control that opens is in view, and what it does moves nothing', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page, FLEX)
+  const inPage = () =>
+    dock(page).evaluate((one) => Math.round(one.getBoundingClientRect().top + scrollY))
+  await expect(page.getByText('Open a property to read here')).toBeVisible()
+  const before = await inPage()
+  await change(page, 'gap of .list').click()
+  await expect(page.getByRole('heading', { name: 'What happened in A' })).toBeVisible()
+  expect(await inPage()).toBe(before)
+  // The handle, because the input inside it is visually hidden.
+  await expect(
+    dock(page).getByRole('slider', { name: 'gap' }).locator('xpath=../..'),
+  ).toBeInViewport({ ratio: 1 })
+})
+
+for (const { id, tries } of comparisons.filter((one) => one.tries.length > 0))
+  test(`everything worth changing gets the focus and stays in the list: ${id}`, async ({
+    page,
+  }) => {
+    await open(page, comparisonPath(id))
+    for (const { on, property } of tries) {
+      await change(page, `${property} of ${on}`).click()
+      // Another element can have another kind of control, so the focus has to be there to stay.
+      await kept(page)
+      await page.waitForTimeout(300)
+      const place = await dock(page).evaluate((one) => {
+        const row = one.querySelector('ul')!
+        const now = document.activeElement
+        return one.contains(now) && !row.contains(now) ? 'control' : (now?.outerHTML ?? '')
+      })
+      expect(place, `${property} of ${on}`).toBe('control')
+      await expect(change(page, `${property} of ${on}`)).toHaveAttribute('aria-expanded', 'true')
+      await expect(dock(page).getByRole('group', { name: 'The rule you are' })).toContainText(on)
+      // Its facts, its lesson and any typed value are in the panel, as for every other property.
+      const list = section(page, 'What you can change')
+      await expect(list.getByText('You chose this one.')).toBeVisible()
+      await expect(list.locator('li').first()).toContainText(property)
+    }
+  })
+
+test('a comparison with nothing to try has no dock', async ({ page }) => {
+  await open(page, comparisonPath('transition-or-animation'))
+  await expect(dock(page)).toHaveCount(0)
+  await expect(
+    page.getByRole('region', { name: 'Preview' }).getByRole('button', { name: 'Undo' }),
+  ).toBeVisible()
+})
+
+test('nothing can be opened before both sides are measured', async ({ page }) => {
+  // The page of the preview arrives, but its script never answers.
+  await page.addInitScript(() => {
+    if (self === top)
+      addEventListener('message', (event) => event.stopImmediatePropagation(), { capture: true })
+  })
+  await visit(page, FLEX)
+  await expect(change(page, 'gap of .list')).toBeDisabled()
+})
+
+test('only a press brings the focus into the control', async ({ page }) => {
+  await open(page, FLEX)
+  await change(page, 'gap of .list').click()
+  const slider = dock(page).getByRole('slider', { name: 'gap' })
+  await expect(slider).toBeFocused()
+  // Back from Explorer the control is there again, but the focus stays with the modes.
+  const mode = page.getByRole('radiogroup', { name: 'Learning mode' })
+  await mode.getByRole('radio', { name: 'Experimenter' }).focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(dock(page)).toHaveCount(0)
+  await page.keyboard.press('ArrowRight')
+  await expect(slider).toBeAttached()
+  await expect(mode.getByRole('radio', { name: 'Experimenter' })).toBeFocused()
+  // The control belongs to the list, so it goes when a card is chosen, and the button brings it back.
+  await page.getByRole('button', { name: /Selected element/ }).click()
+  await page.getByRole('option', { name: 'li.card' }).first().click()
+  await expect(slider).toHaveCount(0)
+  await change(page, 'gap of .list').click()
+  await expect(slider).toBeFocused()
+})
+
+test('a beginner and somebody comparing their own work have no dock', async ({ page }) => {
+  await open(page, FLEX, 'explorer')
+  const bar = page.getByRole('region', { name: 'Preview' })
+  await expect(dock(page)).toHaveCount(0)
+  await expect(bar.getByRole('button', { name: 'Undo' })).toBeVisible()
+  await page
+    .getByRole('radiogroup', { name: /mode/i })
+    .first()
+    .getByRole('radio', { name: 'Experimenter' })
+    .check()
+  await expect(dock(page)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(1)
+  await page.goto('/studios/compare/before-and-after?of=component%3Apricing-table')
+  await measured(page)
+  await expect(dock(page)).toHaveCount(0)
+  await expect(bar.getByRole('button', { name: 'Undo' })).toBeVisible()
+})
+
+for (const mode of ['explorer', 'experimenter'] as const)
+  test(`on a phone the bar is folded, and never scrolls sideways: ${mode}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await open(page, FLEX, mode)
+    const bar = page.getByRole('region', { name: 'Preview' })
+    const inside = () =>
+      bar.evaluate((one) =>
+        [...one.querySelectorAll('*')].every((part) => {
+          const { width, right } = part.getBoundingClientRect()
+          const scrolls = getComputedStyle(part).overflowX === 'auto'
+          return (
+            width === 0 ||
+            (right <= innerWidth && !(scrolls && part.scrollWidth > part.clientWidth))
+          )
+        }),
+      )
+    await expect(choose(page, /^B/)).toBeVisible()
+    await expect(bar.getByRole('switch', { name: 'X-Ray' })).toBeVisible()
+    for (const name of ['Set width', 'Number what differs'])
+      await expect(bar.getByRole('switch', { name })).toBeHidden()
+    expect(await inside()).toBe(true)
+    expect(
+      (await page.locator('iframe[title^="Preview A"]').boundingBox())!.height,
+    ).toBeGreaterThan(180)
+    await bar.getByRole('button', { name: 'More' }).click()
+    for (const name of ['Set width', 'Number what differs'])
+      await expect(bar.getByRole('switch', { name })).toBeVisible()
+    expect(await inside()).toBe(true)
+  })
 
 test('search and lessons lead to the comparisons', async ({ page }) => {
   await page.goto('/')

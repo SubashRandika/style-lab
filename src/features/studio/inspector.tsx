@@ -2,8 +2,7 @@
 
 import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
-import { lazy, Suspense, useState, type ComponentType, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useStore } from 'zustand'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
@@ -13,16 +12,14 @@ import { changeable } from '@/engines/css/choose'
 import { restoreRules } from '@/engines/css/source'
 import { newStep } from '@/stores/experiment'
 import { BenchContext, useBench, useExperiment } from '@/features/workspace/context'
-import { ControlGroup, PropertyControl } from '@/features/workspace/controls'
+import { ControlGroup } from '@/features/workspace/controls'
 import { elementName } from '@/features/workspace/preview'
 import { Section } from '@/features/workspace/section'
 import { usePreferences } from '@/stores/preferences'
+import { Changing, type AroundControl } from './changing'
 import { relevant } from './relevant'
 import { ElementTree } from './tree'
 
-const Outcome = lazy(() =>
-  import('@/features/workspace/outcome').then((file) => ({ default: file.Outcome })),
-)
 const XRay = lazy(() =>
   import('@/features/workspace/layers').then((file) => ({ default: file.XRay })),
 )
@@ -39,7 +36,7 @@ type Props = {
   places: Record<string, Places>
   /** The properties to start with. The first of them is open. */
   first?: string[]
-  /** What an example of the X-Ray is about. The X-Ray then comes before the controls as well. */
+  /** What an example of the X-Ray is about. The X-Ray then comes right after it. */
   before?: ReactNode
 }
 
@@ -50,24 +47,29 @@ export function StudioInspector({ address, places, first = [], before }: Props) 
   const measured = useExperiment((state) => state.measurement !== undefined)
   // Here, so that it stays open while the second side of a comparison is measured.
   const [active, setActive] = useState(first[0])
+  const properties = useRef<HTMLDivElement>(null)
+  useArriving(properties)
   if (!measured) return null
+  const drawing = <Suspense>{xray && <XRay />}</Suspense>
   return (
     <>
       {before}
-      {before && <Suspense>{xray && <XRay />}</Suspense>}
+      {before && drawing}
       <Section title="Elements">
         <ElementTree />
       </Section>
       <Selected />
-      {!before && <Suspense>{xray && <XRay />}</Suspense>}
-      <Properties
-        address={address}
-        places={places}
-        first={first}
-        active={active}
-        setActive={setActive}
-        why={before ? 'This example is about these.' : undefined}
-      />
+      <div ref={properties}>
+        <Properties
+          address={address}
+          places={places}
+          first={first}
+          active={active}
+          setActive={setActive}
+          why={before ? 'This example is about these.' : undefined}
+        />
+      </div>
+      {!before && drawing}
       {mode === 'engineer' && (
         <>
           <Rules />
@@ -80,6 +82,26 @@ export function StudioInspector({ address, places, first = [], before }: Props) 
       )}
     </>
   )
+}
+
+/** Brings what can be changed on an element into view once it is chosen: the open property first. */
+function useArriving(properties: RefObject<HTMLElement | null>) {
+  const { stores } = useBench()
+  const arrived = useExperiment(
+    ({ arriving, selected, measurement }) =>
+      arriving && measurement?.selected?.path === (selected ?? measurement?.target?.path),
+  )
+  useEffect(() => {
+    if (!arrived) return
+    for (const one of [stores.a, stores.b]) one?.setState({ arriving: false })
+    const box = properties.current
+    const next = box?.querySelector('li.arrives') ?? box?.querySelector('.arrives')
+    next?.scrollIntoView({ block: 'nearest' })
+    // Never at the cost of what has the focus, or the arrow keys would leave the list behind.
+    const focused = document.activeElement
+    if (focused?.matches('.work-panel :is(:focus-visible, [type=radio])'))
+      focused.scrollIntoView({ block: 'nearest' })
+  }, [arrived, stores, properties])
 }
 
 /** Which rule the controls change, and who else has it. */
@@ -143,7 +165,7 @@ type Shown = {
   /** Why the first property is there. */
   why?: string
   /** Around the control and the outcome of the open property. */
-  Around?: ComponentType<{ info: PropertyInfo; children: ReactNode }>
+  Around?: AroundControl
 }
 
 export function Properties({
@@ -185,7 +207,7 @@ export function Properties({
       <Section title="What you can change">
         <div className="flex flex-col gap-5">
           {groups.map(({ why, properties }) => (
-            <div key={why}>
+            <div key={why} className="arrives">
               <p className="mb-1 text-fg-2">{why}</p>
               <ul>
                 {properties.map((name) => {
@@ -226,8 +248,6 @@ export function Properties({
   )
 }
 
-const Plain = ({ children }: { children: ReactNode }) => children
-
 const link = 'inline-block py-0.5 text-fg underline underline-offset-4'
 
 function Property({
@@ -238,7 +258,7 @@ function Property({
   onToggle,
   places: { lab, about },
   address,
-  Around = Plain,
+  Around,
 }: {
   info: PropertyInfo
   all: PropertyInfo[]
@@ -250,10 +270,9 @@ function Property({
   address?: string
   Around?: Shown['Around']
 }) {
-  const bench = useBench()
   const { property } = info
   return (
-    <li className="border-t border-line">
+    <li className={`border-t border-line ${isOpen ? 'arrives' : ''}`}>
       <button
         type="button"
         aria-expanded={isOpen}
@@ -265,36 +284,25 @@ function Property({
           aria-hidden
           className={`shrink-0 text-fg-2 transition-transform ${isOpen ? 'rotate-90' : ''}`}
         />
-        <span className="font-mono">{property}</span>
+        <span className="shrink-0 font-mono">{property}</span>
         <span className="ml-auto min-w-0 truncate pl-3 font-mono text-measure">{value}</span>
       </button>
       {isOpen && (
-        <BenchContext
-          value={{
-            ...bench,
-            properties: [info, ...all.filter((one) => one !== info)],
-          }}
-        >
-          <Around info={info}>
-            <div className="pb-3 pl-6 pt-1">
-              <ControlGroup>
-                <PropertyControl info={info} main />
-              </ControlGroup>
-              <p className="mt-3 flex flex-wrap gap-x-5">
-                {lab && address && (
-                  <Link href={`${lab}?${address}`} className={link}>
-                    Open in the Lab
-                  </Link>
-                )}
-                <Link href={about.path} className={link}>
-                  {about.label}
-                  <span className="sr-only"> about {property}</span>
+        <div className="pb-3 pl-6 pt-1">
+          <Changing info={info} all={all} Around={Around}>
+            <p className="mt-3 flex flex-wrap gap-x-5">
+              {lab && address && (
+                <Link href={`${lab}?${address}`} className={link}>
+                  Open in the Lab
                 </Link>
-              </p>
-            </div>
-            <Suspense>{bench.slot && createPortal(<Outcome />, bench.slot)}</Suspense>
-          </Around>
-        </BenchContext>
+              )}
+              <Link href={about.path} className={link}>
+                {about.label}
+                <span className="sr-only"> about {property}</span>
+              </Link>
+            </p>
+          </Changing>
+        </div>
       )}
     </li>
   )

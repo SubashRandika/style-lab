@@ -2,7 +2,7 @@
 
 Status: the look below was approved on 2026-12-30 and replaces sections 10.3 and 10.4 of the brief (D-79 to D-90). The full design is `docs/superpowers/specs/2026-12-30-redesign-design.md`, and `docs/wireframes/redesign/mat-with-steps.html?look=green` shows it working.
 
-It is built in three stages. **Stages 1 and 2 are in the code:** colours, fonts, header, curriculum, home and reading pages, then the arrangement of every workspace with the steps of a lesson. Stage 3 finishes the panels of the Studio, the X-Ray examples and the Arena.
+It was built in three stages: colours, fonts, header, curriculum, home and reading pages; then the arrangement of every workspace with the steps of a lesson; then the panels of the Studio, the X-Ray examples and the Arena.
 
 ## The idea
 
@@ -179,39 +179,41 @@ title, preview, readout, panel, dock, code
 ## Other key screens
 
 ```text
-Comparison Arena                            CSS Detective
-+----------------------------------------+  +------------------------------------------+
-| Same width [on]   Same controls [off]  |  | The modal is hidden behind the header    |
-| +----------------+ +----------------+  |  | Expected: the modal covers everything    |
-| | A  flex        | | B  grid        |  |  | +------------------+  HTML / CSS         |
-| |   preview      | |   preview      |  |  | | broken preview   |  editable           |
-| +----------------+ +----------------+  |  | +------------------+                     |
-| What differs: 3 items moved, measured  |  | What do you think is wrong? (optional)   |
-| Choose A when...   Choose B when...    |  | [Check]  [Hint 1 of 3]  [Reset]          |
-+----------------------------------------+  +------------------------------------------+
+Comparison Arena                               CSS Detective (Phase 12)
++--------------+----------------------------+  +------------------------------------------+
+| What differs | Side [A][B]  Change both   |  | The modal is hidden behind the header    |
+|  1 .card     | +-----------+ +----------+ |  | Expected: the modal covers everything    |
+| Why          | | A  flex   | | B  grid  | |  | +------------------+  HTML / CSS         |
+| A when...    | | preview   | | preview  | |  | | broken preview   |  editable           |
+| B when...    | +-----------+ +----------+ |  | +------------------+                     |
+| Selected     | Try changing [gap] [width] |  | What do you think is wrong? (optional)   |
+| Properties   |  its control and the rule  |  | [Check]  [Hint 1 of 3]  [Reset]          |
++--------------+----------------------------+  +------------------------------------------+
 ```
 
 ```text
-Real-World Studio, one component            The inspector
-+-----------------------------+----------+  +------------------------+
-| Pricing table               | Inspector|  | Elements               |
-| Save a copy  All components |          |  |  div.plans             |
-+-----------------------------+          |  |   article.plan         |
-|  live component, outlined   |          |  |    h2.name  Basic   <  |
-|  where the pointer is       |          |  | Selected element       |
-+-----------------------------+          |  |  .name, 3 elements     |
-| [Click to select | to use]  |          |  |  [Reset this rule]     |
-+-----------------------------+          |  | What you can change    |
-| CSS  HTML  Computed         |          |  |  It has text.          |
-+-----------------------------+----------+  |  v font-size      18px |
+Real-World Studio, one component            Its panel
++----------+-----------------------------+  +------------------------+
+| Panel    | Pricing table   Save a copy |  | Elements               |
+|          | [Click to select | to use]  |  |  div.plans             |
+|          | Undo Redo Reset  Show code  |  |   article.plan         |
+|          +-----------------------------+  |  [ h2.name  Basic    ] |  yellow
+|          |  live component, outlined   |  | Selected element       |
+|          |  where the pointer is       |  |  .name, 3 elements     |
+|          +-----------------------------+  | What you can change    |
+|          | What happened: ...          |  |  It has text.          |
+|          | CSS  HTML  Computed         |  |  v font-size      18px |
++----------+-----------------------------+  | X-Ray                  |
                                             +------------------------+
 ```
 
-In the Studio a property is one row with the value the browser uses. Opening it shows its control, what happened and its links; one is open at a time. Every group of rows starts with the reason why it is there.
+In the Studio a property is one row with the value the browser uses. Opening it shows its control, what happened and its links; one is open at a time. Every group of rows starts with the reason why it is there. Choosing an element brings its properties into view and leaves the focus where it is. A name inside the X-Ray only selects, because somebody is reading there. The Studio has no dock (D-83), so Undo, Redo, Reset and the code button are in the bar.
 
-In the Comparison Arena both previews have the same size and stand side by side. On a phone one is shown at a time, and a switch changes between A and B. A side is always named with its letter and what it is. A box that differs has a dashed outline and a number, which is the number in the list. A line of code that differs has the sign ≠ and hidden words as well as a colour. When a value or an explanation is about one side only, it says which one.
+An X-Ray example starts its panel with the question and the steps to try, then the answer, then the X-Ray, then the parts of the Studio.
 
-The X-Ray has one list, "Show", for its views. In the inspector every fact stands under "Measured by the browser" or "Worked out from the CSS". Names of elements are buttons that select them. Below them, "In the drawing" explains each part with its pattern and turns it off.
+In the Comparison Arena both previews have the same size and stand side by side. On a phone one is shown at a time, and a switch changes between A and B. A side is always named with its letter and what it is. A box that differs has a dashed outline and a number, which is the number in the list. A line of code that differs has the sign ≠ and hidden words as well as a colour. When a value or an explanation is about one side only, it says which one. Below the papers, "Try changing" opens one control at a time in the dock and moves the focus into it (D-88, D-99). The bar holds what is true for both sides; on a phone the side and "Play" stay in it and the rest is behind "More", so it never scrolls sideways.
+
+The X-Ray has one list, "Show", for its views. In the panel every fact stands under "Measured by the browser", with a solid blue line, or "Worked out from the CSS", with a dashed grey one. Names of elements are buttons that select them. Below them, "In the drawing" explains each part with its pattern and turns it off.
 
 The components have colours of their own, like the pages in lessons, so that nobody takes them for a part of StyleLab.
 

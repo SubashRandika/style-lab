@@ -75,7 +75,7 @@ A prerequisite rule is data too: a condition on a computed value or on measured 
 
 One experiment is one store, created by a factory and provided through React context. A single global store would be simpler, but comparing needs two independent experiments on one page. While comparing, the workspace holds two stores, and `store` in the context is the one being changed.
 
-- **Arrangement** (`src/features/workspace/frame.tsx`): title, preview, readout, panel, dock and code, in this order for the keyboard and on small screens. The panel is moved to the left with CSS on wide ones. The Studio renders its "What happened" into the readout with a portal, because it belongs to the property that is open in the panel.
+- **Arrangement** (`src/features/workspace/frame.tsx`): title, preview, readout, panel, dock and code, in this order for the keyboard and on small screens. The panel is moved to the left with CSS on wide ones. The Studio renders its "What happened" into the readout with a portal, because it belongs to the property that is open in the panel. The Arena does the same with the control in its dock (`src/features/arena/dock.tsx`). Both show a property with `Changing`, and one control is open at a time, because two for the same value would disagree while somebody types.
 - **Steps of a lesson** (`src/features/workspace/lesson`): `parts.ts` collects everything that belongs to a lesson on the server, `steps.ts` decides which steps there are and what is in each, and `lesson-steps.tsx` shows them. A test checks for all 43 lessons that no section is lost or shown twice.
 - **State** (`src/stores/experiment.ts`): HTML, CSS, history, the selected element and the last measurement. Learning mode is a preference, not part of the experiment.
 - **The CSS text is the only record of the styles** (`src/engines/css/source.ts`). A control finds its declaration in the text and changes only that, so comments and formatting survive and nothing can disagree. While a bracket or quote is open, controls are off, because there is no safe place to write.
@@ -287,7 +287,7 @@ Reference conditions: Lighthouse mobile preset (simulated slow 4G, 4x CPU slowdo
 
 The JavaScript budgets come from a measured baseline. A throwaway build of the pinned versions produced 133.6 KB gzip for an empty page and 196.9 KB for a page with a slider, select, tabs and dialog. That leaves about 36 KB and 63 KB for our own code. CI fails when a route exceeds its budget. The other rows are targets until there is something to measure.
 
-After Phase 5, a workspace page needs 244 KB, a reading page 134 to 153 KB, the editor 1,070 KB and the bridge 7.2 KB with the X-Ray. After Phase 6 a workspace page is as large as before and the bridge is 12.5 KB. After Phase 7 the bridge is 16.8 KB, and both Grid editors load only when they are used. After Phase 8 a component page needs 248 KB, a lesson with the most code 245 KB, the library 149 KB and the bridge 17.7 KB. After Phase 9 a comparison needs 249 KB, a component page 251 KB, the list of comparisons 149 KB and the bridge 18.6 KB. After Phase 10 a component page and an example of the X-Ray need 252.5 KB, the gallery 149 KB, the bridge 13.6 KB and the second script 9.9 KB. Both scripts are now served without comments, which is why the first became smaller. After stage 2 of the redesign a lesson and an experiment need 251 KB, a component page and an example of the X-Ray 255 KB and the bridge 13.8 KB.
+After Phase 5, a workspace page needs 244 KB, a reading page 134 to 153 KB, the editor 1,070 KB and the bridge 7.2 KB with the X-Ray. After Phase 6 a workspace page is as large as before and the bridge is 12.5 KB. After Phase 7 the bridge is 16.8 KB, and both Grid editors load only when they are used. After Phase 8 a component page needs 248 KB, a lesson with the most code 245 KB, the library 149 KB and the bridge 17.7 KB. After Phase 9 a comparison needs 249 KB, a component page 251 KB, the list of comparisons 149 KB and the bridge 18.6 KB. After Phase 10 a component page and an example of the X-Ray need 252.5 KB, the gallery 149 KB, the bridge 13.6 KB and the second script 9.9 KB. Both scripts are now served without comments, which is why the first became smaller. After stage 2 of the redesign a lesson and an experiment need 251 KB, a component page and an example of the X-Ray 255 KB and the bridge 13.8 KB. After stage 3 a comparison needs 257 KB, because its dock belongs to the first paint, and a component page 255.5 KB.
 
 **Control change to painted preview,** measured after Phase 4 on 2026-12-27 in headless Chromium on a quiet laptop (AMD Ryzen AI 7 350), 80 changes of `justify-content`:
 
@@ -353,6 +353,14 @@ Speed after stage 2 of the redesign, measured the same way with the X-Ray on, 40
 | `align-items`     | 58 ms            | 57 ms           | -1.3 ms                   | 2.5 ms                  |
 
 The same on the final build of the stage: 0.5, 2.8 and 0.4 ms, with 0.7, 0.9 and 0.4 ms for Phase 10 against itself.
+
+Speed after stage 3, measured the same way by typing a value. Another program was using the computer now and then, so compare the columns and do not read them as absolute times:
+
+| Place                      | Phase 10, median | Stage 3, median | Middle of the differences | Phase 10 against itself |
+| -------------------------- | ---------------- | --------------- | ------------------------- | ----------------------- |
+| Studio, `font-size`        | 238 ms           | 179 ms          | -48 ms                    | -6 ms                   |
+| Arena, `gap` on one side   | 253 ms           | 209 ms          | -33 ms                    | 2 ms                    |
+| Arena, `gap` on both sides | 325 ms           | 297 ms          | -34 ms                    | 9 ms                    |
 
 Layout shift on a first visit, with a processor four times slower and 1.6 Mbps, three visits each. At 1440px a lesson went from 0.16 to 0.003 (`justify-content`) and from 0.29 to 0.40 down to 0.001 (columns and rows). At 390px every page measured stays below 0.05.
 

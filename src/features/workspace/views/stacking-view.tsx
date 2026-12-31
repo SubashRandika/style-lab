@@ -55,7 +55,7 @@ function Found(seen: Stacking) {
       </p>
       <Tree nodes={nodes} own={own} at={0} />
       <p className="mt-3">
-        <Button aria-expanded={apart} onPress={() => setApart(!apart)}>
+        <Button isExpanded={apart} onPress={() => setApart(!apart)}>
           {apart ? 'Close the 3D picture' : 'Pull the layers apart in 3D'}
         </Button>
       </p>

@@ -35,6 +35,7 @@ export default async function ExamplePage({ params }: Props) {
       example={{
         view: viewOf(example),
         properties: propertiesOf(example),
+        title,
         answer,
         tries,
         related: related.map(linkTo),

@@ -1,13 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 import { useStore } from 'zustand'
-import { Button } from '@/components/ui/button'
 import type { Comparison } from '@/content/comparisons/schema'
 import type { Places } from '@/content/curriculum'
 import { Properties, Rules, Selected } from '@/features/studio/inspector'
-import { BenchContext, useBench, usePick } from '@/features/workspace/context'
+import { BenchContext, useBench } from '@/features/workspace/context'
 import { differencesOf, Rows } from '@/features/workspace/differences'
 import { XRay } from '@/features/workspace/layers'
 import { isChanged } from '@/features/workspace/history-buttons'
@@ -25,9 +24,14 @@ type Props = {
   places: Record<string, Places>
   /** Only a ready-made comparison has an explanation. */
   about?: About
+  /** The property that was last asked for in the dock. */
+  tried: string | undefined
+  /** The property that is open in the list. */
+  active: string | undefined
+  setActive: (property?: string) => void
 }
 
-export function ArenaInspector({ places, about }: Props) {
+export function ArenaInspector({ places, about, tried, active, setActive }: Props) {
   const { stores, xray } = useBench()
   const mode = usePreferences((state) => state.mode)
   const a = useStore(stores.a, (state) => state.measurement !== undefined)
@@ -38,7 +42,19 @@ export function ArenaInspector({ places, about }: Props) {
       <WhatDiffers plays={about?.play !== undefined} />
       {about?.play && <LessMotion />}
       {about && <Why {...about} />}
-      {mode !== 'explorer' && <Change places={places} tries={about?.tries ?? []} />}
+      {mode !== 'explorer' && (
+        <>
+          <Selected />
+          <Properties
+            places={places}
+            first={tried ? [tried] : []}
+            why="You chose this one."
+            active={active}
+            setActive={setActive}
+            Around={Reach}
+          />
+        </>
+      )}
       {xray && <XRay />}
       {mode !== 'explorer' && <Widths />}
       {mode === 'engineer' && <Everything />}
@@ -116,63 +132,6 @@ function Why({ why, suits }: About) {
         </dl>
         <p className="mt-3">Neither is better in general. It depends on what you are building.</p>
       </Section>
-    </>
-  )
-}
-
-function Change({ places, tries }: { places: Props['places']; tries: Comparison['tries'] }) {
-  const { stores } = useBench()
-  const pick = usePick()
-  const elements = useStore(stores.a, (state) => state.measurement!.elements)
-  const [first, setFirst] = useState<string>()
-  const [active, setActive] = useState<string>()
-  const [asked, setAsked] = useState(0)
-  const properties = useRef<HTMLDivElement>(null)
-
-  // The button is above the control it opens, and the list between them changes.
-  useEffect(() => {
-    if (asked) properties.current?.querySelector<HTMLElement>('[aria-expanded=true]')?.focus()
-  }, [asked])
-
-  return (
-    <>
-      {tries.length > 0 && (
-        <Section title="Try changing">
-          <ul className="flex flex-wrap gap-2">
-            {tries.map(({ on, property }) => (
-              <li key={on + property}>
-                <Button
-                  onPress={() => {
-                    const element = elements.find(({ className }) =>
-                      className.split(/\s+/).includes(on.slice(1)),
-                    )
-                    if (element) pick(element.path)
-                    setFirst(property)
-                    setActive(property)
-                    setAsked(asked + 1)
-                  }}
-                >
-                  <span className="font-mono">{property}</span>
-                  <span>
-                    of <span className="font-mono">{on}</span>
-                  </span>
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-      <Selected />
-      <div ref={properties}>
-        <Properties
-          places={places}
-          first={first ? [first] : []}
-          why="You chose this one."
-          active={active}
-          setActive={setActive}
-          Around={Reach}
-        />
-      </div>
     </>
   )
 }

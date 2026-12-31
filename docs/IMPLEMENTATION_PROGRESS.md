@@ -2,30 +2,60 @@
 
 Read this first when starting a new session.
 
-**Now:** the redesign, a phase of its own before Phase 11. Phases 0 to 10 are approved and on `main`. Stage 1 (look, header, home and reading pages) is approved, on the branch `redesign-1-look`. Stage 2 (lessons and Lab) is finished on `redesign-2-lessons`, which starts from stage 1, and waits for the owner's review. Neither is merged yet.
+**Now:** the redesign, a phase of its own before Phase 11. Phases 0 to 10 are approved and on `main`, and so are stage 1 (look, header, home and reading pages) and stage 2 (lessons and Lab) of the redesign. Stage 3 (Studio, X-Ray examples and Arena, Tasks 14 to 16) is finished on `redesign-3-studios` and waits for the owner's review.
 
-**Next:** when the owner approves stage 2, start stage 3 (Studio, X-Ray examples and Arena, Tasks 14 to 16) on a new branch `redesign-3-studios`. Phase 11 waits until the redesign is finished, and has no plan yet.
+**Next:**
 
-- Design: `docs/superpowers/specs/2026-12-30-redesign-design.md`. Plan with every task: `docs/superpowers/plans/2026-12-30-redesign.md`. The draft to compare with: `docs/wireframes/redesign/mat-with-steps.html?look=green`.
-- Phase 10 is built in the folder `../style-lab-phase10` beside this one, to compare speed. Task 16 removes it with `git worktree remove`.
-- The Arena keeps its old arrangement until Task 15, on phones with a bar that scrolls sideways. The Studio already has the new workspace, and its tree of elements is still the old one until Task 14.
+1. Read the result of CI for the last commit of the branch, WebKit above all, and fix what it finds. For `443e3b8` the checks, Chromium and Firefox passed, but the WebKit job was stopped by its limit of 20 minutes, so it says nothing. Installing the browser had taken 6.5 of them. Each browser now runs in two halves at the same time.
+2. Give the owner the completion report for stage 3 (`PHASE R — COMPLETION REPORT`) and the link that opens the pull request: https://github.com/SubashRandika/style-lab/compare/main...redesign-3-studios?expand=1. It has not been presented yet. The owner reviews, merges and answers RD-AC14: does it still look like a generated site?
+3. After the approval, present the plan for Phase 11 and wait. Nothing of Phase 11 is built before that.
 
-| Phase                                  | Status               | Date       |
-| -------------------------------------- | -------------------- | ---------- |
-| 0 Product discovery and architecture   | Approved             | 2026-12-26 |
-| 1 Project foundation and design system | Approved, on `main`  | 2026-12-26 |
-| 2 Application shell and navigation     | Approved, on `main`  | 2026-12-26 |
-| 3 CSS registry and curriculum engine   | Approved, on `main`  | 2026-12-27 |
-| 4 CSS experiment and preview engine    | Approved, on `main`  | 2026-12-27 |
-| 5 Box model learning module            | Approved, on `main`  | 2026-12-27 |
-| 6 Flexbox learning module              | Approved, on `main`  | 2026-12-27 |
-| 7 Grid learning module                 | Approved, on `main`  | 2026-12-28 |
-| 8 Real-World Studio                    | Approved, on `main`  | 2026-12-28 |
-| 9 Comparison Arena                     | Approved, on `main`  | 2026-12-28 |
-| 10 CSS X-Ray Advanced                  | Approved, on `main`  | 2026-12-28 |
-| R Redesign, stage 1 of 3               | Approved, not merged | 2026-12-30 |
-| R Redesign, stage 2 of 3               | Waiting for review   | 2026-12-30 |
-| 11 to 20                               | Not started          |            |
+- Design: `docs/superpowers/specs/2026-12-30-redesign-design.md`. Plan with every task: `docs/superpowers/plans/2026-12-30-redesign.md`. The approved draft: `docs/wireframes/redesign/mat-with-steps.html?look=green`.
+
+| Phase                                  | Status              | Date       |
+| -------------------------------------- | ------------------- | ---------- |
+| 0 Product discovery and architecture   | Approved            | 2026-12-26 |
+| 1 Project foundation and design system | Approved, on `main` | 2026-12-26 |
+| 2 Application shell and navigation     | Approved, on `main` | 2026-12-26 |
+| 3 CSS registry and curriculum engine   | Approved, on `main` | 2026-12-27 |
+| 4 CSS experiment and preview engine    | Approved, on `main` | 2026-12-27 |
+| 5 Box model learning module            | Approved, on `main` | 2026-12-27 |
+| 6 Flexbox learning module              | Approved, on `main` | 2026-12-27 |
+| 7 Grid learning module                 | Approved, on `main` | 2026-12-28 |
+| 8 Real-World Studio                    | Approved, on `main` | 2026-12-28 |
+| 9 Comparison Arena                     | Approved, on `main` | 2026-12-28 |
+| 10 CSS X-Ray Advanced                  | Approved, on `main` | 2026-12-28 |
+| R Redesign, stage 1 of 3               | Approved, on `main` | 2026-12-30 |
+| R Redesign, stage 2 of 3               | Approved, on `main` | 2026-12-30 |
+| R Redesign, stage 3 of 3               | Waiting for review  | 2026-12-31 |
+| 11 to 20                               | Not started         |            |
+
+## For the report of stage 3
+
+Results: 429 unit tests pass. The last full browser run here, in Chromium and Firefox, had 1,416 passed, 5 skipped and 1 failed. The failure was real: the code panel moved the whole page. That is fixed, and the Studio and Arena tests passed after it (169 passed, 1 skipped). The other browser tests ran on the fixed version only in CI. Evidence for each criterion is in `ACCEPTANCE_CRITERIA.md`, RD-AC01 to RD-AC14. One fresh reviewer read the branch: nothing critical, five important findings, all fixed.
+
+Decisions the owner should hear about, with what each costs:
+
+- An X-Ray example repeats its question at the top of the panel, and the steps come before the answer. One heading more.
+- A name chosen inside the X-Ray only selects. The properties do not come into view after it.
+- A control with the focus stays in view when properties arrive, even if that hides the first property.
+- The Arena's code panel shows both sides, although a table in the design says the chosen side. The panel is longer.
+- "Try changing" starts closed, and one control is open at a time. One press more.
+- An opened control has the focus on its slider. Its units need Shift+Tab.
+- "What happened" in the Arena keeps its place while it has no news: 72px.
+- On a phone, only Side and Play stay in the Arena's bar. The rest is behind "More", one press more.
+- "Try changing" keeps the chosen element if the control applies to it, instead of going to the first one.
+- One review finding was not changed: that the element list scrolls away at 200% zoom. It could not be reproduced, and a test now watches for it.
+
+Assertions that changed in existing tests: in the Arena, a control closes when another element is chosen, the keyboard test expects the focus on the slider, and choosing in the list is checked through the live rule. The accessibility check of the X-Ray views gets 20 seconds for each attempt.
+
+Small things left alone, for the owner to decide:
+
+- K-34 and K-35 in `KNOWN_ISSUES.md`. K-36 there is a fault seen twice in CI before this stage, with a cause that is not proven.
+- Studio at 320 by 568 with every tool open: no room is left for the preview.
+- "Close the task" in a lesson loses the focus. "Solved" is not announced while another step is open.
+- Pointing at a name in the Studio's list shows nothing when that element is scrolled out of the preview.
+- Home page: the free space is not announced when it changes, the distances include the gap without saying so, the sentence has no number without JavaScript, and the gap slider has a dark handle where others are yellow.
 
 ## Before the plan for Phase 11
 
@@ -33,7 +63,7 @@ Read this first when starting a new session.
 - Already there: a slider and an exact number for the width of the preview (D-55), and the Responsive view of the X-Ray, which shows the conditions that apply and the containers. Device presets were left for this phase.
 - K-04: `color-scheme` on the frame cannot simulate dark mode in Chromium. The idea so far is to rewrite the media queries in the preview.
 - K-23: container queries have no control yet.
-- Room that is left, in KB gzip: a component or example page 255.1 of 260, the first preview script 13.8 of 20, the second 9.9 of 12. New tools have to load separately. A limit is not raised without asking the owner.
+- Room that is left, in KB gzip: a comparison 257 of 260, a component or example page 255.5, the first preview script 13.8 of 20, the second 9.9 of 12. New tools have to load separately. A limit is not raised without asking the owner.
 
 ## Still open
 

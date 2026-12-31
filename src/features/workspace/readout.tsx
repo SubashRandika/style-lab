@@ -1,6 +1,7 @@
 'use client'
 
 import { lazy, Suspense } from 'react'
+import { usePreferences } from '@/stores/preferences'
 import { useBench, useExperiment } from './context'
 
 // Both need the measurements, so their code loads after the first paint.
@@ -16,10 +17,12 @@ const Differences = lazy(() =>
 export function Readout({ lessonPair }: { lessonPair: number }) {
   const { stores, clicks, arena, setSlot } = useBench()
   const measured = useExperiment((state) => state.measurement !== undefined)
+  // Explorer has no controls in the Arena, so nothing would ever be told here.
+  const silent = usePreferences(({ mode }) => mode === 'explorer') && arena
   return (
     // Room for two lines from the start, so that the controls below it stay where they are.
     <div
-      className={`work-readout panel flex min-h-16 flex-col gap-2 rounded-panel px-4 py-2 ${arena ? 'not-has-[section]:hidden' : ''}`}
+      className={`work-readout panel flex min-h-16 flex-col gap-2 rounded-panel px-4 py-2 ${silent ? 'hidden' : ''}`}
     >
       {clicks ? (
         <>

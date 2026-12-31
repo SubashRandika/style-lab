@@ -21,6 +21,8 @@ type State = {
   history: History<Source>
   /** Address of the element picked in the preview, or null for the one being changed. */
   selected: string | null
+  /** Whether what can be changed on it is still to be brought into view. */
+  arriving: boolean
   /** Selector of the rule that the controls change. In a component it follows the selected element. */
   target: string
   /** The rule that was chosen for the selected element, when there are several. */
@@ -39,7 +41,8 @@ type State = {
   edit: (next: Partial<Source>, key?: string, step?: number) => void
   /** Writes one declaration, or removes it when the value is null. */
   setValue: (property: string, value: string | null, key?: string, step?: number) => void
-  pick: (path: string | null) => void
+  /** Its properties come into view, unless somebody is reading elsewhere. */
+  pick: (path: string | null, arriving?: boolean) => void
   choose: (selector: string) => void
   /** Gives the rule that the controls change its first text again. */
   resetTarget: (step?: number) => void
@@ -71,6 +74,7 @@ export function createExperiment(initial: Source, target: string) {
       initial,
       history: startHistory(initial),
       selected: null,
+      arriving: false,
       target,
       wanted: null,
       hovered: null,
@@ -91,7 +95,7 @@ export function createExperiment(initial: Source, target: string) {
           const present = stamped({ ...history.present, css: next }, step)
           return { history: change(history, present, key) }
         }),
-      pick: (path) => set({ selected: path, wanted: null }),
+      pick: (path, arriving = true) => set({ selected: path, wanted: null, arriving }),
       choose: (selector) => set({ target: selector, wanted: selector }),
       resetTarget: (step) => {
         const { history, target } = get()

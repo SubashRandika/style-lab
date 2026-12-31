@@ -44,7 +44,7 @@ export function Pick({ path }: { path: string | null }) {
   return (
     <button
       type="button"
-      onClick={() => pick(path)}
+      onClick={() => pick(path, false)}
       onPointerEnter={() => hover(path)}
       onPointerLeave={() => hover(null)}
       onFocus={() => hover(path)}
@@ -58,7 +58,9 @@ export function Pick({ path }: { path: string | null }) {
 
 /** Who says so. Every fact in these views stands under one of the two. */
 export const Origin = ({ measured }: { measured: boolean }) => (
-  <p className="mt-4 border-t border-line pt-2 text-label text-fg-2">
+  <p
+    className={`mt-4 border-t pt-2 text-label text-fg-2 ${measured ? 'border-measure' : 'border-dashed border-control'}`}
+  >
     {measured ? 'Measured by the browser' : 'Worked out from the CSS'}
   </p>
 )

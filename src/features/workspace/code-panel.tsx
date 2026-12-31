@@ -90,10 +90,14 @@ function Marked({ css }: { css: string }) {
         .flatMap(({ declarations }) => declarations)
         .findLast((one) => one.property === property && one.value === value)
 
-  // On a small screen the panel is part of the page, and the page should stay where it is.
+  // Scrolls only the box around the code: scrollIntoView would move the page as well.
   useEffect(() => {
-    if (clicks && matchMedia('(width >= 68.75rem)').matches)
-      code.current?.querySelector('mark')?.scrollIntoView({ block: 'nearest' })
+    if (!clicks) return
+    const mark = code.current?.querySelector('mark')
+    const box = mark?.closest('[role=group]')
+    if (!mark || !box) return
+    const [at, view] = [mark.getBoundingClientRect(), box.getBoundingClientRect()]
+    if (at.top < view.top || at.bottom > view.bottom) box.scrollBy(0, at.top - view.top)
   }, [clicks, target])
 
   return (

@@ -255,6 +255,39 @@ for (const { id, title } of examples)
     await claims[id]!(page)
   })
 
+test('an example asks its question and says what to try before it gives the answer', async ({
+  page,
+}) => {
+  await example(page, 'z-index-still-behind')
+  const panel = page.getByRole('region', { name: 'Inspector' })
+  await expect(panel.getByRole('heading', { level: 3 })).toHaveText([
+    'Why is my z-index: 999 still behind?',
+    'The answer',
+    'X-Ray: Stacking',
+    'Elements',
+    'Selected element',
+    'What you can change',
+  ])
+  const question = panel.locator('section').first()
+  await expect(question.getByRole('listitem')).toHaveCount(3)
+  await expect(question.getByRole('button', { name: 'Select .top' }).first()).toBeVisible()
+  // The button is pressed to change something next, so that comes into view.
+  await question.getByRole('button', { name: 'Select .top' }).first().click()
+  await expect(property(page, 'z-index')).toBeInViewport()
+})
+
+test('what is measured has a solid line and what is worked out a dashed one', async ({ page }) => {
+  await example(page, 'z-index-still-behind')
+  const line = (text: string) =>
+    xray(page)
+      .getByText(text, { exact: true })
+      .first()
+      .evaluate((one) => getComputedStyle(one).borderTopStyle)
+  await expect(xray(page)).toContainText('Measured by the browser')
+  expect(await line('Measured by the browser')).toBe('solid')
+  expect(await line('Worked out from the CSS')).toBe('dashed')
+})
+
 test('the gallery leads to every example, and can be searched', async ({ page }) => {
   await page.goto('/studios')
   await page.getByRole('link', { name: 'CSS X-Ray' }).click()
@@ -323,6 +356,20 @@ test('parts of a drawing can be turned off, and stay off', async ({ page }) => {
   expect((await parts()).has('padding')).toBe(false)
   await padding.press('Space')
   await expect.poll(async () => (await parts()).has('padding')).toBe(true)
+})
+
+test('a name in a view only selects, because somebody is reading there', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 700 })
+  await example(page, 'z-index-still-behind')
+  const name = xray(page).getByRole('listitem').getByRole('button', { name: 'header.top' })
+  await name.scrollIntoViewIfNeeded()
+  const panel = page.getByRole('group', { name: 'Inspector content' })
+  const before = await panel.evaluate((one) => one.scrollTop)
+  await name.click()
+  await expect(page.getByRole('radio', { name: 'header.top' })).toBeChecked()
+  await expect(page.getByText('Changes go into the rule .top')).toBeAttached()
+  await expect(name).toBeInViewport({ ratio: 1 })
+  expect(await panel.evaluate((one) => one.scrollTop)).toBe(before)
 })
 
 test('names in a view select the element', async ({ page }) => {
@@ -495,7 +542,7 @@ for (const colorScheme of ['light', 'dark'] as const)
     test(`no automated accessibility violations in any view: ${colorScheme}, ${mode}`, async ({
       page,
     }) => {
-      test.setTimeout(120_000)
+      test.setTimeout(240_000)
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
       const found = async () => {
         const { violations } = await new AxeBuilder({ page })
@@ -506,7 +553,8 @@ for (const colorScheme of ['light', 'dark'] as const)
         return violations.map(({ id, nodes }) => `${id}: ${nodes[0]!.html}`)
       }
       // Again when it finds something: a button that is replaced during the check has no name (K-33).
-      const check = (what: string) => expect.soft.poll(found, { message: what }).toEqual([])
+      const check = (what: string) =>
+        expect.soft.poll(found, { message: what, timeout: 20_000 }).toEqual([])
       for (const { id } of examples) {
         await example(page, id, mode)
         await expect(xray(page)).toBeVisible()

@@ -429,6 +429,9 @@ function Width({ narrow, setNarrow }: { narrow: Narrow; setNarrow: (next: Narrow
   )
 }
 
+/** On a phone these wait behind "More", which leaves room for the preview. */
+export const FOLDED = 'contents max-md:hidden max-md:group-data-more/bar:contents'
+
 function Bar({
   narrow,
   setNarrow,
@@ -442,11 +445,12 @@ function Bar({
 }) {
   const { store, stores, side, setSide, compare, clicks, setClicks, arena, xray, setXray } =
     useBench()
-  // On a phone this leaves room for the preview. The bar of the Arena scrolls sideways instead.
   const [open, setOpen] = useState(false)
-  const folded = arena || open ? 'contents' : 'contents max-md:hidden'
   return (
-    <div className="panel flex flex-wrap items-center gap-x-5 gap-y-1 rounded-panel px-4 py-1.5 max-md:gap-x-3 max-md:px-2">
+    <div
+      data-more={open || undefined}
+      className="group/bar panel flex flex-wrap items-center gap-x-5 gap-y-1 rounded-panel px-4 py-1.5 max-md:gap-x-3 max-md:px-2"
+    >
       {/* A basis, so that the bar does not get a second row when the name of the element arrives. */}
       <div className="flex min-w-0 grow basis-68 items-center gap-x-3 max-md:basis-28 sm:max-w-96">
         <div className="min-w-0 flex-1">
@@ -454,17 +458,10 @@ function Bar({
         </div>
         <Size />
       </div>
-      <div
-        className={`relative flex flex-wrap items-center gap-x-5 gap-y-1 ${
-          // One row that scrolls sideways, or on a phone the bar would leave no room for the preview.
-          arena
-            ? 'max-md:-mx-1 max-md:w-full max-md:flex-nowrap max-md:overflow-x-auto max-md:whitespace-nowrap max-md:p-1 max-md:*:shrink-0'
-            : 'max-md:contents'
-        }`}
-      >
+      <div className="relative flex flex-wrap items-center gap-x-5 gap-y-1 max-md:contents">
         {more}
         {clicks && (
-          <div className={folded}>
+          <div className={FOLDED}>
             <SegmentedControl<Clicks>
               label="A click in the preview"
               value={clicks}
@@ -479,14 +476,12 @@ function Bar({
         <Switch isSelected={xray} onChange={setXray}>
           X-Ray
         </Switch>
-        {!arena && (
-          <div className="md:hidden">
-            <Button variant="quiet" isExpanded={open} onPress={() => setOpen(!open)}>
-              More
-            </Button>
-          </div>
-        )}
-        <div className={folded}>
+        <div className="md:hidden">
+          <Button variant="quiet" isExpanded={open} onPress={() => setOpen(!open)}>
+            More
+          </Button>
+        </div>
+        <div className={FOLDED}>
           {xray && <Views />}
           <Switch
             isSelected={narrow !== undefined}
@@ -521,7 +516,7 @@ function Bar({
         )}
       </div>
       {narrow && (
-        <div className={folded}>
+        <div className={FOLDED}>
           <Width narrow={narrow} setNarrow={setNarrow} />
         </div>
       )}

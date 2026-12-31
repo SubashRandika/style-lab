@@ -93,7 +93,7 @@ One workspace, three levels of disclosure. The experiment lives outside the mode
 
 In the Real-World Studio, Explorer lists the few most useful properties of the selected element, Experimenter all that matter for it, and Engineer adds the rules that apply to it and its computed styles.
 
-In the Comparison Arena, Explorer shows both previews, what differs, why, and when each side suits. Experimenter adds the controls, both pieces of code and the five widths, and Engineer every computed difference and the rules of both sides.
+In the Comparison Arena, Explorer shows both previews, what differs, why, and when each side suits. Experimenter adds the controls below the previews ("Try changing"), both pieces of code and the five widths, and Engineer every computed difference and the rules of both sides.
 
 A value the controls do not offer is never overwritten. The control says "Set to … in the code" and keeps it until the learner chooses something else.
 
