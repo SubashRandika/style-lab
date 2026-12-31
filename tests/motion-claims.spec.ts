@@ -70,26 +70,28 @@ test('button: most of the way is early, and going down has its own time', async 
 })
 
 test('card: each side is only seen from the front, and turns with the other', async ({ page }) => {
-  // The side that is hit is the one that is seen.
-  const side = () =>
-    bench(page)
-      .locator('.space')
-      .evaluate((space) => {
-        const { x, y, width, height } = space.getBoundingClientRect()
-        const hit = document.elementFromPoint(x + width / 2, y + height / 2)
-        return hit?.closest('.front, .back')?.className
-      })
+  /** The colour at one place in the middle of the card, which stays there when it turns. */
+  const color = async () => {
+    const { x, y, width, height } = (await bench(page).locator('.space').boundingBox())!
+    const clip = {
+      x: Math.round(x + width / 2),
+      y: Math.round(y + height * 0.6),
+      width: 1,
+      height: 1,
+    }
+    return (await pixels(page, clip))[0]![0]
+  }
+  const green = '31,95,74'
   await see(page, 'card')
   await move(page, { at: 0 })
-  expect(await side()).toBe('front')
+  await expect.poll(color).not.toBe(green)
+  const front = await color()
   await move(page, { at: 500 })
-  expect(await side()).toBe('back')
-  // Facing the same way, both are hidden at the end. Firefox needs the turn of the front for that.
-  await see(page, 'card', [['.back {\n  rotate: y 180deg;', '.back {\n  rotate: y 0deg;']])
+  await expect.poll(color).toBe(green)
+  // Flat, the sides do not share one space, and the front is seen from behind.
+  await see(page, 'card', [['transform-style: preserve-3d', 'transform-style: flat']])
   await move(page, { at: 500 })
-  const clip = (await bench(page).locator('.space').boundingBox())!
-  const colors = async () => [...new Set((await pixels(page, clip)).flat())].slice(0, 8)
-  await expect.poll(colors, 'only the page behind the card').toHaveLength(1)
+  await expect.poll(color).toBe(front)
   // Closer, the turn looks stronger: the near edge of the card is taller.
   const heightOf = async (perspective: string) => {
     await see(page, 'card', [['perspective: 800px', `perspective: ${perspective}`]])
