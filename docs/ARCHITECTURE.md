@@ -198,6 +198,20 @@ Both scripts are served without comments and indentation, which `npm run budget`
 
 **The stacking view in 3D** (`stacking-3d.tsx`) is an illustration in the app, not a drawing in the preview. It uses CSS transforms, so there is no need for Three.js. The distance between two layers is always the same, because it shows the order of painting. A `z-index` has no depth.
 
+## Responsive Universe (Phase 11)
+
+The Studio with a `Stage` around the preview (`features/workspace/context.ts`). The stage does three things:
+
+- **Size.** `Around` gives the frame the chosen width and height and scales it with a transform. A transform does not change the layout inside, so every query, viewport unit and measurement is about the real size.
+- **Content.** `change` turns the learner's HTML and CSS into the copy that the preview gets. `engines/preview/stress.ts` changes the HTML in a document made by `DOMParser`, which runs no scripts. The frame then cleans it as always. Undo, saving and the code panel only know the original.
+- **Names.** `read` puts the original query back where the preview reports the one that stands in for it.
+
+`engines/css/queries.ts` finds sizes in media and container queries and changes one without touching the rest. It never says whether a query applies. The bridge asks the browser: `matchMedia` for a media query, and for a container query a harmless style on each element that its rules are for. The answers come in the order of the code. If the browser left out a query that it cannot read, the numbers differ, and then no answer is shown.
+
+A preference is simulated by replacing its condition with a height that is always or never true, such as `(min-height: 0.0101px)`. The last digits say which condition it was.
+
+The controls for breakpoints and content load after the page, so a page needs 258.6 of 260 KB.
+
 ## Persistence
 
 - IndexedDB through `idb` for experiments, history and progress. `localStorage` for theme, mode and panel sizes.

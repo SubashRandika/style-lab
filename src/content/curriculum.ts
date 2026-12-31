@@ -5,7 +5,7 @@ import { checkComparisons, comparisons } from './comparisons'
 import { comparisonSchema } from './comparisons/schema'
 import { checkComponents, components } from './components'
 import { componentSchema } from './components/schema'
-import { checkExamples, examples } from './examples'
+import { checkExamples, checkViews, examples } from './examples'
 import { exampleSchema } from './examples/schema'
 import { experiments } from './experiments'
 import { properties } from './experiments/properties'
@@ -19,6 +19,7 @@ import { withValues } from './experiments/data'
 import { experimentPath } from './experiments/path'
 import { phrases } from './phrases'
 import { scenes } from './scenes'
+import { checkResponsive, responsivePages, responsiveSchema } from './responsive'
 
 // Joins facts and lessons, and checks every reference between them. Server code and tests only.
 // A mistake throws here, so the build fails instead of showing a broken page.
@@ -148,6 +149,8 @@ const knows = {
 }
 checkComparisons(comparisonSchema.array().parse(comparisons), knows)
 checkExamples(exampleSchema.array().parse(examples), knows)
+checkViews(examples)
+checkResponsive(responsiveSchema.array().parse(responsivePages), knows)
 export const noteByFact = new Map(notes.map((note) => [note.id, note]))
 
 export const features: Feature[] = facts.map((fact) => {

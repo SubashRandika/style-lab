@@ -294,21 +294,30 @@ test('choosing an element brings its properties into view, and leaves the focus 
   }
 })
 
-test('at 200% zoom the list of elements above the preview stays in view after choosing', async ({
-  page,
-}) => {
-  // 1440 by 900 at 200%. The bar is not sticky there.
-  await page.setViewportSize({ width: 720, height: 450 })
-  await open(page, PRICING)
-  const list = page.getByRole('button', { name: /Selected element/ })
-  await list.focus()
-  await page.keyboard.press('Enter')
-  await page.getByRole('option', { name: 'p.price' }).first().press('Enter')
-  await expect(inspector(page).getByText('Changes go into the rule')).toBeAttached()
-  await page.waitForTimeout(500)
-  await expect(list).toBeFocused()
-  await expect(list).toBeInViewport({ ratio: 1 })
-})
+for (const late of [0, 400])
+  test(`at 200% zoom the list of elements above the preview stays in view after choosing, answer ${late}ms late`, async ({
+    page,
+  }) => {
+    // On a slow computer the preview answers after the list has the focus again.
+    await page.addInitScript((late) => {
+      if (self === top || !late) return
+      const post = MessagePort.prototype.postMessage
+      MessagePort.prototype.postMessage = function (message: unknown) {
+        setTimeout(() => post.call(this, message), late)
+      }
+    }, late)
+    // 1440 by 900 at 200%. The bar is not sticky there.
+    await page.setViewportSize({ width: 720, height: 450 })
+    await open(page, PRICING)
+    const list = page.getByRole('button', { name: /Selected element/ })
+    await list.focus()
+    await page.keyboard.press('Enter')
+    await page.getByRole('option', { name: 'p.price' }).first().press('Enter')
+    await expect(inspector(page).getByText('Changes go into the rule')).toBeAttached()
+    await page.waitForTimeout(500 + late)
+    await expect(list).toBeFocused()
+    await expect(list).toBeInViewport({ ratio: 1 })
+  })
 
 test('the page does not move by itself when a link opens an element', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })

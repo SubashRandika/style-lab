@@ -34,6 +34,8 @@ export type Show = {
   clicks?: 'select' | 'use'
   /** Measures every element, to compare this page with another one. */
   all?: boolean
+  /** Asks which media and container queries apply. */
+  queries?: boolean
 }
 /** A rule that applies to the target. */
 export type AppliedRule = {
@@ -331,6 +333,11 @@ export type Measurement = {
   hasText: boolean
   /** Where each of the elements is on the page, when asked for. */
   rects?: Rect[]
+  /**
+   * For every media and container query in the CSS, in its order, when asked for. A container query
+   * applies to some of the elements that its rules are for, a media query to the one page.
+   */
+  queries?: { on: number; of: number }[]
 }
 export type FrameMessage =
   | Measurement
@@ -578,6 +585,7 @@ const isMeasurement = object({
   inside: orNull((value) => value === 'flex' || value === 'grid'),
   hasText: flag,
   rects: (value) => value === undefined || list(object(rect))(value),
+  queries: (value) => value === undefined || list(object({ on: index, of: index }))(value),
 })
 
 export function readFrameMessage(value: unknown): FrameMessage | undefined {

@@ -9,6 +9,8 @@ import { examples } from '@/content/examples'
 import { exampleKey } from '@/content/examples/path'
 import { experiments } from '@/content/experiments'
 import { experimentPath } from '@/content/experiments/path'
+import { responsivePages } from '@/content/responsive'
+import { responsiveKey } from '@/content/responsive/path'
 import { Overview } from '@/features/overview/overview'
 import { SavedList } from '@/features/saved/saved-list'
 
@@ -20,6 +22,7 @@ const titles = Object.fromEntries([
   ...components.map(({ id, title }) => [workKey(id), title]),
   ...comparisons.map(({ id, title }) => [comparisonKey(id), title]),
   ...examples.map(({ id, title }) => [exampleKey(id), title]),
+  ...responsivePages.map(({ id, title }) => [responsiveKey(id), title]),
 ])
 
 export default function LabPage() {

@@ -1,16 +1,17 @@
 'use client'
 
 import { useSearchParams } from 'next/navigation'
-import { Suspense, useMemo } from 'react'
+import { Suspense, useMemo, type ReactNode } from 'react'
 import type { Places } from '@/content/curriculum'
 import type { ExperimentData } from '@/content/experiments/data'
 import { lenses, type View } from '@/engines/preview/messages'
+import type { Stage } from '@/features/workspace/context'
 import { readPath } from '@/features/workspace/read-path'
 import { Workspace } from '@/features/workspace/workspace'
 import { AboutExample, type About } from './about-example'
 import { StudioInspector } from './inspector'
 
-type Props = {
+export type StudioProps = {
   id: string
   title: string
   summary: string
@@ -20,7 +21,10 @@ type Props = {
   users?: Record<string, string>
   /** Only for an example of the X-Ray. */
   example?: About & { view: View; properties: string[] }
+  /** What the Responsive Universe adds. */
+  universe?: { stage: Stage; bar: ReactNode; dock: ReactNode; panel: ReactNode }
 }
+type Props = StudioProps
 
 /** The page is built before the address is known, so it first shows the component as it starts. */
 export function StudioWorkspace(props: Props) {
@@ -56,6 +60,7 @@ function Studio({
   places,
   users = {},
   example,
+  universe,
   savedId,
   at,
   property,
@@ -74,14 +79,19 @@ function Studio({
       code={false}
       summary={summary}
       more={
-        example
-          ? { label: 'All examples', path: '/studios/x-ray' }
-          : { label: 'All components', path: '/studios/components' }
+        universe
+          ? { label: 'All pages', path: '/studios/responsive' }
+          : example
+            ? { label: 'All examples', path: '/studios/x-ray' }
+            : { label: 'All components', path: '/studios/components' }
       }
       facts={[]}
       savedId={savedId}
       component={{ at }}
       show={show}
+      stage={universe?.stage}
+      bar={universe?.bar}
+      dock={universe?.dock}
       focus={property || (example ? data.experiment.property : 'color')}
       inspector={
         <StudioInspector
@@ -99,6 +109,7 @@ function Studio({
                 : []
           }
           before={example && <AboutExample {...example} />}
+          panel={universe?.panel}
         />
       }
     />

@@ -3,6 +3,7 @@
 import { Check, Minus } from 'lucide-react'
 import type { Responsive } from '@/engines/preview/messages'
 import { usePreferences } from '@/stores/preferences'
+import { useBench } from '../context'
 import { Value } from '../xray-parts'
 import { Code, Origin, Pick, px, sizeOf, useSeen, ViewSection } from './shared'
 
@@ -17,6 +18,7 @@ export function ResponsiveView() {
 
 function Found({ width, height, breakpoints, conditions, containers }: Responsive) {
   const mode = usePreferences((state) => state.mode)
+  const { stage } = useBench()
   const next = breakpoints.find((one) => one > width)
   const before = breakpoints.findLast((one) => one <= width)
   return (
@@ -85,7 +87,11 @@ function Found({ width, height, breakpoints, conditions, containers }: Responsiv
             {breakpoints.map((one) => px(one)).join(', ')}.{' '}
             {next !== undefined && `The next one is ${px(next - width)} wider than this page.`}
           </p>
-          <p className="mt-2 text-fg-2">Turn on “Set width” above the preview to try them.</p>
+          <p className="mt-2 text-fg-2">
+            {stage
+              ? 'Change the page width below the preview to try them.'
+              : 'Turn on “Set width” above the preview to try them.'}
+          </p>
         </>
       )}
     </>

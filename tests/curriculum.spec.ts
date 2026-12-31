@@ -135,6 +135,7 @@ test('what can be used now comes first', async ({ page }) => {
   await expect(await headings('/studios')).toHaveText([
     'Real-World Studio',
     'CSS X-Ray',
+    'Responsive Universe',
     'Comparison Arena',
     'What is coming',
   ])

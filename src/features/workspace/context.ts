@@ -1,12 +1,22 @@
 import { createContext, use } from 'react'
 import { useStore } from 'zustand'
+import type { ComponentType, ReactNode } from 'react'
 import type { ExperimentData } from '@/content/experiments/data'
-import type { View } from '@/engines/preview/messages'
-import type { ExperimentStore } from '@/stores/experiment'
+import type { Measurement, View } from '@/engines/preview/messages'
+import type { ExperimentStore, Source } from '@/stores/experiment'
 
 export type Side = 'a' | 'b'
 export type { View }
 export type Clicks = 'select' | 'use'
+/** In the Responsive Universe: a page of any size, shown with other content than was written. */
+export type Stage = {
+  /** Gives the frame its size. */
+  Around: ComponentType<{ children: ReactNode }>
+  /** What the preview gets instead. The work itself stays as it is. */
+  change?: (source: Source) => Source & { base: string }
+  /** Puts back what `change` replaced in what the preview says about the CSS. */
+  read?: (measurement: Measurement) => Measurement
+}
 type Bench = ExperimentData & {
   /** The experiment that the controls, the code and the measurements are about. */
   store: ExperimentStore
@@ -20,6 +30,7 @@ type Bench = ExperimentData & {
   steps: ExperimentStore[]
   /** Only in the Comparison Arena, where there are always two sides. */
   arena?: { names: Record<Side, string>; both: boolean; setBoth: (both: boolean) => void }
+  stage?: Stage
   /** Whether the previews draw something about the selected element, and what. */
   xray: boolean
   setXray: (on: boolean) => void

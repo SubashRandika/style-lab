@@ -36,13 +36,14 @@ export function exampleData(example: Example, properties: PropertyInfo[]): Exper
 }
 
 export function checkExamples(
-  all: Example[],
+  all: Omit<Example, 'view'>[],
   knows: { property: (name: string) => boolean; feature: (id: string) => boolean },
+  what = 'X-Ray example',
 ) {
   const ids = new Set<string>()
   for (const { id, html, css, start, property, tries, related } of all) {
     const fail = (message: string) => {
-      throw new Error(`X-Ray example ${id}: ${message}`)
+      throw new Error(`${what} ${id}: ${message}`)
     }
     if (ids.has(id)) fail('has the same name as another one')
     ids.add(id)
@@ -55,6 +56,9 @@ export function checkExamples(
       if (!knows.property(one)) fail(`has no control for ${one}`)
     for (const one of related) if (!knows.feature(one)) fail(`refers to unknown "${one}"`)
   }
+}
+
+export function checkViews(all: Example[]) {
   for (const name of Object.keys(views))
     if (!all.some(({ view }) => view === name)) throw new Error(`No X-Ray example shows ${name}`)
 }

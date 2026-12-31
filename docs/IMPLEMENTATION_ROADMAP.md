@@ -422,3 +422,25 @@ Approved 2026-12-28, together with a second preview script of at most 12 KB and 
 **Acceptance criteria:** P10-AC01 to P10-AC05, plus five additions: P10-AC06 `z-index` is never shown as one global depth, not even in 3D; P10-AC07 every view has at least one gallery example and works in lessons, the Lab, the Studio and the Arena; P10-AC08 everything works with the keyboard alone, does not rely on colour, and the 3D view respects reduced motion; P10-AC09 learner code cannot use the second script, and all isolation tests still pass; P10-AC10 with the new views closed, changes are no slower than in Phase 9.
 
 **Not in this phase:** device presets (Phase 11), lessons about positioning, stacking and the cascade (Phase 13), automatic fault finding (Phase 15), a view for transforms.
+
+---
+
+# PHASE 11: IMPLEMENTATION PLAN
+
+Approved 2026-12-31.
+
+**Objective:** Learners change the space, the content and the preferences of a page and see which conditions apply.
+
+**Planned functionality:**
+
+- **Page size:** width and height, five presets, upright or turned.
+- **Queries:** the size in a media or container query can be changed, and each says whether it applies.
+- **Nine pages** about media and container queries, wrapping, fluid type and space, viewport and container units, images and preferences. Every component of the Studio opens here too.
+- **Content tests:** length of text, language, number of entries, images, direction, writing mode and text size.
+- **Preferences:** dark or light colours and less movement, always marked as simulated.
+
+**Technical approach:** the Studio's workspace and the isolated preview. The browser answers every query about size. No new packages, and no limit raised.
+
+**Acceptance criteria:** P11-AC01 to P11-AC05.
+
+**Not in this phase:** lessons about responsive design (Phase 14), animation controls (Phase 12), more than one page beside another.

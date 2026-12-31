@@ -6,6 +6,8 @@ import { componentPath } from '@/content/components/path'
 import { features, lessonByFact } from '@/content/curriculum'
 import { examples, gallery } from '@/content/examples'
 import { examplePath } from '@/content/examples/path'
+import { responsivePages, universe } from '@/content/responsive'
+import { responsivePath } from '@/content/responsive/path'
 import { experiments } from '@/content/experiments'
 import { experimentPath } from '@/content/experiments/path'
 import { properties } from '@/content/experiments/properties'
@@ -126,6 +128,19 @@ export const entries: Entry[] = [
     words: `${one.keywords} ${one.summary} x-ray ${one.view}`,
     weight: 1.2,
   })),
+  ...responsivePages.map((one): Entry => ({
+    id: `responsive:${one.id}`,
+    path: responsivePath(one.id),
+    title: one.title,
+    detail: universe.title,
+    words: `${one.keywords} ${one.summary}`,
+    weight: 1.2,
+  })),
+  page(
+    '/studios/responsive',
+    universe.title,
+    'responsive viewport device size phone tablet breakpoint stress test rotate',
+  ),
   page('/studios/x-ray', gallery.title, 'xray inspect debug devtools stacking context cascade why'),
   page('/studios/compare', arena.title, 'compare versus vs difference between side by side'),
   page('/studios/components', studio.title, 'components library examples'),

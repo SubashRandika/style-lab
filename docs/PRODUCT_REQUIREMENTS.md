@@ -69,7 +69,7 @@ Global     Search (Ctrl K), learning mode, theme, settings, help
 | Real-World Studio          | `/studios/components`, and `/[component]` below it                      | Inspect and edit real components                                     | 8               |
 | Comparison Arena           | `/studios/compare`, and `/[comparison]` or `/before-and-after` below it | Two isolated previews under equal conditions                         | 9               |
 | X-Ray gallery              | `/studios/x-ray`, and `/[example]` below it                             | One question for each example, answered by a view of the X-Ray       | 10              |
-| Responsive Universe        | `/responsive`                                                           | Viewport, container and content stress tests                         | 11              |
+| Responsive Universe        | `/studios/responsive`, and `/[page]` or `/component-[id]` below it      | Any page size, breakpoints to move, content and preference tests     | 11              |
 | Motion Studio              | `/motion`                                                               | Transitions, keyframes, easing                                       | 12              |
 | CSS Detective              | `/detective`, `/detective/[case]`                                       | Fix broken interfaces                                                | 15              |
 | Build Studio               | `/build`, `/build/[project]`                                            | Guided projects                                                      | 16              |

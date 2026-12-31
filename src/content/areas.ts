@@ -17,7 +17,6 @@ export const areas = {
     title: 'Studios',
     summary: 'Larger tools for looking closely at one part of CSS.',
     tools: [
-      { title: 'Responsive Universe', summary: 'Resize, rotate and stress-test a layout.' },
       {
         title: 'Motion Studio',
         summary: 'Build transitions and keyframe animations on a timeline.',

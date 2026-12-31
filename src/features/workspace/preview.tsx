@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Select } from '@/components/ui/select'
@@ -10,7 +10,7 @@ import { chooseRule } from '@/engines/css/choose'
 import { declarationsFor } from '@/engines/css/source'
 import { drawingOf } from './drawings'
 import { connectPreview, SANDBOX } from '@/engines/preview/client'
-import type { FrameElement, Show } from '@/engines/preview/messages'
+import type { FrameElement, Measurement, Show } from '@/engines/preview/messages'
 import { usePreferences } from '@/stores/preferences'
 import {
   BenchContext,
@@ -150,7 +150,8 @@ function Frame({
   isActive: boolean
   onPick: () => void
 }) {
-  const { store, scene, experiment, properties, xray, view, focus, clicks, arena } = useBench()
+  const { store, scene, experiment, properties, xray, view, focus, clicks, arena, stage } =
+    useBench()
   const follow = clicks !== undefined
   const all = arena !== undefined
   const target = useExperiment((state) => state.target)
@@ -167,6 +168,9 @@ function Frame({
   const frame = useRef<HTMLIFrameElement>(null)
   const connection = useRef<ReturnType<typeof connectPreview>>(null)
   const [lost, setLost] = useState(false)
+  /** What was written, for what the preview was given last. */
+  const written = useRef({ html, css })
+  const read = useEffectEvent((next: Measurement) => stage?.read?.(next) ?? next)
   const select = usePick()
   const pick = useEffectEvent((path: string) => {
     select(path)
@@ -175,7 +179,9 @@ function Frame({
 
   useEffect(() => {
     const connected = connectPreview(frame.current!, {
-      onMeasured: (next, { html, css }) => {
+      onMeasured: (measured) => {
+        const next = read(measured)
+        const { html, css } = written.current
         setLost(false)
         if (next.lens) store.setState({ incomplete: false })
         store.setState(({ measurement, target, wanted }) => {
@@ -211,10 +217,13 @@ function Frame({
   useEffect(() => connection.current?.hover(hovered), [hovered])
 
   useEffect(() => {
+    const changed = stage?.change?.({ html, css })
+    written.current = { html, css }
     const show: Show = {
-      base: scene.base,
-      html,
-      css,
+      base: scene.base + (changed ? `\n${changed.base}` : ''),
+      html: changed?.html ?? html,
+      css: changed?.css ?? css,
+      queries: stage && true,
       target,
       follow,
       clicks,
@@ -256,8 +265,10 @@ function Frame({
     follow,
     clicks,
     all,
+    stage,
   ])
 
+  const Around = stage?.Around ?? Fragment
   return (
     <div
       role={name && 'group'}
@@ -276,19 +287,22 @@ function Frame({
         </p>
       )}
       <div className="relative grid min-h-0 flex-1 grid-cols-[2.5rem_minmax(0,1fr)] grid-rows-[1.5rem_minmax(0,1fr)] pt-1 max-md:block max-md:pt-2">
-        <Ruler axis="x" />
-        <Ruler axis="y" />
+        {/* The page can be drawn smaller than it is, and then they would not fit. */}
+        {!stage && <Ruler axis="x" />}
+        {!stage && <Ruler axis="y" />}
         <div
           style={{ maxWidth: width }}
           className="mat-lines relative col-start-2 row-start-2 max-h-[34rem] min-h-0 max-md:h-full"
         >
           {/* connectPreview loads it: content must never arrive before the page is listening. */}
-          <iframe
-            ref={frame}
-            title={`Preview${name ? ` ${name}` : ''}: ${scene.title}`}
-            sandbox={SANDBOX}
-            className="paper block size-full bg-surface-1"
-          />
+          <Around>
+            <iframe
+              ref={frame}
+              title={`Preview${name ? ` ${name}` : ''}: ${scene.title}`}
+              sandbox={SANDBOX}
+              className="paper block size-full bg-surface-1"
+            />
+          </Around>
           {lost && (
             <div
               role="alert"
@@ -443,7 +457,7 @@ function Bar({
   more: ReactNode
   hasDock: boolean
 }) {
-  const { store, stores, side, setSide, compare, clicks, setClicks, arena, xray, setXray } =
+  const { store, stores, side, setSide, compare, clicks, setClicks, arena, stage, xray, setXray } =
     useBench()
   const [open, setOpen] = useState(false)
   return (
@@ -483,18 +497,20 @@ function Bar({
         </div>
         <div className={FOLDED}>
           {xray && <Views />}
-          <Switch
-            isSelected={narrow !== undefined}
-            onChange={(on) => {
-              // shortcut: how wide it can be is read here once. Turn it off and on after making the
-              // panels smaller, or measure the space all the time if that turns out to confuse.
-              const most = Math.max(LEAST, store.getState().measurement?.width ?? 0)
-              setNarrow(on ? { width: Math.max(LEAST, Math.round(most / 2)), most } : undefined)
-            }}
-          >
-            Set width
-          </Switch>
-          {!arena && (
+          {!stage && (
+            <Switch
+              isSelected={narrow !== undefined}
+              onChange={(on) => {
+                // shortcut: how wide it can be is read here once. Turn it off and on after making the
+                // panels smaller, or measure the space all the time if that turns out to confuse.
+                const most = Math.max(LEAST, store.getState().measurement?.width ?? 0)
+                setNarrow(on ? { width: Math.max(LEAST, Math.round(most / 2)), most } : undefined)
+              }}
+            >
+              Set width
+            </Switch>
+          )}
+          {!arena && !stage && (
             <Switch
               isSelected={stores.b !== undefined}
               onChange={(on) => (on ? compare.start() : compare.stop())}
