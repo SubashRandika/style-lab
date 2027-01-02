@@ -4,8 +4,32 @@ import { modulesByLessons } from '@/content/curriculum'
 
 const tile = 'rounded-paper bg-control'
 
-/** Real boxes, so each picture is an example of its topic. */
+/** Real boxes, so each picture is an example of its topic. A test checks that every topic has one. */
 const pictures: Record<string, ReactNode> = {
+  // A rule: its selector, two declarations inside, and the end.
+  fundamentals: (
+    <div className="flex h-full flex-col justify-between p-3 sm:p-4">
+      <div className="h-1/6 w-2/5 rounded-paper bg-accent" />
+      {['w-1/2', 'w-1/3'].map((value) => (
+        <div key={value} className="flex h-1/6 gap-2 pl-[12%]">
+          <div className={`w-1/3 ${tile}`} />
+          <div className={`${value} ${tile}`} />
+        </div>
+      ))}
+      <div className={`h-1/6 w-[6%] ${tile}`} />
+    </div>
+  ),
+  // Some of the elements are picked, and those further inside are not.
+  selectors: (
+    <div className="flex h-full flex-col justify-between p-3 sm:p-4">
+      <div className="h-1/5 rounded-paper bg-accent" />
+      <div className="flex h-2/5 flex-col justify-between border-l-4 border-control pl-3">
+        <div className={`h-2/5 ${tile}`} />
+        <div className={`h-2/5 ${tile}`} />
+      </div>
+      <div className="h-1/5 rounded-paper bg-accent" />
+    </div>
+  ),
   'box-model': (
     <div className="h-full rounded-paper bg-box-margin/40 p-3 sm:p-4">
       <div className="h-full bg-box-padding/40 p-3 sm:p-4">
@@ -59,7 +83,10 @@ export function ReadyTopics() {
                 </Link>
               </h3>
               <p>
-                {module.summary} <span className="whitespace-nowrap">{count} lessons.</span>
+                {module.summary}{' '}
+                <span className="whitespace-nowrap">
+                  {count} {count === 1 ? 'lesson' : 'lessons'}.
+                </span>
               </p>
             </div>
           </li>
