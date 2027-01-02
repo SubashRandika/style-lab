@@ -15,6 +15,7 @@ import { boxSizing } from './box-sizing'
 import { columnsAndRows } from './columns-and-rows'
 import { containersAndItems } from './containers-and-items'
 import { contentSizedTracks } from './content-sized-tracks'
+import { descendantAndChild } from './descendant-and-child'
 import { flexBasis } from './flex-basis'
 import { flexDirection } from './flex-direction'
 import { flexGrow } from './flex-grow'
@@ -65,6 +66,7 @@ export const lessons: Lesson[] = [
   resets,
   valueStages,
   cssom,
+  descendantAndChild,
   boxLayers,
   widthAndHeight,
   padding,

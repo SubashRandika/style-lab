@@ -18,6 +18,10 @@ function lineOf({ target, targetGrid }: Found, axis: 'columns' | 'rows', side: 0
   return tracks ? [linesOf(targetGrid![axis], tracks)[side]] : []
 }
 
+/** A selector that the browser does not understand picks nothing. */
+const picks = ({ picked }: Found, which: (path: string) => boolean) =>
+  picked === undefined ? [] : [(picked?.paths ?? []).filter(which).length]
+
 /** What a task or a prediction can be about: its name, and how to read it from a measurement. */
 const MEASURES = {
   width: ['Width on screen', ({ target }) => [target.rect.width]],
@@ -219,9 +223,13 @@ const MEASURES = {
     'Share of the parent’s width',
     ({ target, available }) => [(target.rect.width / available) * 100],
   ],
-} satisfies Record<string, [string, (measurement: Found) => number[]]>
+  picked: ['Elements picked', (found) => picks(found, () => true)],
+  wanted: ['Picked as the task asks', (found, of) => picks(found, (path) => of.includes(path))],
+  unwanted: ['Picked as well', (found, of) => picks(found, (path) => !of.includes(path))],
+} satisfies Record<string, [string, Read]>
 
 type Found = Measurement & { target: NonNullable<Measurement['target']> }
+type Read = (measurement: Found, of: string[]) => number[]
 export type Measure = keyof typeof MEASURES
 export const measures = Object.keys(MEASURES) as Measure[]
 export const measureName = (what: Measure) => MEASURES[what][0]
@@ -240,15 +248,24 @@ const UNITS: Partial<Record<Measure, string>> = {
   'column-to': '',
   'row-from': '',
   'row-to': '',
+  picked: '',
+  wanted: '',
+  unwanted: '',
 }
 export const withUnit = (what: Measure, size: number) =>
   `${Math.round(size * 10) / 10}${UNITS[what] ?? 'px'}`
 
 /** The measured sizes, or none when there is nothing to measure. */
-export const sizesOf = (what: Measure, measurement: Measurement): number[] =>
-  measurement.target ? MEASURES[what][1](measurement as Found) : []
+export const sizesOf = (what: Measure, measurement: Measurement, of: string[] = []): number[] =>
+  measurement.target ? (MEASURES[what][1] as Read)(measurement as Found, of) : []
 
-export type Goal = { what: Measure; is: 'exactly' | 'at-least' | 'at-most'; value: number }
+export type Goal = {
+  what: Measure
+  is: 'exactly' | 'at-least' | 'at-most'
+  value: number
+  /** Addresses of the elements that should be picked. */
+  of?: string[]
+}
 
 export const goalText = ({ what, is, value }: Goal) =>
   `${measureName(what)}: ${is === 'exactly' ? '' : `${is.replace('-', ' ')} `}${withUnit(what, value)}`
@@ -257,8 +274,8 @@ export const goalText = ({ what, is, value }: Goal) =>
 const CLOSE = 0.5
 
 /** Checks the result on screen, never the code, so every way of getting there counts. */
-export function checkGoal({ what, is, value }: Goal, measurement: Measurement) {
-  const sizes = sizesOf(what, measurement)
+export function checkGoal({ what, is, value, of }: Goal, measurement: Measurement) {
+  const sizes = sizesOf(what, measurement, of)
   const met =
     sizes.length > 0 &&
     sizes.every((size) =>

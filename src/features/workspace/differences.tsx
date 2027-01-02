@@ -18,7 +18,11 @@ export function differencesOf(a: Measurement, b: Measurement): Row[] {
   if (!a.target || !b.target) return []
   const after = ({ target, next }: Measurement) =>
     next ? `${Math.round((next.y - target!.rect.y) * 10) / 10}px` : ''
+  const count = ({ picked }: Measurement) => (picked ? String(picked.paths.length) : '')
+  // Two selectors can pick as many elements and not the same ones.
+  const others = count(a) === count(b) && a.picked?.paths.join() !== b.picked?.paths.join()
   const rows: Row[] = [
+    ['Elements picked', count(a), count(b) + (others ? ', but not the same ones' : '')],
     ['Size on screen', size(a.target.rect), size(b.target.rect)],
     ['Content', size(a.target.content), size(b.target.content)],
     // From the top of the box, so that it stays comparable when the box itself moves.

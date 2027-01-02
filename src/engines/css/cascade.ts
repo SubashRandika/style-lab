@@ -21,7 +21,8 @@ function closing(text: string, at: number) {
   return text.length
 }
 
-function split(list: string) {
+/** The selectors of a list. */
+export function split(list: string) {
   const parts: string[] = []
   let start = 0
   for (let i = 0; i < list.length; i++) {

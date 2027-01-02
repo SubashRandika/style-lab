@@ -1,7 +1,7 @@
 'use client'
 
 import { useSearchParams } from 'next/navigation'
-import { Suspense, useMemo, type ReactNode } from 'react'
+import { lazy, Suspense, useMemo, type ReactNode } from 'react'
 import type { Places } from '@/content/curriculum'
 import type { ExperimentData } from '@/content/experiments/data'
 import { lenses, type View } from '@/engines/preview/messages'
@@ -9,7 +9,11 @@ import type { Stage } from '@/features/workspace/context'
 import { readPath } from '@/features/workspace/read-path'
 import { Workspace } from '@/features/workspace/workspace'
 import { AboutExample, type About } from './about-example'
-import { StudioInspector } from './inspector'
+
+// It shows nothing before the first measurement, so its controls load after the first paint.
+const StudioInspector = lazy(() =>
+  import('./inspector').then((file) => ({ default: file.StudioInspector })),
+)
 
 export type StudioProps = {
   id: string
@@ -100,23 +104,25 @@ function Studio({
       dock={universe?.dock}
       focus={property || (example ? data.experiment.property : 'color')}
       inspector={
-        <StudioInspector
-          address={
-            example
-              ? undefined
-              : `component=${id}${savedId ? `&saved=${encodeURIComponent(savedId)}` : ''}`
-          }
-          places={places}
-          first={
-            example
-              ? example.properties
-              : property && Object.hasOwn(places, property)
-                ? [property]
-                : []
-          }
-          before={example && <AboutExample {...example} />}
-          panel={universe?.panel}
-        />
+        <Suspense>
+          <StudioInspector
+            address={
+              example
+                ? undefined
+                : `component=${id}${savedId ? `&saved=${encodeURIComponent(savedId)}` : ''}`
+            }
+            places={places}
+            first={
+              example
+                ? example.properties
+                : property && Object.hasOwn(places, property)
+                  ? [property]
+                  : []
+            }
+            before={example && <AboutExample {...example} />}
+            panel={universe?.panel}
+          />
+        </Suspense>
       }
     />
   )

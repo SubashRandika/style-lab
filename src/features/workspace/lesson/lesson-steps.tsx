@@ -21,8 +21,12 @@ import { Tries } from './tries'
 const Task = lazy(() => import('./task').then((file) => ({ default: file.Task })))
 const Kept = lazy(() => import('./kept').then((file) => ({ default: file.Kept })))
 const Stages = lazy(() => import('./stages').then((file) => ({ default: file.Stages })))
+const Picked = lazy(() => import('../picked').then((file) => ({ default: file.Picked })))
 const Explained = lazy(() => import('./explained').then((file) => ({ default: file.Explained })))
 const XRay = lazy(() => import('../layers').then((file) => ({ default: file.XRay })))
+
+/** What a lesson about the language itself shows below its steps. */
+const PANELS = { kept: Kept, stages: Stages, matches: Picked }
 
 const link = 'inline-block py-0.5 text-fg underline underline-offset-4'
 
@@ -77,6 +81,7 @@ export function LessonSteps({ facts, task, ...parts }: Props) {
   const measured = useExperiment((state) => state.measurement !== undefined)
   const { requires } = properties[0]!
   const { lesson, related, examples, arena, questions, components, support, next } = parts
+  const Panel = lesson.language && PANELS[lesson.language]
   const steps = stepsOf(parts, {
     predict,
     facts: mode === 'engineer',
@@ -105,6 +110,11 @@ export function LessonSteps({ facts, task, ...parts }: Props) {
       <>
         {lesson.tries ? (
           <Tries tries={lesson.tries} />
+        ) : lesson.language === 'matches' ? (
+          <p>
+            Choose another selector below the preview, or type your own in the code. The preview
+            puts a number on every element that it picks.
+          </p>
         ) : (
           <p>
             Give <code className="font-mono">{experiment.property}</code> another value. The preview
@@ -313,9 +323,7 @@ export function LessonSteps({ facts, task, ...parts }: Props) {
             : []),
         ]}
       />
-      {lesson.language && (
-        <Suspense>{measured && (lesson.language === 'kept' ? <Kept /> : <Stages />)}</Suspense>
-      )}
+      <Suspense>{measured && Panel && <Panel />}</Suspense>
     </div>
   )
 }

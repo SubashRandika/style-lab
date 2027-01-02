@@ -171,7 +171,7 @@ title, preview, readout, panel, dock, code
 - **The mat's grid starts at the corner of the paper,** so it can be measured with, like the rulers.
 - **The readout** says once what happened, or why nothing did, directly below the preview.
 - **The dock** holds the rule with the values that can be changed marked in yellow, Undo, Redo, Reset and the code button, the main value as tiles or a slider, and one other property at a time (D-82, D-84). It never scrolls inside itself.
-- **At 1440 by 900** the preview, the readout and the main value of every lesson fit together. A test checks all 50 lessons. Editors of whole grids are taller, and there the page scrolls.
+- **At 1440 by 900** the preview, the readout and the main value of every lesson fit together. A test checks all 51 lessons. Editors of whole grids are taller, and there the page scrolls.
 - **While the code is open** the preview stays in view above it, with 45% of the height, so you see what you write (D-97). The lines of the mat are then only around the preview.
 - **Responsive Universe.** Size and queries are in the dock, because they are what somebody changes. The tests for content and preferences are in the panel. When a test is on, the dock says so in words, and everything simulated is called that.
 - **Motion Studio.** The timeline and the curve are in the dock, directly below what moves. The settings and the steps are in the panel. Bars are what the CSS says, in the text colour; the moment and the values are measured, in blue.

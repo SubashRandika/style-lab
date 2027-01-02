@@ -14,6 +14,7 @@ const goal = z.strictObject({
   what: measure,
   is: z.enum(['exactly', 'at-least', 'at-most']),
   value: z.number(),
+  of: z.array(z.string().regex(/^\d+(\.\d+)*$/)).optional(),
 })
 
 export const steps = ['lesson', 'controls', 'example', 'visualisation', 'tests'] as const
@@ -40,9 +41,10 @@ export const lessonSchema = z.strictObject({
   predict: z.strictObject({ text, css: text, what: measure, why: text }).optional(),
   /**
    * It is about how CSS is read, not about the property of its experiment. So it shows nothing about
-   * that property, but what the browser kept of every line, or the stages its value goes through.
+   * that property, but what the browser kept of every line, the stages its value goes through, or
+   * which elements the last selector matches.
    */
-  language: z.enum(['kept', 'stages']).optional(),
+  language: z.enum(['kept', 'stages', 'matches']).optional(),
   /** Changes to try with one press, for what the controls cannot do. They replace the usual sentence. */
   tries: z.array(shown.required()).min(1).optional(),
   /** Code to read only: what the preview cannot run, such as loading a file. */

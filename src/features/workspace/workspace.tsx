@@ -21,7 +21,6 @@ import {
   type Stage,
   type View,
 } from './context'
-import { Dock } from './dock'
 import { WorkspaceFrame } from './frame'
 import type { LessonParts } from './lesson/parts'
 import { Preview } from './preview'
@@ -35,6 +34,7 @@ const LessonSteps = lazy(() =>
   import('./lesson/lesson-steps').then((file) => ({ default: file.LessonSteps })),
 )
 const XRay = lazy(() => import('./layers').then((file) => ({ default: file.XRay })))
+const Picked = lazy(() => import('./picked').then((file) => ({ default: file.Picked })))
 
 export type WorkspaceProps = ExperimentData & {
   title: string
@@ -59,7 +59,10 @@ export type WorkspaceProps = ExperimentData & {
   arena?: Arena
   /** Only in the Responsive Universe and the Motion Studio. */
   stage?: Stage
-  /** Added to the bar above the preview, and below it. The Arena has its own. */
+  /**
+   * Added to the bar above the preview, and below it. The Arena has its own. Each page brings what it
+   * needs there, so that no other page loads the controls of a lesson.
+   */
   bar?: ReactNode
   dock?: ReactNode
 }
@@ -120,7 +123,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
   const [task, setTask] = useState(0)
   const [slot, setSlot] = useState<HTMLElement | null>(null)
   const store = side === 'b' && b ? b : a
-  const language = page.teaching?.lesson.language
+  const language = experiment.selectors ? 'matches' : page.teaching?.lesson.language
   const names = arena?.names
   const bench = useMemo(
     () => ({
@@ -164,6 +167,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
         },
       },
       practice: {
+        task,
         start(css: string) {
           store.getState().edit({ css })
           setTask((count) => count + 1)
@@ -186,6 +190,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
       page.stage,
       language,
       moves,
+      task,
       view,
       focus,
       clicks,
@@ -214,8 +219,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
     return () => removeEventListener('keydown', onKey)
   }, [steps])
 
-  // A component has none, because no single property of it is the main one.
-  const dock = page.inspector ? (arena?.dock ?? page.dock) : <Dock task={task} />
+  const dock = arena?.dock ?? page.dock
   return (
     <BenchContext value={bench}>
       {component && <SelectionInAddress />}
@@ -310,7 +314,7 @@ function Title({
 }
 
 function Inspector({ facts, teaching, task }: PageProps & { task: number }) {
-  const { properties, xray } = useBench()
+  const { properties, xray, language } = useBench()
   const mode = usePreferences((state) => state.mode)
   const measured = useExperiment((state) => state.measurement !== undefined)
   const { requires } = properties[0]!
@@ -322,6 +326,8 @@ function Inspector({ facts, teaching, task }: PageProps & { task: number }) {
     )
   return (
     <>
+      {/* First what the experiment is about. The facts would be those of a property that it is not about. */}
+      <Suspense>{measured && language === 'matches' && <Picked />}</Suspense>
       <Suspense>{measured && xray && <XRay />}</Suspense>
       {requires.length > 0 && (
         <Section title="What it depends on">
@@ -332,7 +338,7 @@ function Inspector({ facts, teaching, task }: PageProps & { task: number }) {
           </ul>
         </Section>
       )}
-      {mode === 'engineer' && (
+      {mode === 'engineer' && !language && (
         <Section title="Specification facts">
           <FactList rows={facts} />
         </Section>

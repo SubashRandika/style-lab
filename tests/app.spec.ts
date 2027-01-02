@@ -407,7 +407,7 @@ test('topics in the curriculum open and close, and the current one starts open',
   await open.click()
   await expect(lesson).toBeVisible()
   // A topic without lessons has nothing to open.
-  await expect(list.getByRole('button', { name: 'Selectors lessons' })).toHaveCount(0)
+  await expect(list.getByRole('button', { name: 'Colours lessons' })).toHaveCount(0)
 })
 
 /** Goes through everything with the keyboard and names what is under a bar when it has the focus. */

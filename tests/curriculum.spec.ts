@@ -91,7 +91,7 @@ test('features with a lesson can be listed, and impossible filters explain thems
   // Chosen again when the page was not listening yet.
   await expect(async () => {
     await page.getByLabel('Kind').selectOption({ index: 0 })
-    await page.getByLabel('Kind').selectOption('Selectors')
+    await page.getByLabel('Kind').selectOption('Functions')
     await expect(page.getByText('Nothing matches all of these filters')).toBeVisible({
       timeout: 1000,
     })
@@ -121,9 +121,14 @@ test('a module opens by keyboard and leads to its neighbours', async ({ page }) 
 test('what can be used now comes first', async ({ page }) => {
   await page.goto('/learn')
   const ready = page.getByRole('region', { name: 'Ready to learn' })
-  await expect(ready.getByRole('listitem')).toHaveCount(4)
-  await expect(ready.getByRole('listitem').first()).toContainText('7 lessons')
-  await expect(ready.getByRole('listitem').nth(1)).toContainText('13 lessons')
+  const topics = ready.getByRole('listitem')
+  await expect(topics).toHaveCount(5)
+  // Every one has a picture of its own.
+  for (const topic of await topics.all())
+    await expect(topic.locator('.paper > *'), await topic.innerText()).toBeVisible()
+  await expect(topics.first()).toContainText('7 lessons')
+  await expect(topics.nth(1)).toContainText('1 lesson.')
+  await expect(topics.nth(2)).toContainText('13 lessons')
   await ready.getByRole('link', { name: 'Flexbox' }).click()
   await expect(page).toHaveURL('/learn/flexbox')
   // The number of a lesson is its place in the topic.

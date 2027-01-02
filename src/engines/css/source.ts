@@ -143,7 +143,7 @@ function readBlock(css: string, from: number, inside: boolean): Block {
   return block
 }
 
-const tidy = (selector: string) => plain(selector).replace(/\s*([>+~,])\s*/g, '$1')
+export const tidy = (selector: string) => plain(selector).replace(/\s*([>+~,])\s*/g, '$1')
 
 let last: { css: string; block: Block } | undefined
 /** Every control asks about the same text after each change, so the last answer is kept. */

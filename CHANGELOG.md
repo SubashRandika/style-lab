@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Phase 13, part 2, has begun: the first lesson about selectors, "Inside, and directly inside". Choose a selector with one press, and see every element of the page with the ones that the browser picks, with the same numbers in the preview.
+- Fixed: the card of CSS fundamentals under "Ready to learn" had an empty picture.
+- Changed: the studios load about 22 KB less before they show something.
 - Phase 13, part 1: CSS fundamentals, seven lessons for people who start from nothing. Rules and declarations, mistakes the browser skips, where CSS lives, the styles that every browser brings along, resets, the stages of a value from the code to the screen, and the browser's own copy of your CSS. Put a change into a rule with one press, and see beside every line what the browser kept of it, or why it skipped it. A table follows a width through its four stages. Code that the preview cannot run, such as `@import`, is marked as explained only. Thirteen new experiments, six of them from real pages.
 - Changed: "Start with the first lesson" opens "Rules and declarations". The choice on the welcome page stays as it was.
 - Changed: when a semicolon is missing, the text below the preview says so.

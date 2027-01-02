@@ -497,3 +497,39 @@ Approved 2027-01-02, as ten parts in the order of the curriculum: 01 Fundamental
 **Not in this part:** selectors, specificity and layers (13.2 and 13.3), automatic fault finding (Phase 15).
 
 **Built as planned,** with two additions: a table that follows a width through its four stages, and a section for code that the preview does not run.
+
+## Part 13.2: Selectors
+
+Approved 2027-01-02.
+
+**Objective:** A learner understands how a rule picks its elements, and sees which ones the browser picked.
+
+**Planned functionality:** nineteen lessons, all Full except the last four, which are Compact.
+
+1. Type, class, ID and everything
+2. Lists and combined selectors
+3. Attributes
+4. Inside, and directly inside. The pattern: the owner reviews it before the others are written
+5. Siblings
+6. First, last and only
+7. Counting, with the four `:nth-` selectors
+8. Leaving elements out: `:not()` and `:empty`
+9. Grouping: `:is()` and `:where()`
+10. Looking inside: `:has()`
+11. Nesting
+12. Added boxes: `::before` and `::after`
+13. First letter and first line
+14. List markers
+15. Which selector is stronger
+16. Root and scope
+17. Behind a popover: `::backdrop`
+18. Marked text: `::selection`, `::highlight()`, `::target-text`, `::spelling-error`, `::grammar-error`
+19. Namespaces, with `@namespace`
+
+Notes, and no lessons, for `:heading`, `:heading()`, `::search-text` and the five `-moz-` selectors.
+
+**Technical approach:** first make room on the fullest pages. Then a panel with every element and which ones are picked, a control for the selector, and lesson 4. The browser says what is picked. No new packages, and no limit raised. `::highlight()` needs a script and `::target-text` a special link, so they are explained and not shown live.
+
+**Acceptance criteria:** P13-AC01 to P13-AC08 for this module, plus P13-AC12 to P13-AC15.
+
+**Not in this part:** `@scope`, layers and the rest of the cascade (13.3), and states such as `:hover` (Phase 14).

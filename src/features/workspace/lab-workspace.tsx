@@ -3,6 +3,7 @@
 import { useSearchParams } from 'next/navigation'
 import { lazy, Suspense } from 'react'
 import { readPath } from './read-path'
+import { Dock } from './dock'
 import { Workspace, type WorkspaceProps } from './workspace'
 
 const ComponentLab = lazy(() =>
@@ -10,7 +11,8 @@ const ComponentLab = lazy(() =>
 )
 
 /** The page is built before the address is known, so it first shows the experiment as it starts. */
-export function LabWorkspace(props: WorkspaceProps) {
+export function LabWorkspace(page: WorkspaceProps) {
+  const props = { ...page, dock: <Dock /> }
   return (
     <Suspense fallback={<Workspace {...props} />}>
       <WithAddress {...props} />

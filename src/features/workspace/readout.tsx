@@ -4,8 +4,9 @@ import { lazy, Suspense } from 'react'
 import { usePreferences } from '@/stores/preferences'
 import { useBench, useExperiment } from './context'
 
-// Both need the measurements, so their code loads after the first paint.
+// All of them need the measurements, so their code loads after the first paint.
 const Outcome = lazy(() => import('./outcome').then((file) => ({ default: file.Outcome })))
+const Picks = lazy(() => import('./picks').then((file) => ({ default: file.Picks })))
 const Differences = lazy(() =>
   import('./differences').then((file) => ({ default: file.Differences })),
 )
@@ -15,7 +16,7 @@ const Differences = lazy(() =>
  * one, so the property that is open in the panel shows its outcome here.
  */
 export function Readout({ lessonPair }: { lessonPair: number }) {
-  const { stores, clicks, arena, setSlot } = useBench()
+  const { stores, clicks, arena, setSlot, language } = useBench()
   const measured = useExperiment((state) => state.measurement !== undefined)
   // Explorer has no controls in the Arena, so nothing would ever be told here.
   const silent = usePreferences(({ mode }) => mode === 'explorer') && arena
@@ -32,7 +33,7 @@ export function Readout({ lessonPair }: { lessonPair: number }) {
           </p>
         </>
       ) : (
-        <Suspense>{measured && <Outcome />}</Suspense>
+        <Suspense>{measured && (language === 'matches' ? <Picks /> : <Outcome />)}</Suspense>
       )}
       <Suspense>
         {stores.b && !arena && <Differences key={lessonPair} arrive={lessonPair > 0} />}

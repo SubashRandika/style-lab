@@ -59,6 +59,10 @@ For people who start from nothing. All are Full, except the last one, which is C
 
 Together they cover two of the three features of the module. `@namespace` is taught in part 13.2, next to the selector that needs it.
 
+## The selector lessons
+
+Nineteen are planned, in the order of part 13.2 in the roadmap. Built so far: "Inside, and directly inside", the pattern for the others.
+
 ## The box model lessons
 
 In the order in which they build on each other. All are Full, except the last two, which are Compact.

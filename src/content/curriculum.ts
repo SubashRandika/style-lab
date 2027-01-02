@@ -1,3 +1,4 @@
+import { pickedWith } from '@/engines/css/picking'
 import { isComplete } from '@/engines/css/source'
 import { factById, facts } from '@/registry'
 import { availability, factPath, type Availability, type Kind } from '@/registry/labels'
@@ -69,6 +70,8 @@ export function checkCurriculum(input: Input) {
   )
   /** Experiments by id, with the selector their CSS has to start with. */
   const tried = new Map<string, string>()
+  /** Those about selectors. */
+  const picking = new Set<string>()
   const moduleSlugs = new Set(modules.map((module) => module.slug))
   const owners = new Map<string, Lesson>()
   const paths = new Set<string>(checked.map(lessonPath))
@@ -94,6 +97,9 @@ export function checkCurriculum(input: Input) {
     if (!target) fail(`the ${id} experiment uses unknown scene "${scene}"`)
     if (!isComplete(css) || (also.length > 0 && !css.startsWith(`${target} {`)))
       fail(`the ${id} experiment does not start with a complete rule for ${target}`)
+    if (one.selectors && !one.selectors.some(({ value }) => value === pickedWith(css)?.at(-1)))
+      fail(`the ${id} experiment does not offer the selector it starts with`)
+    if (one.selectors) picking.add(id)
     tried.set(id, target!)
   }
   if (paths.size < checked.length) fail('two lessons have the same address')
@@ -102,6 +108,8 @@ export function checkCurriculum(input: Input) {
     if (!moduleSlugs.has(lesson.module)) fail(`${path} is in an unknown module`)
     for (const id of [lesson.experiment, ...(lesson.examples ?? []).map((one) => one.experiment)])
       if (!tried.has(id)) fail(`${path} uses unknown experiment "${id}"`)
+    if (picking.has(lesson.experiment) !== (lesson.language === 'matches'))
+      fail(`${path} and its experiment do not agree on being about selectors`)
     const { predict, comparison, practice, mistakes, advanced = [], tries = [] } = lesson
     for (const css of [
       predict?.css,

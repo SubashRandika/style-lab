@@ -81,6 +81,7 @@ One experiment is one store, created by a factory and provided through React con
 - **The CSS text is the only record of the styles** (`src/engines/css/source.ts`). A control finds its declaration in the text and changes only that, so comments and formatting survive and nothing can disagree. While a bracket or quote is open, controls are off, because there is no safe place to write.
 - **What the browser kept** (`src/engines/css/kept.ts`, `lesson/kept.tsx`): in a lesson with `language: 'kept'` the frame reports the values that each rule has in the browser's style sheet, and the app puts them beside the lines as written. When the two cannot be matched one to one, nothing is claimed.
 - **Stages of a value** (`lesson/stages.tsx`): in a lesson with `language: 'stages'` the frame also reports the computed values from `computedStyleMap`. `getComputedStyle` gives the used width. A browser without the first leaves it out, and the table says so (D-118).
+- **What a selector picks** (`src/engines/css/picking.ts`, `picked.tsx`, `picks.tsx`, `selector-dock.tsx`): an experiment with `selectors` is about the selector of its last rule. The app sends that selector, with those it is nested in. The frame adds a rule with a registered custom property under it, reads which elements have the property, and takes the rule away again (D-119). It reports their addresses, or null for a selector that the browser does not understand. `strength.ts` works out how strong it is, which the panel says.
 - **Explained code** (`lesson/explained.tsx`): `explained` in a lesson is code that the preview does not run, always under its own heading (D-117).
 - **Which rule changes** (`src/engines/css/choose.ts`): in a lesson it is always the same one. In a component it follows the selected element: the rule for its first class, or the last one that applies, or a new one. The browser says which rules apply and to how many elements. Rules under a condition, such as `@media` or `:hover`, are listed but not changed. One rule can be given its original text again without touching the others (`restoreRules`).
 - **Which properties matter** (`src/features/studio/relevant.ts`): decided from the measurement: what kind of box it is, what it is an item of, whether it has text or a border. Not from the code, because the browser is the authority.
@@ -213,7 +214,7 @@ The Studio with a `Stage` around the preview (`features/workspace/context.ts`). 
 
 A preference is simulated by replacing its condition with a height that is always or never true, such as `(min-height: 0.0101px)`. The last digits say which condition it was.
 
-The controls for size, breakpoints and content load after the page, so a page needs 259.8 of 260 KB since Phase 12.
+The controls for size, breakpoints and content load after the page.
 
 ## Motion Studio (Phase 12)
 
@@ -226,7 +227,7 @@ The Studio with a `Stage` that has a `motion`: what sets the page off. The frame
 
 `engines/css` reads and writes the CSS: `keyframes.ts` for steps, `easing.ts` for curves, `transform.ts` for functions, `lists.ts` for comma lists, `moves.ts` for one movement in them, `hover.ts` for the mark. The curve in the app is drawn from what `KeyframeEffect` answers for 201 moments.
 
-Less motion is simulated with `queries.ts`, as in the Responsive Universe. The timeline and the panel load after the page, so a page needs 259.8 of 260 KB.
+Less motion is simulated with `queries.ts`, as in the Responsive Universe. The timeline and the panel load after the page. So does the inspector of every studio since part 13.2, and a page needs 238 of 260 KB.
 
 ## Persistence
 

@@ -10,6 +10,7 @@
   const MAX_ELEMENTS = 200
   /** The text colour of the light theme. White goes with it, because examples have dark parts too. */
   const OUTLINE = '#10201a'
+  const EDGE = `outline:2px solid ${OUTLINE};box-shadow:0 0 0 3.5px #fff;`
   /** The layers of a box, from the outside in: colour and pattern. A test compares them with the tokens. */
   const LAYERS = /** @type {const} */ ([
     ['margin', '#9a450a', 'repeating-linear-gradient(45deg,#9a450a99 0 1px,transparent 1px 7px)'],
@@ -799,6 +800,33 @@
     return value !== ''
   }
 
+  /**
+   * What the browser picks with a selector, which can be nested in others. Asked in the same way, and
+   * in the learner's own style sheet, so that what is said at its top counts as well.
+   */
+  const pickedBy = (/** @type {string[]} */ chain, /** @type {Element[]} */ all) => {
+    const { sheet } = styles.learner
+    const end = sheet.cssRules.length
+    try {
+      sheet.insertRule(`${chain.join('{')}{--stylelab:1!important${'}'.repeat(chain.length)}`, end)
+    } catch {
+      return null
+    }
+    // One inside another rule is left out without an error.
+    let rule = sheet.cssRules[end]
+    for (let deep = chain.length; deep > 1; deep--) rule = rule?.cssRules?.[0]
+    const has = (/** @type {Element} */ element) =>
+      getComputedStyle(element).getPropertyValue('--stylelab') !== ''
+    const picked = rule
+      ? {
+          paths: all.filter(has).map(pathOf),
+          page: [document.documentElement, document.body].filter(has).map((one) => one.localName),
+        }
+      : null
+    sheet.deleteRule(end)
+    return picked
+  }
+
   /** @returns {CSSStyleRule[]} */
   const rulesFor = (/** @type {Element} */ element) => {
     /** @type {CSSStyleRule[]} */
@@ -1536,6 +1564,7 @@
       (element) => element.localName !== 'style',
     )
     const seen = (selected && shown.xray && lens?.[shown.xray]?.(selected)) || null
+    const picked = shown.pick && pickedBy(shown.pick, all.slice(0, MAX_ELEMENTS))
     port.postMessage({
       type: 'measured',
       id: shown.id,
@@ -1572,6 +1601,7 @@
       queries: shown.queries ? answers() : undefined,
       kept: shown.language === 'kept' ? keptOf() : undefined,
       typed: shown.language === 'stages' && target ? typedOf(target) : undefined,
+      picked,
       // From the top of the page, so that they stay the same while it scrolls.
       rects: shown.all
         ? all.slice(0, MAX_ELEMENTS).map((element) => {
@@ -1587,7 +1617,11 @@
     // An element without a box, as with display: none, has nothing to draw around, and one that moves
     // would leave its outline behind.
     overlay.innerHTML =
-      !chosen || playing || chosen.undrawable === 'none'
+      (shown.xray ? '' : marksOf(picked?.paths ?? [])) +
+      (!chosen ||
+      (picked && !shown.selected && !shown.xray) ||
+      playing ||
+      chosen.undrawable === 'none'
         ? ''
         : flex
           ? flexRay(flex)
@@ -1601,8 +1635,22 @@
                     (line) =>
                       `<div style="${at(around(chosen.rect, [4, 4, 4, 4]))}border:1.5px ${line}"></div>`,
                   )
-                  .join('')
+                  .join(''))
   }
+
+  /** Every element that is picked, with the number that the list beside the preview gives it. */
+  const marksOf = (/** @type {string[]} */ paths) =>
+    paths
+      .map((path, index) => {
+        const element = elementAt(path)
+        if (!element || undrawable(element) === 'none') return ''
+        const rect = rectOf(element)
+        const name = `${index + 1}`
+        // Beside the box where there is room, so that it does not cover the text.
+        const half = widthOf(name) / 2
+        return `<div style="${at(rect)}${EDGE}"></div>${label(Math.max(half, rect.x - half - 4), rect.y + Math.min(12, rect.height / 2), OUTLINE, name)}`
+      })
+      .join('')
 
   const hover = (/** @type {Element | undefined} */ element) => {
     if (!element || undrawable(element) === 'none') return void (hovered.innerHTML = '')
@@ -1610,7 +1658,7 @@
     const name = [element.localName, ...element.classList].join('.').slice(0, 40)
     const middle = Math.min(innerWidth - widthOf(name) / 2, rect.x + widthOf(name) / 2)
     const above = rect.y > 16 ? rect.y - 8 : Math.min(innerHeight - 8, rect.y + rect.height + 8)
-    hovered.innerHTML = `<div style="${at(rect)}outline:2px solid ${OUTLINE};box-shadow:0 0 0 3.5px #fff;background:${OUTLINE}1f"></div>${label(Math.max(widthOf(name) / 2, middle), above, OUTLINE, escape(name))}`
+    hovered.innerHTML = `<div style="${at(rect)}${EDGE}background:${OUTLINE}1f"></div>${label(Math.max(widthOf(name) / 2, middle), above, OUTLINE, escape(name))}`
   }
 
   const isText = (/** @type {unknown} */ value) => typeof value === 'string'
@@ -1625,6 +1673,8 @@
       (Array.isArray(message.hidden) && message.hidden.every(isText))) &&
     Array.isArray(message.properties) &&
     message.properties.every(isText) &&
+    (message.pick === undefined ||
+      (Array.isArray(message.pick) && message.pick.length > 0 && message.pick.every(isText))) &&
     (message.motion === undefined || isText(message.motion.on)) &&
     Array.isArray(message.declarations) &&
     message.declarations.every((/** @type {any} */ one) => isText(one?.name) && isText(one?.value))

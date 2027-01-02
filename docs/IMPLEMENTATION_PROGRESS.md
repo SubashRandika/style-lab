@@ -2,12 +2,12 @@
 
 Read this first when starting a new session.
 
-**Now:** Phase 13, part 13.1 (Fundamentals), on the branch `phase-13-1-fundamentals`. All seven lessons are built. The owner approved the pattern lesson on 2027-01-02 and has the completion report of the part.
+**Now:** Phase 13, part 13.2 (Selectors), on the branch `phase-13-2-selectors`. Part 13.1 is approved and on `main`. The fullest pages have room again, and the panel, the control and the pattern lesson "Inside, and directly inside" are built.
 
 **Next:**
 
-1. The owner reviews the seven lessons, and creates and merges the pull request.
-2. Then the plan for part 13.2 (Selectors), which also teaches `@namespace`. Do not start it before the owner approves that plan.
+1. The owner reviews the pattern lesson. Do not write the other 18 before that.
+2. Then the other lessons and the eight notes, in the order of the roadmap. Lessons about parts of an element, such as `::before`, need an addition to the panel: such a selector picks no element, so what it styles has to be read from that part.
 
 - Design: `docs/superpowers/specs/2026-12-30-redesign-design.md`. Plan with every task: `docs/superpowers/plans/2026-12-30-redesign.md`. The approved draft: `docs/wireframes/redesign/mat-with-steps.html?look=green`.
 

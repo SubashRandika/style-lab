@@ -37,7 +37,9 @@ export type Show = {
   /** Asks which media and container queries apply. */
   queries?: boolean
   /** Asks for every rule of the learner as the browser keeps it, or for what it computed from them. */
-  language?: 'kept' | 'stages'
+  language?: 'kept' | 'stages' | 'matches'
+  /** Asks which elements a selector picks. The last one, nested in those before it. */
+  pick?: string[]
   /** Holds every animation and transition, and sets off the change that starts them. */
   motion?: Trigger
 }
@@ -397,7 +399,11 @@ export type Measurement = {
    * browser does not say it.
    */
   typed?: [property: string, value: string][]
+  /** What the selector picks, when asked for. Null when the browser does not understand it. */
+  picked?: Picked | null
 }
+/** Elements in the page, and those around it: html and body, which are not in the list of elements. */
+export type Picked = { paths: string[]; page: string[] }
 export type FrameMessage =
   | Measurement
   | Moved
@@ -648,6 +654,8 @@ const isMeasurement = object({
   queries: (value) => value === undefined || list(object({ on: index, of: index }))(value),
   kept: (value) => value === undefined || list(list(pair(text)))(value),
   typed: (value) => value === undefined || list(pair(text))(value),
+  picked: (value) =>
+    value === undefined || orNull(object({ paths: list(path), page: list(text) }))(value),
 })
 
 const isMoved = object({

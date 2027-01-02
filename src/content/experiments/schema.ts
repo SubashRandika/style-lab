@@ -118,6 +118,8 @@ export const experimentSchema = z.strictObject({
   basics: z.array(property).optional(),
   /** Offered for the main property, in place of its usual values. */
   values: options.optional(),
+  /** For an experiment about selectors: those to choose from, for the last rule of its CSS. */
+  selectors: options.optional(),
 })
 
 export type Rule = z.infer<typeof ruleSchema>

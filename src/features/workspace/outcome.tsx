@@ -1,16 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { diagnose } from '@/engines/diagnostics/diagnose'
 import { newStep } from '@/stores/experiment'
 import { useBench, useExperiment } from './context'
 import { knownValues } from './controls'
 import { explain, plainText } from './explain'
+import { Removed, Spoken } from './told'
 import { Section } from './section'
-
-/** Long enough that a drag or a run of key presses is announced once, when it is over. */
-const QUIET = 600
 
 export function Outcome() {
   const { writes, properties, arena, store, stores } = useBench()
@@ -47,18 +44,12 @@ export function Outcome() {
     ...main.requires.map((rule) => rule.id),
   ]
   const stopped = parts.length === 0 || problems.some(({ id }) => stopping.includes(id))
-  const { removed } = measurement
   // Two sides are always there in the Arena, so it says which one this is about.
   const where = arena ? ` in ${store === stores.a ? 'A' : 'B'}` : ''
 
   const text = changed
     ? [...problems.map(({ message }) => message), plainText(parts)].join(' ').trim()
     : ''
-  const [spoken, setSpoken] = useState('')
-  useEffect(() => {
-    const timer = setTimeout(() => setSpoken(text), QUIET)
-    return () => clearTimeout(timer)
-  }, [text])
 
   if (isPlaying)
     return (
@@ -117,17 +108,8 @@ export function Outcome() {
           </p>
         </Section>
       )}
-      {removed.length > 0 && (
-        <Section level={2} title="Taken out for safety">
-          <p className="inline">
-            The preview leaves out <code className="font-mono">{removed.join(', ')}</code>. Scripts
-            and content from other places never run or load here.
-          </p>
-        </Section>
-      )}
-      <p role="status" className="sr-only">
-        {spoken}
-      </p>
+      <Removed />
+      <Spoken text={text} />
     </>
   )
 }

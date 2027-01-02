@@ -59,7 +59,12 @@ type Bench = ExperimentData & {
   /** The place below the preview for the outcome of the property that is open in the panel. */
   slot: HTMLElement | null
   setSlot: (slot: HTMLElement | null) => void
-  practice: { start: (css: string) => void; stop: () => void }
+  practice: {
+    /** Which start this is, or 0 when no task is running. */
+    task: number
+    start: (css: string) => void
+    stop: () => void
+  }
 }
 
 export const BenchContext = createContext<Bench | null>(null)

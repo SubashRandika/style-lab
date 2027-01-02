@@ -23,9 +23,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ExperimentPage({ params }: Props) {
   const data = experimentData((await params).experiment) ?? notFound()
-  const { id, title, property, summary } = data.experiment
+  const { id, title, property, summary, selectors } = data.experiment
   const fact = `property:${property}`
-  const lesson = lessons.find((one) => one.experiment === id) ?? lessonByFact.get(fact)
+  const lesson =
+    lessons.find((one) => one.experiment === id) ??
+    // Its property is only there to show what a selector picks, so that is not what to read about.
+    (selectors &&
+      lessons.find((one) => one.examples?.some(({ experiment }) => experiment === id))) ??
+    lessonByFact.get(fact)
   return (
     <LabWorkspace
       {...data}

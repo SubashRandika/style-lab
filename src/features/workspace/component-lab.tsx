@@ -28,6 +28,7 @@ export function ComponentLab({ page, component: id, at }: Props) {
       facts={page.facts}
       savedId={page.savedId}
       component={{ at }}
+      dock={page.dock}
     />
   )
 }

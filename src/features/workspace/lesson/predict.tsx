@@ -11,7 +11,7 @@ import { useBench } from '../context'
 
 const changes = ['more', 'same', 'less'] as const
 const same = 'It stays the same'
-const COUNTED = ['columns', 'rows']
+const COUNTED = ['columns', 'rows', 'picked']
 const ANSWERS: Record<string, Record<Change, string>> = {
   width: { more: 'It gets wider', same, less: 'It gets narrower' },
   height: { more: 'It gets taller', same, less: 'It gets shorter' },

@@ -853,6 +853,101 @@ p {
     base: page.replace('16px/1.5', '20px/1.5'),
   },
   {
+    id: 'card-with-a-note',
+    title: 'Card with a note in it',
+    target: '.card',
+    html: `<article class="card">
+  <h2>Field jacket</h2>
+  <p>Waxed cotton with a warm lining.</p>
+  <div class="note">
+    <p>New cuffs take a week.</p>
+    <p>We post it back to you.</p>
+  </div>
+  <p>Made to be repaired.</p>
+</article>
+<p>Next in the shop: the Harbour sweater.</p>`,
+    base: `${page}
+
+.card {
+  margin-bottom: 16px;
+  border: 1px solid #aab4c2;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+p {
+  margin: 0 0 8px;
+}
+
+.note {
+  margin: 0 0 8px;
+  padding: 8px 16px;
+  border-left: 4px solid #aab4c2;
+}`,
+  },
+  {
+    id: 'menu-in-a-menu',
+    title: 'Menu with a small menu in it',
+    target: '.menu',
+    html: `<ul class="menu">
+  <li>Jackets
+    <ul>
+      <li>Waxed</li>
+      <li>Down</li>
+    </ul>
+  </li>
+  <li>Repairs</li>
+  <li>Contact</li>
+</ul>`,
+    base: `${page}
+
+ul {
+  margin: 0;
+  padding: 0 0 0 16px;
+  list-style: none;
+}
+
+.menu {
+  max-width: 280px;
+  background: #e6e9ee;
+}
+
+li {
+  padding: 8px 0;
+}`,
+  },
+  {
+    id: 'article-with-an-offer',
+    title: 'Article with an offer in it',
+    target: '.story',
+    html: `<article class="story">
+  <h2>Thirty years in one jacket</h2>
+  <p>It has new cuffs and a second zip.</p>
+  <aside class="offer">
+    <p>Repairs cost half in January.</p>
+  </aside>
+  <p>Most of the lining is still the first one.</p>
+</article>`,
+    base: `${page}
+
+h2 {
+  margin: 0 0 8px;
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+.offer {
+  margin: 0 0 12px;
+  padding: 12px 12px 0;
+  border: 1px solid #aab4c2;
+}`,
+  },
+  {
     id: 'image-card',
     title: 'Image card',
     target: '.photo',

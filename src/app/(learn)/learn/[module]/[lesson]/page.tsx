@@ -4,6 +4,7 @@ import { experimentData } from '@/content/experiments/data'
 import { experimentPath } from '@/content/experiments/path'
 import { lessons } from '@/content/lessons'
 import { factRows } from '@/features/reference/fact-text'
+import { Dock } from '@/features/workspace/dock'
 import { factOf, partsOf } from '@/features/workspace/lesson/parts'
 import { Workspace } from '@/features/workspace/workspace'
 
@@ -35,6 +36,7 @@ export default async function LessonPage({ params }: Props) {
       more={{ label: 'Open in the Lab', path: experimentPath(lesson.experiment) }}
       teaching={partsOf(lesson)}
       facts={factRows(factOf(lesson))}
+      dock={<Dock />}
     />
   )
 }

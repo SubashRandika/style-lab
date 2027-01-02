@@ -1,12 +1,21 @@
 'use client'
 
-import { Fragment, useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
+import {
+  Fragment,
+  lazy,
+  Suspense,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { Button } from '@/components/ui/button'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Select } from '@/components/ui/select'
-import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { chooseRule } from '@/engines/css/choose'
+import { pickedWith } from '@/engines/css/picking'
 import { declarationsFor } from '@/engines/css/source'
 import { drawingOf } from './drawings'
 import { connectPreview, SANDBOX } from '@/engines/preview/client'
@@ -23,6 +32,11 @@ import {
   type View,
 } from './context'
 import { HistoryButtons } from './history-buttons'
+
+// Only once somebody asks for another width, because a slider is a lot of code.
+const Slider = lazy(() =>
+  import('@/components/ui/slider').then((file) => ({ default: file.Slider })),
+)
 
 /** Properties of a flex item. Their explanation needs to know about the other items on the line. */
 const SHARED = [
@@ -239,6 +253,7 @@ function Frame({
       queries: stage?.Around && true,
       motion: stage?.motion,
       language,
+      pick: language === 'matches' ? pickedWith(css) : undefined,
       target: stage?.select?.(target) ?? target,
       follow,
       clicks,
@@ -447,14 +462,16 @@ const LEAST = 240
 function Width({ narrow, setNarrow }: { narrow: Narrow; setNarrow: (next: Narrow) => void }) {
   return (
     <div className="w-full max-w-md">
-      <Slider
-        label="Preview width"
-        unit="px"
-        value={narrow.width}
-        min={LEAST}
-        max={narrow.most}
-        onChange={(width) => setNarrow({ ...narrow, width })}
-      />
+      <Suspense>
+        <Slider
+          label="Preview width"
+          unit="px"
+          value={narrow.width}
+          min={LEAST}
+          max={narrow.most}
+          onChange={(width) => setNarrow({ ...narrow, width })}
+        />
+      </Suspense>
     </div>
   )
 }

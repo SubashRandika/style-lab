@@ -9,13 +9,15 @@ import { readPath } from '@/features/workspace/read-path'
 import { Workspace } from '@/features/workspace/workspace'
 import { usePreferences } from '@/stores/preferences'
 import { ArenaBar } from './bar'
-import { ArenaDock, type Try } from './dock'
+import type { Try } from './dock'
 import type { About } from './inspector'
 
 // Nothing in these can be shown before both sides are measured.
 const ArenaInspector = lazy(() =>
   import('./inspector').then((file) => ({ default: file.ArenaInspector })),
 )
+// Explorer never shows it, and that is the mode everybody starts with.
+const ArenaDock = lazy(() => import('./dock').then((file) => ({ default: file.ArenaDock })))
 const ArenaCode = lazy(() => import('./code').then((file) => ({ default: file.ArenaCode })))
 
 export type ArenaProps = {
@@ -97,14 +99,16 @@ export function Arena({
         path,
         bar: <ArenaBar play={about?.play} />,
         dock: about && about.tries.length > 0 && !explorer && (
-          <ArenaDock
-            tries={about.tries}
-            opened={opened.dock}
-            onOpen={(dock) => {
-              setOpened({ dock })
-              if (dock) setTried(dock.property)
-            }}
-          />
+          <Suspense>
+            <ArenaDock
+              tries={about.tries}
+              opened={opened.dock}
+              onOpen={(dock) => {
+                setOpened({ dock })
+                if (dock) setTried(dock.property)
+              }}
+            />
+          </Suspense>
         ),
         code: <ArenaCode />,
       }}

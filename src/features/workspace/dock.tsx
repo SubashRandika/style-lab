@@ -13,11 +13,29 @@ const TypedValue = lazy(() =>
   import('./typed-value').then((file) => ({ default: file.TypedValue })),
 )
 
+const SelectorDock = lazy(() =>
+  import('./selector-dock').then((file) => ({ default: file.SelectorDock })),
+)
+
 /** Everything you can change in a lesson or an experiment, right below what it changes. */
-export function Dock({ task }: { task: number }) {
-  const { experiment, properties } = useBench()
+export function Dock() {
+  return (
+    <section aria-label="Values" className="panel flex flex-col gap-2 rounded-panel px-4 py-2">
+      {useBench().language === 'matches' ? (
+        <Suspense>
+          <SelectorDock />
+        </Suspense>
+      ) : (
+        <Values />
+      )}
+    </section>
+  )
+}
+
+function Values() {
+  const { experiment, properties, practice } = useBench()
   // A task can need any of the controls, so Explorer shows them while one is running.
-  const all = usePreferences((state) => state.mode !== 'explorer') || task > 0
+  const all = usePreferences((state) => state.mode !== 'explorer') || practice.task > 0
   const [main, ...others] = properties
   const together = all
     ? others
@@ -25,7 +43,7 @@ export function Dock({ task }: { task: number }) {
   const [chosen, setChosen] = useState<string>()
   const open = together.find(({ property }) => property === chosen) ?? together[0]
   return (
-    <section aria-label="Values" className="panel flex flex-col gap-2 rounded-panel px-4 py-2">
+    <>
       <div className="flex flex-wrap items-start gap-x-4">
         <div className="min-w-60 flex-1">
           <LiveRule marked={[main!.property, ...(open ? [open.property] : [])]} />
@@ -69,6 +87,6 @@ export function Dock({ task }: { task: number }) {
           </Section>
         </div>
       )}
-    </section>
+    </>
   )
 }

@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test'
 import { experiments } from '../src/content/experiments'
 import type { Lesson } from '../src/content/lessons'
 import { scenes } from '../src/content/scenes'
+import { pickedWith } from '../src/engines/css/picking'
 import { declarationsFor } from '../src/engines/css/source'
 import { changeOf, checkGoal, type Change } from '../src/engines/diagnostics/goals'
 import { bench, resize, show } from './bench'
@@ -18,7 +19,7 @@ export async function measure(page: Page, css: string, experiment: string) {
     name: property,
     value,
   }))
-  return show(page, { html, base, css, target, declarations, around: true })
+  return show(page, { html, base, css, target, declarations, around: true, pick: pickedWith(css) })
 }
 
 /** Checks the parts of a lesson that ask something, in every width a learner may see them. */
@@ -46,11 +47,12 @@ export async function checkLesson(
     if (width === 1200) continue
     const one = await measure(page, comparison!.a, experiment)
     const other = await measure(page, comparison!.b, experiment)
-    const shown = ({ target, next, around }: typeof one) => [
+    const shown = ({ target, next, around, picked }: typeof one) => [
       target!.rect,
       target!.content,
       target!.items,
       next,
+      picked?.paths,
       around?.lines.map(({ items }) => items.map(({ rect }) => rect)),
     ]
     expect(shown(one), `${width}`).not.toEqual(shown(other))

@@ -20,6 +20,7 @@ type Content = {
   focus?: string
   hidden?: string[]
   around?: boolean
+  pick?: string[]
   all?: boolean
   declarations?: { name: string; value: string }[]
   motion?: Trigger
@@ -70,6 +71,7 @@ export async function start(page: Page) {
       all = false,
       declarations = [],
       motion,
+      pick,
     }) =>
       new Promise((done) => {
         port.onmessage = ({ data }) => data.type === 'measured' && data.id === id && done(data)
@@ -99,6 +101,7 @@ export async function start(page: Page) {
           ],
           declarations,
           motion,
+          pick,
         })
       })
   })
