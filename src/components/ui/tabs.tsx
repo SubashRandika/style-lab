@@ -25,7 +25,8 @@ export function Tabs({ label, tabs, selected, onSelect, wrap }: Props) {
     <AriaTabs
       selectedKey={selected}
       onSelectionChange={(key) => onSelect?.(String(key))}
-      className="flex min-w-0 flex-col"
+      // It counts as focused while anything inside it is, which has an outline of its own.
+      className="flex min-w-0 flex-col outline-none"
     >
       <TabList
         aria-label={label}

@@ -63,7 +63,9 @@ export async function see(page: Page, css: string, experiment: string) {
   const { rect } = target!
   const right = rect.x + rect.width
   const bottom = rect.y + rect.height
-  return { ...target!, available, start, right, bottom, gap: next ? next.y - bottom : NaN }
+  // Without the last digits, where a sum of decimals is never exact.
+  const gap = next ? Math.round((next.y - bottom) * 100) / 100 : NaN
+  return { ...target!, available, start, right, bottom, gap }
 }
 export const startOf = (experiment: string) => experiments.find(({ id }) => id === experiment)!.css
 export const read = (page: Page, selector: string, property: string) =>

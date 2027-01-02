@@ -123,11 +123,12 @@ test('every feature of a finished module has a complete lesson or a note', () =>
 test('modules with lessons come first, with how many they have', () => {
   const { ready, later } = modulesByLessons()
   expect(ready.map(({ module, count }) => [module.slug, count])).toEqual([
+    ['fundamentals', 7],
     ['box-model', 13],
     ['flexbox', 15],
     ['grid', 15],
   ])
-  expect(later).toHaveLength(21)
+  expect(later).toHaveLength(20)
 })
 
 test('a phrase about nothing is refused', () => {

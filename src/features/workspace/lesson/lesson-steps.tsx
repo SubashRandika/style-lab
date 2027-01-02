@@ -16,8 +16,12 @@ import { Predict } from './predict'
 import { ShowButton } from './show-button'
 import { stepsOf, type SectionId, type StepId } from './steps'
 import { Support } from './support'
+import { Tries } from './tries'
 
 const Task = lazy(() => import('./task').then((file) => ({ default: file.Task })))
+const Kept = lazy(() => import('./kept').then((file) => ({ default: file.Kept })))
+const Stages = lazy(() => import('./stages').then((file) => ({ default: file.Stages })))
+const Explained = lazy(() => import('./explained').then((file) => ({ default: file.Explained })))
 const XRay = lazy(() => import('../layers').then((file) => ({ default: file.XRay })))
 
 const link = 'inline-block py-0.5 text-fg underline underline-offset-4'
@@ -99,23 +103,34 @@ export function LessonSteps({ facts, task, ...parts }: Props) {
     ),
     see: (
       <>
-        <p>
-          Give <code className="font-mono">{experiment.property}</code> another value. The preview
-          follows at once, and the text right below it says what happened.
-        </p>
+        {lesson.tries ? (
+          <Tries tries={lesson.tries} />
+        ) : (
+          <p>
+            Give <code className="font-mono">{experiment.property}</code> another value. The preview
+            follows at once, and the text right below it says what happened.
+          </p>
+        )}
         {lesson.visual && (
           <>
             <p>{lesson.visual}</p>
-            <div>
-              <Button onPress={() => (xray ? go('xray') : setXray(true))}>
-                {xray ? 'See the numbers in the X-Ray' : 'Turn on X-Ray'}
-              </Button>
-            </div>
+            {!lesson.language && (
+              <div>
+                <Button onPress={() => (xray ? go('xray') : setXray(true))}>
+                  {xray ? 'See the numbers in the X-Ray' : 'Turn on X-Ray'}
+                </Button>
+              </div>
+            )}
           </>
         )}
       </>
     ),
     reason: <p>{lesson.why}</p>,
+    explained: lesson.explained && (
+      <Suspense>
+        <Explained items={lesson.explained} />
+      </Suspense>
+    ),
     mistakes: <List items={lesson.mistakes} />,
     practice:
       lesson.practice &&
@@ -298,6 +313,9 @@ export function LessonSteps({ facts, task, ...parts }: Props) {
             : []),
         ]}
       />
+      {lesson.language && (
+        <Suspense>{measured && (lesson.language === 'kept' ? <Kept /> : <Stages />)}</Suspense>
+      )}
     </div>
   )
 }

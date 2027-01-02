@@ -122,7 +122,9 @@ export function invalidValue(property: string, value: string, known: string[]): 
         ? ` Did you mean ${close}?`
         : property === 'grid-template-areas'
           ? ' Every row needs the same number of names, and every area must be a rectangle.'
-          : ' Check the spelling, the unit and the brackets.'),
+          : value.includes(':')
+            ? ' It runs on into the next line, so a semicolon is probably missing.'
+            : ' Check the spelling, the unit and the brackets.'),
     fix: close ? { property, value: close } : undefined,
   }
 }

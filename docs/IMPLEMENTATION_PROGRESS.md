@@ -2,12 +2,12 @@
 
 Read this first when starting a new session.
 
-**Now:** Phase 12, the Motion Studio, is built on `phase-12-motion-studio` and waits for the owner's review. Phases 0 to 11 and the redesign are approved and on `main`.
+**Now:** Phase 13, part 13.1 (Fundamentals), on the branch `phase-13-1-fundamentals`. All seven lessons are built. The owner approved the pattern lesson on 2027-01-02 and has the completion report of the part.
 
 **Next:**
 
-1. The owner has the completion report and opens, reviews and merges the pull request: https://github.com/SubashRandika/style-lab/compare/main...phase-12-motion-studio?expand=1. CI passed in all three browsers for `6b13d9d`.
-2. After the approval, present the plan for Phase 13, the foundational curriculum, and wait.
+1. The owner reviews the seven lessons, and creates and merges the pull request.
+2. Then the plan for part 13.2 (Selectors), which also teaches `@namespace`. Do not start it before the owner approves that plan.
 
 - Design: `docs/superpowers/specs/2026-12-30-redesign-design.md`. Plan with every task: `docs/superpowers/plans/2026-12-30-redesign.md`. The approved draft: `docs/wireframes/redesign/mat-with-steps.html?look=green`.
 
@@ -28,8 +28,9 @@ Read this first when starting a new session.
 | R Redesign, stage 2 of 3               | Approved, on `main` | 2026-12-30 |
 | R Redesign, stage 3 of 3               | Approved, on `main` | 2026-12-31 |
 | 11 Responsive Universe                 | Approved, on `main` | 2026-12-31 |
-| 12 Motion Studio                       | Waiting for review  | 2026-12-31 |
-| 13 to 20                               | Not started         |            |
+| 12 Motion Studio                       | Approved, on `main` | 2026-12-31 |
+| 13 Foundational curriculum, part 1     | In progress         |            |
+| 14 to 20                               | Not started         |            |
 
 ## Left over from the redesign
 
@@ -41,15 +42,15 @@ Small things left alone, for the owner to decide:
 - Pointing at a name in the Studio's list shows nothing when that element is scrolled out of the preview.
 - Home page: the free space is not announced when it changes, the distances include the gap without saying so, the sentence has no number without JavaScript, and the gap slider has a dark handle where others are yellow.
 
-## Before the plan for Phase 13
+## Room that is left
 
-- Read "PHASE 13" and section 8 of `MASTER_BRIEF.md`, and the criteria of Phase 13 in `ACCEPTANCE_CRITERIA.md`. The order of the modules is in `CSS_CURRICULUM.md`.
-- Room that is left, in KB gzip: a responsive page and a motion page 259.8 of 260, a component or example page 258.5, the first preview script 15.9 of 20, the second 9.9 of 12. The next thing that every workspace loads needs something else to load later first. A limit is not raised without asking the owner.
+In KB gzip: a motion page 260.0 of 260, a responsive page and a comparison 259.9, a lesson 253.7, the first preview script 16.2 of 20, the second 9.9 of 12. Even one import into `preview.tsx` can break the limit, so give new work to the preview script or load it later. A limit is not raised without asking the owner.
 
 ## Still open
 
 - **K-10:** ten properties were compared with their published specifications on 2026-12-27. 48 of 50 facts are the same. The other two list extra values from newer drafts, which the facts pages do not say yet.
 - `KNOWN_ISSUES.md` lists what is not solved. K-17 and K-19 miss a target: on a slow processor 5% of changes take longer than 100 ms, and so does about half of the Grid layouts chosen while the track editor is open. K-25 is the same for the Studio and the Arena. All three are planned for Phase 18.
+- Nobody has looked at the Motion Studio in real Safari. The turning card needs it most, because the WebKit of CI cannot judge it (K-43). A file that did not load once in CI has no known cause (K-44).
 - Nothing has been checked with a real screen reader since Phase 10, and the speed of Phases 11 and 12 was not compared with the version before them.
 
 ## Good to know
@@ -59,9 +60,10 @@ Small things left alone, for the owner to decide:
 - `npx playwright test workspace` runs everything, because the folder "My Workspace" matches. Use `workspace.spec`.
 - The X-Ray is on for a new visitor, and off for a browser that has saved settings without it (D-95). A test that needs it on or off sets `xray` itself.
 - Below 68.75rem, and while the code is open, the preview stays in view. A control in `main` gets its distance to what stays in view from `scroll-margin` in `globals.css`, never from padding of the page.
-- WebKit runs only in CI, so push the phase branch to test it. Its test profile has two image pixels for each CSS pixel.
+- Firefox (K-45) and WebKit (K-01) run only in CI, so push the phase branch to test them. The test profile of WebKit has two image pixels for each CSS pixel.
 - Never merge into `main`. Push the finished branch and give the owner the pull request link (D-42).
 - Every claim in a lesson has a test in `tests/box-model.spec.ts`, `tests/flexbox.spec.ts` or `tests/grid.spec.ts`. The box sizing and `flex-grow` lessons are the patterns for new ones; `tests/lesson.ts` has the helpers.
+- A lesson about how CSS is read sets `language`, and can have `tries` in place of a control. `invalid-css.ts` is the pattern; its tests are in `tests/fundamentals.spec.ts`.
 - A new component goes into a file in `src/content/components`. The build checks its data, and `tests/studio.spec.ts` checks every component at five widths, with axe, and in the Studio.
 - A new comparison goes into a file in `src/content/comparisons`: one HTML and two pieces of CSS. The build checks its data. Its text makes claims, so give it a test in `tests/arena-claims.spec.ts`.
 - A new example for the X-Ray gallery goes into a file in `src/content/examples`. The build checks its data. Its answer and its steps make claims, so give it a test in `tests/xray-views.spec.ts`; a test fails until it has one.

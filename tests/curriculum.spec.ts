@@ -88,8 +88,14 @@ test('features with a lesson can be listed, and impossible filters explain thems
   await main.getByRole('link', { name: 'max-width' }).first().click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Minimum and maximum sizes')
   await page.goto('/learn?lesson=yes')
-  await page.getByLabel('Kind').selectOption('Selectors')
-  await expect(page.getByText('Nothing matches all of these filters')).toBeVisible()
+  // Chosen again when the page was not listening yet.
+  await expect(async () => {
+    await page.getByLabel('Kind').selectOption({ index: 0 })
+    await page.getByLabel('Kind').selectOption('Selectors')
+    await expect(page.getByText('Nothing matches all of these filters')).toBeVisible({
+      timeout: 1000,
+    })
+  }).toPass()
 })
 
 test('a module opens by keyboard and leads to its neighbours', async ({ page }) => {
@@ -115,8 +121,9 @@ test('a module opens by keyboard and leads to its neighbours', async ({ page }) 
 test('what can be used now comes first', async ({ page }) => {
   await page.goto('/learn')
   const ready = page.getByRole('region', { name: 'Ready to learn' })
-  await expect(ready.getByRole('listitem')).toHaveCount(3)
-  await expect(ready.getByRole('listitem').first()).toContainText('13 lessons')
+  await expect(ready.getByRole('listitem')).toHaveCount(4)
+  await expect(ready.getByRole('listitem').first()).toContainText('7 lessons')
+  await expect(ready.getByRole('listitem').nth(1)).toContainText('13 lessons')
   await ready.getByRole('link', { name: 'Flexbox' }).click()
   await expect(page).toHaveURL('/learn/flexbox')
   // The number of a lesson is its place in the topic.

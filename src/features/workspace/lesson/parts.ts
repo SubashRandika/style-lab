@@ -63,7 +63,7 @@ export function partsOf(lesson: Lesson): LessonParts {
     questions: answers
       .filter(({ related }) => related.some((id) => lesson.facts.includes(id)))
       .map(({ id, title }) => ({ title, path: examplePath(id) })),
-    components: componentsWith(propertyOf(lesson)),
+    components: lesson.language ? [] : componentsWith(propertyOf(lesson)),
     support: fact.baseline === 'limited' ? limitedSupport(fact) : undefined,
     next: next?.module === lesson.module ? next : undefined,
   }

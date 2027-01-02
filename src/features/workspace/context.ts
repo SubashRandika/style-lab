@@ -2,7 +2,7 @@ import { createContext, use } from 'react'
 import { useStore } from 'zustand'
 import type { ComponentType, ReactNode } from 'react'
 import type { ExperimentData } from '@/content/experiments/data'
-import type { Measurement, Trigger, View } from '@/engines/preview/messages'
+import type { Measurement, Show, Trigger, View } from '@/engines/preview/messages'
 import type { ExperimentStore, Source } from '@/stores/experiment'
 
 export type Side = 'a' | 'b'
@@ -35,6 +35,8 @@ type Bench = ExperimentData & {
   /** Only in the Comparison Arena, where there are always two sides. */
   arena?: { names: Record<Side, string>; both: boolean; setBoth: (both: boolean) => void }
   stage?: Stage
+  /** In a lesson about how CSS is read: what the preview says about that. */
+  language?: Show['language']
   /** Whether the previews draw something about the selected element, and what. */
   xray: boolean
   setXray: (on: boolean) => void

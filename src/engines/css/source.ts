@@ -26,6 +26,8 @@ export type Rule = {
   declarations: Declaration[]
   /** What is inside a block such as @media or @keyframes. */
   rules: Rule[]
+  /** Text in the place of a declaration that is none, such as a note after two slashes. */
+  unread: { text: string; start: number }[]
 }
 
 export type Accepts = (property: string, value: string) => boolean
@@ -85,10 +87,16 @@ function declarationAt(css: string, start: number, end: number): Declaration | u
   }
 }
 
-type Block = { rules: Rule[]; declarations: Declaration[]; end: number; complete: boolean }
+type Block = Pick<Rule, 'rules' | 'declarations' | 'unread' | 'end'> & { complete: boolean }
 
 function readBlock(css: string, from: number, inside: boolean): Block {
-  const block: Block = { rules: [], declarations: [], end: css.length, complete: !inside }
+  const block: Block = {
+    rules: [],
+    declarations: [],
+    unread: [],
+    end: css.length,
+    complete: !inside,
+  }
   let at = from
   while (at < css.length) {
     if (/[\s;]/.test(css[at]!) || css.startsWith('/*', at)) {
@@ -122,12 +130,14 @@ function readBlock(css: string, from: number, inside: boolean): Block {
         bodyStart: at + 1,
         declarations: body.declarations,
         rules: body.rules,
+        unread: body.unread,
       })
       if (!body.complete) return { ...block, complete: false }
       at = body.end + 1
     } else {
       const declaration = inside && declarationAt(css, start, at)
       if (declaration) block.declarations.push(declaration)
+      else if (inside) block.unread.push({ text: plain(css.slice(start, at)), start })
     }
   }
   return block
@@ -177,7 +187,7 @@ export const declarationsFor = (css: string, selector: string) =>
   rulesFor(css, selector).flatMap((rule) => rule.declarations)
 
 /** The declaration the browser would use: the last valid one, with !important first. */
-function winner(all: Declaration[], property: string, accepts: Accepts) {
+export function winner(all: Declaration[], property: string, accepts: Accepts) {
   const own = all.filter((one) => one.property === property)
   const valid = own.filter((one) => accepts(property, one.value))
   return valid.findLast((one) => one.important) ?? valid.at(-1) ?? own.at(-1)

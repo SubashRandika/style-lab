@@ -33,6 +33,38 @@ p:last-child {
 }`,
 }
 
+/** How far a repair is. The bar gets its length from the rule, or from the HTML. */
+const repair = (bar: string) => ({
+  target: '.bar',
+  html: `<section class="order">
+  <h2>Your repair</h2>
+  <div class="track">
+    ${bar}
+  </div>
+  <p>The new zip is in. The lining comes next.</p>
+</section>`,
+  base: `${page}
+
+.order {
+  max-width: 400px;
+  padding: 16px;
+  background: #e6e9ee;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.track {
+  background: #ffffff;
+}
+
+p {
+  margin: 8px 0 0;
+}`,
+})
+
 const inBag = {
   html: `<div class="line">
   <img class="thumb" src="${hill}" alt="">
@@ -777,34 +809,48 @@ p {
   {
     id: 'repair',
     title: 'Progress of a repair',
-    target: '.bar',
-    html: `<section class="order">
-  <h2>Your repair</h2>
-  <div class="track">
-    <div class="bar">Zip</div>
-  </div>
-  <p>The new zip is in. The lining comes next.</p>
-</section>`,
+    ...repair('<div class="bar">Zip</div>'),
+  },
+  {
+    id: 'repair-from-data',
+    title: 'Progress with its length in the HTML',
+    ...repair('<div class="bar" style="width: 60%">Zip</div>'),
+  },
+  {
+    id: 'notice-with-a-style',
+    title: 'Notice with a style attribute',
+    target: '.notice',
+    html: `<p class="notice" style="padding: 24px">Your jacket is back from repair.</p>
+<p>Collect it before Friday, or we will post it.</p>`,
     base: `${page}
 
-.order {
-  max-width: 400px;
-  padding: 16px;
-  background: #e6e9ee;
-}
-
-h2 {
-  margin: 0 0 8px;
-  font-size: 18px;
-}
-
-.track {
-  background: #ffffff;
-}
-
 p {
-  margin: 8px 0 0;
+  margin: 0 0 16px;
 }`,
+  },
+  {
+    // Without styles for its parts, because these examples are about those of the browser.
+    id: 'checklist',
+    title: 'Checklist without styles',
+    target: '.checks',
+    html: `<article class="story">
+  <h2>Before you post your jacket</h2>
+  <ul class="checks">
+    <li>Empty the pockets.</li>
+    <li>Close the zip.</li>
+    <li>Brush off dry mud.</li>
+  </ul>
+  <p>We write to you when it arrives.</p>
+</article>`,
+    base: page,
+  },
+  {
+    id: 'plain-button',
+    title: 'Button without styles',
+    target: '.send',
+    html: `<p>News about repairs, once a month.</p>
+<button class="send">Send me the news</button>`,
+    base: page.replace('16px/1.5', '20px/1.5'),
   },
   {
     id: 'image-card',

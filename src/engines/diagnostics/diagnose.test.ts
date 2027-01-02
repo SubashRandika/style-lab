@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { Measured, Measurement } from '@/engines/preview/messages'
-import { diagnose, suggest, type Subject } from './diagnose'
+import { diagnose, invalidValue, suggest, type Subject } from './diagnose'
 import { measureFlow } from './flow'
 
 const accepts = (property: string, value: string) =>
@@ -184,6 +184,8 @@ test('each reason is found', () => {
   expect(ids('.a { justify-content: center')).toEqual(['unclosed'])
   expect(ids('.a { justify-content: nope }')).toEqual(['invalid:justify-content'])
   expect(ids('.a { widht: 1px }')).toEqual(['unknown:widht'])
+  expect(invalidValue('width', '1px gap: 2px', []).message).toContain('a semicolon is probably')
+  expect(invalidValue('width', '1', []).message).toContain('the unit')
   expect(ids('', measurement(null))).toEqual(['no-target'])
   expect(ids('', measurement(box({}, { display: 'block' })))).toEqual(['container'])
   expect(ids('', measurement(box({}, { display: 'none' })))).toEqual(['hidden'])

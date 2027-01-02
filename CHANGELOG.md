@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Phase 13, part 1: CSS fundamentals, seven lessons for people who start from nothing. Rules and declarations, mistakes the browser skips, where CSS lives, the styles that every browser brings along, resets, the stages of a value from the code to the screen, and the browser's own copy of your CSS. Put a change into a rule with one press, and see beside every line what the browser kept of it, or why it skipped it. A table follows a width through its four stages. Code that the preview cannot run, such as `@import`, is marked as explained only. Thirteen new experiments, six of them from real pages.
+- Changed: "Start with the first lesson" opens "Rules and declarations". The choice on the welcome page stays as it was.
+- Changed: when a semicolon is missing, the text below the preview says so.
+- Changed: the controls for `padding` and `margin` say what the browser uses when the rule does not set them. They showed 0, also for a list that has 40px from the browser.
+- Fixed: with the keyboard, the steps of a lesson no longer get an outline of their own around the one of the button in use.
 - Phase 12: the Motion Studio. Ten movements, such as a dialog, a menu, a card with a back and a bar that follows scrolling. Play, pause, slow down or repeat a page's transitions and animations, or put them at any moment with a slider or a number. Change duration, delay and the other settings, draw the curve or type its numbers, and move, add and remove the steps of the keyframes. `translate`, `rotate`, `scale` and `transform` have controls for each part. Everything you change is written into your CSS. Nothing plays by itself on a device that asks for less motion, and the version for those people can be shown to everybody.
 - Fixed: on a device that asks for less motion the code editor did not open.
 - Fixed: numbers above 999 no longer have a comma, as in CSS.

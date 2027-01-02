@@ -467,3 +467,33 @@ Approved 2026-12-31.
 **Acceptance criteria:** P12-AC01 to P12-AC05, plus two additions: P12-AC06 everything works with the keyboard alone; P12-AC07 the isolation tests still pass and no size limit is raised.
 
 **Not in this phase:** a 3D view of transforms (optional in the brief), lessons about motion (Phase 14), saving to a file (Phase 17).
+
+---
+
+# PHASE 13: IMPLEMENTATION PLAN
+
+Approved 2027-01-02, as ten parts in the order of the curriculum: 01 Fundamentals, 02 Selectors, 03 Cascade, 04 Colours, 05 Units, 07 Typography, 08 Backgrounds, 09 Borders, 10 Display and flow, 11 Positioning. Each part has its own short plan, branch, pull request and review.
+
+## Part 13.1: Fundamentals
+
+**Objective:** A beginner understands how a rule is written and read, and why a line of CSS can do nothing.
+
+**Planned functionality:** seven lessons, all Full except the last, which is Compact.
+
+1. Rules and declarations, with comments
+2. When the browser does not understand you. The pattern: the owner reviews it before the others are written
+3. Where CSS lives: external, internal and inline, with `@import` and `@charset`
+4. Styles the browser brings along
+5. Resets and normalising
+6. From the code to the screen: specified, computed, used and actual values
+7. The browser's own copy of your CSS
+
+`@namespace` is taught in part 13.2, next to the selector that needs it. "Start with the first lesson" will open "Rules and declarations". The page "How to read a CSS rule" stays.
+
+**Technical approach:** the lesson format, workspace and isolated preview that exist. The preview reports each rule as the browser keeps it. No new packages, and no limit raised. The preview loads nothing, so `@import` and external files are explained and not shown live.
+
+**Acceptance criteria:** P13-AC01 to P13-AC08 for this module, plus three additions: P13-AC09 the list of what the browser kept works with the keyboard and does not rely on colour; P13-AC10 what the browser cannot show is labelled as explained; P13-AC11 no size limit is raised, and the isolation tests pass unchanged.
+
+**Not in this part:** selectors, specificity and layers (13.2 and 13.3), automatic fault finding (Phase 15).
+
+**Built as planned,** with two additions: a table that follows a width through its four stages, and a section for code that the preview does not run.

@@ -7,6 +7,10 @@ import { autoFitAndAutoFill } from './auto-fit-and-auto-fill'
 import { autoMargins } from './auto-margins'
 import { automaticPlacement } from './automatic-placement'
 import { boxLayers } from './box-layers'
+import { browserStyles } from './browser-styles'
+import { cssom } from './cssom'
+import { resets } from './resets'
+import { rulesAndDeclarations } from './rules-and-declarations'
 import { boxSizing } from './box-sizing'
 import { columnsAndRows } from './columns-and-rows'
 import { containersAndItems } from './containers-and-items'
@@ -25,6 +29,7 @@ import { gridShorthands } from './grid-shorthands'
 import { implicitTracks } from './implicit-tracks'
 import { interpolateSize } from './interpolate-size'
 import { intrinsicSizes } from './intrinsic-sizes'
+import { invalidCss } from './invalid-css'
 import { justifyContent } from './justify-content'
 import { logicalSizes } from './logical-sizes'
 import { margin } from './margin'
@@ -40,6 +45,8 @@ import { percentages } from './percentages'
 import { placingItems } from './placing-items'
 import { repeatAndMinmax } from './repeat-and-minmax'
 import { subgrid } from './subgrid'
+import { valueStages } from './value-stages'
+import { whereCssLives } from './where-css-lives'
 import { widthAndHeight } from './width-and-height'
 import { lessonPath } from './path'
 import type { Lesson } from './schema'
@@ -51,6 +58,13 @@ export type { Lesson }
  * built from. Only server code imports them, because all the lessons together are large.
  */
 export const lessons: Lesson[] = [
+  rulesAndDeclarations,
+  invalidCss,
+  whereCssLives,
+  browserStyles,
+  resets,
+  valueStages,
+  cssom,
   boxLayers,
   widthAndHeight,
   padding,

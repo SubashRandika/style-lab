@@ -2,7 +2,7 @@
 
 Generated from the registry and the lessons by `npm run coverage:update`. Do not edit it by hand: a test fails if it is out of date.
 
-**72 of 608 stable features have a complete lesson (11.8%).** 0 more have a lesson in progress. Having a facts page or a short note does not count as coverage.
+**74 of 608 stable features have a complete lesson (12.2%).** 0 more have a lesson in progress. Having a facts page or a short note does not count as coverage.
 
 "Stable" means it works in every major browser and is neither deprecated nor vendor-specific. P19-AC02 is measured against that number.
 
@@ -10,7 +10,7 @@ Generated from the registry and the lessons by `npm run coverage:update`. Do not
 
 | Module                                 | Features | Stable | Lesson complete | Lesson started | Short note | No lesson yet |
 | -------------------------------------- | -------- | ------ | --------------- | -------------- | ---------- | ------------- |
-| CSS fundamentals                       | 3        | 3      | 0               | 0              | 0          | 3             |
+| CSS fundamentals                       | 3        | 3      | 2               | 0              | 0          | 1             |
 | Selectors                              | 48       | 37     | 0               | 0              | 0          | 48            |
 | Cascade and inheritance                | 4        | 4      | 0               | 0              | 0          | 4             |
 | Colours                                | 4        | 2      | 0               | 0              | 0          | 4             |
@@ -125,6 +125,8 @@ A lesson is complete when all five steps are done.
 | `place-self`            | Done   | Done     | Done    | Done          | Done  |
 | `row-gap`               | Done   | Done     | Done    | Done          | Done  |
 | `width`                 | Done   | Done     | Done    | Done          | Done  |
+| `@charset`              | Done   | Done     | Done    | Done          | Done  |
+| `@import`               | Done   | Done     | Done    | Done          | Done  |
 | `<flex>`                | Done   | Done     | Done    | Done          | Done  |
 
 ## Gaps in the sources

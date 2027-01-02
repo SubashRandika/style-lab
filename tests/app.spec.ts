@@ -167,7 +167,7 @@ test('someone who has never seen CSS finds out how to read it first', async ({ p
     .evaluateAll((all) => all.map((one) => one.querySelector('p')!.offsetHeight))
   expect(with_! - without!).toBe(32)
   await page.getByRole('link', { name: 'Open the first lesson' }).click()
-  await expect(page).toHaveURL('/learn/box-model/the-box')
+  await expect(page).toHaveURL('/learn/fundamentals/rules-and-declarations')
 })
 
 test('the main navigation marks where you are', async ({ page }) => {
