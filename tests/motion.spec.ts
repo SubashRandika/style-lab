@@ -355,11 +355,11 @@ test('what follows scrolling is moved by the scroll position', async ({ page }) 
         .evaluate(() => scrollY),
     )
     .toBe(300)
-  const [across] = (await style(page, '.bar', 'scale')).split(' ')
-  expect(Number(across)).toBeGreaterThan(0)
-  await expect(moves(page).first()).toContainText(
-    `${Math.round(Number(across) * 100)}% of the steps`,
-  )
+  // The browser moves the bar a little after it has scrolled.
+  const length = async () => Number((await style(page, '.bar', 'scale')).split(' ')[0])
+  await expect.poll(length).toBeGreaterThan(0)
+  const across = await length()
+  await expect(moves(page).first()).toContainText(`${Math.round(across * 100)}% of the steps`)
   await expect(dock(page).getByRole('button', { name: 'Play' })).toBeDisabled()
 })
 
