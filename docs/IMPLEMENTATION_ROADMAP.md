@@ -495,3 +495,5 @@ Approved 2027-01-02, as ten parts in the order of the curriculum: 01 Fundamental
 **Acceptance criteria:** P13-AC01 to P13-AC08 for this module, plus three additions: P13-AC09 the list of what the browser kept works with the keyboard and does not rely on colour; P13-AC10 what the browser cannot show is labelled as explained; P13-AC11 no size limit is raised, and the isolation tests pass unchanged.
 
 **Not in this part:** selectors, specificity and layers (13.2 and 13.3), automatic fault finding (Phase 15).
+
+**Built as planned,** with two additions: a table that follows a width through its four stages, and a section for code that the preview does not run.

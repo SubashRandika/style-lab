@@ -853,6 +853,13 @@
           .slice(0, MAX_ELEMENTS),
       )
   }
+  /** getComputedStyle gives a width in pixels. Only this tells that it was computed as 50%. */
+  const typedOf = (/** @type {Element} */ element) => {
+    const all = element.computedStyleMap?.()
+    return shown.properties
+      .map((/** @type {string} */ name) => [name, all?.get(name)?.toString().slice(0, 500)])
+      .filter((/** @type {string[]} */ [, value]) => value)
+  }
   const isWords = (/** @type {ChildNode} */ node) =>
     node.nodeType === Node.TEXT_NODE && Boolean(node.nodeValue?.trim())
 
@@ -1563,7 +1570,8 @@
       inside: parentBox ? (isGrid(parentBox) ? 'grid' : 'flex') : null,
       hasText: target ? [...target.childNodes].some(isWords) : false,
       queries: shown.queries ? answers() : undefined,
-      kept: shown.kept ? keptOf() : undefined,
+      kept: shown.language === 'kept' ? keptOf() : undefined,
+      typed: shown.language === 'stages' && target ? typedOf(target) : undefined,
       // From the top of the page, so that they stay the same while it scrolls.
       rects: shown.all
         ? all.slice(0, MAX_ELEMENTS).map((element) => {

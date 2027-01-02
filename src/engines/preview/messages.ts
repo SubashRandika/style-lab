@@ -36,8 +36,8 @@ export type Show = {
   all?: boolean
   /** Asks which media and container queries apply. */
   queries?: boolean
-  /** Asks for every rule of the learner as the browser keeps it. */
-  kept?: boolean
+  /** Asks for every rule of the learner as the browser keeps it, or for what it computed from them. */
+  language?: 'kept' | 'stages'
   /** Holds every animation and transition, and sets off the change that starts them. */
   motion?: Trigger
 }
@@ -392,6 +392,11 @@ export type Measurement = {
   queries?: { on: number; of: number }[]
   /** Every rule of the learner outside @media and similar blocks, when asked for. */
   kept?: KeptRule[]
+  /**
+   * Computed values of the target, before the layout turns them into sizes. One is missing when the
+   * browser does not say it.
+   */
+  typed?: [property: string, value: string][]
 }
 export type FrameMessage =
   | Measurement
@@ -642,6 +647,7 @@ const isMeasurement = object({
   rects: (value) => value === undefined || list(object(rect))(value),
   queries: (value) => value === undefined || list(object({ on: index, of: index }))(value),
   kept: (value) => value === undefined || list(list(pair(text)))(value),
+  typed: (value) => value === undefined || list(pair(text))(value),
 })
 
 const isMoved = object({

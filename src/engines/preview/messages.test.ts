@@ -132,6 +132,7 @@ test.each([
   ['a rule without a count', { ...good, rules: [{ selector: '.a', within: '', own: true }] }],
   ['an unknown container', { ...good, inside: 'table' }],
   ['a kept line without a value', { ...good, kept: [[['width']]] }],
+  ['a computed value that is no text', { ...good, typed: [['width', 50]] }],
   ['a container without an address', { ...good, itemOf: '<b>' }],
   ['scrolling without a distance', { type: 'scrolled', x: 0, y: null }],
   ['an address with something else in it', { type: 'picked', path: '0"]' }],

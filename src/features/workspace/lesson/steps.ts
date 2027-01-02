@@ -5,6 +5,7 @@ export type SectionId =
   | 'predict'
   | 'see'
   | 'reason'
+  | 'explained'
   | 'depends'
   | 'examples'
   | 'related'
@@ -40,7 +41,8 @@ export function stepsOf(
     predict: options.predict && lesson.predict !== undefined,
     see: true,
     reason: true,
-    depends: options.depends,
+    explained: lesson.explained !== undefined,
+    depends: options.depends && !lesson.language,
     examples: examples.length > 0,
     related: true,
     comparison: lesson.comparison !== undefined || arena.length > 0,
@@ -56,7 +58,11 @@ export function stepsOf(
   const steps: [StepId, string, SectionId[]][] = [
     ['guess', 'Guess', ['predict']],
     ['try', 'Try', ['see']],
-    ['why', 'Why', ['reason', 'depends', 'examples', 'related', 'comparison', 'advanced', 'facts']],
+    [
+      'why',
+      'Why',
+      ['reason', 'explained', 'depends', 'examples', 'related', 'comparison', 'advanced', 'facts'],
+    ],
     // The end of the lesson is in its last step.
     ['mistakes', 'Mistakes', ['mistakes', ...(has.practice ? [] : END)]],
     ['practice', 'Practice', has.practice ? ['practice', ...END] : []],

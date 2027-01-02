@@ -2,13 +2,12 @@
 
 Read this first when starting a new session.
 
-**Now:** Phase 13, part 13.1 (Fundamentals), on the branch `phase-13-1-fundamentals`. The plan was approved on 2027-01-02 and is in `IMPLEMENTATION_ROADMAP.md`. The pattern lesson "When the browser does not understand you" is built and waits for the owner's review.
+**Now:** Phase 13, part 13.1 (Fundamentals), on the branch `phase-13-1-fundamentals`. All seven lessons are built. The owner approved the pattern lesson on 2027-01-02 and has the completion report of the part.
 
 **Next:**
 
-1. The owner reviews the pattern lesson at `/learn/fundamentals/when-css-is-not-understood`. Do not write the other six before that.
-2. Then the other six lessons, in the order of the plan. Move the module to the front of `src/content/lessons/index.ts` with its first lesson, and update the tests that expect "The box and its layers" as the first one (`app.spec.ts`, `mvp.spec.ts`).
-3. Full check, documents and the completion report of part 13.1.
+1. The owner reviews the seven lessons, and creates and merges the pull request.
+2. Then the plan for part 13.2 (Selectors), which also teaches `@namespace`. Do not start it before the owner approves that plan.
 
 - Design: `docs/superpowers/specs/2026-12-30-redesign-design.md`. Plan with every task: `docs/superpowers/plans/2026-12-30-redesign.md`. The approved draft: `docs/wireframes/redesign/mat-with-steps.html?look=green`.
 
@@ -45,7 +44,7 @@ Small things left alone, for the owner to decide:
 
 ## Room that is left
 
-In KB gzip: a motion page 259.9 of 260, a responsive page and a comparison 259.8, a lesson 253.6, the first preview script 16.1 of 20, the second 9.9 of 12. Even one import into `preview.tsx` can break the limit, so give new work to the preview script or load it later. A limit is not raised without asking the owner.
+In KB gzip: a motion page 260.0 of 260, a responsive page and a comparison 259.9, a lesson 253.7, the first preview script 16.2 of 20, the second 9.9 of 12. Even one import into `preview.tsx` can break the limit, so give new work to the preview script or load it later. A limit is not raised without asking the owner.
 
 ## Still open
 

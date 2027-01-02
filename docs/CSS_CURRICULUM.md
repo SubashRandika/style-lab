@@ -43,7 +43,21 @@ Following section 9 of the brief: introduction, visual explanation, playground, 
 | 13    | 01 Fundamentals, 02 Selectors, 03 Cascade, 04 Colours, 05 Units, 07 Typography, 08 Backgrounds, 09 Borders, 10 Display and flow, 11 Positioning. One at a time                                         |
 | 14    | 14 Multi-column, 15 Responsive, 16 Images, 17 Effects, 18 Transforms, 19 Motion, 20 Scrolling, 21 Interaction, 22 Modern CSS, 23 Internationalisation and accessibility, 24 Engineering. One at a time |
 
-Until Module 01 arrives in Phase 13, the page "How to read a CSS rule" (`/learn/how-to-read-css`) is the only introduction to CSS syntax. Explorer mode needs no code.
+The page "How to read a CSS rule" (`/learn/how-to-read-css`) is a short introduction before the first lesson. Explorer mode needs no code.
+
+## The fundamentals lessons
+
+For people who start from nothing. All are Full, except the last one, which is Compact.
+
+1. Rules and declarations
+2. When the browser does not understand you
+3. Where CSS lives: files, the page and the style attribute, with `@import` and `@charset`
+4. Styles the browser brings along
+5. Resets and normalising
+6. From the code to the screen: specified, computed, used and actual values
+7. The browser's own copy of your CSS
+
+Together they cover two of the three features of the module. `@namespace` is taught in part 13.2, next to the selector that needs it.
 
 ## The box model lessons
 

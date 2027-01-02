@@ -238,7 +238,7 @@ function Frame({
       css: changed?.css ?? css,
       queries: stage?.Around && true,
       motion: stage?.motion,
-      kept: language,
+      language,
       target: stage?.select?.(target) ?? target,
       follow,
       clicks,

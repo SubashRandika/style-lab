@@ -264,6 +264,10 @@ const sideNames = ['top', 'right', 'bottom', 'left'] as const
 
 function Sides({ property, control, value }: ControlProps<'sides'>) {
   const { write } = useWrite(property)
+  // The browser or the HTML can have set what this rule does not.
+  const used = useExperiment(
+    ({ measurement }) => measurement?.target?.[property as 'padding' | 'margin'],
+  )
   const parts = splitValue(value ?? '0')
   // One to four values stand for top, right, bottom and left.
   const [top = '0', right = top, bottom = top, left = right] = parts
@@ -292,6 +296,9 @@ function Sides({ property, control, value }: ControlProps<'sides'>) {
     )
   return (
     <div className="@container flex flex-col gap-3">
+      {value === undefined && used?.some(Boolean) && (
+        <p className="text-fg-2">Not set, so the browser uses {used.join('px ')}px.</p>
+      )}
       {equal && !apart ? (
         <Range property={property} unit="px" value={sides[0]!} {...control} />
       ) : (

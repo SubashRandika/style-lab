@@ -12,7 +12,7 @@ export const invalidCss: Lesson = {
   code: false,
   tier: 'full',
   facts: [],
-  language: true,
+  language: 'kept',
   summary:
     'The browser skips what it cannot read and carries on with the next line. It shows no error on the page.',
   why: 'CSS keeps growing, and an old browser has to cope with pages that use newer CSS. So the rule is: skip what you do not know, and use the rest. The same happens to a typing mistake. Nothing breaks, but the page does not tell you that a line is missing.',

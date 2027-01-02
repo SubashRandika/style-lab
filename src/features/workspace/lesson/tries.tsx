@@ -18,7 +18,7 @@ export function Tries({ tries }: { tries: NonNullable<Lesson['tries']> }) {
           </Button>
         ))}
       </div>
-      <p role="status">{shown ? shown.text : 'Each button changes the rule in one place.'}</p>
+      <p role="status">{shown ? shown.text : 'Each button puts other CSS into the preview.'}</p>
     </div>
   )
 }
