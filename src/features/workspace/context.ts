@@ -35,6 +35,8 @@ type Bench = ExperimentData & {
   /** Only in the Comparison Arena, where there are always two sides. */
   arena?: { names: Record<Side, string>; both: boolean; setBoth: (both: boolean) => void }
   stage?: Stage
+  /** In a lesson about how CSS is read: the preview says what the browser kept of each rule. */
+  language?: boolean
   /** Whether the previews draw something about the selected element, and what. */
   xray: boolean
   setXray: (on: boolean) => void

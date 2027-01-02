@@ -115,8 +115,9 @@ test('a module opens by keyboard and leads to its neighbours', async ({ page }) 
 test('what can be used now comes first', async ({ page }) => {
   await page.goto('/learn')
   const ready = page.getByRole('region', { name: 'Ready to learn' })
-  await expect(ready.getByRole('listitem')).toHaveCount(3)
-  await expect(ready.getByRole('listitem').first()).toContainText('13 lessons')
+  await expect(ready.getByRole('listitem')).toHaveCount(4)
+  await expect(ready.getByRole('listitem').first()).toContainText('1 lesson')
+  await expect(ready.getByRole('listitem').nth(1)).toContainText('13 lessons')
   await ready.getByRole('link', { name: 'Flexbox' }).click()
   await expect(page).toHaveURL('/learn/flexbox')
   // The number of a lesson is its place in the topic.

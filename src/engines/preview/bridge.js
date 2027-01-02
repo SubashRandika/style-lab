@@ -828,6 +828,31 @@
       own: rule.parentStyleSheet === styles.learner.sheet,
     }
   }
+  /** What the browser has of each rule, which is not always what was written. */
+  const keptOf = () => {
+    // Everything before a colon. What is no property has no value either, so it drops out below.
+    const css = shown.css.replace(/\/\*[^]*?\*\//g, ' ')
+    const names = [
+      ...new Set(
+        (css.match(/[^\s:;{}()]+(?=\s*:)/g) ?? []).map((/** @type {string} */ name) =>
+          name.startsWith('--') ? name : name.toLowerCase(),
+        ),
+      ),
+    ]
+    return [...(styles.learner.sheet?.cssRules ?? [])]
+      .filter((rule) => rule instanceof CSSStyleRule)
+      .slice(0, MAX_ELEMENTS)
+      .map(({ style }) =>
+        names
+          .map((name) => [
+            name,
+            style.getPropertyValue(name).slice(0, 500) +
+              (style.getPropertyPriority(name) && ' !important'),
+          ])
+          .filter(([, value]) => value)
+          .slice(0, MAX_ELEMENTS),
+      )
+  }
   const isWords = (/** @type {ChildNode} */ node) =>
     node.nodeType === Node.TEXT_NODE && Boolean(node.nodeValue?.trim())
 
@@ -1538,6 +1563,7 @@
       inside: parentBox ? (isGrid(parentBox) ? 'grid' : 'flex') : null,
       hasText: target ? [...target.childNodes].some(isWords) : false,
       queries: shown.queries ? answers() : undefined,
+      kept: shown.kept ? keptOf() : undefined,
       // From the top of the page, so that they stay the same while it scrolls.
       rects: shown.all
         ? all.slice(0, MAX_ELEMENTS).map((element) => {

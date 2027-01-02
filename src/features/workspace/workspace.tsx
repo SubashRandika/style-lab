@@ -120,6 +120,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
   const [task, setTask] = useState(0)
   const [slot, setSlot] = useState<HTMLElement | null>(null)
   const store = side === 'b' && b ? b : a
+  const language = page.teaching?.lesson.language
   const names = arena?.names
   const bench = useMemo(
     () => ({
@@ -134,6 +135,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
       steps: names && b ? [a, b] : [store],
       arena: names && { names, both, setBoth },
       stage: page.stage,
+      language,
       xray,
       setXray: page.show || moves ? setOwn : setXray,
       view,
@@ -182,6 +184,7 @@ export function Workspace({ experiment, scene, properties, ...page }: WorkspaceP
       xray,
       page.show,
       page.stage,
+      language,
       moves,
       view,
       focus,

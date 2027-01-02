@@ -2,13 +2,13 @@
 
 Read this first when starting a new session.
 
-**Now:** nothing is being built. Phases 0 to 12 and the redesign are approved and on `main`. The owner merged Phase 12, the Motion Studio, on 2026-12-31 (#12) and will continue later.
+**Now:** Phase 13, part 13.1 (Fundamentals), on the branch `phase-13-1-fundamentals`. The plan was approved on 2027-01-02 and is in `IMPLEMENTATION_ROADMAP.md`. The pattern lesson "When the browser does not understand you" is built and waits for the owner's review.
 
 **Next:**
 
-1. Read the result of CI for `main` at `d9bb6e8`. It was still running when this was written. The same code had passed on its branch in all three browsers (`6b13d9d`).
-2. Present the plan for Phase 13, the foundational curriculum, and wait for the approval. Nothing of it is planned or built yet.
-3. After the approval, start a new branch from `main`.
+1. The owner reviews the pattern lesson at `/learn/fundamentals/when-css-is-not-understood`. Do not write the other six before that.
+2. Then the other six lessons, in the order of the plan. Move the module to the front of `src/content/lessons/index.ts` with its first lesson, and update the tests that expect "The box and its layers" as the first one (`app.spec.ts`, `mvp.spec.ts`).
+3. Full check, documents and the completion report of part 13.1.
 
 - Design: `docs/superpowers/specs/2026-12-30-redesign-design.md`. Plan with every task: `docs/superpowers/plans/2026-12-30-redesign.md`. The approved draft: `docs/wireframes/redesign/mat-with-steps.html?look=green`.
 
@@ -30,7 +30,8 @@ Read this first when starting a new session.
 | R Redesign, stage 3 of 3               | Approved, on `main` | 2026-12-31 |
 | 11 Responsive Universe                 | Approved, on `main` | 2026-12-31 |
 | 12 Motion Studio                       | Approved, on `main` | 2026-12-31 |
-| 13 to 20                               | Not started         |            |
+| 13 Foundational curriculum, part 1     | In progress         |            |
+| 14 to 20                               | Not started         |            |
 
 ## Left over from the redesign
 
@@ -42,11 +43,9 @@ Small things left alone, for the owner to decide:
 - Pointing at a name in the Studio's list shows nothing when that element is scrolled out of the preview.
 - Home page: the free space is not announced when it changes, the distances include the gap without saying so, the sentence has no number without JavaScript, and the gap slider has a dark handle where others are yellow.
 
-## Before the plan for Phase 13
+## Room that is left
 
-- Read "PHASE 13" and section 8 of `MASTER_BRIEF.md`, and the criteria of Phase 13 in `ACCEPTANCE_CRITERIA.md`. The order of the modules is in `CSS_CURRICULUM.md`.
-- The brief wants modules 01 to 05 and 07 to 11, each as a part of its own that the owner reviews. So the plan has to say which module comes first and what one part contains.
-- Room that is left, in KB gzip: a responsive page and a motion page 259.8 of 260, a component or example page 258.5, the first preview script 15.9 of 20, the second 9.9 of 12. The next thing that every workspace loads needs something else to load later first. A limit is not raised without asking the owner.
+In KB gzip: a motion page 259.9 of 260, a responsive page and a comparison 259.8, a lesson 253.6, the first preview script 16.1 of 20, the second 9.9 of 12. Even one import into `preview.tsx` can break the limit, so give new work to the preview script or load it later. A limit is not raised without asking the owner.
 
 ## Still open
 
@@ -62,9 +61,10 @@ Small things left alone, for the owner to decide:
 - `npx playwright test workspace` runs everything, because the folder "My Workspace" matches. Use `workspace.spec`.
 - The X-Ray is on for a new visitor, and off for a browser that has saved settings without it (D-95). A test that needs it on or off sets `xray` itself.
 - Below 68.75rem, and while the code is open, the preview stays in view. A control in `main` gets its distance to what stays in view from `scroll-margin` in `globals.css`, never from padding of the page.
-- WebKit runs only in CI, so push the phase branch to test it. Its test profile has two image pixels for each CSS pixel.
+- Firefox (K-45) and WebKit (K-01) run only in CI, so push the phase branch to test them. The test profile of WebKit has two image pixels for each CSS pixel.
 - Never merge into `main`. Push the finished branch and give the owner the pull request link (D-42).
 - Every claim in a lesson has a test in `tests/box-model.spec.ts`, `tests/flexbox.spec.ts` or `tests/grid.spec.ts`. The box sizing and `flex-grow` lessons are the patterns for new ones; `tests/lesson.ts` has the helpers.
+- A lesson about how CSS is read sets `language`, and can have `tries` in place of a control. `invalid-css.ts` is the pattern; its tests are in `tests/fundamentals.spec.ts`.
 - A new component goes into a file in `src/content/components`. The build checks its data, and `tests/studio.spec.ts` checks every component at five widths, with axe, and in the Studio.
 - A new comparison goes into a file in `src/content/comparisons`: one HTML and two pieces of CSS. The build checks its data. Its text makes claims, so give it a test in `tests/arena-claims.spec.ts`.
 - A new example for the X-Ray gallery goes into a file in `src/content/examples`. The build checks its data. Its answer and its steps make claims, so give it a test in `tests/xray-views.spec.ts`; a test fails until it has one.

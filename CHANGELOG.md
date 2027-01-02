@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Phase 13, part 1 (in progress): the first lesson of CSS fundamentals, "When the browser does not understand you". Put a typing mistake into a rule with one press, and see beside every line what the browser kept of it, or why it skipped it. Two new experiments from real pages.
+- Changed: when a semicolon is missing, the text below the preview says so.
+- Fixed: with the keyboard, the steps of a lesson no longer get an outline of their own around the one of the button in use.
 - Phase 12: the Motion Studio. Ten movements, such as a dialog, a menu, a card with a back and a bar that follows scrolling. Play, pause, slow down or repeat a page's transitions and animations, or put them at any moment with a slider or a number. Change duration, delay and the other settings, draw the curve or type its numbers, and move, add and remove the steps of the keyframes. `translate`, `rotate`, `scale` and `transform` have controls for each part. Everything you change is written into your CSS. Nothing plays by itself on a device that asks for less motion, and the version for those people can be shown to everybody.
 - Fixed: on a device that asks for less motion the code editor did not open.
 - Fixed: numbers above 999 no longer have a comma, as in CSS.

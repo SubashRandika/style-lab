@@ -25,6 +25,7 @@ import { gridShorthands } from './grid-shorthands'
 import { implicitTracks } from './implicit-tracks'
 import { interpolateSize } from './interpolate-size'
 import { intrinsicSizes } from './intrinsic-sizes'
+import { invalidCss } from './invalid-css'
 import { justifyContent } from './justify-content'
 import { logicalSizes } from './logical-sizes'
 import { margin } from './margin'
@@ -94,6 +95,8 @@ export const lessons: Lesson[] = [
   aligningTheGrid,
   gridShorthands,
   subgrid,
+  // Goes to the front with the rest of its module, once that has its first lesson.
+  invalidCss,
 ]
 
 /** Enough to list a lesson and link to it. Small, so browser code receives this. */

@@ -18,7 +18,7 @@ const expected = ({ lesson, ...parts }: LessonParts): SectionId[] => [
   'related',
   ...(lesson.comparison || parts.arena.length ? (['comparison'] as const) : []),
   ...(lesson.advanced ? (['advanced'] as const) : []),
-  'facts',
+  ...(!lesson.language || lesson.facts.length ? (['facts'] as const) : []),
   'mistakes',
   ...(lesson.practice ? (['practice'] as const) : []),
   ...(lesson.remember ? (['remember'] as const) : []),

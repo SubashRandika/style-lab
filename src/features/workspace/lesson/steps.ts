@@ -45,7 +45,7 @@ export function stepsOf(
     related: true,
     comparison: lesson.comparison !== undefined || arena.length > 0,
     advanced: lesson.advanced !== undefined,
-    facts: options.facts,
+    facts: options.facts && (!lesson.language || lesson.facts.length > 0),
     mistakes: true,
     practice: lesson.practice !== undefined,
     remember: lesson.remember !== undefined,

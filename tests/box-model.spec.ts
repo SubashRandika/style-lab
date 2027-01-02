@@ -780,17 +780,19 @@ test('interpolate-size: it lets a transition reach auto, and is inherited', asyn
   const start = startOf('interpolate-size')
   /** The height a moment after it was set to auto, as a share of the way there. */
   const opening = async (css: string, to = 'auto') => {
+    // So slow that it is still moving when a busy computer gets to ask.
+    const slow = css.replace('400ms', '60s')
     // A new page each time, or the answer would still be closing.
     await show(page, {})
-    const { rect: folded } = await see(page, css, 'interpolate-size')
-    await see(page, css.replace('height: 24px', `height: ${to}`), 'interpolate-size')
+    const { rect: folded } = await see(page, slow, 'interpolate-size')
+    await see(page, slow.replace('height: 24px', `height: ${to}`), 'interpolate-size')
     return bench(page)
       .locator('.answer')
       .evaluate(async (answer, from) => {
         const [moving] = answer.getAnimations()
         if (!moving) return 'jumps'
         moving.pause()
-        moving.currentTime = 200
+        moving.currentTime = 30_000
         const half = answer.getBoundingClientRect().height
         moving.finish()
         const whole = answer.getBoundingClientRect().height

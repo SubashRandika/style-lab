@@ -203,16 +203,19 @@ Three stages, before Phase 11. Not checked: a real screen reader, a real phone a
 
 ## Phase 13: Foundational Curriculum Expansion
 
-| ID       | Acceptance criterion                                                  | Status     | Verification evidence |
-| -------- | --------------------------------------------------------------------- | ---------- | --------------------- |
-| P13-AC01 | Registered features have accurate educational content. (every module) | Not Tested |                       |
-| P13-AC02 | Appropriate interactive controls are available. (every module)        | Not Tested |                       |
-| P13-AC03 | Real-world examples are included. (every module)                      | Not Tested |                       |
-| P13-AC04 | Common mistakes are explained. (every module)                         | Not Tested |                       |
-| P13-AC05 | Relevant visualizations are available. (every module)                 | Not Tested |                       |
-| P13-AC06 | Compatibility information is provided. (every module)                 | Not Tested |                       |
-| P13-AC07 | Tests pass. (every module)                                            | Not Tested |                       |
-| P13-AC08 | Coverage tracker is updated. (every module)                           | Not Tested |                       |
+| ID       | Acceptance criterion                                                                                     | Status     | Verification evidence |
+| -------- | -------------------------------------------------------------------------------------------------------- | ---------- | --------------------- |
+| P13-AC01 | Registered features have accurate educational content. (every module)                                    | Not Tested |                       |
+| P13-AC02 | Appropriate interactive controls are available. (every module)                                           | Not Tested |                       |
+| P13-AC03 | Real-world examples are included. (every module)                                                         | Not Tested |                       |
+| P13-AC04 | Common mistakes are explained. (every module)                                                            | Not Tested |                       |
+| P13-AC05 | Relevant visualizations are available. (every module)                                                    | Not Tested |                       |
+| P13-AC06 | Compatibility information is provided. (every module)                                                    | Not Tested |                       |
+| P13-AC07 | Tests pass. (every module)                                                                               | Not Tested |                       |
+| P13-AC08 | Coverage tracker is updated. (every module)                                                              | Not Tested |                       |
+| P13-AC09 | Added, part 13.1: the list of what the browser kept works with the keyboard and does not rely on colour. | Not Tested |                       |
+| P13-AC10 | Added, part 13.1: what the browser cannot show is labelled as explained.                                 | Not Tested |                       |
+| P13-AC11 | Added, part 13.1: no size limit is raised, and the isolation tests pass unchanged.                       | Not Tested |                       |
 
 ## Phase 14: Intermediate and Advanced Curriculum Expansion
 

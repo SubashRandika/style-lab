@@ -38,6 +38,13 @@ export const lessonSchema = z.strictObject({
    * because the browser gives it.
    */
   predict: z.strictObject({ text, css: text, what: measure, why: text }).optional(),
+  /**
+   * It is about how CSS is read, not about the property of its experiment. So it shows what the
+   * browser kept of every line, and nothing about that property.
+   */
+  language: z.boolean().optional(),
+  /** Changes to try with one press, for what the controls cannot do. They replace the usual sentence. */
+  tries: z.array(shown.required()).min(1).optional(),
   /** What to look at in the preview. */
   visual: text.optional(),
   /** Experiments with a component from real pages. */

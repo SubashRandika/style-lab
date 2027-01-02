@@ -3,6 +3,9 @@
  * "lesson:module/name". All are checked in curriculum.ts.
  */
 export const phrases: [phrase: string, ids: string[]][] = [
+  ['css not working', ['lesson:fundamentals/when-css-is-not-understood']],
+  ['css has no effect', ['lesson:fundamentals/when-css-is-not-understood']],
+  ['missing semicolon', ['lesson:fundamentals/when-css-is-not-understood']],
   ['center a div', ['property:justify-content', 'property:align-items', 'property:place-items']],
   ['center vertically', ['property:align-items', 'property:align-content', 'property:place-items']],
   ['push items apart', ['property:justify-content', 'property:gap']],

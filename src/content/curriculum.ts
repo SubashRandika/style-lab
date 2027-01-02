@@ -102,13 +102,13 @@ export function checkCurriculum(input: Input) {
     if (!moduleSlugs.has(lesson.module)) fail(`${path} is in an unknown module`)
     for (const id of [lesson.experiment, ...(lesson.examples ?? []).map((one) => one.experiment)])
       if (!tried.has(id)) fail(`${path} uses unknown experiment "${id}"`)
-    const { predict, comparison, practice, mistakes, advanced = [] } = lesson
+    const { predict, comparison, practice, mistakes, advanced = [], tries = [] } = lesson
     for (const css of [
       predict?.css,
       comparison?.a,
       comparison?.b,
       practice?.css,
-      ...[...mistakes, ...advanced].map((one) => one.css),
+      ...[...tries, ...mistakes, ...advanced].map((one) => one.css),
     ])
       if (css && (!isComplete(css) || !css.startsWith(`${tried.get(lesson.experiment)} {`)))
         fail(`${path} has CSS that does not start with a complete rule for its target`)

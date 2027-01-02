@@ -150,8 +150,19 @@ function Frame({
   isActive: boolean
   onPick: () => void
 }) {
-  const { store, scene, experiment, properties, xray, view, focus, clicks, arena, stage } =
-    useBench()
+  const {
+    store,
+    scene,
+    experiment,
+    properties,
+    xray,
+    view,
+    focus,
+    clicks,
+    arena,
+    stage,
+    language,
+  } = useBench()
   const follow = clicks !== undefined
   const all = arena !== undefined
   const target = useExperiment((state) => state.target)
@@ -227,6 +238,7 @@ function Frame({
       css: changed?.css ?? css,
       queries: stage?.Around && true,
       motion: stage?.motion,
+      kept: language,
       target: stage?.select?.(target) ?? target,
       follow,
       clicks,
@@ -269,6 +281,7 @@ function Frame({
     clicks,
     all,
     stage,
+    language,
   ])
 
   const Around = stage?.Around ?? Fragment
